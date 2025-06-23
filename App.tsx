@@ -98,10 +98,9 @@ export default function App() {
         
         drawerContent={(props) => <CustomDrawerContent {...props} />}
         screenOptions={{ headerShown: false, drawerPosition: 'right',drawerInactiveBackgroundColor: 'transparent',
-    drawerType: 'slide', // try 'back' or 'slide'
+    drawerType: 'front', // try 'back' or 'slide'
     overlayColor: 'transparent', // helps sometimes
          }}>
-        {/* <Drawer.Screen name="SplashScreen" component={SplashScreen} /> */}
         <Drawer.Screen name="Bottom" component={BottomTabNavigator} />
         <Drawer.Screen name="InvoiceList" component={InvoiceList} />
       </Drawer.Navigator>

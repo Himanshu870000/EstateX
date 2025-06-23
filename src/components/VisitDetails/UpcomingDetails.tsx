@@ -12,7 +12,7 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
-import Imagepath from "../../Utils/imagepath";
+import BackButton from "../../ReusableComponents/BackButton";
 
 type DetailItem = {
   label: string;
@@ -37,6 +37,7 @@ const UpcomingDetails: React.FC = () => {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
+         <BackButton onPress={()=>navigation.goBack()}/>
         <View>
           <View style={styles.titleRow}>
             <Text style={styles.title}>Ramky One Karnival</Text>

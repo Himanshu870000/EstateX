@@ -47,7 +47,7 @@ const BottomTabNavigator = () => {
       screenOptions={{
         tabBarShowLabel: true,
         tabBarStyle: styles.tabBar,
-        tabBarLabelStyle: { fontSize: 12, marginBottom: 4 },
+        // tabBarLabelStyle: { fontSize: 12, marginBottom: 14,color:'#000', },
         header:()=><Header/>,
         headerShown: true,
       }}
