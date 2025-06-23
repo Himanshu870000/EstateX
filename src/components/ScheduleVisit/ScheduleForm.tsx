@@ -1,0 +1,204 @@
+import React, { useState } from 'react';
+import {
+    View,
+    Text,
+    TextInput,
+    StyleSheet,
+    TouchableOpacity,
+    KeyboardAvoidingView,
+    Platform
+} from 'react-native';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import Imagepath from '../../Utils/imagepath';
+import FastImage from 'react-native-fast-image';
+
+const ScheduleForm: React.FC = () => {
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [showButton, setShowButton] = useState(true);
+
+    const handleScheduleNow = () => {
+        setShowSuccess(true);
+        setShowButton(false);
+    };
+
+    const handleContinue = () => {
+        setShowSuccess(false);
+        setShowButton(true);
+    };
+
+    return (
+        <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+            <View style={styles.container}>
+                <Text style={styles.heading}>Schedule a Visit</Text>
+                <Text style={styles.subHeading}>
+                    Please select an appointment time that works{"\n"}better for you.
+                </Text>
+
+                <Text style={styles.label}>Select Property</Text>
+                <View style={styles.inputContainer}>
+                    <TextInput style={styles.input} placeholder="Select -" />
+                    <View style={styles.iconWrapper}>
+                        <Imagepath.DOWN_ARROW_SVG />
+                    </View>
+                </View>
+
+                <Text style={styles.label}>Date of Visit</Text>
+                <View style={styles.inputContainer}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Select Date Of Visit"
+                        editable={false}
+                    />
+                    <View style={styles.iconWrapper}>
+                        <Imagepath.CALENDAR_SVg width={30} height={30} />
+                    </View>
+                </View>
+
+                <Text style={styles.label}>Time of Visit</Text>
+                <View style={styles.inputContainer}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Select Time Of Visit"
+                        editable={false}
+                    />
+                    <View style={styles.iconWrapper}>
+                        <Imagepath.CLOCK_SVG />
+                    </View>
+                </View>
+
+                <Text style={styles.label}>Visit Type</Text>
+                <View style={styles.inputContainer}>
+                    <TextInput style={styles.input} placeholder="Select -" />
+                    <View style={styles.iconWrapper}>
+                        <Imagepath.DOWN_ARROW_SVG/>
+                    </View>
+                </View>
+
+                <Text style={styles.label}>Visit Details</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Write the Purpose of your visit"
+                />
+            </View>
+
+            {showButton && (
+                <View style={styles.fixedButtonContainer}>
+                    <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
+                        <Text style={styles.buttonText}>Schedule Now</Text>
+                    </TouchableOpacity>
+                </View>
+            )}
+
+            <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue}>
+                <FastImage
+                    source={Imagepath.EVENT_CALENDAR_GIF}
+                    style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+                />
+                <Text style={styles.successText}>Your visit has been {"\n"}scheduled!</Text>
+                <Text style={styles.modalDescription}>
+                    Your site visit to Ramky One North has been
+                    scheduled for 24/07/2024 at 12:00 PM.
+                    We look forward to showing you the property.
+                </Text>
+                <TouchableOpacity
+                    onPress={handleContinue}
+                    style={styles.continueButton}
+                >
+                    <Text style={styles.continueButtonText}>Continue</Text>
+                </TouchableOpacity>
+            </GlassmorphismEffect>
+        </KeyboardAvoidingView>
+    );
+};
+
+export default ScheduleForm;
+
+const styles = StyleSheet.create({
+    container: {
+        padding: 16,
+        backgroundColor: GlobalStyles.colors.Light_Grey,
+        flex: 1,
+    },
+    heading: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        marginTop: 20,
+        marginBottom: 8
+    },
+    subHeading: {
+        fontSize: 16,
+        color: GlobalStyles.colors.Dark_Grey,
+        marginBottom: 20
+    },
+    label: {
+        fontSize: 16,
+        fontWeight: '600',
+        marginTop: 12,
+        marginBottom: 6
+    },
+    inputContainer: {
+        position: 'relative',
+        marginBottom: 14
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: GlobalStyles.colors.Silver_Gray,
+        borderRadius: 10,
+        padding: 14,
+        fontSize: 16,
+        backgroundColor: GlobalStyles.colors.Half_White,
+        paddingRight: 50
+    },
+    iconWrapper: {
+        position: 'absolute',
+        right: 14,
+        top: 16,
+        zIndex: 1
+    },
+    fixedButtonContainer: {
+        position: 'absolute',
+        bottom: 10,
+        left: 20,
+        right: 20
+    },
+    button: {
+        backgroundColor: GlobalStyles.colors.Dark_Blue,
+        paddingVertical: 14,
+        borderRadius: 50,
+        alignItems: 'center'
+    },
+    buttonText: {
+        color: GlobalStyles.colors.White,
+        fontSize: 16,
+        fontWeight: 'bold'
+    },
+    successText: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        marginBottom: 12,
+        color: GlobalStyles.colors.White
+    },
+    modalDescription: {
+        fontSize: 12,
+        color: GlobalStyles.colors.White,
+        textAlign: 'center',
+        marginBottom: 20
+    },
+    continueButton: {
+        backgroundColor: GlobalStyles.colors.White,
+        paddingVertical: 10,
+        paddingHorizontal: 85,
+        borderRadius: 50,
+        alignSelf: 'center'
+    },
+    continueButtonText: {
+        color: GlobalStyles.colors.Dark_Blue,
+        fontSize: 16,
+        fontWeight: 'bold'
+    }
+});

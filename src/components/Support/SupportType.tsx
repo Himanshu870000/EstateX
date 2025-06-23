@@ -1,0 +1,334 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
+import Card from "../../ReusableComponents/Card";
+import Imagepath from "../../Utils/imagepath";
+import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
+import FastImage from "react-native-fast-image";
+
+const data = [
+  {
+    icon: <Imagepath.SUPPORT_SVG />,
+    title: "Maintenance",
+    id: "ODY-001",
+    description: "Garbage not being disposed properly in the B-Block",
+    date: "25/5/2025",
+    status: "Resolved",
+  },
+  {
+    icon: <Imagepath.SUPPORT_SVG />,
+    title: "Failure",
+    id: "ODY-002",
+    description: "Street Lights are not working in the A-Block",
+    date: "25/5/2025",
+    status: "Pending",
+  },
+];
+
+const SupportType = () => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [showRateModal, setShowRateModal] = useState(false);
+  const [selectedRating, setSelectedRating] = useState(0);
+  const [showThankYou, setShowThankYou] = useState(false);
+
+  const handleStarPress = (index: number) => {
+    setSelectedRating(index);
+  };
+
+  const renderCustomStars = () => (
+    <View style={styles.starsRow}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <TouchableOpacity key={star} onPress={() => handleStarPress(star)}>
+          {selectedRating >= star ? (
+            <Imagepath.YELLOW_STAR style={styles.starIcon} />
+          ) : (
+            <Imagepath.STAR_SVG style={styles.starIcon} />
+          )}
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+        {data.map((item, index) => (
+          <Card key={index}>
+            <View style={styles.headerRow}>
+              {item.icon}
+              <View style={styles.titleContainer}>
+                <View style={styles.titleRow}>
+                  <Text style={styles.title}>{item.title}</Text>
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      item.status === "Resolved"
+                        ? styles.resolved
+                        : styles.pending,
+                    ]}
+                  >
+                    <Text style={styles.statusText}>{item.status}</Text>
+                  </View>
+                </View>
+                <Text style={styles.id}>{item.id}</Text>
+              </View>
+            </View>
+
+            <View style={styles.infoRow}>
+              <Text style={styles.label}>Description: </Text>
+              <Text style={styles.description}>{item.description}</Text>
+            </View>
+
+            <View style={styles.infoRow}>
+              <Text style={styles.label}>Created Date: </Text>
+              <Text style={styles.date}>{item.date}</Text>
+            </View>
+
+            {item.title === "Maintenance" && (
+              <TouchableOpacity
+                style={styles.rateButton}
+                onPress={() => {
+                  setSelectedRating(0);
+                  setShowThankYou(false);
+                  setShowRateModal(true);
+                }}
+              >
+                <Text style={styles.rateButtonText}>Rate Us</Text>
+              </TouchableOpacity>
+            )}
+          </Card>
+        ))}
+      </ScrollView>
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => navigation.navigate("ServiceRequest")}
+      >
+        <Text style={styles.buttonText}>Create New Request</Text>
+      </TouchableOpacity>
+
+      {/* ⭐ Modal */}
+      <GlassmorphismEffect
+        showModal={showRateModal}
+        modalHandler={() => setShowRateModal(false)}
+
+      >
+
+
+        {!showThankYou ? (
+          <>
+            <View style={{ width: "100%", alignItems: "flex-end" }}>
+              <TouchableOpacity onPress={() => setShowRateModal(false)}>
+                <Imagepath.CLOSE_SVG height={20} width={20} />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.modalTitle}>Rate Us</Text>
+            <Text style={styles.modalSubtitle}>Help us improve</Text>
+            <Text style={styles.modalNote}>We are here for you</Text>
+
+            {renderCustomStars()}
+
+            <TouchableOpacity
+              style={styles.submitButton}
+              onPress={() => setShowThankYou(true)}
+            >
+              <Text style={styles.submitText}>Submit</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <FastImage
+              source={Imagepath.THUMB_GIF}
+              style={styles.thankGif}
+              resizeMode={FastImage.resizeMode.contain}
+            />
+            <Text style={styles.thankTitle}>Thank you for rating us!</Text>
+            <Text style={styles.thankMessage}>
+              We appreciate you taking the time to share your thoughts.
+            </Text>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShowRateModal(false)}
+            >
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+          </>
+        )}
+      </GlassmorphismEffect>
+    </View>
+  );
+};
+
+export default SupportType;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: GlobalStyles.colors.Light_Grey,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 12,
+  },
+  titleContainer: {
+    marginLeft: 12,
+    flex: 1,
+  },
+  titleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#333",
+    flex: 1,
+  },
+  id: {
+    fontSize: 14,
+    color: "#666",
+    marginTop: 4,
+  },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 6,
+    flexWrap: "wrap",
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#444",
+  },
+  description: {
+    fontSize: 14,
+    color: "#555",
+    flex: 1,
+  },
+  date: {
+    fontSize: 14,
+    color: "#555",
+  },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+  },
+  resolved: {
+    backgroundColor: "#22c55e",
+  },
+  pending: {
+    backgroundColor: "#f97316",
+  },
+  statusText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  rateButton: {
+    marginTop: 12,
+    alignSelf: "center",
+    backgroundColor: GlobalStyles.colors.White,
+    paddingVertical: 8,
+    paddingHorizontal: 110,
+    borderRadius: 20,
+    borderColor: GlobalStyles.colors.Dark_Blue,
+    borderWidth: 1,
+  },
+  rateButtonText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  button: {
+    position: "absolute",
+    bottom: 50,
+    left: 20,
+    right: 20,
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingVertical: 14,
+    borderRadius: 50,
+    alignItems: "center",
+    elevation: 5,
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  modalTitle: {
+    color: "#fff",
+    fontSize: 24,
+    fontWeight: "bold",
+    marginTop: 10,
+  },
+  modalSubtitle: {
+    color: "#ddd",
+    fontSize: 16,
+    marginVertical: 4,
+  },
+  modalNote: {
+    color: "#ccc",
+    fontSize: 16,
+    marginBottom: 12,
+  },
+  starsRow: {
+    flexDirection: "row",
+    marginVertical: 10,
+    justifyContent: "center",
+  },
+  starIcon: {
+    marginHorizontal: 6,
+  },
+  submitButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal: 90,
+    paddingVertical: 10,
+    borderRadius: 20,
+    marginTop: 20,
+  },
+  submitText: {
+    color: GlobalStyles.colors.White,
+    fontWeight: "600",
+    fontSize:16
+  },
+  thankGif: {
+    width: 80,
+    height: 80,
+    marginBottom: 20,
+  },
+  thankTitle: {
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+  thankMessage: {
+    color: "#eee",
+    fontSize: 12,
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  closeButton: {
+    backgroundColor: GlobalStyles.colors.White,
+    paddingHorizontal: 80,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  closeButtonText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: "bold",
+  },
+});

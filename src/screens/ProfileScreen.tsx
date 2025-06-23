@@ -1,0 +1,163 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  StyleSheet,
+  ScrollView,
+} from "react-native";
+import Imagepath from "../Utils/imagepath";
+import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+
+const ProfileScreen: React.FC = () => {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+
+  const toggleEdit = () => {
+    setIsEditing((prev) => !prev);
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <View>
+        {/* Top Section Centered */}
+        <View style={styles.profileTop}>
+          <Imagepath.PROFILE_ICON_SVG />
+
+          {isEditing && (
+            <View style={styles.plusIcon}>
+              <Imagepath.PLUS_ICON_SVG width={24} height={24} />
+            </View>
+          )}
+
+          <Text style={styles.header}>Aman Gupta</Text>
+
+          <TouchableOpacity style={styles.editButton} onPress={toggleEdit}>
+            <Text style={styles.editText}>
+              {isEditing ? "Save Profile" : "Edit Profile"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Input Fields */}
+        <View style={styles.fieldContainer}>
+          <Text style={styles.label}>First Name</Text>
+          <TextInput
+            editable={isEditing}
+            style={[styles.input, isEditing && styles.inputEditing]}
+            placeholder="Enter First Name"
+            value="Aman"
+          />
+        </View>
+
+        <View style={styles.fieldContainer}>
+          <Text style={styles.label}>Last Name</Text>
+          <TextInput
+            editable={isEditing}
+            style={[styles.input, isEditing && styles.inputEditing]}
+            placeholder="Enter Last Name"
+            value="Gupta"
+          />
+        </View>
+
+        <View style={styles.fieldContainer}>
+          <Text style={styles.label}>Email ID</Text>
+          <TextInput
+            editable={isEditing}
+            style={[styles.input, isEditing && styles.inputEditing]}
+            placeholder="Enter Email ID"
+            keyboardType="email-address"
+            value="john@gmail.com"
+          />
+        </View>
+
+        {/* Phone Number with Flag Icon */}
+        <View style={styles.fieldContainer}>
+          <Text style={styles.label}>Phone Number</Text>
+          <View style={[styles.inputWithFlag, isEditing && styles.inputEditing]}>
+            <Imagepath.INDIAN_FLAG_SVg width={24} height={24} />
+            <TextInput
+              editable={isEditing}
+              style={styles.phoneInput}
+              placeholder="Enter Phone Number"
+              keyboardType="phone-pad"
+              value="987654321"
+            />
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  scrollContainer: {
+    flexGrow: 1,
+    backgroundColor: "#f0f0f0",
+    padding: 20,
+  },
+  profileTop: {
+    alignItems: "center",
+    marginBottom: 30,
+  },
+  plusIcon: {
+    marginTop: -12,
+    marginLeft: 50,
+  },
+  header: {
+    fontSize: 22,
+    fontWeight: "bold",
+    marginTop: 10,
+    marginBottom: 8,
+    marginLeft: 10,
+  },
+  editButton: {
+    backgroundColor: GlobalStyles.colors.White,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    borderRadius: 50,
+    borderColor: GlobalStyles.colors.Dark_Blue,
+    borderWidth: 1,
+  },
+  editText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: "500",
+  },
+  fieldContainer: {
+    marginBottom: 15,
+  },
+  label: {
+    fontSize: 16,
+    marginBottom: 4,
+  },
+  input: {
+    borderWidth: 1,
+    height: 55,
+    borderColor: "#ccc",
+    borderRadius: 15,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 15,
+    backgroundColor: GlobalStyles.colors.White,
+  },
+  inputEditing: {
+    backgroundColor: "#eaeaea",
+  },
+  inputWithFlag: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 15,
+    backgroundColor: GlobalStyles.colors.White,
+    paddingHorizontal: 10,
+    height: 55,
+  },
+  phoneInput: {
+    flex: 1,
+    fontSize: 15,
+    paddingHorizontal: 10,
+  },
+});
+
+export default ProfileScreen;

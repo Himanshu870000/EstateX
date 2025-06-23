@@ -1,0 +1,134 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+
+const FeedbackModal = ({ isVisible, onClose }) => {
+  const [email, setEmail] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [feedback, setFeedback] = useState('');
+
+  const handleSubmit = () => {
+    console.log({ email, mobile, feedback });
+    onClose();
+  };
+
+  return (
+    <GlassmorphismEffect showModal={isVisible} modalHandler={onClose}>
+      <Text style={styles.title}>Facing an issue?</Text>
+      <Text style={styles.subtitle}>Tell us the issue you’re facing</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Enter Email"
+        placeholderTextColor="#fff"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Enter mobile number"
+        placeholderTextColor="#fff"
+        value={mobile}
+        onChangeText={setMobile}
+        keyboardType="phone-pad"
+      />
+
+      <Text style={styles.label}>Please let us know where we went wrong.</Text>
+
+      <TextInput
+        style={[styles.input, styles.multilineInput]}
+        placeholder="Write"
+        placeholderTextColor="#fff"
+        value={feedback}
+        onChangeText={setFeedback}
+        multiline
+        numberOfLines={4}
+      />
+
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={[styles.button, styles.backButton]}
+          onPress={onClose}
+        >
+          <Text style={styles.backText}>Back</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, styles.submitButton]}
+          onPress={handleSubmit}
+        >
+          <Text style={styles.submitText}>Submit</Text>
+        </TouchableOpacity>
+      </View>
+    </GlassmorphismEffect>
+  );
+};
+
+const styles = StyleSheet.create({
+  title: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  input: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 30,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    color: '#fff',
+    marginBottom: 15,
+    width: '100%',
+  },
+  multilineInput: {
+    height: 100,
+    textAlignVertical: 'top',
+    borderRadius: 16,
+  },
+  label: {
+    color: '#fff',
+    marginBottom: 10,
+    fontSize: 12,
+    width: '100%',
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 15,
+    width: '100%',
+  },
+  button: {
+    width: '48%',
+    paddingVertical: 12,
+    borderRadius: 25,
+    alignItems: 'center',
+  },
+  backButton: {
+    borderWidth: 1,
+    borderColor: '#fff',
+    backgroundColor: 'transparent',
+  },
+  submitButton: {
+    backgroundColor: '#fff',
+  },
+  backText: {
+    color: GlobalStyles.colors.White,
+    fontWeight: 'bold',
+  },
+  submitText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: 'bold',
+  },
+});
+
+export default FeedbackModal;

@@ -1,0 +1,133 @@
+import React, { useRef, useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  StyleSheet,
+  Dimensions,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+
+const { width } = Dimensions.get('window');
+
+const carouselData = [
+  {
+    image: require('../assets/building.png'),
+    title: 'Ramky One Odyssey',
+  },
+  {
+    image: require('../assets/building.png'),
+    title: 'Ramky One Harmony',
+  },
+  {
+    image: require('../assets/building.png'),
+    title: 'Ramky One Summit',
+  },
+];
+
+const CarouselCard = () => {
+  const scrollRef = useRef(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const nextIndex = (currentIndex + 1) % carouselData.length;
+      scrollRef.current?.scrollTo({ x: nextIndex * width, animated: true });
+      setCurrentIndex(nextIndex);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [currentIndex]);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const index = Math.round(event.nativeEvent.contentOffset.x / width);
+    setCurrentIndex(index);
+  };
+
+  return (
+    <View style={styles.carouselWrapper}>
+  <ScrollView
+    ref={scrollRef}
+    horizontal
+    pagingEnabled
+    showsHorizontalScrollIndicator={false}
+    onMomentumScrollEnd={handleScroll}
+    scrollEventThrottle={16}
+  >
+    {carouselData.map((item, index) => (
+      <View key={index} style={styles.carouselCard}>
+        <Image source={item.image} style={styles.carouselImage} />
+        <Text style={styles.carouselText}>{item.title}</Text>
+      </View>
+    ))}
+  </ScrollView>
+
+      {/* Pagination Dots */}
+       <View style={styles.pagination}>
+    {carouselData.map((_, index) => (
+      <View
+        key={index}
+        style={index === currentIndex ? styles.dotActive : styles.dot}
+      />
+    ))}
+  </View>
+</View>
+  );
+};
+
+export default CarouselCard;
+
+const styles = StyleSheet.create({
+  carouselWrapper: {
+    // marginHorizontal: 16,
+    marginBottom: 20,
+  },
+  carouselCard: {
+    width: width - 32,
+    marginHorizontal: 16,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#fff',
+    elevation: 4,
+  },
+  carouselImage: {
+    width: '100%',
+    height: 180,
+    resizeMode: 'cover',
+  },
+  carouselText: {
+    position: 'absolute',
+    bottom: 24,
+    left: 25,
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: '700',
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 4,
+  },
+pagination: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginTop: 10,
+},
+
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#d3d3d3',
+    marginHorizontal: 3,
+  },
+  dotActive: {
+  width: 16,            // 👈 Wider width for active dot
+  height: 8,
+  borderRadius: 4,      // Keep the pill shape
+  backgroundColor: GlobalStyles.colors.Dark_Blue,
+  marginHorizontal: 4,
+},
+});

@@ -1,0 +1,27 @@
+const GlobalStyles = {
+    colors:{
+        Grey:'#939393',
+        Dark_Blue:'#02468f',
+        White:'#fff',
+        Light_Grey:'#f4f4f4',
+        Dark_Orange:'#ff9500',
+        Cement_Gray:'#ababab',
+        Dark_Grey:'#585858',
+        Black:'#000000',
+        Silver_Gray:'#c7c4c4',
+        Half_White:'#f8f8f8',
+        Pearl_Grey:'#ebeaea',
+        Light_Blue:'#E8F6FF',
+        Primary_Green:'#21B354',
+        Primary_Red:'#D2222D',
+        Primary_Blue:'#0077BD',
+        Secondary_Grey:'#e9e9e9',
+        Secondary_Blue:'#260CCB'
+
+
+        
+
+    }
+}
+
+export default GlobalStyles

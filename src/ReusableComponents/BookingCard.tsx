@@ -1,0 +1,89 @@
+
+import React from 'react';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { useNavigation } from '@react-navigation/native';
+
+type BookingCardProps = {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: any;
+  onPress: () => void;
+};
+
+const BookingCard: React.FC<BookingCardProps> = ({ id, title, subtitle, image,onPress }) => {
+  const navigation = useNavigation();
+
+  return (
+    <TouchableOpacity  onPress={onPress} style={styles.card}>
+      <View style={styles.imageWrapper}>
+        <Image source={image} style={styles.cardImage} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={styles.cardContent}>
+          <Text style={styles.cardTitle}>{title}</Text>
+          <Text style={styles.cardSubtitle}>{subtitle}</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.iconContainer}
+        >
+          <Icon name="arrow-forward-circle" size={28} color="#0057B8" />
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    marginBottom: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 4,
+    position: 'relative',
+  },
+  imageWrapper: {
+    padding: 15,
+    paddingBottom: 0,
+  },
+  cardImage: {
+    width: '100%',
+    height: 140,
+    borderRadius: 12,
+    borderWidth: 0.2,
+  },
+  cardContent: {
+    paddingHorizontal: 16,
+    paddingTop: 24,
+    paddingBottom: 20,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 4,
+  },
+  cardSubtitle: {
+    fontSize: 14,
+    color: '#555',
+  },
+  iconContainer: {
+    position: 'absolute',
+    bottom: 16,
+    right: 16,
+  },
+});
+
+export default BookingCard;

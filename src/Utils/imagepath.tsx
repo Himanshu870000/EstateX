@@ -1,0 +1,123 @@
+import HamIcon from "../assets/SVGImages/HamIcon/HamIcon.svg"
+import NotificationIcon from "../assets/SVGImages/Notification/notificationIcon.svg"
+import SearchIcon from "../assets/SVGImages/Search/searchIcon.svg"
+import Step1 from "../assets/SVGImages/TDS/Step1.svg"
+import Step2 from "../assets/SVGImages/TDS/Step2.svg"
+import Step3 from "../assets/SVGImages/TDS/Step3.svg"
+import Step4 from "../assets/SVGImages/TDS/Step4.svg"
+import Step5 from "../assets/SVGImages/TDS/Step5.svg"
+import Step6 from "../assets/SVGImages/TDS/Step6.svg"
+import Step7 from "../assets/SVGImages/TDS/Step7.svg"
+import Location from "../assets/SVGImages/Visits/Location.svg"
+import RightArrow from "../assets/SVGImages/Arrow/RightArrow.svg"
+//import MapIcon from "../assets/SVGImages/Map/MapIcon.svg"
+import DownArrow from "../assets/SVGImages/Arrow/DownArrow.svg"
+import SupportIcon from "../assets/SVGImages/Support/SupportIcon.svg"
+import EventImage from "../assets/SVGImages/Events/EventImage.svg"
+import Calendar from "../assets/SVGImages/Events/Calendar.svg"
+import LocationEvent from "../assets/SVGImages/Events/Location.svg"
+import DownArrowWhite from "../assets/SVGImages/Arrow/DownArrowWhite.svg"
+import DownArrowBlack from "../assets/SVGImages/Arrow/DownArrowBlack.svg"
+import PersonIcon from "../assets/SVGImages/Profile/PersonIcon.svg"
+import IndianFlag from "../assets/SVGImages/Profile/IndianFlag.svg"
+import PlusIcon from "../assets/SVGImages/Profile/PlusIcon.svg"
+import Clock from "../assets/SVGImages/Visits/Clock.svg"
+import Building_01 from "../assets/SVGImages/Building/Building_01.svg"
+import Location_01 from "../assets/SVGImages/Visits/Location_01.svg"
+import Home from "../assets/SVGImages/Visits/Home.svg"
+import Call from "../assets/SVGImages/Contact/Call.svg"
+import Email from "../assets/SVGImages/Contact/Email.svg"
+import RightArrowCircle from "../assets/SVGImages/Contact/RightArrow.svg"
+import DownArrowGrey from "../assets/SVGImages/Support/DownArrowGrey.svg"
+import HDFC_Bank from "../assets/SVGImages/Bank/HDFC_Bank.svg"
+import ICIC_Bank from "../assets/SVGImages/Bank/ICIC_Bank.svg"
+import Union_Bank from "../assets/SVGImages/Bank/Union_Bank.svg"
+import Service from "../assets/SVGImages/Services/Service.svg"
+import Decades_Logo from "../assets/SVGImages/Logo/Decades_Logo.svg"
+import Main_Logo from "../assets/SVGImages/Logo/Main_Logo.svg"
+import Blue_person from "../assets/SVGImages/Bookings/Blue_person.svg"
+import Orange_person from "../assets/SVGImages/Bookings/Orange_person.svg"
+import Bookings from "../assets/SVGImages/Home/Bookings.svg"
+import Payments from "../assets/SVGImages/Home/Payments.svg"
+import Units from "../assets/SVGImages/Home/Unit.svg"
+import Bank from "../assets/SVGImages/Home/Bank.svg"
+import Documents from "../assets/SVGImages/Home/Documents.svg"
+import TDS from "../assets/SVGImages/Home/TDS.svg"
+import Blogs from "../assets/SVGImages/Home/Blogs.svg"
+import Scan from "../assets/SVGImages/Home/Scan.svg"
+import CalendarHome from "../assets/SVGImages/Home/Calendar.svg"
+import ServiceHome from "../assets/SVGImages/Home/Service.svg"
+import Star from "../assets/SVGImages/Support/Star.svg"
+import Close from "../assets/SVGImages/Support/Close.svg"
+import YellowStar from "../assets/SVGImages/Support/YellowStar.svg"
+import BlackStar from "../assets/SVGImages/Feedback/Black_Star.svg"
+import GreyStar from "../assets/SVGImages/Feedback/Grey_Star.svg"
+import FeedBack_Star from "../assets/SVGImages/Feedback/Yellow_Star.svg"
+
+
+const Imagepath = {
+    HAMICON_SVG: HamIcon,
+    NOTIFICATION_SVG: NotificationIcon,
+    SEARCH_SVG: SearchIcon,
+    STEP1_SVG: Step1,
+    STEP2_SVG: Step2,
+    STEP3_SVG: Step3,
+    STEP4_SVG: Step4,
+    STEP5_SVG: Step5,
+    STEP6_SVG: Step6,
+    STEP7_SVG: Step7,
+    LOCATION_SVG: Location,
+    RIGHT_ARROW_SVG:RightArrow,
+   // MAP_ICON_SVG:MapIcon,
+    DOWN_ARROW_SVG:DownArrow,
+    SUPPORT_SVG:SupportIcon,
+    EVENT_IMAGE_SVG:EventImage,
+    CALENDAR_SVg:Calendar,
+    LOCATION_EVENT_SVG:LocationEvent,
+    DOWN_ARROW_WHITE_SVG:DownArrowWhite,
+    DOWN_ARROW_BLACK_SVG:DownArrowBlack,
+    PROFILE_ICON_SVG:PersonIcon,
+    INDIAN_FLAG_SVg:IndianFlag,
+    PLUS_ICON_SVG:PlusIcon,
+    CLOCK_SVG:Clock,
+    BUILDING_01_SVG:Building_01,
+    LOCATION_01_svg:Location_01,
+    HOME_SVG:Home,
+    CALL_SVG:Call,
+    EMAIL_SVG:Email,
+    RIGHT_ARROW_CIRCLE_SVG:RightArrowCircle,
+    DOWN_ARROW_GREY_SVG:DownArrowGrey,
+    HDFC_BANK_SVG:HDFC_Bank,
+    ICIC_BANK_SVG:ICIC_Bank,
+    UNION_BANK_SVG:Union_Bank,
+    SERVICE_SVG:Service,
+    DECADES_LOGO_SVG:Decades_Logo,
+    MAIN_LOGO_SVG:Main_Logo,
+    EVENT_CALENDAR_GIF:require('../assets/SVGImages/Gif/Event_Calendar.gif'),
+    BLUE_PERSON_SVG:Blue_person,
+    ORANGE_PERSON_SVG:Orange_person,
+    SUCCESS_VISIT_GIF:require('../assets/SVGImages/Gif/visit.gif'),
+    HI_GIF:require('../assets/SVGImages/Gif/hi.gif'),
+    BOOKINGS_SVG:Bookings,
+    PAYMENTS_SVG:Payments,
+    UNIT_SVG:Units,
+    BANK_SVG:Bank,
+    DOCUMENTS_SVG:Documents,
+    TDS_SVG:TDS,
+    BLOGS_SVg:Blogs,
+    CALENDAR_HOME_SVG:CalendarHome,
+    SCAN_Svg:Scan,
+    SERVICE_HOME_SVG:ServiceHome,
+    THUMB_GIF:require('../assets/SVGImages/Support/thumb.gif'),
+    CLOSE_SVG:Close,
+    STAR_SVG:Star,
+    YELLOW_STAR:YellowStar,
+    BLACK_STAR:BlackStar,
+    GREY_STAR:GreyStar,
+    FEEDBACK_STAR:FeedBack_Star
+
+
+
+}
+
+export default Imagepath

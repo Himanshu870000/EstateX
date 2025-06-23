@@ -1,0 +1,91 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  SafeAreaView,
+  StatusBar,
+  ScrollView,
+} from 'react-native';
+import DocumentCard from '../../components/DocumentCard';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
+
+type DocumentItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+};
+
+const DocumentListScreen = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const documentsData: DocumentItem[] = [
+    {
+      id: '1',
+      title: 'Ramky One Odyssey',
+      subtitle: 'My Documents, Project Documents',
+    },
+    {
+      id: '2',
+      title: 'Ramky One Karnival',
+      subtitle: 'My Documents, Project Documents',
+    },
+  ];
+
+  const handleCardPress = (item: DocumentItem) => {
+    console.log('Pressed:', item.title);
+    navigation.navigate('DocumentDetailList');
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+
+      <View style={styles.header}>
+        <Text style={styles.headerText}>Documents</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {documentsData.map((item) => (
+          <View key={item.id} style={styles.cardWrapper}>
+            <DocumentCard
+              title={item.title}
+              subtitle={item.subtitle}
+              onPress={() => handleCardPress(item)}
+            />
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+export default DocumentListScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f8f8',
+  },
+  header: {
+    paddingTop: 16,
+    paddingBottom: 8,
+    paddingHorizontal: 24,
+  },
+  headerText: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#333',
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 24,
+  },
+  cardWrapper: {
+    marginBottom: 12,
+  },
+});

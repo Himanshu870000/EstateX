@@ -1,0 +1,225 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
+import Card from "../../ReusableComponents/Card";
+import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import Imagepath from "../../Utils/imagepath";
+import FastImage from "react-native-fast-image";
+import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
+
+const propertyDetails: string[] = [
+  "Ramky One Odyssey",
+  "2nd Phase, 4th cross, 16th Main Rd, KSRTC Layout, Karnataka 560009",
+  "2 BHK",
+];
+
+const CancelVisit: React.FC = () => {
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+
+  const handleCancel = (): void => {
+    setModalVisible(true);
+  };
+
+  const handleContinue = (): void => {
+    setModalVisible(false);
+  };
+
+  return (
+    <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.heading}>Cancel Visit</Text>
+        <Text style={styles.paragraph}>
+          If you have any questions or need further {"\n"}
+          assistance, please feel free to reach out to us.{"\n"}
+          We apologize for any inconvenience caused!
+        </Text>
+
+        {!modalVisible && (
+          <>
+            <Text style={styles.subHeading}>Property Details</Text>
+            <Card>
+              <View style={styles.row}>
+                <View style={styles.buildingIcon}>
+                  <Imagepath.BUILDING_01_SVG width={100} height={100} />
+                </View>
+                <View style={styles.detailTextContainer}>
+                  <Text style={styles.detailTextBold}>{propertyDetails[0]}</Text>
+
+                  <View style={styles.iconRow}>
+                    <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
+                    <Text style={styles.detailText}>{propertyDetails[1]}</Text>
+                  </View>
+
+                  <View style={styles.iconRow}>
+                    <Imagepath.HOME_SVG style={styles.inlineIcon} />
+                    <Text style={styles.detailText}>{propertyDetails[2]}</Text>
+                  </View>
+                </View>
+              </View>
+            </Card>
+
+            <Text style={styles.subHeading}>Reason for cancellation</Text>
+            <TextInput style={styles.input} multiline={true} />
+            <View style={{ height: 80 }} />
+          </>
+        )}
+      </ScrollView>
+
+      {!modalVisible && (
+        <View style={styles.fixedButtonContainer}>
+          <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
+            <Text style={styles.cancelButtonText}>Cancel Visit</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* ✅ Glassmorphism Modal */}
+      <GlassmorphismEffect
+        showModal={modalVisible}
+        modalHandler={() => setModalVisible(false)}
+      >
+        <FastImage
+          source={Imagepath.EVENT_CALENDAR_GIF}
+          style={{ width: 80, height: 80, alignSelf: "center", marginBottom: 20 }}
+        />
+        <Text style={styles.modalTitle}>
+          Your upcoming visit has been{'\n'} cancelled successfully!
+        </Text>
+        <Text style={styles.modalParagraph}>
+          Your site visit to Ramky One Odyssey has been cancelled.We
+          apologize if any inconvenience caused.
+        </Text>
+        <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+          <Text style={styles.continueButtonText}>Continue</Text>
+        </TouchableOpacity>
+      </GlassmorphismEffect>
+    </View>
+  );
+};
+
+export default CancelVisit;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 16,
+    backgroundColor: GlobalStyles.colors.Light_Grey,
+  },
+  scrollContent: {
+    paddingVertical: 16,
+  },
+  heading: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 8,
+  },
+  paragraph: {
+    fontSize: 14,
+    color: "#555",
+    marginBottom: 16,
+  },
+  subHeading: {
+    fontSize: 14,
+    fontWeight: "bold",
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    backgroundColor: GlobalStyles.colors.White,
+  },
+  buildingIcon: {
+    marginRight: 12,
+    marginTop: 4,
+  },
+  detailTextContainer: {
+    flex: 1,
+  },
+  detailText: {
+    fontSize: 14,
+    color: "#333",
+    marginBottom: 6,
+    fontWeight: "400",
+  },
+  detailTextBold: {
+    fontSize: 14,
+    color: "#333",
+    marginBottom: 6,
+    fontWeight: "bold",
+  },
+  iconRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 6,
+  },
+  inlineIcon: {
+    width: 16,
+    height: 16,
+    marginRight: 8,
+    marginTop: 2,
+  },
+  input: {
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 8,
+    textAlignVertical: "top",
+    backgroundColor: GlobalStyles.colors.White,
+    height: 120,
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.Light_Grey,
+  },
+  fixedButtonContainer: {
+    position: "absolute",
+    bottom: 16,
+    left: 16,
+    right: 16,
+  },
+  cancelButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingVertical: 12,
+    borderRadius: 50,
+    alignItems: "center",
+    borderColor: GlobalStyles.colors.Dark_Blue,
+    borderWidth: 1,
+  },
+  cancelButtonText: {
+    color: GlobalStyles.colors.White,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 10,
+    textAlign: "center",
+    color: "#fff",
+  },
+  modalParagraph: {
+    fontSize: 14,
+    textAlign: "center",
+    marginBottom: 20,
+    color: "#eee",
+    lineHeight: 20,
+  },
+  continueButton: {
+    backgroundColor: GlobalStyles.colors.White,
+    paddingVertical: 10,
+    paddingHorizontal: 90,
+    borderRadius: 50,
+  },
+  continueButtonText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+});

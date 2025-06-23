@@ -1,0 +1,37 @@
+export type RootStackParamList = {
+  Splash: undefined;
+  Home: undefined;
+  DashboardScreen: undefined;
+  Bookings:undefined;
+  VisitScreen: undefined;
+  ScheduleForm: undefined;
+  UpcomingDetails:undefined;
+  CompletedDetails:undefined;
+  CancelledDetails:undefined;
+  Reschedule:undefined;
+  CancelVisit:undefined;
+  Feedback:undefined;
+  BookingDetailsScreen:undefined;
+  ApplicantDetailsScreen:undefined;
+  DocumentListScreen:undefined;
+  EventScreen:undefined;
+  TdsScreen:undefined;
+  SupportScreen:undefined;
+  ServiceRequest:undefined;
+  FaqScreen:undefined;
+  ProfileScreen:undefined;
+  HandoverList:undefined;
+  HandoverChecklist:undefined;
+  Notifications:undefined;
+  DocumentDetailList:undefined;
+  InvoiceList:undefined;
+  InvoiceDetailsScreen:undefined;
+  ReferralList:undefined;
+  ReferralForm:undefined;
+  ContactUs:undefined;
+  Bank:undefined;
+  Service:undefined;
+  UnitDetailList:undefined;
+  UnitDetailScreen:undefined;
+  
+};
