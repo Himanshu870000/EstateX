@@ -42,6 +42,7 @@ import UnitDetailScreen from './src/screens/UnitDetail/UnitDetailScreen';
 import BottomTabNavigator from './src/bottomNavigator/BottomTabNavigator';
 import CustomDrawerContent from './src/navigation/CustomDrawerContent';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import ThemeProvider from './src/theme/ThemeProvider';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -95,24 +96,27 @@ export default function App() {
     return (
       <Drawer.Navigator
         initialRouteName='Bottom'
-        
+
         drawerContent={(props) => <CustomDrawerContent {...props} />}
-        screenOptions={{ headerShown: false, drawerPosition: 'right',drawerInactiveBackgroundColor: 'transparent',
-    drawerType: 'front', // try 'back' or 'slide'
-    overlayColor: 'transparent', // helps sometimes
-         }}>
+        screenOptions={{
+          headerShown: false, drawerPosition: 'right', drawerInactiveBackgroundColor: 'transparent',
+          drawerType: 'front', // try 'back' or 'slide'
+          overlayColor: 'transparent', // helps sometimes
+        }}>
         <Drawer.Screen name="Bottom" component={BottomTabNavigator} />
         <Drawer.Screen name="InvoiceList" component={InvoiceList} />
       </Drawer.Navigator>
     );
   };
   return (
-    <SafeAreaProvider>
-      <NavigationContainer ref={navigationRef}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
-          <HomeStack />
-        </SafeAreaView>
-      </NavigationContainer>
-    </SafeAreaProvider>
+    <ThemeProvider>
+      <SafeAreaProvider>
+        <NavigationContainer ref={navigationRef}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
+            <HomeStack />
+          </SafeAreaView>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 }

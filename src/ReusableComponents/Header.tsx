@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useContext } from "react";
 import { View, TouchableOpacity, Image, StyleSheet } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import { DrawerActions, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import { ThemeContext } from "../theme/ThemeProvider";
 
 type HeaderProps = {
   onMenuPress?: () => void;
@@ -18,8 +19,9 @@ const Header: React.FC<HeaderProps> = ({
   onNotificationPress,
 }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useContext(ThemeContext);
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{backgroundColor:colors.bg}]}>
       <Image
         source={require("../assets/logo.png")}
         style={styles.logo}
@@ -28,7 +30,7 @@ const Header: React.FC<HeaderProps> = ({
 
       <View style={styles.rightIcons}>
         <TouchableOpacity onPress={() => navigation.navigate("Notifications")} style={styles.iconSpacing}>
-          <Imagepath.NOTIFICATION_SVG width={35} height={35} />
+          <Imagepath.NOTIFICATION_SVG width={35} height={35} fill={"#fff"}/>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={onSearchPress} style={styles.iconSpacing}>

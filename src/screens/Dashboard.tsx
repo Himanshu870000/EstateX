@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   Text,
@@ -20,11 +20,14 @@ import { RootStackParamList } from "../navigation/type";
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const { width } = Dimensions.get('window');
 
 const DashboardScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useContext(ThemeContext);
+  
 
   const renderProgressCard = (
     title: string,
