@@ -42,6 +42,7 @@ import UnitDetailScreen from './src/screens/UnitDetail/UnitDetailScreen';
 import BottomTabNavigator from './src/bottomNavigator/BottomTabNavigator';
 import CustomDrawerContent from './src/navigation/CustomDrawerContent';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import BlogList from './src/screens/Blogs/BlogList';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -87,6 +88,7 @@ export default function App() {
         <Stack.Screen name="Service" component={ServiceScreen} />
         <Stack.Screen name="UnitDetailList" component={UnitDetailList} />
         <Stack.Screen name="UnitDetailScreen" component={UnitDetailScreen} />
+        <Stack.Screen name="BlogList" component={BlogList}/>
       </Stack.Navigator>
     );
   };

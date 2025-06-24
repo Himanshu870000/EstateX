@@ -170,7 +170,7 @@ const DashboardScreen = () => {
           <Text style={styles.helpTitle}>We got your back!</Text>
           <View style={styles.helpRow}>
             {[
-              { icon: 'document-text-outline', label: 'Blogs' },
+              { icon: 'document-text-outline', label: 'Blogs',screen:'BlogList'},
               { icon: 'calendar-outline', label: 'Calendar' },
               { icon: 'qr-code-outline', label: 'Scan N Pay' },
               { icon: 'construct-outline', label: 'Services', screen: 'Service' },
