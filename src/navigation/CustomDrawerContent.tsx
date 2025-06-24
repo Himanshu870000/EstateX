@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,8 @@ import { DrawerContentScrollView } from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
 
 const CustomDrawerContent = (props: any) => {
+  const [showDrawerModal, setShowDrawerModal] = useState(true); // true to show by default
+
   const menuItems = [
     { label: 'Documents', icon: Imagepath.DOCUMENTS_ICON_SVG, screen: 'DocumentListScreen' },
     { label: 'Invoices', icon: Imagepath.INVOICES_SVG, screen: 'InvoiceList' },
@@ -25,47 +27,55 @@ const CustomDrawerContent = (props: any) => {
 
   const handleItemPress = (screen: string) => {
     if (screen === 'Logout') {
-      console.log('Logout'); // Handle logout logic here
+      console.log('Logout');
     } else {
       props.navigation.navigate(screen);
     }
     props.navigation.closeDrawer();
+    setShowDrawerModal(false);
   };
 
   return (
-    <DrawerContentScrollView {...props} contentContainerStyle={{ flexGrow: 1 }}>
-      {/* Close Icon */}
-      <TouchableOpacity style={styles.closeButton} onPress={() => props.navigation.closeDrawer()}>
-        <Imagepath.CLOSE_ICON_SVG width={25} height={25} />
-      </TouchableOpacity>
+  
+      <DrawerContentScrollView {...props} contentContainerStyle={{ flexGrow: 1 }}>
+        {/* Close Icon */}
+        <TouchableOpacity
+          style={styles.closeButton}
+          onPress={() => {
+            setShowDrawerModal(false);
+            props.navigation.closeDrawer();
+          }}
+        >
+          <Imagepath.CLOSE_ICON_SVG width={25} height={25} />
+        </TouchableOpacity>
 
-      {/* Header */}
-      <View style={styles.header}>
-        <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
-        <View>
-          <Text style={styles.username}>Aman Gupta</Text>
-          <TouchableOpacity onPress={() => props.navigation.navigate('ProfileScreen')}>
-            <Text style={styles.viewProfile}>View Profile</Text>
-          </TouchableOpacity>
+        {/* Header */}
+        <View style={styles.header}>
+          <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
+          <View>
+            <Text style={styles.username}>Aman Gupta</Text>
+            <TouchableOpacity onPress={() => props.navigation.navigate('ProfileScreen')}>
+              <Text style={styles.viewProfile}>View Profile</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      {/* Menu Items */}
-      <ScrollView style={{ flex: 1 }}>
-        {menuItems.map((item, index) => (
-          <TouchableOpacity
-            key={index}
-            style={styles.menuItem}
-            onPress={() => handleItemPress(item.screen)}
-          >
-            <View style={styles.iconWrapper}>
-              {React.createElement(item.icon, { width: 22, height: 22 })}
-            </View>
-            <Text style={styles.menuLabel}>{item.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-    </DrawerContentScrollView>
+        {/* Menu Items */}
+        <ScrollView style={{ flex: 1 }}>
+          {menuItems.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.menuItem}
+              onPress={() => handleItemPress(item.screen)}
+            >
+              <View style={styles.iconWrapper}>
+                {React.createElement(item.icon, { width: 22, height: 22 })}
+              </View>
+              <Text style={styles.menuLabel}>{item.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </DrawerContentScrollView>
   );
 };
 
@@ -75,8 +85,6 @@ const styles = StyleSheet.create({
   closeButton: {
     alignSelf: 'flex-end',
     padding: 15,
-    bottom:10,
-    left:10
   },
   header: {
     flexDirection: 'row',
