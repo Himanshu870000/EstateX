@@ -201,13 +201,13 @@ const DashboardScreen = () => {
         </View>
 
         {/* Profile & Contact */}
-        <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
+        {/* <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
           <Text style={{ textAlign: 'center', marginVertical: 16 }}>Profile</Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => navigation.navigate('ContactUs')}>
           <Text style={{ textAlign: 'center', marginVertical: 16 }}>Let's Talk</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </ScrollView>
     </View>
   );

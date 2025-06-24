@@ -47,7 +47,7 @@ const BottomTabNavigator = () => {
       screenOptions={{
         tabBarShowLabel: true,
         tabBarStyle: styles.tabBar,
-        // tabBarLabelStyle: { fontSize: 12, marginBottom: 14,color:'#000', },
+        tabBarLabelStyle: { fontSize: 12, marginBottom: 14,color:'#000', },
         header:()=><Header/>,
         headerShown: true,
       }}
@@ -59,7 +59,7 @@ const BottomTabNavigator = () => {
         options={{
           
           tabBarIcon: ({ focused }) => (
-              <BookingLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
+              <BookingLogo width={28} height={28} fill={focused ? '#0c4ca3' : '#888'} />
           ),
         }}
       />
@@ -114,7 +114,7 @@ export default BottomTabNavigator;
 const styles = StyleSheet.create({
   tabBar: {
     position: 'absolute',
-    height: 60,
+    // height: 70,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     backgroundColor: '#fff',
