@@ -10,7 +10,6 @@ import Step6 from "../assets/SVGImages/TDS/Step6.svg"
 import Step7 from "../assets/SVGImages/TDS/Step7.svg"
 import Location from "../assets/SVGImages/Visits/Location.svg"
 import RightArrow from "../assets/SVGImages/Arrow/RightArrow.svg"
-//import MapIcon from "../assets/SVGImages/Map/MapIcon.svg"
 import DownArrow from "../assets/SVGImages/Arrow/DownArrow.svg"
 import SupportIcon from "../assets/SVGImages/Support/SupportIcon.svg"
 import EventImage from "../assets/SVGImages/Events/EventImage.svg"
@@ -53,7 +52,17 @@ import YellowStar from "../assets/SVGImages/Support/YellowStar.svg"
 import BlackStar from "../assets/SVGImages/Feedback/Black_Star.svg"
 import GreyStar from "../assets/SVGImages/Feedback/Grey_Star.svg"
 import FeedBack_Star from "../assets/SVGImages/Feedback/Yellow_Star.svg"
-
+import Chat from "../assets/SVGImages/MenuBar/Chat.svg"
+import Contact from "../assets/SVGImages/MenuBar/Contact.svg"
+import DocumentsIcon from "../assets/SVGImages/MenuBar/Documents.svg"
+import Invoices from "../assets/SVGImages/MenuBar/Invoices.svg"
+import Link from "../assets/SVGImages/MenuBar/Link.svg"
+import Logout from "../assets/SVGImages/MenuBar/Logout.svg"
+import Referrals from "../assets/SVGImages/MenuBar/Referrals.svg"
+import Support from "../assets/SVGImages/MenuBar/Support.svg"
+import Tds from "../assets/SVGImages/MenuBar/Tds.svg"
+import Faq from "../assets/SVGImages/MenuBar/Faq.svg"
+import CloseIcon from "../assets/SVGImages/MenuBar/Close.svg"
 
 const Imagepath = {
     HAMICON_SVG: HamIcon,
@@ -68,7 +77,6 @@ const Imagepath = {
     STEP7_SVG: Step7,
     LOCATION_SVG: Location,
     RIGHT_ARROW_SVG:RightArrow,
-   // MAP_ICON_SVG:MapIcon,
     DOWN_ARROW_SVG:DownArrow,
     SUPPORT_SVG:SupportIcon,
     EVENT_IMAGE_SVG:EventImage,
@@ -114,7 +122,19 @@ const Imagepath = {
     YELLOW_STAR:YellowStar,
     BLACK_STAR:BlackStar,
     GREY_STAR:GreyStar,
-    FEEDBACK_STAR:FeedBack_Star
+    FEEDBACK_STAR:FeedBack_Star,
+    CHAT_SVG:Chat,
+    CONTACT_SVG:Contact,
+    DOCUMENTS_ICON_SVG:DocumentsIcon,
+    INVOICES_SVG:Invoices,
+    LINK_SVG:Link,
+    LOGOUT_SVG:Logout,
+    REFERRALS_ICON_SVG:Referrals,
+    SUPPORT_ICON_SVG:Support,
+    TDS_ICON_SVG:Tds,
+    CLOSE_ICON_SVG:CloseIcon,
+    FAQ_ICON_SVG:Faq
+
 
 
 

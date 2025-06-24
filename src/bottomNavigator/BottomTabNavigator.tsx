@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '../screens/HomeScreen';
 import VisitScreen from '../screens/VisitScreen';
-import DashboardScreen from '../screens/Dashboard';
+import DashboardScreen from '../screens/DashboardScreen'
 import Bookings from './Bookings';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
