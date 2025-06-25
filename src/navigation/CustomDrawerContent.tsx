@@ -96,10 +96,16 @@ const styles = StyleSheet.create({
   username: {
     fontSize: 16,
     fontWeight: 'bold',
+    color: '#000',
   },
   viewProfile: {
     fontSize: 12,
     marginTop: 2,
+  },
+  menuContainer: {
+    borderTopWidth: 1,
+    borderColor: '#e0e0e0',
+    paddingTop: 12,
   },
   menuItem: {
     flexDirection: 'row',

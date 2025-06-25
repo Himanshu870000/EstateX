@@ -63,6 +63,19 @@ import Support from "../assets/SVGImages/MenuBar/Support.svg"
 import Tds from "../assets/SVGImages/MenuBar/Tds.svg"
 import Faq from "../assets/SVGImages/MenuBar/Faq.svg"
 import CloseIcon from "../assets/SVGImages/MenuBar/Close.svg"
+import Blog_1 from '../assets/SVGImages/Blogs/Blog_1.svg'
+import Blog_2 from '../assets/SVGImages/Blogs/Blog_2.svg'
+import Blog_3 from '../assets/SVGImages/Blogs/Blog_3.svg'
+import Bookmark from "../assets/SVGImages/Blogs/Bookmark.svg"
+import Facebook from "../assets/SVGImages/Blogs/Facebook.svg"
+import Eye from "../assets/SVGImages/Blogs/Eye.svg"
+import Share from "../assets/SVGImages/Blogs/Share.svg"
+import LinkedIn from "../assets/SVGImages/Blogs/LinkedIn.svg"
+import Instagram from "../assets/SVGImages/Blogs/Instagram.svg"
+import LeftArrow from "../assets/SVGImages/Arrow/LeftArrow.svg"
+
+
+
 
 const Imagepath = {
     HAMICON_SVG: HamIcon,
@@ -133,7 +146,18 @@ const Imagepath = {
     SUPPORT_ICON_SVG:Support,
     TDS_ICON_SVG:Tds,
     CLOSE_ICON_SVG:CloseIcon,
-    FAQ_ICON_SVG:Faq
+    FAQ_ICON_SVG:Faq,
+    BLOG_1_SVG:Blog_1,
+    BLOG_2_SVG:Blog_2,
+    BLOG_3_SVG:Blog_3,
+    BOOKMARK_SVG:Bookmark,
+    FACEBOOK_SVG:Facebook,
+    INSTAGRAM_SVG:Instagram,
+    LINKEDIN_SVG:LinkedIn,
+    EYE_SVG:Eye,
+    SHARE_SVG:Share,
+    LEFT_ARROW_SVG:LeftArrow,
+    APPROVED_GIF:require('../assets/SVGImages/Gif/approved.gif')
 
 
 

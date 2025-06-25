@@ -33,5 +33,6 @@ export type RootStackParamList = {
   Service:undefined;
   UnitDetailList:undefined;
   UnitDetailScreen:undefined;
-  BlogList:undefined
+  BlogList:undefined;
+  BlogScreen:undefined
 };
