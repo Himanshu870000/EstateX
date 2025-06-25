@@ -27,6 +27,7 @@ const { width } = Dimensions.get('window');
 const DashboardScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { colors } = useContext(ThemeContext);
+  const styles:any = style(colors);
   
 
   const renderProgressCard = (
@@ -98,7 +99,7 @@ const DashboardScreen = () => {
           {SHORTCUTS.map((item, index) => (
             <TouchableOpacity
               key={index}
-              style={styles.item}
+              style={[styles.item,{backgroundColor:colors.bgcard}]}
               onPress={() => {
                 if (item.screen) navigation.navigate(item.screen);
               }}
@@ -215,8 +216,8 @@ export default DashboardScreen;
 
 
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey },
+const style = (colors:any)=>StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bg },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
   },
   logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
-  welcomeText: { fontSize: 20, fontWeight: '700', marginTop: 20, marginLeft: 20 },
+  welcomeText: { fontSize: 20, fontWeight: '700', marginTop: 20, marginLeft: 20,color:colors.text },
   dateText: { fontSize: 14, color: GlobalStyles.colors.Dark_Grey, marginLeft: 20, marginTop: -40, marginBottom: 30 },
   iconWrap: { flexDirection: 'row', alignItems: 'center' },
   card: {
@@ -453,4 +454,4 @@ const styles = StyleSheet.create({
     marginRight: 20
   },
 
-});
+})

@@ -17,7 +17,8 @@ const GlobalStyles = {
         Primary_Red:'#D2222D',
         Primary_Blue:'#0077BD',
         Secondary_Grey:'#e9e9e9',
-        Secondary_Blue:'#0d45cc'
+        Secondary_Blue:'#0d45cc',
+        Dark_Card_Bg:'#5E5E5E',
 
 
         
