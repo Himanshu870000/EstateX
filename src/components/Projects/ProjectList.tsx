@@ -91,7 +91,6 @@ const styles = StyleSheet.create({
   heading: {
     marginTop: 30,
     fontSize: 20,
-    marginLeft: 10,
     fontWeight: "bold",
     
   },

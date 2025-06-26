@@ -6,8 +6,11 @@ import {
     TouchableOpacity,
     ScrollView,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
+import BackButton from '../../ReusableComponents/BackButton';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
@@ -44,37 +47,37 @@ const checklistData = [
     },
 ];
 
-const HandoverList = ({ navigation }) => {
+const HandoverList = () => {
+      const navigation =
+        useNavigation<NativeStackNavigationProp<RootStackParamList>>();
     return (
         <View style={styles.container}>
             {/* Back + Title */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-                    <Ionicons name="chevron-back" size={20} color="#000" />
-                    <Text style={styles.backText}>Back</Text>
-                </TouchableOpacity>
+                <BackButton onPress={() => navigation.goBack()} />
             </View>
 
-            <Text style={styles.pageTitle}>
-                Handover (Checklist for final handling over)
-            </Text>
-
-            <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
-                <BuildingIcon width={60} height={60} style={styles.projectImage} />
-                <View style={styles.projectInfo}>
-                    <Text style={styles.projectName}>Ramky Integrated Township LTD.</Text>
-                    <Text style={styles.projectLocation}>
-                        Project Name: Ramky Gardenia Grove Villas
-                    </Text>
-                </View>
-            </LinearGradient>
 
 
             {/* Checklist */}
             <ScrollView contentContainerStyle={styles.list}>
+
+                <Text style={styles.pageTitle}>
+                    Handover (Checklist for final handling over)
+                </Text>
+
+                <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
+                    <BuildingIcon width={90} height={90} style={styles.projectImage} />
+                    <View style={styles.projectInfo}>
+                        <Text style={styles.projectName}>Ramky Integrated Township LTD.</Text>
+                        <Text style={styles.projectLocation}>
+                            Project Name: Ramky Gardenia Grove Villas
+                        </Text>
+                    </View>
+                </LinearGradient>
                 {checklistData.map(({ type, items, status, color, Icon }, index) => (
                     <View key={index} style={styles.card}>
-                        <TouchableOpacity onPress={()=>navigation.navigate('HandoverChecklist')}>
+                        <TouchableOpacity onPress={() => navigation.navigate('HandoverChecklist')}>
                             <Text style={styles.cardTitle}>{type}</Text>
                             <Text style={styles.cardSubtitle}>
                                 {items === 0
@@ -116,16 +119,15 @@ const styles = StyleSheet.create({
         marginLeft: 4,
     },
     pageTitle: {
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: 'bold',
         color: '#000',
-        paddingHorizontal: 16,
-        marginBottom: 16,
+        marginBottom: 25,
+        marginTop: 70
     },
     projectCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginHorizontal: 16,
         padding: 16,
         borderRadius: 12,
         marginBottom: 24,
@@ -141,13 +143,13 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     projectName: {
-        fontSize: 16,
+        fontSize: 17,
         color: '#fff',
         fontWeight: 'bold',
         marginBottom: 4,
     },
     projectLocation: {
-        fontSize: 13,
+        fontSize: 15,
         color: '#E0E0E0',
     },
     list: {
@@ -194,8 +196,8 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     projectImage: {
-  marginRight: 12,
-}
+        marginRight: 12,
+    }
 });
 
 export default HandoverList;

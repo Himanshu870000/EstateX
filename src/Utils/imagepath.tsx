@@ -81,6 +81,7 @@ import Building_5 from "../assets/SVGImages/Projects/Building_05.svg"
 import Building_6 from "../assets/SVGImages/Projects/Building_06.svg"
 import Video_1 from "../assets/SVGImages/Projects/Video_01.svg"
 import Video_2 from "../assets/SVGImages/Projects/Video_02.svg"
+import Home_1 from "../assets/SVGImages/Handover/Home.svg"
 
 
 
@@ -173,7 +174,8 @@ const Imagepath = {
     BUILDING_5_SVG:Building_5,
     BUILDING_6_SVG:Building_6,
     VIDEO_1_SVG:Video_1,
-    VIDEO_2_SVG:Video_2
+    VIDEO_2_SVG:Video_2,
+    HANDOVER_HOME_SVG:Home_1
 
 
 

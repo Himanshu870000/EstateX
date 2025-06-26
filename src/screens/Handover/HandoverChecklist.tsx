@@ -7,8 +7,9 @@ import {
   TextInput,
   ScrollView,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-// import HomeIcon from '../../assets/home.svg'; // Replace with your actual SVG path
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import Imagepath from '../../Utils/imagepath';
+import BackButton from '../../ReusableComponents/BackButton';
 
 const checklistItems = [
   { id: 1, title: 'Dinning & Kitchen', subtitle: 'Flooring' },
@@ -17,7 +18,6 @@ const checklistItems = [
   { id: 4, title: 'Master Bedroom', subtitle: 'Flooring' },
   { id: 5, title: 'Lounge Area', subtitle: 'Flooring' },
 ];
-
 
 const HandoverChecklist = ({ navigation }) => {
   const [responses, setResponses] = useState({});
@@ -34,24 +34,18 @@ const HandoverChecklist = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={20} color="#000" />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
       </View>
-
-      <Text style={styles.pageTitle}>Type A</Text>
-
       <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.pageTitle}>Type A</Text>
         {checklistItems.map((item) => {
           const response = responses[item.id] || {};
           return (
             <View key={item.id} style={styles.card}>
               <View style={styles.cardHeader}>
                 <View style={styles.iconWrapper}>
-                  <Ionicons name='home' size={20}/>
+                  <Imagepath.HANDOVER_HOME_SVG />
                 </View>
                 <View>
                   <Text style={styles.cardTitle}>{item.title}</Text>
@@ -106,6 +100,14 @@ const HandoverChecklist = ({ navigation }) => {
             </View>
           );
         })}
+
+        {/* Submit Button */}
+        <TouchableOpacity
+          onPress={() => navigation.navigate('HandoverList')}
+          style={styles.submitButton}
+        >
+          <Text style={styles.submitText}>Submit</Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -116,33 +118,22 @@ export default HandoverChecklist;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F4F4',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   header: {
     marginBottom: 8,
-  },
- backButton: {
-        paddingVertical: 20,
-        paddingLeft: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#fff'
-    },
-  backText: {
-    fontSize: 16,
-    color: '#000',
-    marginLeft: 4,
   },
   pageTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#000',
     paddingHorizontal: 16,
-    marginBottom: 12,
+    marginTop: 60,
+    marginBottom: 20,
   },
   content: {
     paddingHorizontal: 16,
-    paddingBottom: 24,
+    paddingBottom: 60, 
   },
   card: {
     backgroundColor: '#fff',
@@ -215,5 +206,20 @@ const styles = StyleSheet.create({
     padding: 10,
     textAlignVertical: 'top',
     backgroundColor: '#fff',
+  },
+  submitButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal: 130,
+    paddingVertical: 15,
+    borderRadius: 50,
+    alignSelf: 'center',
+    marginTop: 90,
+    bottom:-30
+  },
+  submitText: {
+    color: GlobalStyles.colors.White,
+    textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

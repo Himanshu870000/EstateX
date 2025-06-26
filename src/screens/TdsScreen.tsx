@@ -9,13 +9,24 @@ import {
 } from 'react-native';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
+import BackButton from '../ReusableComponents/BackButton';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
 
 const TdsScreen: React.FC = () => {
     const openWebsite = () => {
         Linking.openURL('https://www.incometax.gov.in/iec/foportal/');
     };
 
+      const navigation =
+        useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
     return (
+        <View>
+              <BackButton onPress={() => navigation.goBack()} />
+        
         <ScrollView contentContainerStyle={styles.container}>
             <Text style={styles.heading}>
                 How to pay TDS through challan 26QB online?
@@ -54,6 +65,7 @@ const TdsScreen: React.FC = () => {
                 <Step number={7} ImageComponent={Imagepath.STEP7_SVG} />
             </Card>
         </ScrollView>
+        </View>
     );
 };
 
@@ -82,12 +94,14 @@ const styles = StyleSheet.create({
     container: {
         padding: 16,
         paddingBottom: 24,
+        backgroundColor:GlobalStyles.colors.Light_Grey
     },
     heading: {
         fontSize: 20,
         fontWeight: 'bold',
         marginBottom: 12,
         color: '#222',
+        marginTop:50
     },
     paragraph: {
         fontSize: 14,
