@@ -73,6 +73,14 @@ import Share from "../assets/SVGImages/Blogs/Share.svg"
 import LinkedIn from "../assets/SVGImages/Blogs/LinkedIn.svg"
 import Instagram from "../assets/SVGImages/Blogs/Instagram.svg"
 import LeftArrow from "../assets/SVGImages/Arrow/LeftArrow.svg"
+import Building_1 from "../assets/SVGImages/Projects/Building_01.svg"
+import Building_2 from "../assets/SVGImages/Projects/Building_02.svg"
+import Building_3 from  "../assets/SVGImages/Projects/Building_03.svg"
+import Building_4 from "../assets/SVGImages/Projects/Building_04.svg"
+import Building_5 from "../assets/SVGImages/Projects/Building_05.svg"
+import Building_6 from "../assets/SVGImages/Projects/Building_06.svg"
+import Video_1 from "../assets/SVGImages/Projects/Video_01.svg"
+import Video_2 from "../assets/SVGImages/Projects/Video_02.svg"
 
 
 
@@ -157,8 +165,15 @@ const Imagepath = {
     EYE_SVG:Eye,
     SHARE_SVG:Share,
     LEFT_ARROW_SVG:LeftArrow,
-    APPROVED_GIF:require('../assets/SVGImages/Gif/approved.gif')
-
+    APPROVED_GIF:require('../assets/SVGImages/Gif/approved.gif'),
+    BUILDING_1_SVG:Building_1,
+    BUILDING_2_SVG:Building_2,
+    BUILDING_3_SVG:Building_3,
+    BUILDING_4_SVG:Building_4,
+    BUILDING_5_SVG:Building_5,
+    BUILDING_6_SVG:Building_6,
+    VIDEO_1_SVG:Video_1,
+    VIDEO_2_SVG:Video_2
 
 
 

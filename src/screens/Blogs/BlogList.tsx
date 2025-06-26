@@ -34,8 +34,8 @@ const data = [
 const type = ["Real Estate 101", "Gated Communities", "Hyd Real Estate"];
 
 const BlogList = () => {
-    const navigation =
-        useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  
 
     return (
         <View>

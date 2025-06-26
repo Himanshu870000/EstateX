@@ -44,6 +44,9 @@ import CustomDrawerContent from './src/navigation/CustomDrawerContent';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import BlogList from './src/screens/Blogs/BlogList';
 import BlogScreen from './src/screens/Blogs/BlogScreen';
+import ProjectScreen from './src/screens/Project/ProjectScreen';
+import ProjectUpdates from './src/components/Projects/ProjectUpdates';
+import UpcomingProjects from './src/components/Projects/UpcomingProjects';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -91,6 +94,9 @@ export default function App() {
         <Stack.Screen name="UnitDetailScreen" component={UnitDetailScreen} />
         <Stack.Screen name="BlogList" component={BlogList}/>
         <Stack.Screen name="BlogScreen" component={BlogScreen} />
+        <Stack.Screen name="ProjectScreen" component={ProjectScreen}/>
+        <Stack.Screen name="ProjectUpdates" component={ProjectUpdates}/>
+        <Stack.Screen name="UpcomingProjects" component={UpcomingProjects}/>
       </Stack.Navigator>
     );
   };

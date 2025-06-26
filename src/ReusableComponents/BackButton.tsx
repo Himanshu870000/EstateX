@@ -19,15 +19,16 @@ const BackButton: React.FC<BackButtonProps> = ({ onPress, label = 'Back' }) => {
 
 const styles = StyleSheet.create({
   backRow: {
-    position: 'absolute',     // Fix to top
+    position: 'absolute',  
     top: 0,
     left: 0,
     right: 0,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#fff',  // White background
-    zIndex: 10,               // Appear above other content
+    backgroundColor: '#fff', 
+    zIndex: 10,    
+    paddingBottom: 20         
   },
   backText: {
     fontSize: 16,
