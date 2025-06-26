@@ -9,7 +9,6 @@ import {
     ScrollView,
     FlatList,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Card from '../ReusableComponents/Card';
@@ -83,10 +82,8 @@ const BookingDetailsScreen = () => {
 
     return (
         <ScrollView style={styles.container}>
-            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-                <Icon name="chevron-back" size={24} color="#000" />
-                <Text style={styles.backText}>Back</Text>
-            </TouchableOpacity>
+       
+        
 
             <Text style={styles.projectTitle}>Ramky One Odyssey</Text>
             <Text style={styles.bookingId}>Booking ID: 0090</Text>

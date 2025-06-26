@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#212121',
     marginBottom: 16,
+    marginTop:60
   },
 });
 

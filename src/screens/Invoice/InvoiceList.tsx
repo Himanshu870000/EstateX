@@ -5,7 +5,7 @@ import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
+import { RootStackParamList } from "../../navigation/type"
 
 const invoices = [
   {

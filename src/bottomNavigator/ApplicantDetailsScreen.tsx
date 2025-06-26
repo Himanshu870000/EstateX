@@ -7,43 +7,45 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
+import BackButton from '../ReusableComponents/BackButton';
 
 const ApplicantDetailsScreen = () => {
-  const navigation = useNavigation();
+
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Back Button */}
-      <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-        <Icon name="chevron-back" size={24} color="#000" />
-        <Text style={styles.backText}>Back</Text>
-      </TouchableOpacity>
+    <View style={{ flex: 1 }}>
+      <BackButton onPress={() => navigation.goBack()} />
 
-      {/* Profile Card */}
-      <View style={styles.profileCard}>
-        <View style={styles.avatarContainer}>
-          <Image
-            source={require('../assets/user.png')} // Replace with your avatar icon
-            style={styles.avatar}
-          />
+      <ScrollView style={styles.container}>
+        {/* Profile Card */}
+        <View style={styles.profileCard}>
+          <View style={styles.avatarContainer}>
+            <Image
+              source={require('../assets/user.png')} // Replace with your avatar icon
+              style={styles.avatar}
+            />
+          </View>
+          <View>
+            <Text style={styles.profileName}>Ayush Mehta</Text>
+            <Text style={styles.profileRole}>First Applicant</Text>
+          </View>
         </View>
-        <View>
-          <Text style={styles.profileName}>Ayush Mehta</Text>
-          <Text style={styles.profileRole}>First Applicant</Text>
-        </View>
-      </View>
 
-      {/* Info Card */}
-      <View style={styles.infoCard}>
-        <InfoRow label="Date of Birth:" value="23-10-1994" />
-        <InfoRow label="Mobile Number:" value="9876543210" />
-        <InfoRow label="Email ID:" value="ayush@gmail.com" />
-        <InfoRow label="Aadhaar Number:" value="9801 8989 1234 7819" />
-        <InfoRow label="Pan Number:" value="AXD09382673" />
-      </View>
-    </ScrollView>
+        {/* Info Card */}
+        <View style={styles.infoCard}>
+          <InfoRow label="Date of Birth:" value="23-10-1994" />
+          <InfoRow label="Mobile Number:" value="9876543210" />
+          <InfoRow label="Email ID:" value="ayush@gmail.com" />
+          <InfoRow label="Aadhaar Number:" value="9801 8989 1234 7819" />
+          <InfoRow label="Pan Number:" value="AXD09382673" />
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 
@@ -83,6 +85,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+    marginTop: 70
   },
   avatarContainer: {
     marginRight: 12,

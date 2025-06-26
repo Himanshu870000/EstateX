@@ -8,14 +8,18 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
+import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
 
 const InfoCard = ({ icon, title, children }) => (
   <View style={styles.infoCard}>
-    <View style={styles.iconCircle}>{icon}</View>
-    <Text style={styles.infoTitle}>{title}</Text>
+    <View style={styles.titleRow}>
+      <View style={styles.iconCircle}>{icon}</View>
+      <Text style={styles.infoTitle}>{title}</Text>
+    </View>
     {children}
   </View>
 );
@@ -28,8 +32,19 @@ const Accordion = ({ title, children }) => {
         style={styles.accordionHeader}
         onPress={() => setExpanded(!expanded)}
       >
-        <Text style={styles.accordionTitle}>{title}</Text>
-        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color="#000" />
+        <Text
+          style={[
+            styles.accordionTitle,
+            expanded && styles.accordionTitleActive,
+          ]}
+        >
+          {title}
+        </Text>
+        <Icon
+          name={expanded ? 'chevron-up' : 'chevron-down'}
+          size={20}
+          color={expanded ? '#0c4ca3' : '#000'}
+        />
       </TouchableOpacity>
       {expanded && <View style={styles.accordionContent}>{children}</View>}
     </View>
@@ -37,37 +52,35 @@ const Accordion = ({ title, children }) => {
 };
 
 const UnitDetailScreen = () => {
-  const navigation=useNavigation();
+
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.container} >
-        <BackButton onPress={()=>navigation.goBack()}/>
-
+      <ScrollView contentContainerStyle={styles.container}>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.heading}>Ramky Estates & Farms Limited</Text>
         <Text style={styles.subHeading}>Booking ID: 0090</Text>
 
         <View style={styles.cardRow}>
           <InfoCard
-            icon={<SimpleLineIcons name="location-pin" size={20} color="#fff" />}
+            icon={<Imagepath.LOCATION_SVG width={30} height={30} />}
             title="Corporate Address"
           >
-            <Text style={styles.cardContent}>10th Floor, Ramky Grandiose Gachibowli, Hyderabad-32</Text>
+            <Text style={styles.cardContent}>
+              10th Floor, Ramky Grandiose Gachibowli, Hyderabad-32
+            </Text>
           </InfoCard>
         </View>
 
         <View style={styles.cardRow}>
-          <InfoCard
-            icon={<SimpleLineIcons name="phone" size={20} color="#fff" />}
-            title="Phone"
-          >
+          <InfoCard icon={<Imagepath.CALL_SVG />} title="Phone">
             <Text style={styles.cardContent}>+91 40 2301 5000</Text>
           </InfoCard>
-          <InfoCard
-            icon={<SimpleLineIcons name="globe" size={20} color="#fff" />}
-            title="Website"
-          >
+          <InfoCard icon={<Imagepath.WEBSITE_SVG />} title="Website">
             <Text
-              style={[styles.cardContent, { color: '#007AFF' }]}
+              style={styles.linkText}
               onPress={() => Linking.openURL('https://www.ramkyestates.com')}
             >
               www.ramkyestates.com
@@ -76,107 +89,62 @@ const UnitDetailScreen = () => {
         </View>
 
         <Accordion title="Statement of Account">
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Project Name:</Text>
-            <Text style={styles.value}>Ramky One Odyssey</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Customer Name:</Text>
-            <Text style={styles.value}>Aman Mehta</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Co-applicant:</Text>
-            <Text style={styles.value}>Arjun Mehta</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Date of Statement:</Text>
-            <Text style={styles.value}>14 April, 2025</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Unit Number:</Text>
-            <Text style={styles.value}>801</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Area in Sq. Ft:</Text>
-            <Text style={styles.value}>1235</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Agreement of Sale Date:</Text>
-            <Text style={styles.value}>1 April, 2025</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Agreement of Sale Value:</Text>
-            <Text style={styles.value}>₹2,11,69,460.00</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>GST on AOS Value:</Text>
-            <Text style={styles.value}>18%</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Total Sale Value with GST (A):</Text>
-            <Text style={styles.value}>₹2,21,69,460.00</Text>
-          </View>
+          {[
+            ['Project Name:', 'Ramky One Odyssey'],
+            ['Customer Name:', 'Aman Mehta'],
+            ['Co-applicant:', 'Arjun Mehta'],
+            ['Date of Statement:', '14 April, 2025'],
+            ['Unit Number:', '801'],
+            ['Area in Sq. Ft:', '1235'],
+            ['Agreement of Sale Date:', '1 April, 2025'],
+            ['Agreement of Sale Value:', '₹2,11,69,460.00'],
+            ['GST on AOS Value:', '18%'],
+            ['Total Sale Value with GST (A):', '₹2,21,69,460.00'],
+          ].map(([label, value], index) => (
+            <View style={styles.detailRow} key={index}>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={styles.value}>{value}</Text>
+            </View>
+          ))}
         </Accordion>
 
         <Accordion title="Additional Charges">
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Corpus fund:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Advance Maintenance + GST:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Legal Charges + GST:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Modification Charges + GST:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Interest Payable + GST:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Transfer Fee + GST:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Additional Charges Total (B)</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Total Cost (Net Value){"\n"}Including Additional Charges (A):</Text>
-            <Text style={styles.value}>₹2,21,69,460.00</Text>
-          </View>
+          {[
+            ['Corpus fund:', '₹10,000'],
+            ['Advance Maintenance + GST:', '₹10,000'],
+            ['Legal Charges + GST:', '₹10,000'],
+            ['Modification Charges + GST:', '₹10,000'],
+            ['Interest Payable + GST:', '₹10,000'],
+            ['Transfer Fee + GST:', '₹10,000'],
+            ['Additional Charges Total (B)', '₹10,000'],
+            [
+              'Total Cost (Net Value)\nIncluding Additional Charges (A):',
+              '₹2,21,69,460.00',
+            ],
+          ].map(([label, value], index) => (
+            <View style={styles.detailRow} key={index}>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={styles.value}>{value}</Text>
+            </View>
+          ))}
         </Accordion>
 
         <Accordion title="Transaction Details">
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Transaction Amount (Annexure I):</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Received Amount (Annexure II):</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Due payable as per invoiced{"\n"}amount (D):</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Interest Paid:</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.label}>Total Due Payable (F):</Text>
-            <Text style={styles.value}>₹10,000</Text>
-          </View>
+          {[
+            ['Transaction Amount (Annexure I):', '₹10,000'],
+            ['Received Amount (Annexure II):', '₹10,000'],
+            ['Due payable as per invoiced\namount (D):', '₹10,000'],
+            ['Interest Paid:', '₹10,000'],
+            ['Total Due Payable (F):', '₹10,000'],
+          ].map(([label, value], index) => (
+            <View style={styles.detailRow} key={index}>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={styles.value}>{value}</Text>
+            </View>
+          ))}
         </Accordion>
-
       </ScrollView>
+
       <View style={styles.fixedButtonWrapper}>
         <TouchableOpacity style={styles.downloadBtn}>
           <Text style={styles.downloadText}>Download PDF</Text>
@@ -190,29 +158,21 @@ export default UnitDetailScreen;
 
 const styles = StyleSheet.create({
   container: {
-    // flex:1,
     padding: 20,
     backgroundColor: '#f9f9f9',
     paddingBottom: 80,
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  backText: {
-    fontSize: 16,
-    marginLeft: 6,
   },
   heading: {
     fontSize: 18,
     fontWeight: '700',
     color: '#000',
+    marginTop: 60,
   },
   subHeading: {
     fontSize: 14,
     color: '#555',
     marginBottom: 20,
+    marginTop: 10,
   },
   cardRow: {
     flexDirection: 'row',
@@ -228,6 +188,12 @@ const styles = StyleSheet.create({
     minWidth: '45%',
     elevation: 2,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+  },
   iconCircle: {
     backgroundColor: '#0c4ca3',
     width: 28,
@@ -235,16 +201,20 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
   },
   infoTitle: {
     fontWeight: '600',
     fontSize: 14,
-    marginBottom: 4,
+    color: '#000',
   },
   cardContent: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#333',
+  },
+  linkText: {
+    fontSize: 12,
+    color: '#007AFF',
+    textDecorationLine: 'underline',
   },
   accordion: {
     backgroundColor: '#fff',
@@ -252,17 +222,21 @@ const styles = StyleSheet.create({
     marginVertical: 6,
     padding: 10,
     elevation: 1,
+    marginBottom: 30
   },
   accordionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding:10
+    padding: 10,
   },
   accordionTitle: {
     fontSize: 15,
     fontWeight: '600',
     color: '#000',
+  },
+  accordionTitleActive: {
+    color: '#0c4ca3',
   },
   accordionContent: {
     marginTop: 10,
@@ -304,5 +278,4 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right',
   },
-
 });

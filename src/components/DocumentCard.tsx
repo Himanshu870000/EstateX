@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import Imagepath from '../Utils/imagepath';
 
 const DocumentCard = ({ title, subtitle, onPress }) => {
   return (
@@ -10,8 +11,9 @@ const DocumentCard = ({ title, subtitle, onPress }) => {
         <Text style={styles.subtitle}>{subtitle}</Text>
         <TouchableOpacity onPress={onPress} style={styles.viewDetails}>
           <Text style={styles.viewText}>View details</Text>
-         <FontAwesome5 name="chevron-right" size={16} color="#007AFF" style={styles.icon} />
+          <Imagepath.RIGHT_ARROW_CIRCLE_SVG style={styles.iconSpacing} />
         </TouchableOpacity>
+
       </View>
 
       <Image
@@ -42,12 +44,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: 'bold',
     marginBottom: 4,
     color: '#000',
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#555',
     marginBottom: 10,
   },
@@ -57,7 +59,9 @@ const styles = StyleSheet.create({
   },
   viewText: {
     fontSize: 14,
-    color: '#007AFF',
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: 'bold',
+
   },
   arrow: {
     fontSize: 14,
@@ -71,6 +75,10 @@ const styles = StyleSheet.create({
     width: 104,
     height: 104,
   },
+  iconSpacing: {
+    marginLeft: 8
+  },
+
 });
 
 export default DocumentCard;

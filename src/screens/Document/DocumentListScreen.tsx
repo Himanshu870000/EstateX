@@ -11,6 +11,7 @@ import DocumentCard from '../../components/DocumentCard';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/type';
+import BackButton from '../../ReusableComponents/BackButton';
 
 type DocumentItem = {
   id: string;
@@ -45,6 +46,7 @@ const DocumentListScreen = () => {
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
+          <BackButton onPress={()=>navigation.goBack()}/>
         <Text style={styles.headerText}>Documents</Text>
       </View>
 
@@ -76,9 +78,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   headerText: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '600',
     color: '#333',
+    marginTop:60
   },
   scrollContent: {
     paddingHorizontal: 16,

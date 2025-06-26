@@ -21,7 +21,7 @@ const Header: React.FC<HeaderProps> = ({
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { colors } = useContext(ThemeContext);
   return (
-    <View style={[styles.container,{backgroundColor:colors.bg}]}>
+    <View style={[styles.container]}>
       <Image
         source={require("../assets/logo.png")}
         style={styles.logo}
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor:GlobalStyles.colors.White,
     paddingVertical: 10
   },
   logo: {
