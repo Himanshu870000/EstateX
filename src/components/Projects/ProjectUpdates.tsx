@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import type { JSX } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Modal,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -25,12 +27,16 @@ const ProjectUpdates = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [selected, setSelected] = useState<string | null>("June 2024 Updates");
 
+  const [modalVisible, setModalVisible] = useState(false);
+  const [ModalImage, setModalImage] = useState<JSX.Element | null>(null);
+
   const toggleDropdown = (month: string) => {
-    if (selected === month) {
-      setSelected(null);
-    } else {
-      setSelected(month);
-    }
+    setSelected(prev => (prev === month ? null : month));
+  };
+
+  const handleImagePress = (ImageComponent: JSX.Element) => {
+    setModalImage(ImageComponent);
+    setModalVisible(true);
   };
 
   return (
@@ -71,22 +77,72 @@ const ProjectUpdates = () => {
               <View style={styles.dropdownContent}>
                 <Text style={styles.sectionTitle}>Images</Text>
                 <View style={styles.imageRow}>
-                  <Imagepath.BUILDING_5_SVG />
-                  <Imagepath.BUILDING_6_SVG />
+                  <TouchableOpacity
+                    onPress={() =>
+                      handleImagePress(
+                        <Imagepath.BUILDING_5_SVG width="100%" height="100%" />
+                      )
+                    }
+                  >
+                    <Imagepath.BUILDING_5_SVG />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() =>
+                      handleImagePress(
+                        <Imagepath.BUILDING_6_SVG width="100%" height="100%" />
+                      )
+                    }
+                  >
+                    <Imagepath.BUILDING_6_SVG />
+                  </TouchableOpacity>
                 </View>
 
                 <Text style={[styles.sectionTitle, { marginTop: 16 }]}>
                   Videos
                 </Text>
                 <View style={styles.imageRow}>
-                  <Imagepath.VIDEO_1_SVG />
-                  <Imagepath.VIDEO_2_SVG />
+                  <TouchableOpacity
+                    onPress={() =>
+                      handleImagePress(
+                        <Imagepath.VIDEO_1_SVG width="100%" height="100%" />
+                      )
+                    }
+                  >
+                    <Imagepath.VIDEO_1_SVG />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() =>
+                      handleImagePress(
+                        <Imagepath.VIDEO_2_SVG width="100%" height="100%" />
+                      )
+                    }
+                  >
+                    <Imagepath.VIDEO_2_SVG />
+                  </TouchableOpacity>
                 </View>
               </View>
             )}
           </View>
         ))}
       </ScrollView>
+
+      {/* Fullscreen Modal with Close Icon */}
+      <Modal visible={modalVisible} transparent animationType="fade">
+        <View style={styles.modalBackground}>
+          <View style={styles.modalInner}>
+            {/* Close Button */}
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setModalVisible(false)}
+            >
+              <Imagepath.CLOSE_SVG width={30} height={30} />
+            </TouchableOpacity>
+
+            {/* Display Image */}
+            <View style={styles.imageWrapper}>{ModalImage}</View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -145,5 +201,30 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 12,
+  },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalInner: {
+    width: "90%",
+    height: "80%",
+    position: "relative",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  closeButton: {
+    position: "absolute",
+    top: 110,
+    right: 10,
+    zIndex: 2,
+  },
+  imageWrapper: {
+    width: "100%",
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
   },
 });
