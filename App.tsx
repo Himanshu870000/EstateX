@@ -43,6 +43,12 @@ import BottomTabNavigator from './src/bottomNavigator/BottomTabNavigator';
 import CustomDrawerContent from './src/navigation/CustomDrawerContent';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import ThemeProvider from './src/theme/ThemeProvider';
+import BlogList from './src/screens/Blogs/BlogList';
+import BlogScreen from './src/screens/Blogs/BlogScreen';
+import ProjectScreen from './src/screens/Project/ProjectScreen';
+import ProjectUpdates from './src/components/Projects/ProjectUpdates';
+import UpcomingProjects from './src/components/Projects/UpcomingProjects';
+import { StatusBar } from 'react-native';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -88,6 +94,11 @@ export default function App() {
         <Stack.Screen name="Service" component={ServiceScreen} />
         <Stack.Screen name="UnitDetailList" component={UnitDetailList} />
         <Stack.Screen name="UnitDetailScreen" component={UnitDetailScreen} />
+        <Stack.Screen name="BlogList" component={BlogList}/>
+        <Stack.Screen name="BlogScreen" component={BlogScreen} />
+        <Stack.Screen name="ProjectScreen" component={ProjectScreen}/>
+        <Stack.Screen name="ProjectUpdates" component={ProjectUpdates}/>
+        <Stack.Screen name="UpcomingProjects" component={UpcomingProjects}/>
       </Stack.Navigator>
     );
   };
@@ -113,6 +124,7 @@ export default function App() {
       <SafeAreaProvider>
         <NavigationContainer ref={navigationRef}>
           <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
+            <StatusBar barStyle={'dark-content'} backgroundColor={'#ffffff'}/>
             <HomeStack />
           </SafeAreaView>
         </NavigationContainer>

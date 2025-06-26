@@ -35,7 +35,9 @@ const data = [
 ];
 
 const SupportType = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [showPreRateModal, setShowPreRateModal] = useState(false);
   const [showRateModal, setShowRateModal] = useState(false);
   const [selectedRating, setSelectedRating] = useState(0);
   const [showThankYou, setShowThankYou] = useState(false);
@@ -96,11 +98,7 @@ const SupportType = () => {
             {item.title === "Maintenance" && (
               <TouchableOpacity
                 style={styles.rateButton}
-                onPress={() => {
-                  setSelectedRating(0);
-                  setShowThankYou(false);
-                  setShowRateModal(true);
-                }}
+                onPress={() => setShowPreRateModal(true)}
               >
                 <Text style={styles.rateButtonText}>Rate Us</Text>
               </TouchableOpacity>
@@ -116,14 +114,51 @@ const SupportType = () => {
         <Text style={styles.buttonText}>Create New Request</Text>
       </TouchableOpacity>
 
-      {/* ⭐ Modal */}
+      {/* Modal 1: Pre-Rating Confirmation */}
+      <GlassmorphismEffect
+        showModal={showPreRateModal}
+        modalHandler={() => setShowPreRateModal(false)}
+      >
+        <TouchableOpacity
+          onPress={() => setShowPreRateModal(false)}
+          style={{ alignSelf: "flex-end" }}
+        >
+          <Imagepath.CLOSE_SVG height={20} width={20} />
+        </TouchableOpacity>
+
+        <Text style={styles.modalTitle}>Are you happy with the solution?</Text>
+        <Text style={styles.modalSubtitle}>Continue to close the ticket.</Text>
+
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={[styles.raiseButton]}
+            onPress={() => {
+              setShowPreRateModal(false);
+              navigation.navigate("ServiceRequest");
+            }}
+          >
+            <Text style={styles.blueText}>Raise Again</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.continueButton]}
+            onPress={() => {
+              setShowPreRateModal(false);
+              setShowThankYou(false);
+              setSelectedRating(0);
+              setShowRateModal(true);
+            }}
+          >
+            <Text style={styles.whiteText}>Continue</Text>
+          </TouchableOpacity>
+        </View>
+      </GlassmorphismEffect>
+
+      {/* Modal 2: Rating Modal */}
       <GlassmorphismEffect
         showModal={showRateModal}
         modalHandler={() => setShowRateModal(false)}
-
       >
-
-
         {!showThankYou ? (
           <>
             <View style={{ width: "100%", alignItems: "flex-end" }}>
@@ -138,10 +173,10 @@ const SupportType = () => {
             {renderCustomStars()}
 
             <TouchableOpacity
-              style={styles.submitButton}
+              style={styles.blueButton}
               onPress={() => setShowThankYou(true)}
             >
-              <Text style={styles.submitText}>Submit</Text>
+              <Text style={styles.whiteText}>Submit</Text>
             </TouchableOpacity>
           </>
         ) : (
@@ -254,9 +289,9 @@ const styles = StyleSheet.create({
   },
   button: {
     position: "absolute",
-    bottom: 50,
-    left: 20,
-    right: 20,
+    bottom: 1,
+    left: 1,
+    right: 1,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     paddingVertical: 14,
     borderRadius: 50,
@@ -270,19 +305,57 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     color: "#fff",
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: "bold",
-    marginTop: 10,
+    textAlign: "center",
+    marginBottom: 10,
   },
   modalSubtitle: {
     color: "#ddd",
-    fontSize: 16,
-    marginVertical: 4,
+    fontSize: 14,
+    marginBottom: 10,
+    textAlign: "center",
   },
   modalNote: {
     color: "#ccc",
     fontSize: 16,
     marginBottom: 12,
+  },
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 10,
+  },
+  actionButton: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginHorizontal: 5,
+  },
+  blueButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal:90,
+    paddingVertical:10,
+    borderRadius:50,
+    marginTop:30
+  },
+  whiteButton: {
+    backgroundColor: GlobalStyles.colors.White,
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.Dark_Blue,
+  },
+  blueText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  whiteText: {
+    color: GlobalStyles.colors.White,
+    fontSize: 16,
+    fontWeight: "600",
   },
   starsRow: {
     flexDirection: "row",
@@ -291,18 +364,6 @@ const styles = StyleSheet.create({
   },
   starIcon: {
     marginHorizontal: 6,
-  },
-  submitButton: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingHorizontal: 90,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginTop: 20,
-  },
-  submitText: {
-    color: GlobalStyles.colors.White,
-    fontWeight: "600",
-    fontSize:16
   },
   thankGif: {
     width: 80,
@@ -331,4 +392,22 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: "bold",
   },
+  continueButton:{
+    backgroundColor:GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal:30,
+    paddingVertical:10,
+    borderRadius:50,
+    left:10,
+    top:30,
+    marginBottom:30
+  },
+  raiseButton:{
+    backgroundColor:GlobalStyles.colors.White,
+    paddingHorizontal:20,
+    paddingVertical:10,
+    borderRadius:50,
+    right:10,
+    top:30,
+    marginBottom:30
+  }
 });

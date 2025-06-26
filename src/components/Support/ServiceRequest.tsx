@@ -7,23 +7,31 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  Modal,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
+import BackButton from '../../ReusableComponents/BackButton';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import FastImage from 'react-native-fast-image';
 
 const ServiceRequest: React.FC = () => {
   const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSubmit = () => setShowSuccess(true);
   const handleClose = () => setShowSuccess(false);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <KeyboardAvoidingView
       style={styles.wrapper}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      <BackButton onPress={() => navigation.goBack()} />
+
       <View style={styles.container}>
         <Text style={styles.heading}>Raise a Service Request</Text>
         <Text>
@@ -68,31 +76,26 @@ const ServiceRequest: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Success Modal */}
-      <Modal visible={showSuccess} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <LinearGradient
-            colors={['#6978FF', '#FFFFFFE6', '#FFFFFF80', '#0DDCAA']}
-            style={styles.modalGradientWrapper}
-          >
-            <View style={styles.modalContent}>
-              <Text style={styles.successText}>
-                Your request has been raised successfully!
-              </Text>
-              <Text style={styles.modalDescription}>
-                We have received your service request and it is now being
-                reviewed by our team. Thank you for contacting Ramky Estates.
-              </Text>
-              <TouchableOpacity
-                onPress={handleClose}
-                style={styles.continueButton}
-              >
-                <Text style={styles.continueButtonText}>Close</Text>
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
-        </View>
-      </Modal>
+      {/* Glassmorphism Success Modal */}
+      <GlassmorphismEffect showModal={showSuccess} modalHandler={handleClose}>
+         <FastImage
+          source={Imagepath.APPROVED_GIF}
+          style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+        />
+        <Text style={styles.successText}>
+          Your request has been raised successfully!
+        </Text>
+        <Text style={styles.modalDescription}>
+          We have received your service request and it is now being reviewed by our team.
+          Thank you for contacting Ramky Estates.
+        </Text>
+        <TouchableOpacity
+          onPress={handleClose}
+          style={styles.continueButton}
+        >
+          <Text style={styles.continueButtonText}>Close</Text>
+        </TouchableOpacity>
+      </GlassmorphismEffect>
     </KeyboardAvoidingView>
   );
 };
@@ -111,6 +114,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     marginVertical: 20,
+    marginTop: 50,
   },
   label: {
     fontSize: 16,
@@ -165,22 +169,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalGradientWrapper: {
-    borderRadius: 16,
-    padding: 4,
-    width: '85%',
-  },
-  modalContent: {
-    backgroundColor: '#828282',
-    borderRadius: 14,
-    padding: 30,
-  },
   successText: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -189,15 +177,15 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
   },
   modalDescription: {
-    fontSize: 14,
-    color: GlobalStyles.colors.White,
-    textAlign: 'center',
+    fontSize: 13,
+    color: '#f0f0f0',
     marginBottom: 20,
+    textAlign:'justify'
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 10,
-    paddingHorizontal: 24,
+    paddingHorizontal:90,
     borderRadius: 50,
     alignSelf: 'center',
   },

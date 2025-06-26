@@ -10,7 +10,6 @@ import Step6 from "../assets/SVGImages/TDS/Step6.svg"
 import Step7 from "../assets/SVGImages/TDS/Step7.svg"
 import Location from "../assets/SVGImages/Visits/Location.svg"
 import RightArrow from "../assets/SVGImages/Arrow/RightArrow.svg"
-//import MapIcon from "../assets/SVGImages/Map/MapIcon.svg"
 import DownArrow from "../assets/SVGImages/Arrow/DownArrow.svg"
 import SupportIcon from "../assets/SVGImages/Support/SupportIcon.svg"
 import EventImage from "../assets/SVGImages/Events/EventImage.svg"
@@ -53,6 +52,37 @@ import YellowStar from "../assets/SVGImages/Support/YellowStar.svg"
 import BlackStar from "../assets/SVGImages/Feedback/Black_Star.svg"
 import GreyStar from "../assets/SVGImages/Feedback/Grey_Star.svg"
 import FeedBack_Star from "../assets/SVGImages/Feedback/Yellow_Star.svg"
+import Chat from "../assets/SVGImages/MenuBar/Chat.svg"
+import Contact from "../assets/SVGImages/MenuBar/Contact.svg"
+import DocumentsIcon from "../assets/SVGImages/MenuBar/Documents.svg"
+import Invoices from "../assets/SVGImages/MenuBar/Invoices.svg"
+import Link from "../assets/SVGImages/MenuBar/Link.svg"
+import Logout from "../assets/SVGImages/MenuBar/Logout.svg"
+import Referrals from "../assets/SVGImages/MenuBar/Referrals.svg"
+import Support from "../assets/SVGImages/MenuBar/Support.svg"
+import Tds from "../assets/SVGImages/MenuBar/Tds.svg"
+import Faq from "../assets/SVGImages/MenuBar/Faq.svg"
+import CloseIcon from "../assets/SVGImages/MenuBar/Close.svg"
+import Blog_1 from '../assets/SVGImages/Blogs/Blog_1.svg'
+import Blog_2 from '../assets/SVGImages/Blogs/Blog_2.svg'
+import Blog_3 from '../assets/SVGImages/Blogs/Blog_3.svg'
+import Bookmark from "../assets/SVGImages/Blogs/Bookmark.svg"
+import Facebook from "../assets/SVGImages/Blogs/Facebook.svg"
+import Eye from "../assets/SVGImages/Blogs/Eye.svg"
+import Share from "../assets/SVGImages/Blogs/Share.svg"
+import LinkedIn from "../assets/SVGImages/Blogs/LinkedIn.svg"
+import Instagram from "../assets/SVGImages/Blogs/Instagram.svg"
+import LeftArrow from "../assets/SVGImages/Arrow/LeftArrow.svg"
+import Building_1 from "../assets/SVGImages/Projects/Building_01.svg"
+import Building_2 from "../assets/SVGImages/Projects/Building_02.svg"
+import Building_3 from  "../assets/SVGImages/Projects/Building_03.svg"
+import Building_4 from "../assets/SVGImages/Projects/Building_04.svg"
+import Building_5 from "../assets/SVGImages/Projects/Building_05.svg"
+import Building_6 from "../assets/SVGImages/Projects/Building_06.svg"
+import Video_1 from "../assets/SVGImages/Projects/Video_01.svg"
+import Video_2 from "../assets/SVGImages/Projects/Video_02.svg"
+
+
 
 
 const Imagepath = {
@@ -68,7 +98,6 @@ const Imagepath = {
     STEP7_SVG: Step7,
     LOCATION_SVG: Location,
     RIGHT_ARROW_SVG:RightArrow,
-   // MAP_ICON_SVG:MapIcon,
     DOWN_ARROW_SVG:DownArrow,
     SUPPORT_SVG:SupportIcon,
     EVENT_IMAGE_SVG:EventImage,
@@ -114,7 +143,37 @@ const Imagepath = {
     YELLOW_STAR:YellowStar,
     BLACK_STAR:BlackStar,
     GREY_STAR:GreyStar,
-    FEEDBACK_STAR:FeedBack_Star
+    FEEDBACK_STAR:FeedBack_Star,
+    CHAT_SVG:Chat,
+    CONTACT_SVG:Contact,
+    DOCUMENTS_ICON_SVG:DocumentsIcon,
+    INVOICES_SVG:Invoices,
+    LINK_SVG:Link,
+    LOGOUT_SVG:Logout,
+    REFERRALS_ICON_SVG:Referrals,
+    SUPPORT_ICON_SVG:Support,
+    TDS_ICON_SVG:Tds,
+    CLOSE_ICON_SVG:CloseIcon,
+    FAQ_ICON_SVG:Faq,
+    BLOG_1_SVG:Blog_1,
+    BLOG_2_SVG:Blog_2,
+    BLOG_3_SVG:Blog_3,
+    BOOKMARK_SVG:Bookmark,
+    FACEBOOK_SVG:Facebook,
+    INSTAGRAM_SVG:Instagram,
+    LINKEDIN_SVG:LinkedIn,
+    EYE_SVG:Eye,
+    SHARE_SVG:Share,
+    LEFT_ARROW_SVG:LeftArrow,
+    APPROVED_GIF:require('../assets/SVGImages/Gif/approved.gif'),
+    BUILDING_1_SVG:Building_1,
+    BUILDING_2_SVG:Building_2,
+    BUILDING_3_SVG:Building_3,
+    BUILDING_4_SVG:Building_4,
+    BUILDING_5_SVG:Building_5,
+    BUILDING_6_SVG:Building_6,
+    VIDEO_1_SVG:Video_1,
+    VIDEO_2_SVG:Video_2
 
 
 

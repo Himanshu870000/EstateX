@@ -99,7 +99,7 @@ const DashboardScreen = () => {
           {SHORTCUTS.map((item, index) => (
             <TouchableOpacity
               key={index}
-              style={[styles.item,{backgroundColor:colors.bgcard}]}
+              style={styles.item}
               onPress={() => {
                 if (item.screen) navigation.navigate(item.screen);
               }}
@@ -107,14 +107,13 @@ const DashboardScreen = () => {
               {item.component ? (
                 <item.component width={30} height={30} />
               ) : (
-                <Icon name={item.icon!} size={24} color="#1a73e8" />
+                <Icon name={item.icon!} size={24} color={colors.bg} />
               )}
               <Text style={styles.label}>{item.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        <ConstructionChart />
 
         <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate("DocumentListScreen")}>
           <View>
@@ -125,6 +124,7 @@ const DashboardScreen = () => {
             <Imagepath.DOCUMENTS_SVG />
           </View>
         </TouchableOpacity>
+        <ConstructionChart />
 
         <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate('TdsScreen')}>
           <View>
@@ -228,12 +228,12 @@ const style = (colors:any)=>StyleSheet.create({
   },
   logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
   welcomeText: { fontSize: 20, fontWeight: '700', marginTop: 20, marginLeft: 20,color:colors.text },
-  dateText: { fontSize: 14, color: GlobalStyles.colors.Dark_Grey, marginLeft: 20, marginTop: -40, marginBottom: 30 },
+  dateText: { fontSize: 14, color: colors.text, marginLeft: 20, marginTop: -40, marginBottom: 30 },
   iconWrap: { flexDirection: 'row', alignItems: 'center' },
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: '#fff',
+    backgroundColor: colors.bgcard,
     paddingVertical: 16,
     marginBottom: 16,
     borderRadius: 16,
@@ -247,10 +247,11 @@ const style = (colors:any)=>StyleSheet.create({
   item: {
     alignItems: 'center',
     width: 80,
+    backgroundColor:colors.bgcard
   },
   label: {
     fontSize: 13,
-    color: '#000',
+    color: colors.text,
     textAlign: 'center',
     marginTop: 6,
   },
@@ -258,7 +259,7 @@ const style = (colors:any)=>StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 12,
     padding: 25,
-    backgroundColor: '#fff',
+    backgroundColor: colors.bgcard,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -268,6 +269,7 @@ const style = (colors:any)=>StyleSheet.create({
   infoTitle: {
     fontSize: 18,
     fontWeight: '600',
+    color:colors.text
   },
   infoSub: {
     fontSize: 15,

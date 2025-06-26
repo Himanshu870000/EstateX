@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Modal,
   View,
@@ -15,8 +15,10 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const { height, width } = Dimensions.get('window');
 
-const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue }: any) => {
+const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPressBackDrop }: any) => {
   const slideAnim = useRef(new Animated.Value(height)).current;
+  const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
 
   useEffect(() => {
     if (visible) {
@@ -36,32 +38,60 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue }: any) 
     }
   }, [visible]);
 
+  const validateEmail = (email: string): boolean => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    console.log(regex.test(email));
+    
+    return regex.test(email);
+  };
+
   return (
-        <GlassmorphismEffect showModal={visible} modalHandler={onClose}>
-          <View style={styles.contentWrapper}>
-            <View style={styles.iconWrapper}>
-              <Imagepath.PROFILE_ICON_SVG />
-            </View>
-            <Text style={styles.title}>Welcome Back!</Text>
-            <Text style={styles.subtitle}>Unlock the door to seamless experience</Text>
+    <GlassmorphismEffect showModal={visible} modalHandler={onClose} onPressBackDrop={onPressBackDrop}>
+      <View style={styles.contentWrapper}>
+        <View style={styles.iconWrapper}>
+          <Imagepath.PROFILE_ICON_SVG height={50}  width={50} />
+        </View>
+        <Text style={styles.title}>Welcome Back!</Text>
+        <Text style={styles.subtitle}>Unlock the door to seamless experience</Text>
 
-            <Animated.View style={[styles.animatedForm, { transform: [{ translateY: slideAnim }] }]}>
-              <TextInput
-                placeholder="Enter Email"
-                placeholderTextColor={GlobalStyles.colors.White}
-                style={styles.input}
-              />
+        <Animated.View style={[styles.animatedForm, { transform: [{ translateY: slideAnim }] }]}>
+          <TextInput
+            placeholder="Enter Email"
+            placeholderTextColor={GlobalStyles.colors.White}
+            style={[
+              styles.input,
+              // emailError ? { borderColor: 'red', borderWidth: 1 } : {},
+            ]}
+            value={email}
+            onChangeText={(text) => {
+              setEmail(text);
+              console.log(text);
+              
+              // if (!text.trim()) {
+              //   setEmailError('Email is required');
+              // }
+              //  else
+               if (!validateEmail(text)) {
+                setEmailError('Please enter a valid email');
+              } else setEmailError('')
+            }}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
 
-              <TouchableOpacity style={styles.otpButton} onPress={onPressGetOtp}>
-                <Text style={styles.otpText}>Get OTP</Text>
-              </TouchableOpacity>
+          {emailError && <Text style={styles.errorText}>{emailError}</Text>}
 
-              <TouchableOpacity onPress={onPressFaceIssue}>
-                <Text style={styles.helpText}>Facing an issue?</Text>
-              </TouchableOpacity>
-            </Animated.View>
-          </View>
-        </GlassmorphismEffect>
+
+          <TouchableOpacity style={styles.otpButton} onPress={onPressGetOtp}>
+            <Text style={styles.otpText}>{emailError ? 'Get OTP':'eddd'}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={onPressFaceIssue}>
+            <Text style={styles.helpText}>Facing an issue?</Text>
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
+    </GlassmorphismEffect>
   );
 };
 
@@ -87,36 +117,36 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#0b66db',
+    // backgroundColor: '#0b66db',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
-    marginTop:28
+    marginTop: 28
   },
   title: {
     fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 4,
     color: '#fff',
-    marginTop:30
+    marginTop: 30
   },
 
   subtitle: {
     fontSize: 14,
     color: '#eee',
     textAlign: 'center',
-    marginTop:10
+    marginTop: 10
   },
   input: {
     width: '80%',
-    backgroundColor:'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.2)',
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
     marginBottom: 12,
     fontSize: 14,
-    fontWeight:'bold',
-    marginTop:20
+    fontWeight: 'bold',
+    marginTop: 20
   },
   otpButton: {
     width: '80%',
@@ -126,7 +156,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
-    marginTop:10
+    marginTop: 10
   },
   otpText: {
     color: GlobalStyles.colors.Dark_Blue,
@@ -138,6 +168,14 @@ const styles = StyleSheet.create({
     color: '#fff',
     textDecorationLine: 'underline',
     textAlign: 'center',
-    marginTop:20
+    marginTop: 20
   },
+  errorText: {
+    color: 'red',
+    fontSize: 12,
+    marginTop: 4,
+    alignSelf: 'flex-start',
+    marginLeft: width * 0.075,
+  },
+
 });

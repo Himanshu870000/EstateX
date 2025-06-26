@@ -11,7 +11,7 @@ export const lightTheme = {
   primary: colors.Primary_Blue,      // #0077BD
   secondary: colors.Secondary_Blue,  // #0d45cc
   grey: colors.Grey,                 // #939393
-  bg: colors.White,                  // #FFFFFF
+  bg: colors.Light_Bg,                  // rgba(244, 244, 244, 1)
   bgcard: colors.White,              // #FFFFFF
 };
 
@@ -25,5 +25,5 @@ export const darkTheme = {
   secondary: colors.Dark_Blue,       // #02468f
   grey: colors.Light_Grey,           // #f4f4f4
   bg: colors.BlackBg,                // #141414
-  bgcard: colors.BlackBg,            // #141414
+  bgcard: colors.Dark_Card_Bg,            // #5E5E5E
 };

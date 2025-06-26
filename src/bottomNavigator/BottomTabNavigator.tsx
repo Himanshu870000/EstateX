@@ -1,28 +1,27 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import HomeScreen from '../screens/HomeScreen';
-import VisitScreen from '../screens/VisitScreen';
-import DashboardScreen from '../screens/Dashboard';
-import Bookings from './Bookings';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import { useNavigation } from '@react-navigation/native';
-
 import EventScreen from '../screens/EventScreen';
-
+import HomeScreen from '../screens/HomeScreen';
+import VisitScreen from '../screens/VisitScreen';
+import DashboardScreen from '../screens/DashboardScreen'
+import Bookings from './Bookings';
 import BookingLogo from '../assets/SVGImages/BottomTab/Booking.svg';
 import ProjectLogo from '../assets/SVGImages/BottomTab/Project.svg';
 import HomeLogo from '../assets/SVGImages/BottomTab/Home.svg';
 import VisitLogo from '../assets/SVGImages/BottomTab/visits.svg';
 import EventLogo from '../assets/SVGImages/BottomTab/events.svg';
-
+import ProjectScreen from '../screens/Project/ProjectScreen';
 import BookingLogo_s from '../assets/SVGImages/BottomTab/Booking_s.svg';
 import ProjectLogo_s from '../assets/SVGImages/BottomTab/Project_s.svg';
 import HomeLogo_s from '../assets/SVGImages/BottomTab/Home_s.svg';
 import VisitLogo_s from '../assets/SVGImages/BottomTab/visits_s.svg';
 import EventLogo_s from '../assets/SVGImages/BottomTab/events_s.svg';
 import Header from '../ReusableComponents/Header';
+
 
 
 const Tab = createBottomTabNavigator();
@@ -65,7 +64,7 @@ const BottomTabNavigator = () => {
       />
       <Tab.Screen
         name="Projects"
-        children={() => <Dummy name="Projects" />}
+        component={ProjectScreen}
         options={{
           tabBarIcon: ({ focused }) => (
               <ProjectLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />

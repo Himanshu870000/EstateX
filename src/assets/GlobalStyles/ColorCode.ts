@@ -19,6 +19,7 @@ const GlobalStyles = {
         Secondary_Grey:'#e9e9e9',
         Secondary_Blue:'#0d45cc',
         Dark_Card_Bg:'#5E5E5E',
+        Light_Bg:'#F4F4F4',
 
 
         

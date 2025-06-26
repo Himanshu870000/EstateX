@@ -96,6 +96,7 @@ const SplashScreen = () => {
           <Text style={styles.loginText}>Login</Text>
         </TouchableOpacity>
       <LoginModal
+      onPressBackDrop={()=>setShowLoginModal(false)}
         visible={showLoginModal}
         onPressGetOtp={() => setShowOTP(true)}
         onPressFaceIssue={() => {

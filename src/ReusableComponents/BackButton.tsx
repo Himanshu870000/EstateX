@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import Imagepath from '../Utils/imagepath';
 
 type BackButtonProps = {
   onPress: () => void;
@@ -11,7 +11,7 @@ type BackButtonProps = {
 const BackButton: React.FC<BackButtonProps> = ({ onPress, label = 'Back' }) => {
   return (
     <TouchableOpacity onPress={onPress} style={styles.backRow}>
-      <Ionicons name="chevron-back" size={22} color="#000" />
+      <Imagepath.LEFT_ARROW_SVG width={22} height={22} />
       <Text style={styles.backText}>{label}</Text>
     </TouchableOpacity>
   );
@@ -19,8 +19,16 @@ const BackButton: React.FC<BackButtonProps> = ({ onPress, label = 'Back' }) => {
 
 const styles = StyleSheet.create({
   backRow: {
-    flexDirection: 'row',width:60,
-    marginBottom: 12,
+    position: 'absolute',  
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: '#fff', 
+    zIndex: 10,    
+    paddingBottom: 20         
   },
   backText: {
     fontSize: 16,
@@ -28,5 +36,6 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
 });
+
 
 export default BackButton;

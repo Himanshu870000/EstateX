@@ -35,7 +35,8 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
   }, [visible]);
 
   return (
-    <GlassmorphismEffect showModal={visible} modalHandler={onClose}>
+    <GlassmorphismEffect onPressBackDrop={()=>{console.log('')}} 
+       showModal={visible} modalHandler={onClose}>
       <Text style={styles.title}>Verify OTP</Text>
       <Text style={styles.subtitle}>Enter the 6-digit verification code</Text>
 
