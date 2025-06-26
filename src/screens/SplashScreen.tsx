@@ -62,7 +62,6 @@ const SplashScreen = () => {
     const params = {
       user_email: 'dhayalan2531@gmail.com',
     };
-
     dispatch(getOtp(params))
       .unwrap()
       .then(response => {

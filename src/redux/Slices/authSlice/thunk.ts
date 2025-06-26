@@ -20,9 +20,7 @@ export interface UserFacingIssue {
   message: string;
 }
 
-export interface DashboardData {
-  user_id: string;
-}
+export interface DashboardData {}
 
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
