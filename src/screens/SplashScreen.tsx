@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -8,18 +8,25 @@ import {
   Text,
   TouchableOpacity,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import HomeScreen from './HomeScreen';
 import LoginModal from '../components/LoginModal';
 import OTPModal from '../components/OTPModal';
 import FeedbackModal from '../components/FeedbackModal';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import VerificationSuccessModal from '../components/VerificationSuccessModal';
 import Imagepath from '../Utils/imagepath';
+import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
+import type {RootState, AppDispatch} from '../redux/store';
+import {getOtp} from '../redux/Slices/authSlice/thunk';
+export const useAppDispatch: () => AppDispatch = useDispatch;
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
 const SplashScreen = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useAppDispatch();
 
   const scale = useRef(new Animated.Value(1)).current;
   const translateY = useRef(new Animated.Value(0)).current;
@@ -51,38 +58,52 @@ const SplashScreen = () => {
     }, 1000);
   }, []);
 
-  useEffect(() => {
-  if (verificationModal) {
-    const timeout = setTimeout(() => {
-      setVerificationModal(false)
-      navigation.navigate('Home');
-    }, 1000);
+  const handleGetOtp = () => {
+    const params = {
+      user_email: 'dhayalan2531@gmail.com',
+    };
 
-    return () => clearTimeout(timeout); // Cleanup
-  }
-}, [verificationModal]);
+    dispatch(getOtp(params))
+      .unwrap()
+      .then(response => {
+        console.log('response---->', response);
+        setShowOTP(true);
+      })
+      .catch(error => {
+        console.error('Error fetching user info:', error);
+      });
+  };
+
+  useEffect(() => {
+    if (verificationModal) {
+      const timeout = setTimeout(() => {
+        setVerificationModal(false);
+        navigation.navigate('Home');
+      }, 1000);
+
+      return () => clearTimeout(timeout); // Cleanup
+    }
+  }, [verificationModal]);
 
   return (
     <ImageBackground
       source={require('../assets/loginImage.png')}
       resizeMode="cover"
-      style={styles.image}
-    >
+      style={styles.image}>
       {/* Main Logo Animated */}
       <Animated.View
         style={[
           styles.logoWrapper,
           {
-            transform: [{ scale }, { translateY }],
+            transform: [{scale}, {translateY}],
           },
-        ]}
-      >
-        <Imagepath.MAIN_LOGO_SVG width={200} height={120}/>
+        ]}>
+        <Imagepath.MAIN_LOGO_SVG width={200} height={120} />
       </Animated.View>
 
       {showLogin && (
         <View style={styles.container1}>
-          <View style={{ alignItems: 'center' }}>
+          <View style={{alignItems: 'center'}}>
             <View style={styles.houseImg}>
               <Imagepath.DECADES_LOGO_SVG />
             </View>
@@ -91,13 +112,16 @@ const SplashScreen = () => {
               <Text style={styles.contact}>+91 9100434848</Text>
             </View>
           </View>
-        </View>)}
-        <TouchableOpacity style={styles.loginBtn} onPress={() => setShowLoginModal(true)}>
-          <Text style={styles.loginText}>Login</Text>
-        </TouchableOpacity>
+        </View>
+      )}
+      <TouchableOpacity
+        style={styles.loginBtn}
+        onPress={() => setShowLoginModal(true)}>
+        <Text style={styles.loginText}>Login</Text>
+      </TouchableOpacity>
       <LoginModal
         visible={showLoginModal}
-        onPressGetOtp={() => setShowOTP(true)}
+        onPressGetOtp={() => handleGetOtp()}
         onPressFaceIssue={() => {
           setShowLoginModal(false);
           setFeedModalVisible(true);
@@ -112,14 +136,14 @@ const SplashScreen = () => {
           setShowOTP(false);
           setShowLoginModal(false);
           setFeedModalVisible(false);
-          setVerificationModal(true)
+          setVerificationModal(true);
           // navigation.navigate("Home")
           // Navigate or validate OTP
         }}
       />
-       <VerificationSuccessModal visible={verificationModal} />
-       <FeedbackModal 
-        isVisible={feedModalVisible} 
+      <VerificationSuccessModal visible={verificationModal} />
+      <FeedbackModal
+        isVisible={feedModalVisible}
         onClose={() => setFeedModalVisible(false)}
       />
     </ImageBackground>
@@ -160,7 +184,7 @@ const styles = StyleSheet.create({
   contact: {
     fontSize: 14,
     fontWeight: '600',
-    marginBottom:10
+    marginBottom: 10,
   },
   loginBtn: {
     backgroundColor: '#fff',
@@ -171,7 +195,7 @@ const styles = StyleSheet.create({
     marginTop: 30,
     position: 'absolute',
     bottom: 20,
-    borderColor:'#fff'
+    borderColor: '#fff',
   },
   loginText: {
     fontSize: 16,

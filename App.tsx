@@ -1,11 +1,11 @@
-import 'react-native-gesture-handler'
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { RootStackParamList } from './src/navigation/type';
+import 'react-native-gesture-handler';
+import React, {useEffect} from 'react';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {RootStackParamList} from './src/navigation/type';
 import SplashScreen from './src/screens/SplashScreen';
 import HomeScreen from './src/screens/HomeScreen';
-import { navigationRef } from './src/navigation/RootNavigation';
+import {navigationRef} from './src/navigation/RootNavigation';
 import DashboardScreen from './src/screens/DashboardScreen';
 import BookingDetailsScreen from './src/bottomNavigator/BookingDetailsScreen';
 import ApplicantDetailsScreen from './src/bottomNavigator/ApplicantDetailsScreen';
@@ -31,7 +31,7 @@ import FaqScreen from './src/screens/FaqScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import HandoverList from './src/screens/Handover/HandoverList';
 import HandoverChecklist from './src/screens/Handover/HandoverChecklist';
-import { createDrawerNavigator } from '@react-navigation/drawer';
+import {createDrawerNavigator} from '@react-navigation/drawer';
 import Header from './src/ReusableComponents/Header';
 import Notifications from './src/screens/Notifications';
 import ContactUs from './src/screens/ContactUs';
@@ -41,26 +41,57 @@ import UnitDetailList from './src/screens/UnitDetail/UnitDetailList';
 import UnitDetailScreen from './src/screens/UnitDetail/UnitDetailScreen';
 import BottomTabNavigator from './src/bottomNavigator/BottomTabNavigator';
 import CustomDrawerContent from './src/navigation/CustomDrawerContent';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import ThemeProvider from './src/theme/ThemeProvider';
-
+import {refreshAccessToken} from './src/Api/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {SFDC_AUTH_TOKEN} from './src/constants/async_constants';
+import {Provider} from 'react-redux';
+import {PersistGate} from 'redux-persist/integration/react';
+import store, {persistor} from './src/redux/store';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
 
 export default function App() {
+  useEffect(() => {
+    const getToken = async () => {
+      try {
+        await refreshAccessToken();
+        console.log('Access token refreshed on app start.');
+
+        const token = await AsyncStorage.getItem(SFDC_AUTH_TOKEN);
+        console.log('Retrieved token from AsyncStorage:', token);
+      } catch (error) {
+        console.error('Error during token refresh or retrieval:', error);
+      }
+    };
+
+    getToken();
+  }, []);
 
   const HomeStack = () => {
     return (
-      <Stack.Navigator initialRouteName="Splash" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName="Splash"
+        screenOptions={{headerShown: false}}>
         <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="Home" component={DrawerNavigator} />
         <Stack.Screen name="DashboardScreen" component={DashboardScreen} />
-        <Stack.Screen name="BookingDetailsScreen" component={BookingDetailsScreen}
-          options={{ headerShown: true, header: () => <Header /> }} />
-        <Stack.Screen name="ApplicantDetailsScreen" component={ApplicantDetailsScreen} />
-        <Stack.Screen name="DocumentListScreen" component={DocumentListScreen}
-          options={{ headerShown: true, header: () => <Header /> }} />
+        <Stack.Screen
+          name="BookingDetailsScreen"
+          component={BookingDetailsScreen}
+          options={{headerShown: true, header: () => <Header />}}
+        />
+        <Stack.Screen
+          name="ApplicantDetailsScreen"
+          component={ApplicantDetailsScreen}
+        />
+        <Stack.Screen
+          name="DocumentListScreen"
+          component={DocumentListScreen}
+          options={{headerShown: true, header: () => <Header />}}
+        />
         <Stack.Screen name="VisitScreen" component={VisitScreen} />
         <Stack.Screen name="ScheduleForm" component={ScheduleForm} />
         <Stack.Screen name="UpcomingDetails" component={UpcomingDetails} />
@@ -69,9 +100,15 @@ export default function App() {
         <Stack.Screen name="CancelVisit" component={CancelVisit} />
         <Stack.Screen name="Reschedule" component={Reschedule} />
         <Stack.Screen name="Feedback" component={FeedBack} />
-        <Stack.Screen name="DocumentDetailList" component={DocumentDetailList} />
+        <Stack.Screen
+          name="DocumentDetailList"
+          component={DocumentDetailList}
+        />
         <Stack.Screen name="InvoiceList" component={InvoiceList} />
-        <Stack.Screen name="InvoiceDetailsScreen" component={InvoiceDetailsScreen} />
+        <Stack.Screen
+          name="InvoiceDetailsScreen"
+          component={InvoiceDetailsScreen}
+        />
         <Stack.Screen name="ReferralList" component={ReferralList} />
         <Stack.Screen name="ReferralForm" component={ReferralForm} />
         <Stack.Screen name="EventScreen" component={EventScreen} />
@@ -95,11 +132,12 @@ export default function App() {
   const DrawerNavigator = () => {
     return (
       <Drawer.Navigator
-        initialRouteName='Bottom'
-
-        drawerContent={(props) => <CustomDrawerContent {...props} />}
+        initialRouteName="Bottom"
+        drawerContent={props => <CustomDrawerContent {...props} />}
         screenOptions={{
-          headerShown: false, drawerPosition: 'right', drawerInactiveBackgroundColor: 'transparent',
+          headerShown: false,
+          drawerPosition: 'right',
+          drawerInactiveBackgroundColor: 'transparent',
           drawerType: 'front', // try 'back' or 'slide'
           overlayColor: 'transparent', // helps sometimes
         }}>
@@ -109,14 +147,18 @@ export default function App() {
     );
   };
   return (
-    <ThemeProvider>
-      <SafeAreaProvider>
-        <NavigationContainer ref={navigationRef}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
-            <HomeStack />
-          </SafeAreaView>
-        </NavigationContainer>
-      </SafeAreaProvider>
-    </ThemeProvider>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <ThemeProvider>
+          <SafeAreaProvider>
+            <NavigationContainer ref={navigationRef}>
+              <SafeAreaView style={{flex: 1, backgroundColor: '#F2F2F2'}}>
+                <HomeStack />
+              </SafeAreaView>
+            </NavigationContainer>
+          </SafeAreaProvider>
+        </ThemeProvider>
+      </PersistGate>
+    </Provider>
   );
 }
