@@ -87,7 +87,10 @@ import Website from "../assets/SVGImages/Unit/website.svg"
 import Doc_1 from "../assets/SVGImages/Documents/Doc_1.svg"
 import Doc_2 from "../assets/SVGImages/Documents/Doc_2.svg"
 import Attachment from "../assets/SVGImages/Documents/Attachment.svg"
-import MasterPlan from "../assets/SVGImages/Documents/MasterPlan.svg"
+import MasterPlan from "../assets/SVGImages/Documents/MasterPlan.svg"import DownloadIcon from "../assets/SVGImages/Bookings/DownloadIcon.svg"
+import EyeFullIcon from "../assets/SVGImages/Bookings/EyeFull.svg"
+import DownloadIconWhite from "../assets/SVGImages/Bookings/DownloadIconWhite.svg"
+
 
 
 
@@ -186,8 +189,10 @@ const Imagepath = {
     DOC_1_SVG:Doc_1,
     Doc_2_SVG:Doc_2,
     ATTACHMENT_SVG:Attachment,
-    MASTER_PLAN_SVG:MasterPlan
-
+    MASTER_PLAN_SVG:MasterPlan,
+    DownloadIcon:DownloadIcon,
+    EyeFullIcon:EyeFullIcon,
+    DownloadIconWhite:DownloadIconWhite
 
 
 }

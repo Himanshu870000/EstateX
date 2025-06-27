@@ -62,6 +62,11 @@ const SplashScreen = () => {
   }
 }, [verificationModal]);
 
+const onPressGetOtp=()=>{
+  setShowLoginModal(false)
+  setShowOTP(true);
+}
+
   return (
     <ImageBackground
       source={require('../assets/loginImage.png')}
@@ -98,7 +103,7 @@ const SplashScreen = () => {
       <LoginModal
       onPressBackDrop={()=>setShowLoginModal(false)}
         visible={showLoginModal}
-        onPressGetOtp={() => setShowOTP(true)}
+        onPressGetOtp={() => onPressGetOtp()}
         onPressFaceIssue={() => {
           setShowLoginModal(false);
           setFeedModalVisible(true);
@@ -107,7 +112,7 @@ const SplashScreen = () => {
 
       <OTPModal
         visible={showOTP}
-        onClose={() => setShowOTP(false)}
+        onClose={() =>{ setShowOTP(false);setShowLoginModal(true)}}
         onVerify={() => {
           setShowLogin(false);
           setShowOTP(false);

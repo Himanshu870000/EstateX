@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
+import BackButton from '../../ReusableComponents/BackButton';
+import DropdownModal from '../../ReusableComponents/DropdownModal';
+import Imagepath from '../../Utils/imagepath';
 
 const InvoiceDetailsScreen = () => {
   const navigation = useNavigation();
+  const [filterList, setFilterList] = useState<any>([
+    { label: 'This month', value: 0 },
+    { label: 'Option1', value: 1 },
+    { label: 'Option2', value: 2 },
+  ]);
 
   const InvoiceCard = ({
     title,
@@ -45,12 +53,14 @@ const InvoiceDetailsScreen = () => {
         </View>
 
         <View style={styles.actionRow}>
-          <TouchableOpacity style={styles.iconButton}>
-            <FontAwesome name="eye" size={18} color="#fff" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton}>
-            <FontAwesome name="download" size={18} color="#fff" />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between',width:100, marginRight: 10 }}>
+            <TouchableOpacity style={styles.iconCircle}>
+              <Imagepath.EyeFullIcon />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconCircle}>
+              <Imagepath.DownloadIconWhite />
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity style={styles.viewTdsButton}>
             <Text style={styles.viewTdsText}>
               {tdsSubmission ? 'View TDS' : 'Upload TDS'}
@@ -62,79 +72,77 @@ const InvoiceDetailsScreen = () => {
   };
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={20} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.backText}>Back</Text>
-      </View>
+    <>
+      <BackButton onPress={() => navigation.goBack()} />
+      <ScrollView style={styles.container}>
+        {/* Project Info */}
+        <Text style={styles.projectName}>Ramky One North</Text>
+        <Text style={styles.bookingId}>Booking ID: 0090</Text>
 
-      {/* Project Info */}
-      <Text style={styles.projectName}>Ramky One North</Text>
-      <Text style={styles.bookingId}>Booking ID: 0090</Text>
+        {/* Filter + Status Tags */}
+        <DropdownModal
+          placeholder={'This month'}
+          data={filterList}
+          onSelect={(item) => {
+          }}
+          style={styles.dropdown}
+        />
 
-      {/* Filter + Status Tags */}
-      <View style={styles.filterBox}>
-        <Text style={styles.filterText}>This month</Text>
-        <Ionicons name="chevron-down" size={16} color="#555" />
-      </View>
+        <View style={styles.statusRow}>
+          <Text style={[styles.statusTag, styles.paidTag]}>Paid</Text>
+          <Text style={[styles.statusTag, styles.overdueTag]}>Overdue</Text>
+          <Text style={[styles.statusTag, styles.unpaidTag]}>Unpaid</Text>
+        </View>
 
-      <View style={styles.statusRow}>
-        <Text style={[styles.statusTag, styles.paidTag]}>Paid</Text>
-        <Text style={[styles.statusTag, styles.overdueTag]}>Overdue</Text>
-        <Text style={[styles.statusTag, styles.unpaidTag]}>Unpaid</Text>
-      </View>
+        <Text style={styles.comingSoonBanner}>
+          Payment gateway <Text style={{ fontWeight: 'bold' }}>"COMING SOON"</Text>
+        </Text>
 
-      <Text style={styles.comingSoonBanner}>
-        Payment gateway <Text style={{ fontWeight: 'bold' }}>"COMING SOON"</Text>
-      </Text>
+        {/* Invoice Card */}
+        <InvoiceCard
+          title="30 Days from booking"
+          invoiceNo="0090"
+          receiptNo="RM001"
+          amount="₹5,66,255"
+          invoiceDate="25/5/2025"
+          paymentDate="25/5/2025"
+          unpaidAmount="₹0"
+          tdsSubmission="-"
+          daysOverdue="2"
+          status="Overdue"
+          tdsStatus="TDS Not Submitted"
+        />
 
-      {/* Invoice Card */}
-      <InvoiceCard
-        title="30 Days from booking"
-        invoiceNo="0090"
-        receiptNo="RM001"
-        amount="₹5,66,255"
-        invoiceDate="25/5/2025"
-        paymentDate="25/5/2025"
-        unpaidAmount="₹0"
-        tdsSubmission="-"
-        daysOverdue="2"
-        status="Overdue"
-        tdsStatus="TDS Not Submitted"
-      />
+        <InvoiceCard
+          title="Basement Slab of respective block"
+          invoiceNo="0090"
+          receiptNo="RM001"
+          amount="₹5,66,255"
+          invoiceDate="25/5/2025"
+          paymentDate="25/5/2025"
+          unpaidAmount="₹0"
+          tdsSubmission="-"
+          daysOverdue="0"
+          status="Unpaid"
+          tdsStatus="TDS Not Submitted"
+        />
 
-      <InvoiceCard
-        title="Basement Slab of respective block"
-        invoiceNo="0090"
-        receiptNo="RM001"
-        amount="₹5,66,255"
-        invoiceDate="25/5/2025"
-        paymentDate="25/5/2025"
-        unpaidAmount="₹0"
-        tdsSubmission="-"
-        daysOverdue="0"
-        status="Unpaid"
-        tdsStatus="TDS Not Submitted"
-      />
+        <InvoiceCard
+          title="Plinth Beam Completion"
+          invoiceNo="0092"
+          receiptNo="RM002"
+          amount="₹4,32,100"
+          invoiceDate="01/6/2025"
+          paymentDate="05/6/2025"
+          unpaidAmount="₹0"
+          tdsSubmission="Plinth.jpg"
+          daysOverdue="0"
+          status="Paid"
+          tdsStatus="TDS Approved"
+        />
 
-      <InvoiceCard
-        title="Plinth Beam Completion"
-        invoiceNo="0092"
-        receiptNo="RM002"
-        amount="₹4,32,100"
-        invoiceDate="01/6/2025"
-        paymentDate="05/6/2025"
-        unpaidAmount="₹0"
-        tdsSubmission="Plinth.jpg"
-        daysOverdue="0"
-        status="Paid"
-        tdsStatus="TDS Approved"
-      />
-
-    </ScrollView>
+      </ScrollView>
+    </>
   );
 };
 
@@ -293,6 +301,25 @@ const styles = StyleSheet.create({
     color: '#002d64',
     fontWeight: '600',
   },
+  dropdown: {
+    backgroundColor: '#ffffff',
+    padding: 10,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: '#D8D8D8',
+    flexDirection: 'row',
+    // width: '48%'
+  },
+      iconCircle: {
+        backgroundColor: '#0079D0', 
+        padding: 10,
+        borderRadius: 25,
+        height: 40,
+        width: 40,
+        alignItems:'center',
+        justifyContent:'center',
+    },
 });
 
 export default InvoiceDetailsScreen;

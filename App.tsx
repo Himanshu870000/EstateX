@@ -62,8 +62,7 @@ export default function App() {
         <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="Home" component={DrawerNavigator} />
         <Stack.Screen name="DashboardScreen" component={DashboardScreen} />
-        <Stack.Screen name="BookingDetailsScreen" component={BookingDetailsScreen}
-          options={{ headerShown: false }} />
+        <Stack.Screen name="BookingDetailsScreen" component={BookingDetailsScreen} />
         <Stack.Screen name="ApplicantDetailsScreen" component={ApplicantDetailsScreen} />
         <Stack.Screen name="DocumentListScreen" component={DocumentListScreen}
           options={{ headerShown: false}} />
@@ -123,7 +122,7 @@ export default function App() {
     <ThemeProvider>
       <SafeAreaProvider>
         <NavigationContainer ref={navigationRef}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
             <StatusBar barStyle={'dark-content'} backgroundColor={'#ffffff'}/>
             <HomeStack />
           </SafeAreaView>

@@ -1,0 +1,94 @@
+// components/DocumentModalViewer.tsx
+import React from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Dimensions,
+} from 'react-native';
+import Pdf from 'react-native-pdf';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Imagepath from '../Utils/imagepath';
+
+type Props = {
+  visible: boolean;
+  onClose: () => void;
+  uri: string;
+};
+
+const DocumentViewer = ({ visible, onClose, uri }: Props) => {
+  const extension = uri.split('.').pop()?.toLowerCase();
+
+  return (
+    <Modal visible={visible} transparent={true} animationType="fade">
+      <View style={styles.modalOverlay}>
+         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+            <Imagepath.CLOSE_SVG height={28} width={28}/>
+          </TouchableOpacity>
+        <View style={styles.modalContent}>
+          {/* File Viewer */}
+          {extension === 'pdf' ? (
+            <Pdf
+              source={{ uri }}
+              style={styles.pdf}
+              onError={(error) => console.log('PDF error:', error)}
+              trustAllCerts={false}
+            />
+          ) : ['png', 'jpg', 'jpeg'].includes(extension || '') ? (
+            <Image source={{ uri }} style={styles.image} resizeMode="contain" />
+          ) : (
+            <View style={styles.unsupported}>
+              <Text>Unsupported file type</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '90%',
+    height: '75%',
+    backgroundColor: '#fff',
+    // borderRadius: 12,
+    // overflow: 'hidden',
+    position: 'relative',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: '6%',
+    right: '5%',
+    zIndex: 10,
+    padding: 5,
+  },
+  pdf: {
+    flex: 1,
+    width: '100%',
+    // marginTop: 40,
+  },
+  image: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    // marginTop: 40,
+  },
+  unsupported: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 40,
+  },
+});
+
+export default DocumentViewer;

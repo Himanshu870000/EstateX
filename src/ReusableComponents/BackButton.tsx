@@ -2,6 +2,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Imagepath from '../Utils/imagepath';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 type BackButtonProps = {
   onPress: () => void;
@@ -19,16 +20,12 @@ const BackButton: React.FC<BackButtonProps> = ({ onPress, label = 'Back' }) => {
 
 const styles = StyleSheet.create({
   backRow: {
-    position: 'absolute',  
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
+   flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    backgroundColor: '#fff', 
-    zIndex: 10,    
-    paddingBottom: 20         
+    paddingTop: 20,
+    paddingLeft:10,
+    paddingBottom:10,
+    backgroundColor:GlobalStyles.colors.White     
   },
   backText: {
     fontSize: 16,

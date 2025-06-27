@@ -1,7 +1,8 @@
 // src/ReusableComponents/Back.tsx
 import React from "react";
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, StatusBar } from 'react-native';
 import Imagepath from "../Utils/imagepath";
+import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 
 const Back = () => {
   return (
@@ -18,11 +19,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20
+    paddingTop: 20,
+    paddingLeft:10,
+    paddingBottom:10,
+    backgroundColor:GlobalStyles.colors.White
   },
   backText: {
-    marginLeft: 8,
+    marginLeft: 2,
     fontSize: 16,
-    fontWeight: '500'
+    fontWeight: '500',
+    paddingLeft:0
   }
 });

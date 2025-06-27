@@ -48,12 +48,14 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
   return (
     <GlassmorphismEffect showModal={visible} modalHandler={onClose} onPressBackDrop={onPressBackDrop}>
       <View style={styles.contentWrapper}>
-        <View style={styles.iconWrapper}>
-          <Imagepath.PROFILE_ICON_SVG height={50}  width={50} />
+       <View style={{justifyContent: 'center',alignItems:'center'}}>
+         <View style={styles.iconWrapper}>
+          <Imagepath.PROFILE_ICON_SVG />
         </View>
         <Text style={styles.title}>Welcome Back!</Text>
         <Text style={styles.subtitle}>Unlock the door to seamless experience</Text>
 
+       </View>
         <Animated.View style={[styles.animatedForm, { transform: [{ translateY: slideAnim }] }]}>
           <TextInput
             placeholder="Enter Email"
@@ -65,8 +67,6 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
             value={email}
             onChangeText={(text) => {
               setEmail(text);
-              console.log(text);
-              
               // if (!text.trim()) {
               //   setEmailError('Email is required');
               // }
@@ -79,11 +79,11 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
             autoCapitalize="none"
           />
 
-          {emailError && <Text style={styles.errorText}>{emailError}</Text>}
+          {<Text style={styles.errorText}>{emailError&&email ? emailError: ' '}</Text>}
 
 
           <TouchableOpacity style={styles.otpButton} onPress={onPressGetOtp}>
-            <Text style={styles.otpText}>{emailError ? 'Get OTP':'eddd'}</Text>
+            <Text style={styles.otpText}>{'Get OTP'}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={onPressFaceIssue}>
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     // backgroundColor: '#0b66db',
-    justifyContent: 'center',
+    
     alignItems: 'center',
     marginBottom: 12,
     marginTop: 28
@@ -164,7 +164,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   helpText: {
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight:'600',
     color: '#fff',
     textDecorationLine: 'underline',
     textAlign: 'center',

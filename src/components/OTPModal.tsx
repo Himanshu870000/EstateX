@@ -23,6 +23,10 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
   };
 
   useEffect(() => {
+    setOtpValue()
+  }, [visible]);
+
+  const setOtpValue=()=>{
     if (visible) {
       const timer = setTimeout(() => {
         const autoFill = '244345'.split('');
@@ -32,7 +36,7 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
 
       return () => clearTimeout(timer);
     }
-  }, [visible]);
+  }
 
   return (
     <GlassmorphismEffect onPressBackDrop={()=>{console.log('')}} 
@@ -54,9 +58,13 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
         ))}
       </View>
 
-      <Text style={styles.resendText}>
-        Didn’t get the code? <Text style={{ fontWeight: '600' }}>Resend</Text>
-      </Text>
+
+      <View style={{flexDirection:'row'}}>
+        <Text style={styles.resendText}> Didn’t get the code?</Text>
+        <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);setOtpValue();}}>
+          <Text style={[styles.resendText]}> Resend</Text>
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.buttonRow}>
         <TouchableOpacity style={styles.backBtn} onPress={onClose}>
@@ -105,10 +113,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     color: '#fff',
     fontSize: 13,
+    fontWeight: '700'
   },
   buttonRow: {
     flexDirection: 'row',
-    marginTop: 20,
+    marginTop: 80,
     width: '100%',
     justifyContent: 'space-between',
   },
