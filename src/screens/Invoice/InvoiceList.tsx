@@ -5,7 +5,10 @@ import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type"
+import { RootStackParamList } from "../../navigation/type";
+import BackButton from '../../ReusableComponents/BackButton';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import Imagepath from '../../Utils/imagepath';
 
 const invoices = [
   {
@@ -29,6 +32,7 @@ const InvoiceList = () => {
 
   return (
     <View style={styles.container}>
+          <BackButton onPress={() => navigation.goBack()} />
       <Text style={styles.heading}>Invoices</Text>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {invoices.map((item) => (
@@ -44,7 +48,7 @@ const InvoiceList = () => {
                   onPress={() => navigation.navigate('InvoiceDetailsScreen')}
                 >
                   <Text style={styles.viewDetails}>View details</Text>
-                  <Ionicons name="chevron-forward" size={16} color="#007AFF" />
+                  <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
                 </TouchableOpacity>
               </View>
             </View>
@@ -69,6 +73,7 @@ const styles = StyleSheet.create({
     color: '#232323',
     lineHeight: 28,
     marginVertical: 20,
+    marginTop:60
   },
   scrollContent: {
     paddingBottom: 24,
@@ -76,12 +81,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-    elevation: 3,
+    padding: 20,
     height: 121,
     marginBottom: 12,
   },
@@ -107,10 +107,11 @@ const styles = StyleSheet.create({
   detailsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop:10
   },
   viewDetails: {
     fontSize: 14,
-    color: '#007AFF',
+    color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
     marginRight: 4,
   },

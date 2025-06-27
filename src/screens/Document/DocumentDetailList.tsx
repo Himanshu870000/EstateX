@@ -4,18 +4,23 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
   ScrollView,
+  SafeAreaView,
+  Modal,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import Imagepath from '../../Utils/imagepath';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from '@react-navigation/native';
+import BackButton from '../../ReusableComponents/BackButton';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const TABS = ['My Documents', 'Property Documents'];
 
 const DocumentDetailList = () => {
   const [activeTab, setActiveTab] = useState('My Documents');
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const myDocuments = [
@@ -34,71 +39,84 @@ const DocumentDetailList = () => {
 
   const documents = activeTab === 'My Documents' ? myDocuments : propertyDocuments;
 
+  const handleToggle = (index: number) => {
+    setOpenIndex(index);
+    setModalVisible(true);
+  };
+
   return (
-    <View style={styles.container}>
-      {/* Back Button Row */}
-      <View style={styles.backRow}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={20} color="#000" />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <BackButton onPress={() => navigation.goBack()} />
+        <Text style={styles.headerTitle}>Ramky One Odyssey</Text>
 
-      {/* Title Below Back */}
-      <Text style={styles.headerTitle}>Ramky One Odyssey</Text>
+        <View style={styles.tabRow}>
+          {TABS.map((tab) => (
+            <TouchableOpacity
+              key={tab}
+              onPress={() => {
+                setActiveTab(tab);
+                setOpenIndex(null);
+              }}
+              style={styles.tabItem}
+            >
+              <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
+                {tab}
+              </Text>
+              {activeTab === tab && <View style={styles.underline} />}
+            </TouchableOpacity>
+          ))}
+        </View>
 
-      {/* Tabs */}
-      <View style={styles.tabRow}>
-        {TABS.map((tab) => (
-          <TouchableOpacity
-            key={tab}
-            onPress={() => setActiveTab(tab)}
-            style={styles.tabItem}
-          >
-            <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
-              {tab}
-            </Text>
-            {activeTab === tab && <View style={styles.underline} />}
-          </TouchableOpacity>
-        ))}
-      </View>
+        <View style={styles.list}>
+          {documents.map((item, index) => (
+            <View key={index} style={styles.itemContainer}>
+              <View style={styles.itemRow}>
+                <Text style={styles.itemText}>{item}</Text>
 
-      {/* Document List */}
-      <ScrollView contentContainerStyle={styles.list}>
-        {documents.map((item, index) => (
-          <TouchableOpacity key={index} style={styles.itemRow}>
-            <Text style={styles.itemText}>{item}</Text>
-            <Image
-              source={require('../../assets/eyeicon.png')} // Replace with your icon
-              style={styles.eyeIcon}
-            />
-          </TouchableOpacity>
-        ))}
+                <TouchableOpacity onPress={() => handleToggle(index)}>
+                  <Imagepath.ATTACHMENT_SVG />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
       </ScrollView>
-    </View>
+
+    
+      <Modal visible={modalVisible} transparent animationType="fade">
+        <View style={styles.modalBackground}>
+          <View style={styles.modalInner}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => {
+                setModalVisible(false);
+                setOpenIndex(null);
+              }}
+            >
+              <Imagepath.CLOSE_SVG width={30} height={30} />
+            </TouchableOpacity>
+
+            <View style={styles.imageWrapper}>
+              <Imagepath.MASTER_PLAN_SVG width="100%" height="100%" />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
   );
 };
+
+export default DocumentDetailList;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
+  },
+  scrollContent: {
     paddingTop: 10,
-  },
-  backRow: {
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backText: {
-    fontSize: 16,
-    color: '#000',
-    marginLeft: 2,
+    paddingBottom: 24,
   },
   headerTitle: {
     fontSize: 20,
@@ -106,53 +124,76 @@ const styles = StyleSheet.create({
     color: '#000',
     paddingHorizontal: 16,
     marginVertical: 12,
+    marginTop: 70,
+    marginBottom: 30,
   },
   tabRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: '#E2E2E2',
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
+    marginHorizontal: 20,
   },
   tabItem: {
-    marginRight: 24,
-    paddingVertical: 12,
-    alignItems: 'center',
+    marginRight: 50
   },
   tabText: {
     fontSize: 14,
     color: '#888',
   },
   activeTabText: {
-    color: '#000',
-    fontWeight: '600',
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: '700',
   },
   underline: {
-    marginTop: 4,
+    marginTop: 6,
     height: 2,
-    backgroundColor: '#000',
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     width: '100%',
   },
   list: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingTop: 8,
+  },
+  itemContainer: {
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: '#F5F5F5',
   },
   itemRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 0.6,
-    borderBottomColor: '#EAEAEA',
+    paddingVertical: 12,
   },
   itemText: {
     fontSize: 15,
     color: '#000',
   },
-  eyeIcon: {
-    width: 20,
-    height: 20,
-    tintColor: '#000',
+  modalBackground: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalInner: {
+    width: '90%',
+    height: '80%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 160,
+    right: 5,
+    zIndex: 2,
+  },
+  imageWrapper: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
-
-export default DocumentDetailList;

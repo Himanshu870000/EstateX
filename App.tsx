@@ -63,10 +63,10 @@ export default function App() {
         <Stack.Screen name="Home" component={DrawerNavigator} />
         <Stack.Screen name="DashboardScreen" component={DashboardScreen} />
         <Stack.Screen name="BookingDetailsScreen" component={BookingDetailsScreen}
-          options={{ headerShown: true, header: () => <Header /> }} />
+          options={{ headerShown: false }} />
         <Stack.Screen name="ApplicantDetailsScreen" component={ApplicantDetailsScreen} />
         <Stack.Screen name="DocumentListScreen" component={DocumentListScreen}
-          options={{ headerShown: true, header: () => <Header /> }} />
+          options={{ headerShown: false}} />
         <Stack.Screen name="VisitScreen" component={VisitScreen} />
         <Stack.Screen name="ScheduleForm" component={ScheduleForm} />
         <Stack.Screen name="UpcomingDetails" component={UpcomingDetails} />

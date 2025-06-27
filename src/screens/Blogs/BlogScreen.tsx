@@ -13,8 +13,8 @@ const BlogScreen = () => {
 
     return (
         <View>
-            <BackButton onPress={() => navigation.goBack()} />
             <ScrollView contentContainerStyle={styles.container}>
+                <BackButton onPress={() => navigation.goBack()} />
                 <View style={styles.imageContainer}>
                     <Imagepath.BLOG_1_SVG />
                 </View>
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     imageContainer: {
         alignItems: 'center',
         marginBottom: 20,
-        marginTop:60
+        marginTop: 60
     },
     title: {
         fontSize: 13,

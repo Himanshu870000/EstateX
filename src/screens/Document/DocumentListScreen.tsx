@@ -46,7 +46,7 @@ const DocumentListScreen = () => {
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
-          <BackButton onPress={()=>navigation.goBack()}/>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerText}>Documents</Text>
       </View>
 
@@ -56,11 +56,13 @@ const DocumentListScreen = () => {
             <DocumentCard
               title={item.title}
               subtitle={item.subtitle}
-              onPress={() => handleCardPress(item)}
+              onPress={() => navigation.navigate('DocumentDetailList')}
+              imageType={item.id === '1' ? 'doc1' : 'doc2'}
             />
           </View>
         ))}
       </ScrollView>
+
     </SafeAreaView>
   );
 };
@@ -75,20 +77,21 @@ const styles = StyleSheet.create({
   header: {
     paddingTop: 16,
     paddingBottom: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   headerText: {
     fontSize: 20,
     fontWeight: '600',
     color: '#333',
-    marginTop:60
+    marginTop: 60
   },
   scrollContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 0,
     paddingTop: 8,
     paddingBottom: 24,
   },
   cardWrapper: {
-    marginBottom: 12,
+    paddingHorizontal: 16,
   },
+
 });

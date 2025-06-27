@@ -35,12 +35,12 @@ const type = ["Real Estate 101", "Gated Communities", "Hyd Real Estate"];
 
 const BlogList = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  
+
 
     return (
         <View>
-            <BackButton onPress={() => navigation.goBack()} />
             <ScrollView contentContainerStyle={styles.container}>
+                <BackButton onPress={() => navigation.goBack()} />
                 <Text style={styles.heading}>Recommended Blogs</Text>
 
                 {data.map((item, index) => {
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: "600",
         color: GlobalStyles.colors.White,
-        backgroundColor: "rgba(0, 0, 0, 0.4)", 
+        backgroundColor: "rgba(0, 0, 0, 0.4)",
         paddingHorizontal: 8,
         paddingVertical: 8,
         borderRadius: 8
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "500",
         textAlign: "left",
-        marginTop:-20
+        marginTop: -20
 
     },
     row: {
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     date: {
         fontSize: 14,
         color: "gray",
-        marginBottom:40
+        marginBottom: 40
     },
     readMore: {
         fontSize: 14,

@@ -11,6 +11,10 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
 import FastImage from "react-native-fast-image";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
+import BackButton from "../../ReusableComponents/BackButton";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import { useNavigation } from "@react-navigation/native";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -53,7 +57,7 @@ const query: QueryItem[] = [
 const FeedBack: React.FC = () => {
   const [ratings, setRatings] = useState<{ [key: number]: number }>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
-
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const handleRating = (label: number, star: number) => {
     setRatings((prev) => ({ ...prev, [label]: star }));
   };
@@ -70,6 +74,7 @@ const FeedBack: React.FC = () => {
 
   return (
     <View style={styles.mainContainer}>
+      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <Text style={styles.heading}>Feedback Form</Text>
         <Text style={styles.paragraph}>
@@ -137,8 +142,11 @@ const FeedBack: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Glassmorphism Modal */}
-      <GlassmorphismEffect showModal={isSubmitted} modalHandler={handleContinue}>
+      <GlassmorphismEffect
+        showModal={isSubmitted}
+        modalHandler={handleContinue}
+        onPressBackDrop={handleContinue} 
+      >
         <FastImage
           source={Imagepath.SUCCESS_VISIT_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
@@ -160,7 +168,7 @@ export default FeedBack;
 const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   container: {
     padding: 16,
@@ -170,6 +178,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     marginBottom: 8,
+    marginTop:50
   },
   paragraph: {
     fontSize: 14,
@@ -270,7 +279,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   thankHeading: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "bold",
     marginBottom: 12,
     color: GlobalStyles.colors.White,

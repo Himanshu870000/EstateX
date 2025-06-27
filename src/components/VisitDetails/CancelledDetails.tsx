@@ -37,7 +37,7 @@ const CancelledDetails: React.FC = () => {
         <View style={styles.titleRow}>
           <Text style={styles.title}>Ramky One Karnival</Text>
           <Image source={require('../../assets/SVGImages/Map/Map.png')}
-                    style={{width:100,height:100}}/>
+                    style={{width:90,height:90,bottom:-20}}/>
         </View>
         <Text style={styles.bookingId}>Booking ID: {data[0].value}</Text>
 
@@ -132,11 +132,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 8,
-    marginRight:1
+    marginRight:1,
+    marginTop:25
   },
   bookingId: {
     fontSize: 16,
-    marginBottom: 20,
+    marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop:-30
   },

@@ -12,6 +12,7 @@ import {
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Card from '../ReusableComponents/Card';
+import BackButton from '../ReusableComponents/BackButton';
 
 const ApplicantCard = ({ label, name, color, icon }: any) => {
     const navigation: any = useNavigation();
@@ -24,11 +25,11 @@ const ApplicantCard = ({ label, name, color, icon }: any) => {
                 <Text style={styles.cardName}>{name}</Text>
                 <TouchableOpacity style={styles.detailsRow} onPress={() => navigation.navigate("ApplicantDetailsScreen")}>
                     <Text style={styles.detailsLink}>View details</Text>
-                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG/>
+                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
                 </TouchableOpacity>
             </View>
-            <View style={[styles.iconContainer,{marginTop:-25}]}>
-                <View style={{ width: 60, height: 80}}>
+            <View style={[styles.iconContainer, { marginTop: -25 }]}>
+                <View style={{ width: 60, height: 80 }}>
                     <IconComponent width="120%" height="170%" />
                 </View>
             </View>
@@ -39,7 +40,7 @@ const ApplicantCard = ({ label, name, color, icon }: any) => {
 
 const BookingDetailsScreen = () => {
     const [activeTab, setActiveTab] = useState('Booking Details');
-    const navigation =useNavigation()
+    const navigation = useNavigation()
     const paymentData = [
         {
             id: '1',
@@ -71,7 +72,7 @@ const BookingDetailsScreen = () => {
     ];
 
 
-    const renderTab = (label:any) => (
+    const renderTab = (label: any) => (
         <TouchableOpacity onPress={() => setActiveTab(label)} style={styles.tabItem}>
             <Text style={[styles.tabText, activeTab === label && styles.activeTabText]}>
                 {label}
@@ -81,219 +82,219 @@ const BookingDetailsScreen = () => {
     );
 
     return (
-        <ScrollView style={styles.container}>
-       
-        
+        <View style={{flex:1}}>
+            <BackButton onPress={() => navigation.goBack()} />
+            <ScrollView style={styles.container}>
+                <Text style={styles.projectTitle}>Ramky One Odyssey</Text>
+                <Text style={styles.bookingId}>Booking ID: 0090</Text>
 
-            <Text style={styles.projectTitle}>Ramky One Odyssey</Text>
-            <Text style={styles.bookingId}>Booking ID: 0090</Text>
+                <ApplicantCard
+                    label="First Applicant"
+                    name="Ayush Mehta"
+                    color="#4AA2E9"
+                    icon={Imagepath.BLUE_PERSON_SVG}
+                />
+                <ApplicantCard
+                    label="Second Applicant"
+                    name="Rekha Mehta"
+                    color="#F7931E"
+                    icon={Imagepath.ORANGE_PERSON_SVG}
+                />
 
-            <ApplicantCard
-                label="First Applicant"
-                name="Ayush Mehta"
-                color="#4AA2E9"
-                icon={Imagepath.BLUE_PERSON_SVG}
-            />
-            <ApplicantCard
-                label="Second Applicant"
-                name="Rekha Mehta"
-                color="#F7931E"
-                icon={Imagepath.ORANGE_PERSON_SVG}
-            />
+                <View style={styles.tabsContainer}>
+                    {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
+                </View>
 
-            <View style={styles.tabsContainer}>
-                {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
-            </View>
-
-          {activeTab === 'Booking Details' && (
-  <View style={styles.detailsContainer}>
-    <View style={styles.row}>
-      <View style={styles.column}>
-        <Text style={styles.label}>Booking Date:</Text>
-        <Text style={styles.value}>12/06/2024</Text>
-      </View>
-      <View style={styles.column}>
-        <Text style={styles.label}>No. of car parks:</Text>
-        <Text style={styles.value}>2</Text>
-      </View>
-    </View>
-
-    <View style={styles.row}>
-      <View style={styles.column}>
-        <Text style={styles.label}>Flat/Villa:</Text>
-        <Text style={styles.value}>Flat</Text>
-      </View>
-      <View style={styles.column}>
-        <Text style={styles.label}>Property Value (GST Ex.):</Text>
-        <Text style={styles.value}>2,11,69,460.00</Text>
-      </View>
-    </View>
-
-    <View style={styles.row}>
-      <View style={styles.column}>
-        <Text style={styles.label}>Tower/Block/Villa:</Text>
-        <Text style={styles.value}>Block A</Text>
-      </View>
-      <View style={styles.column}>
-        <Text style={styles.label}>Other Charges (GST Ex.):</Text>
-        <Text style={styles.value}>-</Text>
-      </View>
-    </View>
-
-    <View style={styles.row}>
-      <View style={styles.column}>
-        <Text style={styles.label}>Unit Type:</Text>
-        <Text style={styles.value}>2BHK</Text>
-      </View>
-      <View style={styles.column}>
-        <Text style={styles.label}>Maintenance:</Text>
-        <Text style={styles.value}>-</Text>
-      </View>
-    </View>
-
-    <View style={styles.row}>
-      <View style={styles.column}>
-        <Text style={styles.label}>Unit Number:</Text>
-        <Text style={styles.value}>801</Text>
-      </View>
-      <View style={styles.column}>
-        <Text style={styles.label}>Corpus Fund:</Text>
-        <Text style={styles.value}>-</Text>
-      </View>
-    </View>
-
-    <View style={styles.row}>
-      <View style={styles.column}>
-        <Text style={styles.label}>Square Feet:</Text>
-        <Text style={styles.value}>1235</Text>
-      </View>
-      <View style={styles.column}>
-        <Text style={styles.label}>Legal & Documentation Charges:</Text>
-        <Text style={styles.value}>-</Text>
-      </View>
-    </View>
-  </View>
-)}
-
-            {activeTab === 'Documents' && (
-                <View style={styles.detailsContainer}>
-                    {[
-                        'Booking Form',
-                        'Invoice Copy',
-                        'Agreement of Sale',
-                        'Sale Deed',
-                        'Sale Deed Acknowledgement',
-                        'Handover & Possession Letter',
-                    ].map((doc, index) => (
-                        <View key={index} style={styles.docRow}>
-                            <Text style={styles.docTitle}>{doc}</Text>
-                            <View style={styles.docIcons}>
-                                <Image source={require('../assets/eyeicon.png')} style={{ height: 20, width: 20, marginRight: 10 }} />
-                                <Icon name="download-outline" size={20} color="#000" />
+                {activeTab === 'Booking Details' && (
+                    <View style={styles.detailsContainer}>
+                        <View style={styles.row}>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Booking Date:</Text>
+                                <Text style={styles.value}>12/06/2024</Text>
+                            </View>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>No. of car parks:</Text>
+                                <Text style={styles.value}>2</Text>
                             </View>
                         </View>
-                    ))}
-                </View>
-            )}
-            {activeTab === 'Payment Plan' && (
-                <View style={styles.detailsContainer}>
-                    {/* Top 3 summary boxes */}
-                    <View style={styles.summaryRow}>
-                        <View style={[styles.summaryBox, { backgroundColor: '#0079D0' }]}>
-                            <Text style={styles.summaryAmount}>₹29.9 L</Text>
-                            <Text style={styles.summarySubText}>+GST</Text>
-                            <Text style={styles.summaryLabel}>Total Amount</Text>
+
+                        <View style={styles.row}>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Flat/Villa:</Text>
+                                <Text style={styles.value}>Flat</Text>
+                            </View>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Property Value (GST Ex.):</Text>
+                                <Text style={styles.value}>2,11,69,460.00</Text>
+                            </View>
                         </View>
-                        <View style={[styles.summaryBox, { backgroundColor: '#F7941D' }]}>
-                            <Text style={styles.summaryAmount}>₹22.2 L</Text>
-                            <Text style={styles.summarySubText}>+GST</Text>
-                            <Text style={styles.summaryLabel}>Amount Due</Text>
+
+                        <View style={styles.row}>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Tower/Block/Villa:</Text>
+                                <Text style={styles.value}>Block A</Text>
+                            </View>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Other Charges (GST Ex.):</Text>
+                                <Text style={styles.value}>-</Text>
+                            </View>
                         </View>
-                        <View style={[styles.summaryBox, { backgroundColor: '#23A455' }]}>
-                            <Text style={styles.summaryAmount}>₹7.6 L</Text>
-                            <Text style={styles.summarySubText}>+GST</Text>
-                            <Text style={styles.summaryLabel}>Amount Paid</Text>
+
+                        <View style={styles.row}>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Unit Type:</Text>
+                                <Text style={styles.value}>2BHK</Text>
+                            </View>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Maintenance:</Text>
+                                <Text style={styles.value}>-</Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.row}>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Unit Number:</Text>
+                                <Text style={styles.value}>801</Text>
+                            </View>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Corpus Fund:</Text>
+                                <Text style={styles.value}>-</Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.row}>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Square Feet:</Text>
+                                <Text style={styles.value}>1235</Text>
+                            </View>
+                            <View style={styles.column}>
+                                <Text style={styles.label}>Legal & Documentation Charges:</Text>
+                                <Text style={styles.value}>-</Text>
+                            </View>
                         </View>
                     </View>
+                )}
 
-                    {/* Filters */}
-                    <View style={styles.filterRow}>
-                        <TouchableOpacity style={styles.dropdown}>
-                            <Text style={{ color: '#000' }}>▼ All</Text>
-                        </TouchableOpacity>
-                        <View style={styles.searchBox}>
-                            <Icon name="search-outline" size={18} color="#999" />
-                            <Text style={{ marginLeft: 6, color: '#888' }}>Search</Text>
-                        </View>
-                    </View>
-
-                    {/* Coming Soon */}
-                    <View style={styles.comingSoonBanner}>
-                        <Text style={styles.comingSoonText}>Payment gateway “COMING SOON”</Text>
-                    </View>
-
-                    <FlatList
-                        data={paymentData}
-                        keyExtractor={(item) => item.id}
-                        contentContainerStyle={{ paddingBottom: 20 }}
-                        renderItem={({ item }) => (
-                            <View style={styles.paymentCard}>
-                                <Text style={styles.paymentTitle} numberOfLines={1} ellipsizeMode="tail">
-                                    {item.title}
-                                </Text>
-                                <Text style={styles.paymentSub}>Receipt No: {item.receiptNo}</Text>
-
-                                {/* Status Badge */}
-                                <View
-                                    style={[
-                                        styles.statusBadge,
-                                        item.status === 'Paid'
-                                            ? { backgroundColor: '#23A455' }
-                                            : item.status === 'Partial Paid'
-                                                ? { backgroundColor: '#0079D0' }
-                                                : { backgroundColor: '#FFA500' },
-                                    ]}
-                                >
-                                    <Text style={styles.statusText}>{item.status}</Text>
+                {activeTab === 'Documents' && (
+                    <View style={styles.detailsContainer}>
+                        {[
+                            'Booking Form',
+                            'Invoice Copy',
+                            'Agreement of Sale',
+                            'Sale Deed',
+                            'Sale Deed Acknowledgement',
+                            'Handover & Possession Letter',
+                        ].map((doc, index) => (
+                            <View key={index} style={styles.docRow}>
+                                <Text style={styles.docTitle}>{doc}</Text>
+                                <View style={styles.docIcons}>
+                                    <Image source={require('../assets/eyeicon.png')} style={{ height: 20, width: 20, marginRight: 10 }} />
+                                    {/* <Icon name="download-outline" size={20} color="#000" /> */}
                                 </View>
+                            </View>
+                        ))}
+                    </View>
+                )}
+                {activeTab === 'Payment Plan' && (
+                    <View style={styles.detailsContainer}>
+                        {/* Top 3 summary boxes */}
+                        <View style={styles.summaryRow}>
+                            <View style={[styles.summaryBox, { backgroundColor: '#0079D0' }]}>
+                                <Text style={styles.summaryAmount}>₹29.9 L</Text>
+                                <Text style={styles.summarySubText}>+GST</Text>
+                                <Text style={styles.summaryLabel}>Total Amount</Text>
+                            </View>
+                            <View style={[styles.summaryBox, { backgroundColor: '#F7941D' }]}>
+                                <Text style={styles.summaryAmount}>₹22.2 L</Text>
+                                <Text style={styles.summarySubText}>+GST</Text>
+                                <Text style={styles.summaryLabel}>Amount Due</Text>
+                            </View>
+                            <View style={[styles.summaryBox, { backgroundColor: '#23A455' }]}>
+                                <Text style={styles.summaryAmount}>₹7.6 L</Text>
+                                <Text style={styles.summarySubText}>+GST</Text>
+                                <Text style={styles.summaryLabel}>Amount Paid</Text>
+                            </View>
+                        </View>
 
-                                <Text>Amount: {item.amount}</Text>
-                                <Text>Due Date: {item.dueDate}</Text>
-                                <Text>Unpaid Amount: {item.unpaidAmount}</Text>
+                        {/* Filters */}
+                        <View style={styles.filterRow}>
+                            <TouchableOpacity style={styles.dropdown}>
+                                <Text style={{ color: '#000' }}>▼ All</Text>
+                            </TouchableOpacity>
+                            <View style={styles.searchBox}>
+                                <Icon name="search-outline" size={18} color="#999" />
+                                <Text style={{ marginLeft: 6, color: '#888' }}>Search</Text>
+                            </View>
+                        </View>
 
-                                <View style={styles.paymentActions}>
-                                    <TouchableOpacity style={styles.iconCircle}>
-                                        <Icon name="eye-outline" size={20} color="#fff" />
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={styles.iconCircle}>
-                                        <Icon name="download-outline" size={20} color="#fff" />
-                                    </TouchableOpacity>
+                        {/* Coming Soon */}
+                        <View style={styles.comingSoonBanner}>
+                            <Text style={styles.comingSoonText}>Payment gateway “COMING SOON”</Text>
+                        </View>
 
-                                    <TouchableOpacity
+                        <FlatList
+                            data={paymentData}
+                            keyExtractor={(item) => item.id}
+                            contentContainerStyle={{ paddingBottom: 20 }}
+                            renderItem={({ item }) => (
+                                <View style={styles.paymentCard}>
+                                    <Text style={styles.paymentTitle} numberOfLines={1} ellipsizeMode="tail">
+                                        {item.title}
+                                    </Text>
+                                    <Text style={styles.paymentSub}>Receipt No: {item.receiptNo}</Text>
+
+                                    {/* Status Badge */}
+                                    <View
                                         style={[
-                                            styles.payNowButton,
-                                            item.status === 'Paid' && styles.payNowDisabled,
+                                            styles.statusBadge,
+                                            item.status === 'Paid'
+                                                ? { backgroundColor: '#23A455' }
+                                                : item.status === 'Partial Paid'
+                                                    ? { backgroundColor: '#0079D0' }
+                                                    : { backgroundColor: '#FFA500' },
                                         ]}
-                                        disabled={item.status === 'Paid'}
                                     >
-                                        <Text
-                                            style={{
-                                                color: item.status === 'Paid' ? '#999' : '#000',
-                                                fontWeight: '500',
-                                            }}
+                                        <Text style={styles.statusText}>{item.status}</Text>
+                                    </View>
+
+                                    <Text>Amount: {item.amount}</Text>
+                                    <Text>Due Date: {item.dueDate}</Text>
+                                    <Text>Unpaid Amount: {item.unpaidAmount}</Text>
+
+                                    <View style={styles.paymentActions}>
+                                        <TouchableOpacity style={styles.iconCircle}>
+                                            <Icon name="eye-outline" size={20} color="#fff" />
+                                        </TouchableOpacity>
+                                        <TouchableOpacity style={styles.iconCircle}>
+                                            <Icon name="download-outline" size={20} color="#fff" />
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity
+                                            style={[
+                                                styles.payNowButton,
+                                                item.status === 'Paid' && styles.payNowDisabled,
+                                            ]}
+                                            disabled={item.status === 'Paid'}
                                         >
-                                            Pay Now
-                                        </Text>
-                                    </TouchableOpacity>
+                                            <Text
+                                                style={{
+                                                    color: item.status === 'Paid' ? '#999' : '#000',
+                                                    fontWeight: '500',
+                                                }}
+                                            >
+                                                Pay Now
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
                                 </View>
-                            </View>
-                        )}
-                    />
+                            )}
+                        />
 
-                </View>
-            )}
+                    </View>
+                )}
 
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 };
 
@@ -318,11 +319,13 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
         color: '#000',
+        marginTop:70,
+        marginBottom:10
     },
     bookingId: {
         fontSize: 14,
         color: '#777',
-        marginBottom: 16,
+        marginBottom:25
     },
     card: {
         backgroundColor: '#fff',
@@ -366,7 +369,7 @@ const styles = StyleSheet.create({
     iconContainer: {
         alignItems: 'flex-end',
         justifyContent: 'flex-end',
-        marginRight:20,
+        marginRight: 20,
     },
     tabsContainer: {
         flexDirection: 'row',
@@ -544,27 +547,27 @@ const styles = StyleSheet.create({
         backgroundColor: '#f2f2f2',
     },
     detailsContainer: {
-  padding: 12,
-},
-row: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  marginBottom: 12,
-},
-column: {
-  flex: 1,
-  paddingRight: 8,
-},
-label: {
-  fontSize: 13,
-  color: '#555',
-},
-value: {
-  fontSize: 14,
-  fontWeight: '600',
-  color: '#000',
-  marginTop: 2,
-},
+        padding: 12,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 12,
+    },
+    column: {
+        flex: 1,
+        paddingRight: 8,
+    },
+    label: {
+        fontSize: 13,
+        color: '#555',
+    },
+    value: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#000',
+        marginTop: 2,
+    },
 
 
 

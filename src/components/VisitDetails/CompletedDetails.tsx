@@ -43,7 +43,7 @@ const CompletedDetails: React.FC = () => {
           <View style={styles.titleRow}>
             <Text style={styles.title}>Ramky One Karnival</Text>
          <Image source={require('../../assets/SVGImages/Map/Map.png')}
-                   style={{width:100,height:100}}/>
+                   style={{width:90,height:90,bottom:-30}}/>
           </View>
         <Text style={styles.bookingId}>Booking ID: {data[0].value}</Text>
 
@@ -147,8 +147,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 8,
+    marginBottom: 15,
     color: GlobalStyles.colors.Black,
+    marginTop:40
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   },
   bookingId: {
     fontSize: 16,
-    marginBottom: 20,
+    marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop:-25
   },
@@ -177,8 +178,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
-    marginRight:1
+    marginBottom: 15,
+    marginRight:1,
+    marginTop:20,
+  
   },
   row: {
     flexDirection: "row",

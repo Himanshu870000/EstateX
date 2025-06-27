@@ -84,7 +84,10 @@ import Video_2 from "../assets/SVGImages/Projects/Video_02.svg"
 import Home_1 from "../assets/SVGImages/Handover/Home.svg"
 import Call_1 from "../assets/SVGImages/Bank/Call.svg"
 import Website from "../assets/SVGImages/Unit/website.svg"
-
+import Doc_1 from "../assets/SVGImages/Documents/Doc_1.svg"
+import Doc_2 from "../assets/SVGImages/Documents/Doc_2.svg"
+import Attachment from "../assets/SVGImages/Documents/Attachment.svg"
+import MasterPlan from "../assets/SVGImages/Documents/MasterPlan.svg"
 
 
 
@@ -179,7 +182,11 @@ const Imagepath = {
     VIDEO_2_SVG:Video_2,
     HANDOVER_HOME_SVG:Home_1,
     CALL_ICON_SVG:Call_1,
-    WEBSITE_SVG:Website
+    WEBSITE_SVG:Website,
+    DOC_1_SVG:Doc_1,
+    Doc_2_SVG:Doc_2,
+    ATTACHMENT_SVG:Attachment,
+    MASTER_PLAN_SVG:MasterPlan
 
 
 

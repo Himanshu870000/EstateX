@@ -6,7 +6,6 @@ import {
     TouchableOpacity,
     ScrollView,
     TextInput,
-    Alert,
     Keyboard
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
@@ -14,6 +13,10 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
+import BackButton from "../../ReusableComponents/BackButton";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import { useNavigation } from "@react-navigation/native";
 
 const propertyDetails: string[] = [
     "Ramky One Odyssey",
@@ -28,6 +31,8 @@ const Reschedule: React.FC = () => {
     const [visitDetails, setVisitDetails] = useState<string>("");
     const [showSuccessMessage, setShowSuccessMessage] = useState<boolean>(false);
 
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
     const handleConfirm = () => {
         Keyboard.dismiss();
         setShowSuccessMessage(true);
@@ -37,18 +42,20 @@ const Reschedule: React.FC = () => {
         setVisitDetails("");
     };
 
-
     return (
         <View style={styles.container}>
+            <BackButton onPress={() => navigation.goBack()} />
+
             <ScrollView
+                style={{ flex: 1 }}
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
             >
                 <Text style={styles.heading}>Reschedule Visit</Text>
                 <Text style={styles.paragraph}>
                     Please select a new appointment time that works better for you.
                 </Text>
-
 
                 <Text style={styles.subHeading}>Property Details</Text>
                 <Card>
@@ -71,6 +78,7 @@ const Reschedule: React.FC = () => {
                         </View>
                     </View>
                 </Card>
+
                 <Text style={styles.subHeading}>Date Of Visit</Text>
                 <View style={styles.inputContainer}>
                     <TextInput
@@ -118,31 +126,37 @@ const Reschedule: React.FC = () => {
                     onChangeText={setVisitDetails}
                 />
 
-                <View style={{ height: 100 }} />
+                <View style={{ height: 140 }} /> {/* space for button */}
             </ScrollView>
 
+            {/* Fixed bottom button */}
             <View style={styles.fixedButtonContainer}>
                 <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
                     <Text style={styles.confirmButtonText}>Confirm Reschedule</Text>
                 </TouchableOpacity>
             </View>
 
-            {/* ✅ Glassmorphism Modal */}
+            {/* Modal for success message */}
             <GlassmorphismEffect
                 showModal={showSuccessMessage}
                 modalHandler={() => setShowSuccessMessage(false)}
+                onPressBackDrop={() => setShowSuccessMessage(false)}
             >
                 <FastImage
                     source={Imagepath.EVENT_CALENDAR_GIF}
-                    style={{ width: 80, height: 80, alignSelf: 'center' ,marginBottom:20}}
+                    style={{
+                        width: 80,
+                        height: 80,
+                        alignSelf: "center",
+                        marginBottom: 20
+                    }}
                 />
                 <Text style={styles.modalTitle}>
-                    Your upcoming visit {'\n'}has been rescheduled!
+                    Your upcoming visit {"\n"}has been rescheduled!
                 </Text>
-
                 <Text style={styles.modalText}>
                     Your site visit to Ramky One North has been rescheduled to 24/07/2024 at 12:00 PM.
-                    We look forward to showing you the property on {'\t\t\t\t\t\t\t'} the new date.
+                    We look forward to showing you the property on the new date.
                 </Text>
                 <TouchableOpacity
                     style={styles.continueButton}
@@ -164,12 +178,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16
     },
     scrollContent: {
-        paddingVertical: 16
+        paddingVertical: 16,
     },
     heading: {
         fontSize: 20,
         fontWeight: "bold",
-        marginBottom: 8
+        marginBottom: 8,
+        marginTop: 70
     },
     paragraph: {
         fontSize: 14,
@@ -215,7 +230,7 @@ const styles = StyleSheet.create({
         padding: 12,
         backgroundColor: GlobalStyles.colors.White,
         borderWidth: 1,
-        borderColor: '#cecbcb',
+        borderColor: "#cecbcb",
         fontSize: 14,
         paddingVertical: 15,
         paddingRight: 40
@@ -231,14 +246,12 @@ const styles = StyleSheet.create({
         bottom: 1,
         left: 0,
         right: 0,
-        flexDirection: "row",
-        justifyContent: "space-between",
-        gap: 12,
         backgroundColor: GlobalStyles.colors.White,
         padding: 16,
         borderTopWidth: 0.5,
         borderColor: "#ccc",
         elevation: 10,
+        alignItems: "center"
     },
     confirmButton: {
         backgroundColor: GlobalStyles.colors.Dark_Blue,
@@ -287,5 +300,5 @@ const styles = StyleSheet.create({
         height: 16,
         marginRight: 8,
         marginTop: 2
-    },
+    }
 });

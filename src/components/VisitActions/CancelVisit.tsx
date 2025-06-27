@@ -12,6 +12,10 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
 import FastImage from "react-native-fast-image";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
+import BackButton from "../../ReusableComponents/BackButton";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import { useNavigation } from "@react-navigation/native";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -21,6 +25,7 @@ const propertyDetails: string[] = [
 
 const CancelVisit: React.FC = () => {
   const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleCancel = (): void => {
     setModalVisible(true);
@@ -32,6 +37,7 @@ const CancelVisit: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -81,11 +87,10 @@ const CancelVisit: React.FC = () => {
           </TouchableOpacity>
         </View>
       )}
-
-      {/* ✅ Glassmorphism Modal */}
       <GlassmorphismEffect
         showModal={modalVisible}
         modalHandler={() => setModalVisible(false)}
+        onPressBackDrop={() => setModalVisible(false)} 
       >
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
@@ -121,6 +126,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     marginBottom: 8,
+    marginTop: 60
   },
   paragraph: {
     fontSize: 14,
