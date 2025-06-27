@@ -17,7 +17,6 @@ import BackButton from '../ReusableComponents/BackButton';
 import Back from '../ReusableComponents/Back';
 import DocumentViewer from '../ReusableComponents/DocumentViewer';
 import DropdownModal from '../ReusableComponents/DropdownModal';
-import BackButton from '../ReusableComponents/BackButton';
 
 const ApplicantCard = ({ label, name, color, icon }: any) => {
     const navigation: any = useNavigation();
@@ -254,7 +253,7 @@ const BookingDetailsScreen = () => {
                                 <DropdownModal
                                     placeholder={'Select'}
                                     data={filterList}
-                                    onSelect={(item) => {
+                                    onSelect={(item:any) => {
                                     }}
                                     style={styles.dropdown}
                                 />
@@ -409,7 +408,6 @@ const styles = StyleSheet.create({
     iconContainer: {
         alignItems: 'flex-end',
         justifyContent: 'flex-end',
-        marginRight: 20,
         marginRight: 20,
     },
     tabsContainer: {
