@@ -13,8 +13,6 @@ import {
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Card from '../ReusableComponents/Card';
-import BackButton from '../ReusableComponents/BackButton';
-import Back from '../ReusableComponents/Back';
 import DocumentViewer from '../ReusableComponents/DocumentViewer';
 import DropdownModal from '../ReusableComponents/DropdownModal';
 import BackButton from '../ReusableComponents/BackButton';
