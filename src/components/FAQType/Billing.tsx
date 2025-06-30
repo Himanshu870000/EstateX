@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
 } from "react-native";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import Card from "../../ReusableComponents/Card";
 import Imagepath from "../../Utils/imagepath";
 
 const billingQueries = [
@@ -33,10 +32,10 @@ const Billing: React.FC = () => {
         {billingQueries.map((q, i) => (
           <View key={i}>
             <TouchableOpacity onPress={() => toggleAnswer(i)}>
-              <Card
+              <View
                 style={[
-                  styles.card,
-                  openIndex === i && styles.activeCard,
+                  styles.queryContainer,
+                  openIndex === i && styles.activeQueryContainer,
                 ]}
               >
                 <View style={styles.row}>
@@ -48,24 +47,21 @@ const Billing: React.FC = () => {
                   >
                     {q}
                   </Text>
-
-                  {openIndex === i ? (
-                    <View style={styles.icon}>
-                    <Imagepath.DOWN_ARROW_WHITE_SVG />
-                    </View>
-                  ) : (
                   <View style={styles.icon}>
-                    <Imagepath.DOWN_ARROW_BLACK_SVG />
-                    </View>
-                  )}
+                    {openIndex === i ? (
+                      <Imagepath.DOWN_ARROW_WHITE_SVG />
+                    ) : (
+                      <Imagepath.DOWN_ARROW_BLACK_SVG />
+                    )}
+                  </View>
                 </View>
-              </Card>
+              </View>
             </TouchableOpacity>
 
             {openIndex === i && (
-              <Card style={styles.answerCard}>
+              <View style={styles.answerContainer}>
                 <Text style={styles.answerText}>{billingAnswers[i]}</Text>
-              </Card>
+              </View>
             )}
           </View>
         ))}
@@ -77,25 +73,31 @@ const Billing: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   contentContainer: {
     padding: 16,
     gap: 16,
   },
-  card: {
-    padding: 16,
-    borderRadius: 10,
-    backgroundColor: "#f9f9f9",
+  queryContainer: {
+    backgroundColor: "#fff",
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2, // Android shadow
+    shadowColor: "#000", // iOS shadow
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
   },
-  activeCard: {
+  activeQueryContainer: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
   },
-  answerCard: {
-    padding: 16,
-    borderRadius: 10,
-    backgroundColor: GlobalStyles.colors.Light_Blue,
-    marginTop: 4,
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   queryText: {
     fontSize: 16,
@@ -105,19 +107,22 @@ const styles = StyleSheet.create({
   activeText: {
     color: "#fff",
   },
+  answerContainer: {
+    backgroundColor: GlobalStyles.colors.Light_Blue,
+    padding: 14,
+    borderRadius: 10,
+    marginTop: 6,
+    marginBottom: 12,
+  },
   answerText: {
     fontSize: 15,
     color: "#333",
     lineHeight: 20,
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
   icon: {
     width: 20,
     height: 20,
+    marginLeft: 12,
   },
 });
 

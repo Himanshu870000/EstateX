@@ -3,6 +3,10 @@ import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Card from "../ReusableComponents/Card";
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import BackButton from "../ReusableComponents/BackButton";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
 
 const data = [
   {
@@ -25,7 +29,11 @@ const data = [
 ];
 
 const ServiceScreen = () => {
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
+    <View style={{flex:1}}>
+    <BackButton onPress={()=>navigation.goBack()}/>
+
     <ScrollView style={styles.container}>
       <Text style={styles.header}>Services</Text>
 
@@ -44,6 +52,7 @@ const ServiceScreen = () => {
         </Card>
       ))}
     </ScrollView>
+    </View>
   );
 };
 
@@ -58,8 +67,9 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 16,
+    marginBottom: 30,
     color: "#1a1a1a",
+    marginTop:60,
   },
   card: {
     padding: 16,

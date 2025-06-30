@@ -11,6 +11,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
+import BackButton from '../../ReusableComponents/BackButton';
 
 const referrals = [
   {
@@ -36,6 +37,7 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
 
   return (
     <View style={styles.container}>
+      <BackButton onPress={()=>navigation.goBack()}/>
       <Text style={styles.heading}>Refer & Earn</Text>
 
       <TouchableOpacity style={styles.dropdown}>
@@ -92,7 +94,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: '#222',
-    marginBottom: 12,
+    marginBottom: 30,
+    marginTop:60
   },
   dropdown: {
     flexDirection: 'row',
