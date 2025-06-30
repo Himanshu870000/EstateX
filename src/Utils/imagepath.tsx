@@ -95,6 +95,7 @@ import DownloadIconWhite from "../assets/SVGImages/Bookings/DownloadIconWhite.sv
 
 
 
+
 const Imagepath = {
     HAMICON_SVG: HamIcon,
     NOTIFICATION_SVG: NotificationIcon,
@@ -193,7 +194,7 @@ const Imagepath = {
     MASTER_PLAN_SVG:MasterPlan,
     DownloadIcon:DownloadIcon,
     EyeFullIcon:EyeFullIcon,
-    DownloadIconWhite:DownloadIconWhite
+    DownloadIconWhite:DownloadIconWhite,
 
 
 }

@@ -55,7 +55,7 @@ const SplashScreen = () => {
   if (verificationModal) {
     const timeout = setTimeout(() => {
       setVerificationModal(false)
-      navigation.navigate('Home');
+      navigation.navigate('DrawerNavigator');
     }, 1000);
 
     return () => clearTimeout(timeout); // Cleanup
@@ -82,7 +82,7 @@ const onPressGetOtp=()=>{
           },
         ]}
       >
-        <Imagepath.MAIN_LOGO_SVG width={200} height={120}/>
+        <Imagepath.MAIN_LOGO_SVG width={200} height={220}/>
       </Animated.View>
 
       {showLogin && (
