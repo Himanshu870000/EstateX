@@ -32,10 +32,10 @@ const Dummy = ({ name }: any) => (
   </View>
 );
 
-const CustomTabBarButton = () => (
+const CustomTabBarButton = ({children}:any) => (
   <TouchableOpacity style={styles.centerButton} activeOpacity={0.7}>
     <View style={styles.centerButtonView}>
-      <HomeLogo width={32} height={32} />
+      {children}
     </View>
   </TouchableOpacity>
 );
@@ -50,7 +50,7 @@ const BottomTabNavigator = () => {
         header:()=><Header/>,
         headerShown: true,
       }}
-      initialRouteName='Dashboard'
+      initialRouteName='Home'
     >
       <Tab.Screen
         name="Bookings"
@@ -58,7 +58,10 @@ const BottomTabNavigator = () => {
         options={{
           
           tabBarIcon: ({ focused }) => (
-              <BookingLogo width={28} height={28} fill={focused ? '#0c4ca3' : '#888'} />
+              focused ? (
+              <CustomTabBarButton children={<BookingLogo_s width={24} height={24} />}/>
+               ) : ( <BookingLogo width={28} height={28}  />  )
+              // <BookingLogo width={28} height={28} fill={focused ? '#0c4ca3' : '#888'} />
           ),
         }}
       />
@@ -67,17 +70,20 @@ const BottomTabNavigator = () => {
         component={ProjectScreen}
         options={{
           tabBarIcon: ({ focused }) => (
-              <ProjectLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
+              focused ? (
+              <CustomTabBarButton children={<ProjectLogo_s width={64} height={64} />}/>
+               ) : ( <ProjectLogo width={28} height={28}  />  )
+              // <ProjectLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
           ),
         }}
       />
       <Tab.Screen
-        name="Dashboard"
+        name="Home"
         component={DashboardScreen}
         options={{
           tabBarIcon: ({ focused }) =>
             focused ? (
-              <CustomTabBarButton />
+              <CustomTabBarButton children={<HomeLogo width={28} height={28} />}/>
             ) : (
                 <HomeLogo width={28} height={28} />
             ),
@@ -87,9 +93,10 @@ const BottomTabNavigator = () => {
         name="Visits"
         component={VisitScreen}
         options={{
-          tabBarIcon: ({ focused }) => (
-              <VisitLogo width={22} height={22} fill={focused ? '#0c4ca3' : '#888'} />
-          ),
+          tabBarIcon: ({ focused }) =>
+             focused ? (
+              <CustomTabBarButton children={<VisitLogo_s width={64} height={64} />}/>
+               ) : ( <VisitLogo width={28} height={28}  />  )
         }}
       />
       <Tab.Screen
@@ -97,10 +104,10 @@ const BottomTabNavigator = () => {
         component={EventScreen}
         options={{
           tabBarIcon: ({ focused }) => (
-            // focused?
-            //   <EventLogo_s width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
-            //   :
-              <EventLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
+              focused ? (
+              <CustomTabBarButton children={<EventLogo_s width={64} height={64} />}/>
+               ) : ( <EventLogo width={28} height={28}  />  )
+              // <EventLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
           ),
         }}
       />
@@ -132,7 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0c4ca3',
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 4,
+    borderWidth: 0,
     borderColor: '#fff',
     elevation: 8,
   },

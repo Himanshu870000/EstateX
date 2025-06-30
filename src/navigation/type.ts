@@ -1,5 +1,7 @@
 export type RootStackParamList = {
   Splash: undefined;
+  SplashPage: undefined;
+  DrawerNavigator: undefined;
   Home: undefined;
   DashboardScreen: undefined;
   Bookings: undefined;

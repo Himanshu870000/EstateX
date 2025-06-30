@@ -49,6 +49,7 @@ import ProjectScreen from './src/screens/Project/ProjectScreen';
 import ProjectUpdates from './src/components/Projects/ProjectUpdates';
 import UpcomingProjects from './src/components/Projects/UpcomingProjects';
 import { StatusBar } from 'react-native';
+import SplashPage from './src/screens/SplashPage';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -58,9 +59,10 @@ export default function App() {
 
   const HomeStack = () => {
     return (
-      <Stack.Navigator initialRouteName="Splash" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="SplashPage" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="SplashPage" component={SplashPage} />
         <Stack.Screen name="Splash" component={SplashScreen} />
-        <Stack.Screen name="Home" component={DrawerNavigator} />
+        <Stack.Screen name="DrawerNavigator" component={DrawerNavigator} />
         <Stack.Screen name="DashboardScreen" component={DashboardScreen} />
         <Stack.Screen name="BookingDetailsScreen" component={BookingDetailsScreen} />
         <Stack.Screen name="ApplicantDetailsScreen" component={ApplicantDetailsScreen} />
