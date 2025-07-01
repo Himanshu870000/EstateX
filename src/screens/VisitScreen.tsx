@@ -91,8 +91,9 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: "row",
-    gap: 16,
+    gap: 20,
     paddingBottom: 4,
+    left:10
   },
   item: {
     fontSize: 16,
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
   },
   active: {
     fontWeight: "bold",
-    borderBottomWidth: 2,
+    borderBottomWidth: 3,
     borderBottomColor: GlobalStyles.colors.Dark_Blue,
     color: GlobalStyles.colors.Dark_Blue,
   },
