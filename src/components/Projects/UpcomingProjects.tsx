@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -26,7 +32,8 @@ const data = [
 ];
 
 const UpcomingProjects = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   return (
@@ -43,23 +50,28 @@ const UpcomingProjects = () => {
                 {item.Image}
                 <Text style={styles.title}>{item.title}</Text>
 
-                <View style={{ flexDirection: 'row', marginTop: 10, marginBottom: 10, gap: 5 }}>
-                  <Imagepath.LOCATION_EVENT_SVG />
-                  <Text style={styles.location}>{item.location}</Text>
-
-                  {!isExpanded && (
+                {!isExpanded ? (
+                  <View style={styles.locationAndReadMore}>
+                    <View style={styles.locationRow}>
+                      <Imagepath.LOCATION_EVENT_SVG />
+                      <Text style={styles.location}>{item.location}</Text>
+                    </View>
                     <TouchableOpacity onPress={() => setExpandedIndex(index)}>
-                      <Text style={styles.readMore}>Read More</Text>
+                      <Text style={styles.readToggle}>Read More</Text>
                     </TouchableOpacity>
-                  )}
-                </View>
-
-                {isExpanded && (
+                  </View>
+                ) : (
                   <View>
+                    <View style={styles.locationRow}>
+                      <Imagepath.LOCATION_EVENT_SVG />
+                      <Text style={styles.location}>{item.location}</Text>
+                    </View>
                     <Text style={styles.description}>{item.description}</Text>
-                    <TouchableOpacity onPress={() => setExpandedIndex(null)}>
-                      <Text style={styles.readLess}>Read Less</Text>
-                    </TouchableOpacity>
+                    <View style={styles.readToggleContainer}>
+                      <TouchableOpacity onPress={() => setExpandedIndex(null)}>
+                        <Text style={styles.readToggle}>Read Less</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 )}
               </View>
@@ -86,32 +98,46 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   card: {
-    marginBottom: 16,
+    marginBottom: 8,
+    padding: 14,
+    borderRadius: 10,
+    backgroundColor: "#fff",
   },
   title: {
     fontSize: 16,
     fontWeight: "bold",
     marginTop: 12,
   },
+  locationAndReadMore: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center", // ensures vertical alignment
+    marginTop: 10,
+    marginBottom: 10,
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   location: {
     fontSize: 14,
     color: "#555",
-    marginTop: 1,
+    marginLeft: 6,
   },
-  readMore: {
+  readToggle: {
     color: GlobalStyles.colors.Primary_Blue,
     fontWeight: "bold",
-    marginLeft: 99,
+    fontSize: 14,
+    paddingBottom: 1, // fine-tune vertical alignment
+  },
+  readToggleContainer: {
+    alignItems: "flex-end",
+    marginTop: 8,
   },
   description: {
     fontSize: 14,
     color: "#444",
-    lineHeight: 20
-  },
-  readLess: {
-    color: GlobalStyles.colors.Primary_Blue,
-    fontWeight: "bold",
-    marginLeft: 200,
-    marginTop: 5,
+    lineHeight: 20,
+    marginTop: 4,
   },
 });

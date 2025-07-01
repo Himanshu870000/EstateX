@@ -31,7 +31,7 @@ const ProjectUpdates = () => {
   const [ModalImage, setModalImage] = useState<JSX.Element | null>(null);
 
   const toggleDropdown = (month: string) => {
-    setSelected(prev => (prev === month ? null : month));
+    setSelected((prev) => (prev === month ? null : month));
   };
 
   const handleImagePress = (ImageComponent: JSX.Element) => {
@@ -77,6 +77,7 @@ const ProjectUpdates = () => {
               <View style={styles.dropdownContent}>
                 <Text style={styles.sectionTitle}>Images</Text>
                 <View style={styles.imageRow}>
+                  {/* Only this image opens the modal */}
                   <TouchableOpacity
                     onPress={() =>
                       handleImagePress(
@@ -86,13 +87,9 @@ const ProjectUpdates = () => {
                   >
                     <Imagepath.BUILDING_5_SVG />
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() =>
-                      handleImagePress(
-                        <Imagepath.BUILDING_6_SVG width="100%" height="100%" />
-                      )
-                    }
-                  >
+
+                  {/* No modal on press for this */}
+                  <TouchableOpacity>
                     <Imagepath.BUILDING_6_SVG />
                   </TouchableOpacity>
                 </View>
@@ -101,22 +98,11 @@ const ProjectUpdates = () => {
                   Videos
                 </Text>
                 <View style={styles.imageRow}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      handleImagePress(
-                        <Imagepath.VIDEO_1_SVG width="100%" height="100%" />
-                      )
-                    }
-                  >
+                  {/* No modal on press */}
+                  <TouchableOpacity>
                     <Imagepath.VIDEO_1_SVG />
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() =>
-                      handleImagePress(
-                        <Imagepath.VIDEO_2_SVG width="100%" height="100%" />
-                      )
-                    }
-                  >
+                  <TouchableOpacity>
                     <Imagepath.VIDEO_2_SVG />
                   </TouchableOpacity>
                 </View>

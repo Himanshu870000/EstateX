@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderRadius: 12,
     overflow: "hidden",
-    marginBottom: 30,
+    marginBottom: 20,
     height: 140,
     position: "relative",
     },
@@ -142,6 +142,7 @@ const styles = StyleSheet.create({
     left: 0,            
     zIndex: 2,
     right:0,
+  
     
   },
   gradientContainer: {

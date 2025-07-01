@@ -13,10 +13,9 @@ import {
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Card from '../ReusableComponents/Card';
-import BackButton from '../ReusableComponents/BackButton';
-import Back from '../ReusableComponents/Back';
 import DocumentViewer from '../ReusableComponents/DocumentViewer';
 import DropdownModal from '../ReusableComponents/DropdownModal';
+import BackButton from '../ReusableComponents/BackButton';
 
 const ApplicantCard = ({ label, name, color, icon }: any) => {
     const navigation: any = useNavigation();
@@ -220,8 +219,8 @@ const BookingDetailsScreen = () => {
                                 <View key={index} style={styles.docRow}>
                                     <Text style={styles.docTitle}>{doc}</Text>
                                     <View style={styles.docIcons}>
-                                        <Imagepath.EYE_SVG height={32} width={32} onPress={() => setShowViewer(true)} />
-                                        <Imagepath.DownloadIcon height={30} width={30} onPress={() => setShowViewer(true)} />
+                                        <Imagepath.ATTACHMENT_SVG  onPress={() => setShowViewer(true)} />
+                                        <Imagepath.DownloadIcon  onPress={() => setShowViewer(true)} />
                                     </View>
                                 </View>
                             ))}
@@ -295,17 +294,17 @@ const BookingDetailsScreen = () => {
                                         <Text style={styles.statusText}>{item.status}</Text>
                                     </View>
 
-                                    <Text>Amount: {item.amount}</Text>
-                                    <Text>Due Date: {item.dueDate}</Text>
-                                    <Text>Unpaid Amount: {item.unpaidAmount}</Text>
+                                    <Text style={styles.alignment}>Amount: {item.amount}</Text>
+                                    <Text style={styles.alignment}>Due Date: {item.dueDate}</Text>
+                                    <Text style={styles.alignment}>Unpaid Amount: {item.unpaidAmount}</Text>
 
                                     <View style={styles.paymentActions}>
-                                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1, marginRight: 50 }}>
+                                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1, marginRight: 50,gap:15 }}>
                                             <TouchableOpacity style={styles.iconCircle}>
-                                                <Imagepath.EyeFullIcon />
+                                                <Imagepath.EYE_BLUE_SVG />
                                             </TouchableOpacity>
                                             <TouchableOpacity style={styles.iconCircle}>
-                                                <Imagepath.DownloadIconWhite />
+                                                <Imagepath.DOWNLOAD_BLUE_SVG />
                                             </TouchableOpacity>
                                         </View>
 
@@ -481,15 +480,21 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         color: '#fff',
+        left :7
     },
     summarySubText: {
         fontSize: 12,
         color: '#fff',
+        left:7,
+        top:4
+        
     },
     summaryLabel: {
-        fontSize: 13,
+        fontSize: 10,
         color: '#fff',
         marginTop: 4,
+        top:8,
+        marginBottom:10
     },
     filterRow: {
         flexDirection: 'row',
@@ -546,6 +551,8 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#666',
         marginBottom: 6,
+        top:5,
+        bottom:10
     },
     statusBadgePaid: {
         alignSelf: 'flex-start',
@@ -554,6 +561,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         marginBottom: 6,
+        top:5
+    
     },
     statusBadgePartial: {
         alignSelf: 'flex-start',
@@ -586,7 +595,8 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         paddingHorizontal: 10,
         paddingVertical: 4,
-        marginBottom: 6,
+        marginBottom: 10,
+        marginTop:10
     },
     payNowButton: {
         paddingHorizontal: 16,
@@ -637,9 +647,10 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         shadowOffset: { width: 0, height: 2 },
     },
-
-
-
+    alignment:{
+        marginTop:7,
+        bottom:10
+    },
 });
 
 export default BookingDetailsScreen;

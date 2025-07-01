@@ -8,94 +8,103 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
-  Modal,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import SvgImage from '../../assets/SVGImages/refermail.svg'; // use your actual SVG
-
+import BackButton from '../../ReusableComponents/BackButton';
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import FastImage from 'react-native-fast-image';
+import Imagepath from '../../Utils/imagepath';
 
 const ReferralForm = () => {
   const [property, setProperty] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-
   return (
-    <ScrollView style={styles.container}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <Icon name="chevron-back" size={22} color="#000" />
-        <Text style={styles.backText}>Back</Text>
-      </TouchableOpacity>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={{ flex: 1 }}>
+        <BackButton onPress={() => navigation.goBack()} />
 
-      <Text style={styles.title}>Refer & Earn</Text>
+        <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 120 }}>
+          <Text style={styles.title}>Refer & Earn</Text>
 
-      {/* Property Dropdown */}
-      <Text style={styles.label}>Property Name</Text>
-      <TouchableOpacity style={styles.dropdown}>
-        <Text style={styles.dropdownText}>{property || 'Select'}</Text>
-        <Icon name="chevron-down-outline" size={18} color="#666" />
-      </TouchableOpacity>
+          {/* Property Dropdown */}
+          <Text style={styles.label}>Property Name</Text>
+          <TouchableOpacity style={styles.dropdown}>
+            <Text style={styles.dropdownText}>{property || 'Select'}</Text>
+            <Icon name="chevron-down-outline" size={18} color="#666" />
+          </TouchableOpacity>
 
-      {/* Full Name */}
-      <Text style={styles.label}>Full Name</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter full name"
-        value={name}
-        onChangeText={setName}
-        placeholderTextColor="#aaa"
-      />
+          {/* Full Name */}
+          <Text style={styles.label}>Full Name</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter full name"
+            value={name}
+            onChangeText={setName}
+            placeholderTextColor="#aaa"
+          />
 
-      {/* Phone Number */}
-      <Text style={styles.label}>Phone Number</Text>
-      <View style={styles.phoneInputContainer}>
-        <Image
-          source={{
-            uri: 'https://flagcdn.com/w40/in.png',
-          }}
-          style={styles.flag}
-        />
-        <Text style={styles.countryCode}>91</Text>
-        <Icon name="chevron-down-outline" size={14} color="#555" style={{ marginRight: 6 }} />
-        <TextInput
-          style={styles.phoneInput}
-          placeholder="Enter 10 Digit Number"
-          keyboardType="number-pad"
-          value={phone}
-          onChangeText={setPhone}
-          maxLength={10}
-          placeholderTextColor="#aaa"
-        />
-      </View>
-
-      {/* Submit Button */}
-      <TouchableOpacity style={styles.submitBtn} onPress={() => setIsModalVisible(true)}>
-        <Text style={styles.submitText}>Submit Referral</Text>
-      </TouchableOpacity>
-
-      <Modal
-        visible={isModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
-            <SvgImage width={50} height={50} style={styles.modalIcon} />
-            <Text style={styles.modalTitle}>Referral Sent</Text>
-            <Text style={styles.modalText}>
-              Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
-            </Text>
-            <TouchableOpacity style={styles.modalButton} onPress={() => setIsModalVisible(false)}>
-              <Text style={styles.modalButtonText}>Continue</Text>
-            </TouchableOpacity>
+          {/* Phone Number */}
+          <Text style={styles.label}>Phone Number</Text>
+          <View style={styles.phoneInputContainer}>
+            <Image
+              source={{ uri: 'https://flagcdn.com/w40/in.png' }}
+              style={styles.flag}
+            />
+            <Text style={styles.countryCode}>91</Text>
+            <Icon name="chevron-down-outline" size={14} color="#555" style={{ marginRight: 6 }} />
+            <TextInput
+              style={styles.phoneInput}
+              placeholder="Enter 10 Digit Number"
+              keyboardType="number-pad"
+              value={phone}
+              onChangeText={setPhone}
+              maxLength={10}
+              placeholderTextColor="#aaa"
+            />
           </View>
-        </View>
-      </Modal>
+        </ScrollView>
 
-    </ScrollView>
+        {/* Fixed Submit Button */}
+        <View style={styles.fixedBottom}>
+          <TouchableOpacity
+            style={styles.submitBtn}
+            onPress={() => setIsModalVisible(true)}
+          >
+            <Text style={styles.submitText}>Submit Referral</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Glassmorphism Modal */}
+        <GlassmorphismEffect
+          showModal={isModalVisible}
+          modalHandler={() => setIsModalVisible(false)}
+          onPressBackDrop={() => setIsModalVisible(false)}
+        >
+            <FastImage
+          source={Imagepath.THUMB_GIF}
+          style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+        />
+          <Text style={styles.modalTitle}>Referral Sent</Text>
+          <Text style={styles.modalText}>
+            Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
+          </Text>
+          <TouchableOpacity
+            style={styles.modalButton}
+            onPress={() => setIsModalVisible(false)}
+          >
+            <Text style={styles.modalButtonText}>Continue</Text>
+          </TouchableOpacity>
+        </GlassmorphismEffect>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -107,21 +116,12 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#f7f7f7',
   },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  backText: {
-    fontSize: 15,
-    marginLeft: 6,
-    color: '#000',
-  },
   title: {
     fontSize: 20,
     fontWeight: '700',
     marginVertical: 10,
     color: '#000',
+    marginTop: 60,
   },
   label: {
     fontSize: 14,
@@ -193,20 +193,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  modalContainer: {
-    backgroundColor: '#f2f2f2',
-    borderRadius: 16,
-    padding: 24,
-    width: '80%',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#aaa',
+  fixedBottom: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
   },
   modalIcon: {
     marginBottom: 12,
@@ -215,11 +206,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 10,
-    color: '#000',
+    color: '#fff',
   },
   modalText: {
     fontSize: 14,
-    color: '#555',
+    color: '#eee',
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -236,5 +227,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 15,
   },
-
 });

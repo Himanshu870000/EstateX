@@ -32,8 +32,9 @@ const CancelledDetails: React.FC = () => {
       useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
     <View style={styles.container}>
+           <BackButton onPress={()=>navigation.goBack()}/>
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-             <BackButton onPress={()=>navigation.goBack()}/>
+        
         <View style={styles.titleRow}>
           <Text style={styles.title}>Ramky One Karnival</Text>
           <Image source={require('../../assets/SVGImages/Map/Map.png')}

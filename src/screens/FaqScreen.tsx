@@ -10,21 +10,26 @@ import GlobalStyles from "../assets/GlobalStyles/ColorCode"
 import Billing from "../components/FAQType/Billing";
 import Agreement from "../components/FAQType/Agreement";
 import HomeLoan from "../components/FAQType/HomeLoan";
+import BackButton from "../ReusableComponents/BackButton";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
 
 const types = ["Billing", "Agreement", "Home Loan"] as const;
 type FaqType = typeof types[number];
 
 const FaqScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<FaqType>("Billing");
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const renderContent = () => {
     switch (selectedType) {
       case "Billing":
-        return <Billing/>
+        return <Billing />
       case "Agreement":
-        return <Agreement/>
+        return <Agreement />
       case "Home Loan":
-        return <HomeLoan/>
+        return <HomeLoan />
       default:
         return null;
     }
@@ -32,6 +37,7 @@ const FaqScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.heading}>FAQs</Text>
 
@@ -59,7 +65,7 @@ const FaqScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff", // or GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.Light_Grey 
   },
   scrollContent: {
     padding: 16,
@@ -67,7 +73,8 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 22,
     fontWeight: "bold",
-    marginBottom: 20,
+    marginBottom: 30,
+    marginTop:60
   },
   row: {
     flexDirection: "row",

@@ -11,6 +11,9 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
+import BackButton from '../../ReusableComponents/BackButton';
+import Imagepath from '../../Utils/imagepath';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const referrals = [
   {
@@ -36,11 +39,12 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
 
   return (
     <View style={styles.container}>
+      <BackButton onPress={()=>navigation.goBack()}/>
       <Text style={styles.heading}>Refer & Earn</Text>
 
       <TouchableOpacity style={styles.dropdown}>
-        <Text style={styles.dropdownText}>This month</Text>
         <Icon name="chevron-down" size={18} color="#000" />
+        <Text style={styles.dropdownText}>This month</Text>
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -48,7 +52,7 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
           <View key={item.id} style={styles.card}>
             <View style={styles.cardRow}>
               <View style={styles.avatarCircle}>
-                <Icon name="person-outline" size={22} color="#fff" />
+                <Imagepath.PERSON_SVG />
               </View>
               <View style={styles.details}>
                 <Text style={styles.name}>{item.name}</Text>
@@ -92,7 +96,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: '#222',
-    marginBottom: 12,
+    marginBottom: 30,
+    marginTop:60
   },
   dropdown: {
     flexDirection: 'row',
@@ -109,12 +114,13 @@ const styles = StyleSheet.create({
   dropdownText: {
     fontSize: 14,
     color: '#222',
+    right:200
   },
   scrollContent: {
     paddingBottom: 120,
   },
   referButton: {
-    backgroundColor: '#003C96',
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     position: 'absolute',
     bottom: 20,
     alignSelf: 'center',

@@ -91,6 +91,9 @@ import MasterPlan from "../assets/SVGImages/Documents/MasterPlan.svg"
 import DownloadIcon from "../assets/SVGImages/Bookings/DownloadIcon.svg"
 import EyeFullIcon from "../assets/SVGImages/Bookings/EyeFull.svg"
 import DownloadIconWhite from "../assets/SVGImages/Bookings/DownloadIconWhite.svg"
+import EyeBlue from "../assets/SVGImages/Bookings/EyeBlue.svg"
+import DownloadBlue from "../assets/SVGImages/Bookings/DownloadBlue.svg"
+import Person from "../assets/SVGImages/Refer/Person.svg"
 
 
 
@@ -144,9 +147,9 @@ const Imagepath = {
     BANK_SVG:Bank,
     DOCUMENTS_SVG:Documents,
     TDS_SVG:TDS,
-    BLOGS_SVg:Blogs,
+    BLOGS_SVG:Blogs,
     CALENDAR_HOME_SVG:CalendarHome,
-    SCAN_Svg:Scan,
+    SCAN_SVG:Scan,
     SERVICE_HOME_SVG:ServiceHome,
     THUMB_GIF:require('../assets/SVGImages/Support/thumb.gif'),
     CLOSE_SVG:Close,
@@ -195,6 +198,9 @@ const Imagepath = {
     DownloadIcon:DownloadIcon,
     EyeFullIcon:EyeFullIcon,
     DownloadIconWhite:DownloadIconWhite,
+    EYE_BLUE_SVG:EyeBlue,
+    DOWNLOAD_BLUE_SVG:DownloadBlue,
+    PERSON_SVG:Person
 
 
 }
