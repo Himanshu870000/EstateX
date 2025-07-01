@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  ImageBackground,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,6 +15,8 @@ import Card from "../../ReusableComponents/Card";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
+import { useDispatch } from "react-redux";
+import { getProjects } from "../../redux/Slices/authSlice/thunk";
 
 const data = [
   {
@@ -31,8 +34,27 @@ const data = [
 ];
 
 const ProjectList = () => {
+  const [projects, setProjects]=useState<any>([]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const dispatch=useDispatch();
+
+    useEffect(()=>{
+      geProject()
+    },[])
+
+    
+      const geProject = () => {
+        dispatch(getProjects())
+          .unwrap()
+          .then(response => {
+            console.log('response---->', response);
+            setProjects(response)
+          })
+          .catch(error => {
+            console.error('Error fetching user info:', error);
+          });
+      };
 
   return (
     <SafeAreaView>
@@ -42,23 +64,32 @@ const ProjectList = () => {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.heading}>Construction Updates</Text>
-        <View style={styles.upcomingCard}>
-          <Image
-            source={require("../../assets/SVGImages/Projects/upcoming.png")}
-            style={styles.overlappedImage}
-          />
+         <View style={styles.cardContainer}>
+      {/* Left Side with Image */}
+      <ImageBackground
+        source={{ uri: 'https://i.imgur.com/zYj6GzP.png' }} // Replace with your image URL
+        style={styles.leftContainer}
+        imageStyle={styles.leftImage}
+      >
+        <Text style={styles.leftText}>Upcoming Projects</Text>
+      </ImageBackground>
 
-          <LinearGradient
-            colors={["#02468F", "#260CCB", "#0063CD"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.gradientContainer}
-          >
-            <TouchableOpacity style={styles.viewButton} onPress={()=>navigation.navigate('UpcomingProjects')}>
-              <Text style={styles.viewButtonText}>View Projects</Text>
-            </TouchableOpacity>
-          </LinearGradient>
-        </View>
+      {/* Right Side with Angled Gradient */}
+      <View style={styles.rightContainer}>
+        <LinearGradient
+          colors={['#1e3c72', '#2a5298']}
+          style={styles.gradient}
+        >
+          <TouchableOpacity style={styles.button}>
+            <Text style={styles.buttonText}>View Projects</Text>
+          </TouchableOpacity>
+        </LinearGradient>
+
+        {/* Diagonal Cut Overlay */}
+        <View style={styles.diagonalOverlay} />
+      </View>
+    </View>
+
 
         {/* Remaining Cards */}
         {data.map((item, index) => (
@@ -155,4 +186,61 @@ const styles = StyleSheet.create({
     left:10
 
   },
+  cardContainer: {
+    flexDirection: 'row',
+    width: '90%',
+    height: 120,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    overflow: 'hidden',
+    alignSelf: 'center',
+    elevation: 5,
+  },
+  leftContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: 10,
+    resizeMode:'cover'
+  },
+  leftImage: {
+    width: '100%',
+    height: '100%',
+    borderTopLeftRadius: 12,
+    borderBottomLeftRadius: 12,
+  },
+  leftText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  rightContainer: {
+    width: '50%',
+    overflow: 'hidden',
+  },
+  gradient: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  button: {
+    borderColor: '#fff',
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  diagonalOverlay: {
+    position: 'absolute',
+    left: -60,
+    top: 0,
+    width: 120,
+    height: 120,
+    backgroundColor: '#fff',
+    transform: [{ rotate: '-45deg' }],
+  },
+
 });

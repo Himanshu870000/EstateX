@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Dimensions,
   Animated,
+  Alert,
 } from 'react-native';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
@@ -40,22 +41,29 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
 
   const validateEmail = (email: string): boolean => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    console.log(regex.test(email));
-    
     return regex.test(email);
   };
+  const onPressOtp = () => {
+    if (email.trim() == '') {
+      Alert.alert("Email is required")
+    }
+    else if (emailError=='')
+    {
+      onPressGetOtp(email)
+    }
+  }
 
   return (
     <GlassmorphismEffect showModal={visible} modalHandler={onClose} onPressBackDrop={onPressBackDrop}>
       <View style={styles.contentWrapper}>
-       <View style={{justifyContent: 'center',alignItems:'center'}}>
-         <View style={styles.iconWrapper}>
-          <Imagepath.PROFILE_ICON_SVG />
-        </View>
-        <Text style={styles.title}>Welcome Back!</Text>
-        <Text style={styles.subtitle}>Unlock the door to seamless experience</Text>
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <View style={styles.iconWrapper}>
+            <Imagepath.PROFILE_ICON_SVG />
+          </View>
+          <Text style={styles.title}>Welcome Back!</Text>
+          <Text style={styles.subtitle}>Unlock the door to seamless experience</Text>
 
-       </View>
+        </View>
         <Animated.View style={[styles.animatedForm, { transform: [{ translateY: slideAnim }] }]}>
           <TextInput
             placeholder="Enter Email"
@@ -71,7 +79,7 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
               //   setEmailError('Email is required');
               // }
               //  else
-               if (!validateEmail(text)) {
+              if (!validateEmail(text)) {
                 setEmailError('Please enter a valid email');
               } else setEmailError('')
             }}
@@ -79,10 +87,10 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
             autoCapitalize="none"
           />
 
-          {<Text style={styles.errorText}>{emailError&&email ? emailError: ' '}</Text>}
+          {<Text style={styles.errorText}>{emailError && email ? emailError : ' '}</Text>}
 
 
-          <TouchableOpacity style={styles.otpButton} onPress={onPressGetOtp}>
+          <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
             <Text style={styles.otpText}>{'Get OTP'}</Text>
           </TouchableOpacity>
 
@@ -118,7 +126,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     // backgroundColor: '#0b66db',
-    
+
     alignItems: 'center',
     marginBottom: 12,
     marginTop: 28
@@ -165,7 +173,7 @@ const styles = StyleSheet.create({
   },
   helpText: {
     fontSize: 16,
-    fontWeight:'600',
+    fontWeight: '600',
     color: '#fff',
     textDecorationLine: 'underline',
     textAlign: 'center',

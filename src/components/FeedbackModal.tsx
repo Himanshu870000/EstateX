@@ -2,14 +2,39 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { useAppDispatch } from '../screens/SplashScreen';
+import { postFaceIssue } from '../redux/Slices/authSlice/thunk';
 
 const FeedbackModal = ({ isVisible, onClose }) => {
   const [email, setEmail] = useState('');
   const [mobile, setMobile] = useState('');
   const [feedback, setFeedback] = useState('');
+  const dispatch = useAppDispatch();
 
   const handleSubmit = () => {
+
     console.log({ email, mobile, feedback });
+    const params = {
+      "email": email,
+      "phone": mobile,
+      "description": feedback
+    }
+
+    dispatch(postFaceIssue(params))
+      .unwrap()
+      .then(response => {
+        console.log('response---->', response);
+        // if (response?.customerData?.customerValidate == "Customer Found") {
+        //   setShowOTP(true);
+        //   setShowLoginModal(false);
+        // }
+        // else {
+        //   Alert.alert(response?.customerData?.customerValidate)
+        // }
+      })
+      .catch(error => {
+        console.error('Error fetching user info:', error);
+      });
     onClose();
   };
 

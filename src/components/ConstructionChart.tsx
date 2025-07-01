@@ -14,7 +14,9 @@ const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
-const ConstructionChart = () => {
+const ConstructionChart = ({construction_status}:any) => {
+  console.log(construction_status);
+  
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Construction Status</Text>
@@ -35,9 +37,9 @@ const ConstructionChart = () => {
 
         {/* Bars */}
         <View style={styles.chartContainer}>
-          {barData.map((bar, index) => {
+          {construction_status.map((bar, index) => {
             const barHeight = (bar.value / 100) * MAX_BAR_HEIGHT;
-            const isFuture = !bar.completed;
+            const isFuture = !bar?.isCompleted;
             return (
               <View key={index} style={styles.barItem}>
                 {/* Orange indicator for current month */}

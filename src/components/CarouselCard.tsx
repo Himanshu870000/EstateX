@@ -28,13 +28,13 @@ const carouselData = [
   },
 ];
 
-const CarouselCard = () => {
+const CarouselCard = ({banner_images_url}:any) => {
   const scrollRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const nextIndex = (currentIndex + 1) % carouselData.length;
+      const nextIndex = (currentIndex + 1) % banner_images_url.length;
       scrollRef.current?.scrollTo({ x: nextIndex * width, animated: true });
       setCurrentIndex(nextIndex);
     }, 3000);
@@ -57,17 +57,17 @@ const CarouselCard = () => {
     onMomentumScrollEnd={handleScroll}
     scrollEventThrottle={16}
   >
-    {carouselData.map((item, index) => (
+    {banner_images_url.map((item, index) => (
       <View key={index} style={styles.carouselCard}>
-        <Image source={item.image} style={styles.carouselImage} />
-        <Text style={styles.carouselText}>{item.title}</Text>
+        <Image source={{ uri: item.image_url }} style={styles.carouselImage} />
+        <Text style={styles.carouselText}>{item.banner_Heading}</Text>
       </View>
     ))}
   </ScrollView>
 
       {/* Pagination Dots */}
        <View style={styles.pagination}>
-    {carouselData.map((_, index) => (
+    {banner_images_url.map((_, index) => (
       <View
         key={index}
         style={index === currentIndex ? styles.dotActive : styles.dot}

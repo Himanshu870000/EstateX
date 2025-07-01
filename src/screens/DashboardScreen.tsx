@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Image,
   Dimensions,
+  AppState,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import * as Progress from 'react-native-progress';
@@ -21,11 +22,35 @@ import Header from '../ReusableComponents/Header';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
+import { useDispatch, useSelector } from 'react-redux';
+import { getDashboardData } from '../redux/Slices/authSlice/thunk';
 
 const { width } = Dimensions.get('window');
 
 const DashboardScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+    const dispatch = useDispatch();
+  const dashboardData = useSelector((state:AppState) => state.user.dashboardData);
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+
+    useEffect(() => {
+      const params = {
+        user_id: '005J20000023FRWIA2',
+      };
+  
+      dispatch(getDashboardData(params))
+        .unwrap()
+        .then(response => {
+          console.log('Dashboard response:', response);
+        })
+        .catch(error => {
+          console.error('Error fetching dashboard data:', error);
+        });
+    }, [dispatch]);
+  
+    console.log('dashboardDatadashboardData-->', dashboardData);
+  
 
   const renderProgressCard = (
     title: string,
@@ -75,7 +100,7 @@ const DashboardScreen = () => {
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <View style={{ padding: 12,}}>
           <View style={{ flexDirection: 'row',justifyContent:'space-between'  }}>
-            <Text style={styles.welcomeText}>Welcome Ankush!</Text>
+            <Text style={styles.welcomeText}>Welcome {currentUser?.customerData?.matchedUser?.Name}</Text>
             <FastImage
               source={Imagepath.HI_GIF}
               style={{ width: 80, height: 80, marginBottom: 20, }}
@@ -90,7 +115,7 @@ const DashboardScreen = () => {
           </Text>
         </View>
         {/* Image Card */}
-        <CarouselCard />
+        <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
 
         {/* Shortcuts */}
         <View style={styles.card}>
@@ -112,7 +137,7 @@ const DashboardScreen = () => {
           ))}
         </View>
 
-        <ConstructionChart />
+        <ConstructionChart construction_status={dashboardData?.construction_status}/>
 
         {/* Documents */}
         <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate("DocumentListScreen")}>
@@ -137,10 +162,10 @@ const DashboardScreen = () => {
 
         {/* Progress Cards */}
         <View style={styles.progressGrid}>
-          {renderProgressCard('Payments', 27, '#a855f7', 'Complete', 'InvoiceList')}
-          {renderProgressCard('Handover', 27, '#22c55e', 'Complete', 'HandoverList')}
-          {renderProgressCard('Support', 3, '#f97316', 'Pending', 'SupportScreen')}
-          {renderProgressCard('Refer & Earn', 2, '#3b82f6', 'Accepted', 'ReferralList')}
+          {renderProgressCard('Payments', dashboardData?.payment_completion_percentage, '#a855f7', 'Complete', 'InvoiceList')}
+          {renderProgressCard('Handover', dashboardData?.handover_completion_percentage, '#22c55e', 'Complete', 'HandoverList')}
+          {renderProgressCard('Support', dashboardData?.support_completion_percentage, '#f97316', 'Pending', 'SupportScreen')}
+          {renderProgressCard('Refer & Earn', dashboardData?.refer_completion_percentage, '#3b82f6', 'Accepted', 'ReferralList')}
         </View>
 
         {/* Refer & Earn */}

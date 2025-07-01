@@ -5,16 +5,22 @@ import {
   TextInput,
   StyleSheet,
   TouchableOpacity,
+  AppState,
 } from 'react-native';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { useSelector } from 'react-redux';
 
-const OTPModal = ({ visible, onClose, onVerify }: any) => {
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
+  const currentUser = useSelector((state: AppState) => state?.user);
+  const [otpValue, setOtp] = useState(['', '', '', '', '', '']);
   const inputs = useRef<TextInput[]>([]);
+  const otp = `${currentUser?.userInfo?.customerData?.otp}`;
+
+  
 
   const handleChange = (text: string, index: number) => {
-    const newOtp = [...otp];
+    const newOtp = [...otpValue];
     newOtp[index] = text;
     setOtp(newOtp);
     if (text && index < 5) {
@@ -24,12 +30,12 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
 
   useEffect(() => {
     setOtpValue()
-  }, [visible]);
+  }, [visible, currentUser]);
 
   const setOtpValue=()=>{
     if (visible) {
       const timer = setTimeout(() => {
-        const autoFill = '244345'.split('');
+        const autoFill = otp.split('');
         setOtp(autoFill);
         inputs.current[5]?.focus();
       }, 1000);
@@ -45,7 +51,7 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
       <Text style={styles.subtitle}>Enter the 6-digit verification code</Text>
 
       <View style={styles.otpContainer}>
-        {otp.map((digit, index) => (
+        {otpValue.map((digit, index) => (
           <TextInput
             key={index}
             ref={(ref) => (inputs.current[index] = ref!)}
@@ -61,7 +67,7 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
 
       <View style={{flexDirection:'row'}}>
         <Text style={styles.resendText}> Didn’t get the code?</Text>
-        <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);setOtpValue();}}>
+        <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);onResendOtp()}}>
           <Text style={[styles.resendText]}> Resend</Text>
         </TouchableOpacity>
       </View>
@@ -70,7 +76,7 @@ const OTPModal = ({ visible, onClose, onVerify }: any) => {
         <TouchableOpacity style={styles.backBtn} onPress={onClose}>
           <Text style={styles.backBtnText}>Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otp.join(''))}>
+        <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otpValue.join(''))}>
           <Text style={styles.verifyBtnText}>Verify OTP</Text>
         </TouchableOpacity>
       </View>

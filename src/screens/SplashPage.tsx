@@ -1,13 +1,16 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef } from 'react';
-import { View, Image, StyleSheet, Animated, Dimensions, StatusBar } from 'react-native';
+import { View, Image, StyleSheet, Animated, Dimensions, StatusBar, AppState } from 'react-native';
 import Imagepath from '../Utils/imagepath';
+import { useSelector } from 'react-redux';
 
 const { width } = Dimensions.get('window');
 
 const SplashPage = () => {
   const slideAnim = useRef(new Animated.Value(width)).current;
-  const navigation= useNavigation()
+  const navigation = useNavigation()
+
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
 
   useEffect(() => {
     // Slide from right to center
@@ -19,24 +22,27 @@ const SplashPage = () => {
   }, []);
 
   useEffect(() => {
-  Animated.timing(slideAnim, {
-    toValue: 0,
-    duration: 800,
-    useNativeDriver: true,
-  }).start(() => {
-    // Delay before navigating
-    setTimeout(() => {
-      navigation.navigate('Splash'); // or 'Login'
-    }, 1000);
-  });
-}, []);
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 800,
+      useNativeDriver: true,
+    }).start(() => {
+      // Delay before navigating
+      setTimeout(() => {
+        if(currentUser)
+        navigation.navigate('DrawerNavigator'); // or 'Login'
+        else
+        navigation.navigate('Splash'); // or 'Login'
+      }, 1000);
+    });
+  }, []);
 
 
   return (
     <View style={styles.container}>
       <StatusBar backgroundColor="#FFFFFF" barStyle="dark-content" />
       <Animated.View style={[styles.animatedView, { transform: [{ translateX: slideAnim }] }]}>
-        <Imagepath.MAIN_LOGO_SVG width={200} height={220}/>
+        <Imagepath.MAIN_LOGO_SVG width={200} height={220} />
       </Animated.View>
     </View>
   );
