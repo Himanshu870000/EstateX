@@ -11,6 +11,15 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		D2111B428EF040C4A78DF42A /* SFPRODISPLAYBLACKITALIC.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 820A10AF12AB4E78AE470E71 /* SFPRODISPLAYBLACKITALIC.OTF */; };
+		4247EB7D04E0401BB13A13E1 /* SFPRODISPLAYBOLD.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 8EDE5FD385034FB2924C8A48 /* SFPRODISPLAYBOLD.OTF */; };
+		7C10B5FB6CC24B0B85B7FB06 /* SFPRODISPLAYHEAVYITALIC.OTF in Resources */ = {isa = PBXBuildFile; fileRef = B3030623D41C4BD3A709AA3C /* SFPRODISPLAYHEAVYITALIC.OTF */; };
+		444B8FD665834FB09BD027AD /* SFPRODISPLAYLIGHTITALIC.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 67186EF2E951481E971296C4 /* SFPRODISPLAYLIGHTITALIC.OTF */; };
+		826FDCDDE0A1430DBD051875 /* SFPRODISPLAYMEDIUM.OTF in Resources */ = {isa = PBXBuildFile; fileRef = C1A4FC8760CF4E9FB515307B /* SFPRODISPLAYMEDIUM.OTF */; };
+		C23F92A3A64643D897F3FCA0 /* SFPRODISPLAYREGULAR.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 47F71642E7CC42ABBED2BF63 /* SFPRODISPLAYREGULAR.OTF */; };
+		2DE05BBC5B5C45F9B56E53AE /* SFPRODISPLAYSEMIBOLDITALIC.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 86B0D3FFF3794917AC2FDD58 /* SFPRODISPLAYSEMIBOLDITALIC.OTF */; };
+		DAE615A961A14EB79702FA4B /* SFPRODISPLAYTHINITALIC.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 4456F1B0EC5E4A5A90D8547D /* SFPRODISPLAYTHINITALIC.OTF */; };
+		EBE2860A1C164906A9E36BDE /* SFPRODISPLAYULTRALIGHTITALIC.OTF in Resources */ = {isa = PBXBuildFile; fileRef = 6CDDE13D53C84849951AA0A9 /* SFPRODISPLAYULTRALIGHTITALIC.OTF */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,6 +44,15 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Ramky/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Ramky/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		820A10AF12AB4E78AE470E71 /* SFPRODISPLAYBLACKITALIC.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYBLACKITALIC.OTF"; path = "../src/assets/fonts/SFPRODISPLAYBLACKITALIC.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		8EDE5FD385034FB2924C8A48 /* SFPRODISPLAYBOLD.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYBOLD.OTF"; path = "../src/assets/fonts/SFPRODISPLAYBOLD.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		B3030623D41C4BD3A709AA3C /* SFPRODISPLAYHEAVYITALIC.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYHEAVYITALIC.OTF"; path = "../src/assets/fonts/SFPRODISPLAYHEAVYITALIC.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		67186EF2E951481E971296C4 /* SFPRODISPLAYLIGHTITALIC.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYLIGHTITALIC.OTF"; path = "../src/assets/fonts/SFPRODISPLAYLIGHTITALIC.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		C1A4FC8760CF4E9FB515307B /* SFPRODISPLAYMEDIUM.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYMEDIUM.OTF"; path = "../src/assets/fonts/SFPRODISPLAYMEDIUM.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		47F71642E7CC42ABBED2BF63 /* SFPRODISPLAYREGULAR.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYREGULAR.OTF"; path = "../src/assets/fonts/SFPRODISPLAYREGULAR.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		86B0D3FFF3794917AC2FDD58 /* SFPRODISPLAYSEMIBOLDITALIC.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYSEMIBOLDITALIC.OTF"; path = "../src/assets/fonts/SFPRODISPLAYSEMIBOLDITALIC.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		4456F1B0EC5E4A5A90D8547D /* SFPRODISPLAYTHINITALIC.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYTHINITALIC.OTF"; path = "../src/assets/fonts/SFPRODISPLAYTHINITALIC.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		6CDDE13D53C84849951AA0A9 /* SFPRODISPLAYULTRALIGHTITALIC.OTF */ = {isa = PBXFileReference; name = "SFPRODISPLAYULTRALIGHTITALIC.OTF"; path = "../src/assets/fonts/SFPRODISPLAYULTRALIGHTITALIC.OTF"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,6 +111,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				F17E589DB9114A61A530A1ED /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -115,6 +134,23 @@
 			);
 			path = Pods;
 			sourceTree = "<group>";
+		};
+		F17E589DB9114A61A530A1ED /* Resources */ = {
+			isa = "PBXGroup";
+			children = (
+				820A10AF12AB4E78AE470E71 /* SFPRODISPLAYBLACKITALIC.OTF */,
+				8EDE5FD385034FB2924C8A48 /* SFPRODISPLAYBOLD.OTF */,
+				B3030623D41C4BD3A709AA3C /* SFPRODISPLAYHEAVYITALIC.OTF */,
+				67186EF2E951481E971296C4 /* SFPRODISPLAYLIGHTITALIC.OTF */,
+				C1A4FC8760CF4E9FB515307B /* SFPRODISPLAYMEDIUM.OTF */,
+				47F71642E7CC42ABBED2BF63 /* SFPRODISPLAYREGULAR.OTF */,
+				86B0D3FFF3794917AC2FDD58 /* SFPRODISPLAYSEMIBOLDITALIC.OTF */,
+				4456F1B0EC5E4A5A90D8547D /* SFPRODISPLAYTHINITALIC.OTF */,
+				6CDDE13D53C84849951AA0A9 /* SFPRODISPLAYULTRALIGHTITALIC.OTF */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+			path = "";
 		};
 /* End PBXGroup section */
 
@@ -185,6 +221,15 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				D2111B428EF040C4A78DF42A /* SFPRODISPLAYBLACKITALIC.OTF in Resources */,
+				4247EB7D04E0401BB13A13E1 /* SFPRODISPLAYBOLD.OTF in Resources */,
+				7C10B5FB6CC24B0B85B7FB06 /* SFPRODISPLAYHEAVYITALIC.OTF in Resources */,
+				444B8FD665834FB09BD027AD /* SFPRODISPLAYLIGHTITALIC.OTF in Resources */,
+				826FDCDDE0A1430DBD051875 /* SFPRODISPLAYMEDIUM.OTF in Resources */,
+				C23F92A3A64643D897F3FCA0 /* SFPRODISPLAYREGULAR.OTF in Resources */,
+				2DE05BBC5B5C45F9B56E53AE /* SFPRODISPLAYSEMIBOLDITALIC.OTF in Resources */,
+				DAE615A961A14EB79702FA4B /* SFPRODISPLAYTHINITALIC.OTF in Resources */,
+				EBE2860A1C164906A9E36BDE /* SFPRODISPLAYULTRALIGHTITALIC.OTF in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
