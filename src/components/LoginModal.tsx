@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Modal,
   View,
@@ -14,9 +14,15 @@ import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
-const { height, width } = Dimensions.get('window');
+const {height, width} = Dimensions.get('window');
 
-const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPressBackDrop }: any) => {
+const LoginModal = ({
+  visible,
+  onClose,
+  onPressGetOtp,
+  onPressFaceIssue,
+  onPressBackDrop,
+}: any) => {
   const slideAnim = useRef(new Animated.Value(height)).current;
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -45,26 +51,29 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
   };
   const onPressOtp = () => {
     if (email.trim() == '') {
-      Alert.alert("Email is required")
+      Alert.alert('Email is required');
+    } else if (emailError == '') {
+      onPressGetOtp(email);
     }
-    else if (emailError=='')
-    {
-      onPressGetOtp(email)
-    }
-  }
+  };
 
   return (
-    <GlassmorphismEffect showModal={visible} modalHandler={onClose} onPressBackDrop={onPressBackDrop}>
+    <GlassmorphismEffect
+      showModal={visible}
+      modalHandler={onClose}
+      onPressBackDrop={onPressBackDrop}>
       <View style={styles.contentWrapper}>
-        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <View style={{justifyContent: 'center', alignItems: 'center'}}>
           <View style={styles.iconWrapper}>
             <Imagepath.PROFILE_ICON_SVG />
           </View>
           <Text style={styles.title}>Welcome Back!</Text>
-          <Text style={styles.subtitle}>Unlock the door to seamless experience</Text>
-
+          <Text style={styles.subtitle}>
+            Unlock the door to seamless experience
+          </Text>
         </View>
-        <Animated.View style={[styles.animatedForm, { transform: [{ translateY: slideAnim }] }]}>
+        <Animated.View
+          style={[styles.animatedForm, {transform: [{translateY: slideAnim}]}]}>
           <TextInput
             placeholder="Enter Email"
             placeholderTextColor={GlobalStyles.colors.White}
@@ -73,7 +82,7 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
               // emailError ? { borderColor: 'red', borderWidth: 1 } : {},
             ]}
             value={email}
-            onChangeText={(text) => {
+            onChangeText={text => {
               setEmail(text);
               // if (!text.trim()) {
               //   setEmailError('Email is required');
@@ -81,14 +90,17 @@ const LoginModal = ({ visible, onClose, onPressGetOtp, onPressFaceIssue, onPress
               //  else
               if (!validateEmail(text)) {
                 setEmailError('Please enter a valid email');
-              } else setEmailError('')
+              } else setEmailError('');
             }}
             keyboardType="email-address"
             autoCapitalize="none"
           />
 
-          {<Text style={styles.errorText}>{emailError && email ? emailError : ' '}</Text>}
-
+          {
+            <Text style={styles.errorText}>
+              {emailError && email ? emailError : ' '}
+            </Text>
+          }
 
           <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
             <Text style={styles.otpText}>{'Get OTP'}</Text>
@@ -129,21 +141,21 @@ const styles = StyleSheet.create({
 
     alignItems: 'center',
     marginBottom: 12,
-    marginTop: 28
+    marginTop: 28,
   },
   title: {
     fontSize: 22,
-    fontWeight: 'bold',
     marginBottom: 4,
     color: '#fff',
-    marginTop: 30
+    marginTop: 30,
+    fontFamily: 'SF-Pro-Rounded-Heavy',
   },
 
   subtitle: {
     fontSize: 14,
     color: '#eee',
     textAlign: 'center',
-    marginTop: 10
+    marginTop: 10,
   },
   input: {
     width: '80%',
@@ -154,7 +166,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     fontSize: 14,
     fontWeight: 'bold',
-    marginTop: 20
+    marginTop: 20,
   },
   otpButton: {
     width: '80%',
@@ -164,7 +176,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
-    marginTop: 10
+    marginTop: 10,
   },
   otpText: {
     color: GlobalStyles.colors.Dark_Blue,
@@ -177,7 +189,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     textDecorationLine: 'underline',
     textAlign: 'center',
-    marginTop: 20
+    marginTop: 20,
   },
   errorText: {
     color: 'red',
@@ -186,5 +198,4 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginLeft: width * 0.075,
   },
-
 });

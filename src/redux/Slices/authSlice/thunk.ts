@@ -21,7 +21,7 @@ export interface UserFacingIssue {
 }
 
 export interface DashboardData {}
-export interface Projects {"upcoming_projects":{},"projects":[]}
+export interface Projects {}
 
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
@@ -76,9 +76,7 @@ export const getProjects = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.get(
-      `apexrest/projects`,
-    );
+    const response = await SF_APIS.get(`apexrest/projects`);
     return response.data as DashboardData;
   } catch (error: any) {
     return rejectWithValue(error);
