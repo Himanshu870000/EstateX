@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
     View,
-    Text,
     StyleSheet,
     TouchableOpacity,
     ScrollView,
@@ -17,6 +16,7 @@ import BackButton from "../../ReusableComponents/BackButton";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
+import BaseText from "../Common/BaseText";
 
 const propertyDetails: string[] = [
     "Ramky One Odyssey",
@@ -52,34 +52,34 @@ const Reschedule: React.FC = () => {
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
-                <Text style={styles.heading}>Reschedule Visit</Text>
-                <Text style={styles.paragraph}>
+                <BaseText style={styles.heading}>Reschedule Visit</BaseText>
+                <BaseText style={styles.paragraph}>
                     Please select a new appointment time that works better for you.
-                </Text>
+                </BaseText>
 
-                <Text style={styles.subHeading}>Property Details</Text>
+                <BaseText style={styles.subHeading}>Property Details</BaseText>
                 <Card>
                     <View style={styles.row}>
                         <View style={styles.buildingIcon}>
                             <Imagepath.BUILDING_01_SVG width={100} height={100} />
                         </View>
-                        <View style={styles.detailTextContainer}>
-                            <Text style={styles.detailTextBold}>{propertyDetails[0]}</Text>
+                        <View style={styles.detailBaseTextContainer}>
+                            <BaseText style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseText>
 
                             <View style={styles.iconRow}>
                                 <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
-                                <Text style={styles.detailText}>{propertyDetails[1]}</Text>
+                                <BaseText style={styles.detailBaseText}>{propertyDetails[1]}</BaseText>
                             </View>
 
                             <View style={styles.iconRow}>
                                 <Imagepath.HOME_SVG style={styles.inlineIcon} />
-                                <Text style={styles.detailText}>{propertyDetails[2]}</Text>
+                                <BaseText style={styles.detailBaseText}>{propertyDetails[2]}</BaseText>
                             </View>
                         </View>
                     </View>
                 </Card>
 
-                <Text style={styles.subHeading}>Date Of Visit</Text>
+                <BaseText style={styles.subHeading}>Date Of Visit</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
@@ -92,7 +92,7 @@ const Reschedule: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.subHeading}>Time Of Visit</Text>
+                <BaseText style={styles.subHeading}>Time Of Visit</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
@@ -105,7 +105,7 @@ const Reschedule: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.subHeading}>Reason for Reschedule</Text>
+                <BaseText style={styles.subHeading}>Reason for Reschedule</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
@@ -118,7 +118,7 @@ const Reschedule: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.subHeading}>Visit Details</Text>
+                <BaseText style={styles.subHeading}>Visit Details</BaseText>
                 <TextInput
                     style={styles.input}
                     placeholder="Write the purpose of your visit"
@@ -132,7 +132,7 @@ const Reschedule: React.FC = () => {
             {/* Fixed bottom button */}
             <View style={styles.fixedButtonContainer}>
                 <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-                    <Text style={styles.confirmButtonText}>Confirm Reschedule</Text>
+                    <BaseText style={styles.confirmButtonBaseText}>Confirm Reschedule</BaseText>
                 </TouchableOpacity>
             </View>
 
@@ -151,18 +151,18 @@ const Reschedule: React.FC = () => {
                         marginBottom: 20
                     }}
                 />
-                <Text style={styles.modalTitle}>
+                <BaseText style={styles.modalTitle}>
                     Your upcoming visit {"\n"}has been rescheduled!
-                </Text>
-                <Text style={styles.modalText}>
+                </BaseText>
+                <BaseText style={styles.modalBaseText}>
                     Your site visit to Ramky One North has been rescheduled to 24/07/2024 at 12:00 PM.
                     We look forward to showing you the property on the new date.
-                </Text>
+                </BaseText>
                 <TouchableOpacity
                     style={styles.continueButton}
                     onPress={() => setShowSuccessMessage(false)}
                 >
-                    <Text style={styles.continueButtonText}>Continue</Text>
+                    <BaseText style={styles.continueButtonBaseText}>Continue</BaseText>
                 </TouchableOpacity>
             </GlassmorphismEffect>
         </View>
@@ -206,16 +206,16 @@ const styles = StyleSheet.create({
         marginRight: 12,
         marginTop: 4
     },
-    detailTextContainer: {
+    detailBaseTextContainer: {
         flex: 1
     },
-    detailText: {
+    detailBaseText: {
         fontSize: 14,
         color: "#333",
         marginBottom: 6,
         fontWeight: "400"
     },
-    detailTextBold: {
+    detailBaseTextBold: {
         fontSize: 14,
         color: "#333",
         marginBottom: 6,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         paddingHorizontal: 99
     },
-    confirmButtonText: {
+    confirmButtonBaseText: {
         color: GlobalStyles.colors.White,
         fontSize: 14,
         fontWeight: "600"
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
         textAlign: "center",
         color: "#fff"
     },
-    modalText: {
+    modalBaseText: {
         fontSize: 12,
         color: "#eee",
         marginBottom: 20
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 90,
         borderRadius: 30
     },
-    continueButtonText: {
+    continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
         fontWeight: "bold",
         fontSize: 14

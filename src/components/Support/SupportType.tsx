@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -14,6 +13,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
+import BaseText from "../Common/BaseText";
 
 const data = [
   {
@@ -69,7 +69,7 @@ const SupportType = () => {
               {item.icon}
               <View style={styles.titleContainer}>
                 <View style={styles.titleRow}>
-                  <Text style={styles.title}>{item.title}</Text>
+                  <BaseText style={styles.title}>{item.title}</BaseText>
                   <View
                     style={[
                       styles.statusBadge,
@@ -78,21 +78,21 @@ const SupportType = () => {
                         : styles.pending,
                     ]}
                   >
-                    <Text style={styles.statusText}>{item.status}</Text>
+                    <BaseText style={styles.statusBaseText}>{item.status}</BaseText>
                   </View>
                 </View>
-                <Text style={styles.id}>{item.id}</Text>
+                <BaseText style={styles.id}>{item.id}</BaseText>
               </View>
             </View>
 
             <View style={styles.infoRow}>
-              <Text style={styles.label}>Description: </Text>
-              <Text style={styles.description}>{item.description}</Text>
+              <BaseText style={styles.label}>Description: </BaseText>
+              <BaseText style={styles.description}>{item.description}</BaseText>
             </View>
 
             <View style={styles.infoRow}>
-              <Text style={styles.label}>Created Date: </Text>
-              <Text style={styles.date}>{item.date}</Text>
+              <BaseText style={styles.label}>Created Date: </BaseText>
+              <BaseText style={styles.date}>{item.date}</BaseText>
             </View>
 
             {item.title === "Maintenance" && (
@@ -100,7 +100,7 @@ const SupportType = () => {
                 style={styles.rateButton}
                 onPress={() => setShowPreRateModal(true)}
               >
-                <Text style={styles.rateButtonText}>Rate Us</Text>
+                <BaseText style={styles.rateButtonBaseText}>Rate Us</BaseText>
               </TouchableOpacity>
             )}
           </Card>
@@ -111,7 +111,7 @@ const SupportType = () => {
         style={styles.button}
         onPress={() => navigation.navigate("ServiceRequest")}
       >
-        <Text style={styles.buttonText}>Create New Request</Text>
+        <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
       </TouchableOpacity>
 
       {/* Modal 1: Pre-Rating Confirmation */}
@@ -126,8 +126,8 @@ const SupportType = () => {
           <Imagepath.CLOSE_SVG height={20} width={20} />
         </TouchableOpacity>
 
-        <Text style={styles.modalTitle}>Are you happy with the solution?</Text>
-        <Text style={styles.modalSubtitle}>Continue to close the ticket.</Text>
+        <BaseText style={styles.modalTitle}>Are you happy with the solution?</BaseText>
+        <BaseText style={styles.modalSubtitle}>Continue to close the ticket.</BaseText>
 
         <View style={styles.actionRow}>
           <TouchableOpacity
@@ -137,7 +137,7 @@ const SupportType = () => {
               navigation.navigate("ServiceRequest");
             }}
           >
-            <Text style={styles.blueText}>Raise Again</Text>
+            <BaseText style={styles.blueBaseText}>Raise Again</BaseText>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -149,7 +149,7 @@ const SupportType = () => {
               setShowRateModal(true);
             }}
           >
-            <Text style={styles.whiteText}>Continue</Text>
+            <BaseText style={styles.whiteBaseText}>Continue</BaseText>
           </TouchableOpacity>
         </View>
       </GlassmorphismEffect>
@@ -166,9 +166,9 @@ const SupportType = () => {
                 <Imagepath.CLOSE_SVG height={20} width={20} />
               </TouchableOpacity>
             </View>
-            <Text style={styles.modalTitle}>Rate Us</Text>
-            <Text style={styles.modalSubtitle}>Help us improve</Text>
-            <Text style={styles.modalNote}>We are here for you</Text>
+            <BaseText style={styles.modalTitle}>Rate Us</BaseText>
+            <BaseText style={styles.modalSubtitle}>Help us improve</BaseText>
+            <BaseText style={styles.modalNote}>We are here for you</BaseText>
 
             {renderCustomStars()}
 
@@ -176,7 +176,7 @@ const SupportType = () => {
               style={styles.blueButton}
               onPress={() => setShowThankYou(true)}
             >
-              <Text style={styles.whiteText}>Submit</Text>
+              <BaseText style={styles.whiteBaseText}>Submit</BaseText>
             </TouchableOpacity>
           </>
         ) : (
@@ -186,15 +186,15 @@ const SupportType = () => {
               style={styles.thankGif}
               resizeMode={FastImage.resizeMode.contain}
             />
-            <Text style={styles.thankTitle}>Thank you for rating us!</Text>
-            <Text style={styles.thankMessage}>
+            <BaseText style={styles.thankTitle}>Thank you for rating us!</BaseText>
+            <BaseText style={styles.thankMessage}>
               We appreciate you taking the time to share your thoughts.
-            </Text>
+            </BaseText>
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setShowRateModal(false)}
             >
-              <Text style={styles.closeButtonText}>Close</Text>
+              <BaseText style={styles.closeButtonBaseText}>Close</BaseText>
             </TouchableOpacity>
           </>
         )}
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   pending: {
     backgroundColor: "#f97316",
   },
-  statusText: {
+  statusBaseText: {
     color: "#fff",
     fontSize: 12,
     fontWeight: "600",
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
-  rateButtonText: {
+  rateButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
     fontWeight: "600",
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     elevation: 5,
   },
-  buttonText: {
+  buttonBaseText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
@@ -347,12 +347,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
   },
-  blueText: {
+  blueBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 16,
     fontWeight: "600",
   },
-  whiteText: {
+  whiteBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
     fontWeight: "600",
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
   },
-  closeButtonText: {
+  closeButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: "bold",
   },

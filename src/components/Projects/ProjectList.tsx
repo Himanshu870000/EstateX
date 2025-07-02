@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -16,6 +15,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useDispatch } from "react-redux";
 import { getProjects } from "../../redux/Slices/authSlice/thunk";
+import BaseText from "../Common/BaseText";
 
 const data = [
   {
@@ -62,7 +62,7 @@ const ProjectList = () => {
         contentContainerStyle={{ paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.heading}>Construction Updates</Text>
+        <BaseText style={styles.heading}>Construction Updates</BaseText>
         <View style={styles.upcomingCard}>
 
           <View style={styles.imageContainer}>
@@ -78,7 +78,7 @@ const ProjectList = () => {
             >
             </LinearGradient>
             <TouchableOpacity style={styles.viewButton} onPress={() => navigation.navigate('UpcomingProjects')}>
-              <Text style={styles.viewButtonText}>View Projects</Text>
+              <BaseText style={styles.viewButtonBaseText}>View Projects</BaseText>
             </TouchableOpacity>
           </View>
         </View>
@@ -92,8 +92,8 @@ const ProjectList = () => {
                 style={{height:125,width:'100%',borderRadius:12}}
               />
               {/* { <Imagepath.BUILDING_2_SVG />} */}
-              <Text style={styles.title}>{item.name}</Text>
-              <Text style={styles.content}>{item.description}</Text>
+              <BaseText style={styles.title}>{item.name}</BaseText>
+              <BaseText style={styles.content}>{item.description}</BaseText>
               <View style={styles.arrowContainer}>
                 <TouchableOpacity
                   onPress={() => navigation.navigate("ProjectUpdates")}
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     marginLeft: 60,
     zIndex: 1000
   },
-  viewButtonText: {
+  viewButtonBaseText: {
     color: "#fff",
     fontWeight: "600",
 

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
+import BaseText from './Common/BaseText';
 
 type DocumentCardProps = {
   title: string;
@@ -27,13 +28,13 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
 
   return (
     <View style={styles.cardContainer}>
-      <View style={styles.textContainer}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+      <View style={styles.BaseTextContainer}>
+        <BaseText style={styles.title}>{title}</BaseText>
+        <BaseText style={styles.subtitle}>{subtitle}</BaseText>
 
         {/* View details is clickable */}
         <TouchableOpacity onPress={onPress} style={styles.viewDetails}>
-          <Text style={styles.viewText}>View details</Text>
+          <BaseText style={styles.viewBaseText}>View details</BaseText>
           <Imagepath.RIGHT_ARROW_CIRCLE_SVG style={styles.iconSpacing} />
         </TouchableOpacity>
       </View>
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     minHeight: 121,
   },
-  textContainer: {
+  BaseTextContainer: {
     zIndex: 1,
   },
   title: {
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  viewText: {
+  viewBaseText: {
     fontSize: 14,
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: 'bold',

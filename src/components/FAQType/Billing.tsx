@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
 } from "react-native";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
+import BaseText from "../Common/BaseText";
 
 const billingQueries = [
   "I paid a token amount. Do I still pay 10% as first installment?",
@@ -39,14 +39,14 @@ const Billing: React.FC = () => {
                 ]}
               >
                 <View style={styles.row}>
-                  <Text
+                  <BaseText
                     style={[
-                      styles.queryText,
-                      openIndex === i && styles.activeText,
+                      styles.queryBaseText,
+                      openIndex === i && styles.activeBaseText,
                     ]}
                   >
                     {q}
-                  </Text>
+                  </BaseText>
                   <View style={styles.icon}>
                     {openIndex === i ? (
                       <Imagepath.DOWN_ARROW_WHITE_SVG />
@@ -60,7 +60,7 @@ const Billing: React.FC = () => {
 
             {openIndex === i && (
               <View style={styles.answerContainer}>
-                <Text style={styles.answerText}>{billingAnswers[i]}</Text>
+                <BaseText style={styles.answerBaseText}>{billingAnswers[i]}</BaseText>
               </View>
             )}
           </View>
@@ -99,12 +99,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  queryText: {
+  queryBaseText: {
     fontSize: 16,
     color: "#333",
     flex: 1,
   },
-  activeText: {
+  activeBaseText: {
     color: "#fff",
   },
   answerContainer: {
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     marginBottom: 12,
   },
-  answerText: {
+  answerBaseText: {
     fontSize: 15,
     color: "#333",
     lineHeight: 20,

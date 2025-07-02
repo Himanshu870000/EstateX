@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import type { JSX } from "react";
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -14,6 +13,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import BaseText from "../Common/BaseText";
 
 const months = [
   "June 2024 Updates",
@@ -43,8 +43,8 @@ const ProjectUpdates = () => {
     <View style={{ flex: 1, backgroundColor: "#F5F5F5" }}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
-        <Text style={styles.title}>Ramky One Odyssey</Text>
-        <Text style={styles.subTitle}>Unit Number: 801, Block A</Text>
+        <BaseText style={styles.title}>Ramky One Odyssey</BaseText>
+        <BaseText style={styles.subTitle}>Unit Number: 801, Block A</BaseText>
 
         {months.map((month, index) => (
           <View key={index} style={styles.cardWrapper}>
@@ -55,14 +55,14 @@ const ProjectUpdates = () => {
               ]}
               onPress={() => toggleDropdown(month)}
             >
-              <Text
+              <BaseText
                 style={[
-                  styles.dropdownText,
-                  selected === month && styles.dropdownTextActive,
+                  styles.dropdownBaseText,
+                  selected === month && styles.dropdownBaseTextActive,
                 ]}
               >
                 {month}
-              </Text>
+              </BaseText>
 
               <View style={{ marginLeft: "auto" }}>
                 {selected === month ? (
@@ -75,7 +75,7 @@ const ProjectUpdates = () => {
 
             {selected === month && (
               <View style={styles.dropdownContent}>
-                <Text style={styles.sectionTitle}>Images</Text>
+                <BaseText style={styles.sectionTitle}>Images</BaseText>
                 <View style={styles.imageRow}>
                   {/* Only this image opens the modal */}
                   <TouchableOpacity
@@ -94,9 +94,9 @@ const ProjectUpdates = () => {
                   </TouchableOpacity>
                 </View>
 
-                <Text style={[styles.sectionTitle, { marginTop: 16 }]}>
+                <BaseText style={[styles.sectionTitle, { marginTop: 16 }]}>
                   Videos
-                </Text>
+                </BaseText>
                 <View style={styles.imageRow}>
                   {/* No modal on press */}
                   <TouchableOpacity>
@@ -163,11 +163,11 @@ const styles = StyleSheet.create({
   dropdownHeaderActive: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
   },
-  dropdownText: {
+  dropdownBaseText: {
     fontSize: 16,
     color: "black",
   },
-  dropdownTextActive: {
+  dropdownBaseTextActive: {
     color: "white",
   },
   dropdownContent: {

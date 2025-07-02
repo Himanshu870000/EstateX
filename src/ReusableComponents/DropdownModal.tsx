@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Modal,
   View,
-  Text,
   TextInput,
   TouchableOpacity,
   FlatList,
@@ -11,6 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
+import BaseText from '../components/Common/BaseText';
 
 const { height: screenHeight } = Dimensions.get('window');
 
@@ -37,9 +37,9 @@ const DropdownModal = ({ data, onSelect,placeholder='Select',style }: any) => {
         onPress={() => setVisible(true)}
       >
         <Imagepath.DOWN_ARROW_BLACK_SVG />
-        <Text style={styles.buttonText}>
+        <BaseText style={styles.buttonBaseText}>
           {selected ? selected.label : placeholder}
-        </Text>
+        </BaseText>
       </TouchableOpacity>
 
       <Modal
@@ -69,11 +69,11 @@ const DropdownModal = ({ data, onSelect,placeholder='Select',style }: any) => {
                 style={styles.item}
                 onPress={() => handleSelect(item)}
               >
-                <Text style={styles.itemText}>{item?.label}</Text>
+                <BaseText style={styles.itemBaseText}>{item?.label}</BaseText>
               </TouchableOpacity>
             )}
             ListEmptyComponent={
-              <Text style={styles.emptyText}>No items found</Text>
+              <BaseText style={styles.emptyBaseText}>No items found</BaseText>
             }
           />
         </View>
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.3,
     borderRadius: 8,
   },
-  buttonText: {
+  buttonBaseText: {
     fontSize: 14,
     fontWeight:'700',
     color: '#232323',
@@ -118,10 +118,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: '#ddd',
   },
-  itemText: {
+  itemBaseText: {
     fontSize: 16,
   },
-  emptyText: {
+  emptyBaseText: {
     textAlign: 'center',
     marginTop: 20,
     color: 'gray',

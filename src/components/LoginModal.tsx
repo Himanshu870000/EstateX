@@ -2,7 +2,6 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
   Modal,
   View,
-  Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import BaseText from './Common/BaseText';
 
 const {height, width} = Dimensions.get('window');
 
@@ -67,10 +67,10 @@ const LoginModal = ({
           <View style={styles.iconWrapper}>
             <Imagepath.PROFILE_ICON_SVG />
           </View>
-          <Text style={styles.title}>Welcome Back!</Text>
-          <Text style={styles.subtitle}>
+          <BaseText style={styles.title}>Welcome Back!</BaseText>
+          <BaseText style={styles.subtitle}>
             Unlock the door to seamless experience
-          </Text>
+          </BaseText>
         </View>
         <Animated.View
           style={[styles.animatedForm, {transform: [{translateY: slideAnim}]}]}>
@@ -82,13 +82,13 @@ const LoginModal = ({
               // emailError ? { borderColor: 'red', borderWidth: 1 } : {},
             ]}
             value={email}
-            onChangeText={text => {
-              setEmail(text);
-              // if (!text.trim()) {
+            onChangeText={Text => {
+              setEmail(Text);
+              // if (!BaseText.trim()) {
               //   setEmailError('Email is required');
               // }
               //  else
-              if (!validateEmail(text)) {
+              if (!validateEmail(Text)) {
                 setEmailError('Please enter a valid email');
               } else setEmailError('');
             }}
@@ -97,17 +97,17 @@ const LoginModal = ({
           />
 
           {
-            <Text style={styles.errorText}>
+            <BaseText style={styles.errorBaseText}>
               {emailError && email ? emailError : ' '}
-            </Text>
+            </BaseText>
           }
 
           <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
-            <Text style={styles.otpText}>{'Get OTP'}</Text>
+            <BaseText style={styles.otpBaseText}>{'Get OTP'}</BaseText>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={onPressFaceIssue}>
-            <Text style={styles.helpText}>Facing an issue?</Text>
+            <BaseText style={styles.helpBaseText}>Facing an issue?</BaseText>
           </TouchableOpacity>
         </Animated.View>
       </View>
@@ -178,12 +178,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 10,
   },
-  otpText: {
+  otpBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 16,
     fontWeight: 'bold',
   },
-  helpText: {
+  helpBaseText: {
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
   },
-  errorText: {
+  errorBaseText: {
     color: 'red',
     fontSize: 12,
     marginTop: 4,

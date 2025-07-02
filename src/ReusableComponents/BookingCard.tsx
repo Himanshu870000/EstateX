@@ -2,13 +2,13 @@
 import React from 'react';
 import {
   View,
-  Text,
   Image,
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import BaseText from '../components/Common/BaseText';
 
 type BookingCardProps = {
   id: string;
@@ -28,8 +28,8 @@ const BookingCard: React.FC<BookingCardProps> = ({ id, title, subtitle, image,on
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <View style={styles.cardContent}>
-          <Text style={styles.cardTitle}>{title}</Text>
-          <Text style={styles.cardSubtitle}>{subtitle}</Text>
+          <BaseText style={styles.cardTitle}>{title}</BaseText>
+          <BaseText style={styles.cardSubtitle}>{subtitle}</BaseText>
         </View>
         <TouchableOpacity
           style={styles.iconContainer}

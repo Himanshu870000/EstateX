@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Modal,
   View,
-  Text,
   Image,
   StyleSheet,
   TouchableOpacity,
@@ -12,6 +11,7 @@ import {
 import Pdf from 'react-native-pdf';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Imagepath from '../Utils/imagepath';
+import BaseText from '../components/Common/BaseText';
 
 type Props = {
   visible: boolean;
@@ -41,7 +41,7 @@ const DocumentViewer = ({ visible, onClose, uri }: Props) => {
             <Image source={{ uri }} style={styles.image} resizeMode="contain" />
           ) : (
             <View style={styles.unsupported}>
-              <Text>Unsupported file type</Text>
+              <BaseText>Unsupported file type</BaseText>
             </View>
           )}
         </View>

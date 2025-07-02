@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View,TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useAppDispatch } from '../screens/SplashScreen';
 import { postFaceIssue } from '../redux/Slices/authSlice/thunk';
+import BaseText from './Common/BaseText';
 
 const FeedbackModal = ({ isVisible, onClose }) => {
   const [email, setEmail] = useState('');
@@ -40,8 +41,8 @@ const FeedbackModal = ({ isVisible, onClose }) => {
 
   return (
     <GlassmorphismEffect showModal={isVisible} modalHandler={onClose}>
-      <Text style={styles.title}>Facing an issue?</Text>
-      <Text style={styles.subtitle}>Tell us the issue you’re facing</Text>
+      <BaseText style={styles.title}>Facing an issue?</BaseText>
+      <BaseText style={styles.subtitle}>Tell us the issue you’re facing</BaseText>
 
       <TextInput
         style={styles.input}
@@ -61,7 +62,7 @@ const FeedbackModal = ({ isVisible, onClose }) => {
         keyboardType="phone-pad"
       />
 
-      <Text style={styles.label}>Please let us know where we went wrong.</Text>
+      <BaseText style={styles.label}>Please let us know where we went wrong.</BaseText>
 
       <TextInput
         style={[styles.input, styles.multilineInput]}
@@ -78,14 +79,14 @@ const FeedbackModal = ({ isVisible, onClose }) => {
           style={[styles.button, styles.backButton]}
           onPress={onClose}
         >
-          <Text style={styles.backText}>Back</Text>
+          <BaseText style={styles.backBaseText}>Back</BaseText>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, styles.submitButton]}
           onPress={handleSubmit}
         >
-          <Text style={styles.submitText}>Submit</Text>
+          <BaseText style={styles.submitBaseText}>Submit</BaseText>
         </TouchableOpacity>
       </View>
     </GlassmorphismEffect>
@@ -146,11 +147,11 @@ const styles = StyleSheet.create({
   submitButton: {
     backgroundColor: '#fff',
   },
-  backText: {
+  backBaseText: {
     color: GlobalStyles.colors.White,
     fontWeight: 'bold',
   },
-  submitText: {
+  submitBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: 'bold',
   },

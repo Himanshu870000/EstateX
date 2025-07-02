@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   FlatList,
@@ -11,6 +10,7 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
+import BaseText from "../Common/BaseText";
 
 type Event = {
   id: string;
@@ -42,18 +42,18 @@ const UpcomingEvents: React.FC = () => {
           <Card>
             <View style={{ flexDirection: 'row' }}>
               <Imagepath.EVENT_IMAGE_SVG />
-              <Text style={styles.title}>{item.title}</Text>
+              <BaseText style={styles.title}>{item.title}</BaseText>
             </View>
-            <Text style={styles.description}>{item.description}</Text>
+            <BaseText style={styles.description}>{item.description}</BaseText>
 
             <View style={{ marginTop: 30 }}>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <Imagepath.CALENDAR_SVg />
-                <Text style={styles.date}>{item.date}</Text>
+                <BaseText style={styles.date}>{item.date}</BaseText>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <Imagepath.LOCATION_EVENT_SVG />
-                <Text style={styles.location}>{item.location}</Text>
+                <BaseText style={styles.location}>{item.location}</BaseText>
               </View>
             </View>
 
@@ -61,7 +61,7 @@ const UpcomingEvents: React.FC = () => {
               style={styles.button}
               onPress={() => setModalVisible(true)}
             >
-              <Text style={styles.buttonText}>Register Now</Text>
+              <BaseText style={styles.buttonBaseText}>Register Now</BaseText>
             </TouchableOpacity>
           </Card>
         )}
@@ -77,16 +77,16 @@ const UpcomingEvents: React.FC = () => {
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-        <Text style={styles.modalTitle}>Registration Complete</Text>
-        <Text style={styles.modalText}>
+        <BaseText style={styles.modalTitle}>Registration Complete</BaseText>
+        <BaseText style={styles.modalBaseText}>
           Congratulations! You are registered for the event. Please find the
           event details on your registered email ID.
-        </Text>
+        </BaseText>
         <TouchableOpacity
           style={styles.modalButton}
           onPress={() => setModalVisible(false)}
         >
-          <Text style={styles.modalButtonText}>Close</Text>
+          <BaseText style={styles.modalButtonBaseText}>Close</BaseText>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
@@ -130,22 +130,22 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginTop: 30,
   },
-  buttonText: {
+  buttonBaseText: {
     color: GlobalStyles.colors.White,
     fontWeight: "bold",
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    textAlign: "center",
+    BaseTextAlign: "center",
     marginTop: 20,
     marginBottom: 12,
     color: "#fff",
   },
-  modalText: {
+  modalBaseText: {
     fontSize: 14,
     color: "#fff",
-    textAlign: "center",
+    BaseTextAlign: "center",
     marginBottom: 20
   },
   modalButton: {
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     alignSelf: "center",
   },
-  modalButtonText: {
+  modalButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: "bold",
   },

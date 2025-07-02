@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
     View,
-    Text,
     TextInput,
     StyleSheet,
     TouchableOpacity,
@@ -12,6 +11,7 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
+import BaseText from '../Common/BaseText';
 
 const ScheduleForm: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
@@ -33,12 +33,12 @@ const ScheduleForm: React.FC = () => {
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
             <View style={styles.container}>
-                <Text style={styles.heading}>Schedule a Visit</Text>
-                <Text style={styles.subHeading}>
+                <BaseText style={styles.heading}>Schedule a Visit</BaseText>
+                <BaseText style={styles.subHeading}>
                     Please select an appointment time that works{"\n"}better for you.
-                </Text>
+                </BaseText>
 
-                <Text style={styles.label}>Select Property</Text>
+                <BaseText style={styles.label}>Select Property</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput style={styles.input} placeholder="Select -" />
                     <View style={styles.iconWrapper}>
@@ -46,7 +46,7 @@ const ScheduleForm: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.label}>Date of Visit</Text>
+                <BaseText style={styles.label}>Date of Visit</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
@@ -58,7 +58,7 @@ const ScheduleForm: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.label}>Time of Visit</Text>
+                <BaseText style={styles.label}>Time of Visit</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
@@ -70,7 +70,7 @@ const ScheduleForm: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.label}>Visit Type</Text>
+                <BaseText style={styles.label}>Visit Type</BaseText>
                 <View style={styles.inputContainer}>
                     <TextInput style={styles.input} placeholder="Select -" />
                     <View style={styles.iconWrapper}>
@@ -78,7 +78,7 @@ const ScheduleForm: React.FC = () => {
                     </View>
                 </View>
 
-                <Text style={styles.label}>Visit Details</Text>
+                <BaseText style={styles.label}>Visit Details</BaseText>
                 <TextInput
                     style={styles.input}
                     placeholder="Write the Purpose of your visit"
@@ -88,7 +88,7 @@ const ScheduleForm: React.FC = () => {
             {showButton && (
                 <View style={styles.fixedButtonContainer}>
                     <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
-                        <Text style={styles.buttonText}>Schedule Now</Text>
+                        <BaseText style={styles.buttonBaseText}>Schedule Now</BaseText>
                     </TouchableOpacity>
                 </View>
             )}
@@ -98,17 +98,17 @@ const ScheduleForm: React.FC = () => {
                     source={Imagepath.EVENT_CALENDAR_GIF}
                     style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
                 />
-                <Text style={styles.successText}>Your visit has been {"\n"}scheduled!</Text>
-                <Text style={styles.modalDescription}>
+                <BaseText style={styles.successBaseText}>Your visit has been {"\n"}scheduled!</BaseText>
+                <BaseText style={styles.modalDescription}>
                     Your site visit to Ramky One North has been
                     scheduled for 24/07/2024 at 12:00 PM.
                     We look forward to showing you the property.
-                </Text>
+                </BaseText>
                 <TouchableOpacity
                     onPress={handleContinue}
                     style={styles.continueButton}
                 >
-                    <Text style={styles.continueButtonText}>Continue</Text>
+                    <BaseText style={styles.continueButtonBaseText}>Continue</BaseText>
                 </TouchableOpacity>
             </GlassmorphismEffect>
         </KeyboardAvoidingView>
@@ -171,12 +171,12 @@ const styles = StyleSheet.create({
         borderRadius: 50,
         alignItems: 'center'
     },
-    buttonText: {
+    buttonBaseText: {
         color: GlobalStyles.colors.White,
         fontSize: 16,
         fontWeight: 'bold'
     },
-    successText: {
+    successBaseText: {
         fontSize: 20,
         fontWeight: 'bold',
         textAlign: 'center',
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
         borderRadius: 50,
         alignSelf: 'center'
     },
-    continueButtonText: {
+    continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
         fontSize: 16,
         fontWeight: 'bold'

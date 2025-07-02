@@ -1,10 +1,11 @@
 import React from "react";
-import {View,Text} from "react-native"
+import {View} from "react-native"
+import BaseText from "../Common/BaseText";
 
 const HomeLoan = () => {
     return (
         <View>
-            <Text>HomeLoan FAQ</Text>
+            <BaseText>HomeLoan FAQ</BaseText>
         </View>
     )
 }

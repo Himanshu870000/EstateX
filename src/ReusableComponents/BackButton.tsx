@@ -1,7 +1,8 @@
 
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View,TouchableOpacity, StyleSheet } from 'react-native';
 import Imagepath from '../Utils/imagepath';
+import BaseText from '../components/Common/BaseText';
 
 type BackButtonProps = {
   onPress: () => void;
@@ -12,7 +13,7 @@ const BackButton: React.FC<BackButtonProps> = ({ onPress, label = 'Back' }) => {
   return (
     <TouchableOpacity onPress={onPress} style={styles.backRow}>
       <Imagepath.LEFT_ARROW_SVG width={22} height={22} />
-      <Text style={styles.backText}>{label}</Text>
+      <BaseText style={styles.backBaseText}>{label}</BaseText>
     </TouchableOpacity>
   );
 };
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     zIndex: 10,    
     paddingBottom: 20         
   },
-  backText: {
+  backBaseText: {
     fontSize: 16,
     color: '#000',
     marginLeft: 4,

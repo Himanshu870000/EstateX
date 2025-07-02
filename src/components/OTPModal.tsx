@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
-  Text,
   TextInput,
   StyleSheet,
   TouchableOpacity,
@@ -10,20 +9,21 @@ import {
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useSelector } from 'react-redux';
+import BaseText from './Common/BaseText';
 
 const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
   const currentUser = useSelector((state: AppState) => state?.user);
   const [otpValue, setOtp] = useState(['', '', '', '', '', '']);
-  const inputs = useRef<TextInput[]>([]);
+  const inputs = useRef<BaseTextInput[]>([]);
   const otp = `${currentUser?.userInfo?.customerData?.otp}`;
 
   
 
-  const handleChange = (text: string, index: number) => {
+  const handleChange = (BaseText: string, index: number) => {
     const newOtp = [...otpValue];
-    newOtp[index] = text;
+    newOtp[index] = BaseText;
     setOtp(newOtp);
-    if (text && index < 5) {
+    if (BaseText && index < 5) {
       inputs.current[index + 1]?.focus();
     }
   };
@@ -47,8 +47,8 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
   return (
     <GlassmorphismEffect onPressBackDrop={()=>{console.log('')}} 
        showModal={visible} modalHandler={onClose}>
-      <Text style={styles.title}>Verify OTP</Text>
-      <Text style={styles.subtitle}>Enter the 6-digit verification code</Text>
+      <BaseText style={styles.title}>Verify OTP</BaseText>
+      <BaseText style={styles.subtitle}>Enter the 6-digit verification code</BaseText>
 
       <View style={styles.otpContainer}>
         {otpValue.map((digit, index) => (
@@ -59,25 +59,25 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
             keyboardType="numeric"
             maxLength={1}
             value={digit}
-            onChangeText={(text) => handleChange(text, index)}
+            onChangeBaseText={(Text) => handleChange(Text, index)}
           />
         ))}
       </View>
 
 
       <View style={{flexDirection:'row'}}>
-        <Text style={styles.resendText}> Didn’t get the code?</Text>
+        <BaseText style={styles.resendBaseText}> Didn’t get the code?</BaseText>
         <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);onResendOtp()}}>
-          <Text style={[styles.resendText]}> Resend</Text>
+          <BaseText style={[styles.resendBaseText]}> Resend</BaseText>
         </TouchableOpacity>
       </View>
 
       <View style={styles.buttonRow}>
         <TouchableOpacity style={styles.backBtn} onPress={onClose}>
-          <Text style={styles.backBtnText}>Back</Text>
+          <BaseText style={styles.backBtnBaseText}>Back</BaseText>
         </TouchableOpacity>
         <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otpValue.join(''))}>
-          <Text style={styles.verifyBtnText}>Verify OTP</Text>
+          <BaseText style={styles.verifyBtnBaseText}>Verify OTP</BaseText>
         </TouchableOpacity>
       </View>
     </GlassmorphismEffect>
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffffaa', // translucent white for better contrast
     color: '#000',
   },
-  resendText: {
+  resendBaseText: {
     marginTop: 10,
     color: '#fff',
     fontSize: 13,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
   },
-  backBtnText: {
+  backBtnBaseText: {
     color: GlobalStyles.colors.Dark_Blue ,
     fontWeight: 'bold',
   },
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     alignItems: 'center',
   },
-  verifyBtnText: {
+  verifyBtnBaseText: {
     color: GlobalStyles.colors.White,
     fontWeight: 'bold',
   },

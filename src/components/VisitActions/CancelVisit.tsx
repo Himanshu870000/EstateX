@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   TextInput,
   StyleSheet,
   TouchableOpacity,
@@ -16,6 +15,7 @@ import BackButton from "../../ReusableComponents/BackButton";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
+import BaseText from "../Common/BaseText";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -42,38 +42,38 @@ const CancelVisit: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.heading}>Cancel Visit</Text>
-        <Text style={styles.paragraph}>
+        <BaseText style={styles.heading}>Cancel Visit</BaseText>
+        <BaseText style={styles.paragraph}>
           If you have any questions or need further {"\n"}
           assistance, please feel free to reach out to us.{"\n"}
           We apologize for any inconvenience caused!
-        </Text>
+        </BaseText>
 
         {!modalVisible && (
           <>
-            <Text style={styles.subHeading}>Property Details</Text>
+            <BaseText style={styles.subHeading}>Property Details</BaseText>
             <Card>
               <View style={styles.row}>
                 <View style={styles.buildingIcon}>
                   <Imagepath.BUILDING_01_SVG width={100} height={100} />
                 </View>
-                <View style={styles.detailTextContainer}>
-                  <Text style={styles.detailTextBold}>{propertyDetails[0]}</Text>
+                <View style={styles.detailBaseTextContainer}>
+                  <BaseText style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseText>
 
                   <View style={styles.iconRow}>
                     <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
-                    <Text style={styles.detailText}>{propertyDetails[1]}</Text>
+                    <BaseText style={styles.detailBaseText}>{propertyDetails[1]}</BaseText>
                   </View>
 
                   <View style={styles.iconRow}>
                     <Imagepath.HOME_SVG style={styles.inlineIcon} />
-                    <Text style={styles.detailText}>{propertyDetails[2]}</Text>
+                    <BaseText style={styles.detailBaseText}>{propertyDetails[2]}</BaseText>
                   </View>
                 </View>
               </View>
             </Card>
 
-            <Text style={styles.subHeading}>Reason for cancellation</Text>
+            <BaseText style={styles.subHeading}>Reason for cancellation</BaseText>
             <TextInput style={styles.input} multiline={true} />
             <View style={{ height: 80 }} />
           </>
@@ -83,7 +83,7 @@ const CancelVisit: React.FC = () => {
       {!modalVisible && (
         <View style={styles.fixedButtonContainer}>
           <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
-            <Text style={styles.cancelButtonText}>Cancel Visit</Text>
+            <BaseText style={styles.cancelButtonBaseText}>Cancel Visit</BaseText>
           </TouchableOpacity>
         </View>
       )}
@@ -96,15 +96,15 @@ const CancelVisit: React.FC = () => {
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{ width: 80, height: 80, alignSelf: "center", marginBottom: 20 }}
         />
-        <Text style={styles.modalTitle}>
+        <BaseText style={styles.modalTitle}>
           Your upcoming visit has been{'\n'} cancelled successfully!
-        </Text>
-        <Text style={styles.modalParagraph}>
+        </BaseText>
+        <BaseText style={styles.modalParagraph}>
           Your site visit to Ramky One Odyssey has been cancelled.We
           apologize if any inconvenience caused.
-        </Text>
+        </BaseText>
         <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-          <Text style={styles.continueButtonText}>Continue</Text>
+          <BaseText style={styles.continueButtonBaseText}>Continue</BaseText>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
@@ -148,16 +148,16 @@ const styles = StyleSheet.create({
     marginRight: 12,
     marginTop: 4,
   },
-  detailTextContainer: {
+  detailBaseTextContainer: {
     flex: 1,
   },
-  detailText: {
+  detailBaseText: {
     fontSize: 14,
     color: "#333",
     marginBottom: 6,
     fontWeight: "400",
   },
-  detailTextBold: {
+  detailBaseTextBold: {
     fontSize: 14,
     color: "#333",
     marginBottom: 6,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
-  cancelButtonText: {
+  cancelButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
     fontWeight: "600",
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 90,
     borderRadius: 50,
   },
-  continueButtonText: {
+  continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
     fontWeight: "600",

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   TextInput,
   StyleSheet,
   TouchableOpacity,
@@ -16,6 +15,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
+import BaseText from '../Common/BaseText';
 
 const ServiceRequest: React.FC = () => {
   const [showSuccess, setShowSuccess] = useState(false);
@@ -33,13 +33,13 @@ const ServiceRequest: React.FC = () => {
       <BackButton onPress={() => navigation.goBack()} />
 
       <View style={styles.container}>
-        <Text style={styles.heading}>Raise a Service Request</Text>
-        <Text>
+        <BaseText style={styles.heading}>Raise a Service Request</BaseText>
+        <BaseText>
           Please select the type of issue that best matches your inquiry or request below.
-        </Text>
+        </BaseText>
 
         {/* Select an Issue */}
-        <Text style={styles.label}>Select an Issue</Text>
+        <BaseText style={styles.label}>Select an Issue</BaseText>
         <View style={styles.inputWithIcon}>
           <TextInput
             style={styles.inputWithPadding}
@@ -52,7 +52,7 @@ const ServiceRequest: React.FC = () => {
         </View>
 
         {/* Others */}
-        <Text style={styles.label}>Others</Text>
+        <BaseText style={styles.label}>Others</BaseText>
         <TextInput
           style={styles.input}
           placeholder="Write an issue"
@@ -60,9 +60,9 @@ const ServiceRequest: React.FC = () => {
         />
 
         {/* Description */}
-        <Text style={styles.label}>Description</Text>
+        <BaseText style={styles.label}>Description</BaseText>
         <TextInput
-          style={[styles.input, styles.textArea]}
+          style={[styles.input, styles.BaseTextArea]}
           placeholder="Describe your issue"
           multiline
           numberOfLines={5}
@@ -72,7 +72,7 @@ const ServiceRequest: React.FC = () => {
       {/* Fixed Submit Button */}
       <View style={styles.fixedButtonContainer}>
         <TouchableOpacity style={styles.button} onPress={handleSubmit}>
-          <Text style={styles.buttonText}>Submit</Text>
+          <BaseText style={styles.buttonBaseText}>Submit</BaseText>
         </TouchableOpacity>
       </View>
 
@@ -82,18 +82,18 @@ const ServiceRequest: React.FC = () => {
           source={Imagepath.APPROVED_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-        <Text style={styles.successText}>
+        <BaseText style={styles.successBaseText}>
           Your request has been raised successfully!
-        </Text>
-        <Text style={styles.modalDescription}>
+        </BaseText>
+        <BaseText style={styles.modalDescription}>
           We have received your service request and it is now being reviewed by our team.
           Thank you for contacting Ramky Estates.
-        </Text>
+        </BaseText>
         <TouchableOpacity
           onPress={handleClose}
           style={styles.continueButton}
         >
-          <Text style={styles.continueButtonText}>Close</Text>
+          <BaseText style={styles.continueButtonBaseText}>Close</BaseText>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </KeyboardAvoidingView>
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 14,
   },
-  textArea: {
+  BaseTextArea: {
     height: 150,
     textAlignVertical: 'top',
   },
@@ -164,12 +164,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     elevation: 4,
   },
-  buttonText: {
+  buttonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
     fontWeight: 'bold',
   },
-  successText: {
+  successBaseText: {
     fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     alignSelf: 'center',
   },
-  continueButtonText: {
+  continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 16,
     fontWeight: 'bold',

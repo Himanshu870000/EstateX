@@ -1,7 +1,6 @@
 import React from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -13,6 +12,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BackButton from "../../ReusableComponents/BackButton";
+import BaseText from "../Common/BaseText";
 
 type DetailItem = {
   label: string;
@@ -41,33 +41,33 @@ const CompletedDetails: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
              <BackButton onPress={()=>navigation.goBack()}/>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>Ramky One Karnival</Text>
+            <BaseText style={styles.title}>Ramky One Karnival</BaseText>
          <Image source={require('../../assets/SVGImages/Map/Map.png')}
                    style={{width:90,height:90,bottom:-30}}/>
           </View>
-        <Text style={styles.bookingId}>Booking ID: {data[0].value}</Text>
+        <BaseText style={styles.bookingId}>Booking ID: {data[0].value}</BaseText>
 
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.row}>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[1].label}:</Text>
-                <Text style={styles.value}>{data[1].value}</Text>
+                <BaseText style={styles.label}>{data[1].label}:</BaseText>
+                <BaseText style={styles.value}>{data[1].value}</BaseText>
               </View>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[2].label}:</Text>
-                <Text style={styles.value}>{data[2].value}</Text>
+                <BaseText style={styles.label}>{data[2].label}:</BaseText>
+                <BaseText style={styles.value}>{data[2].value}</BaseText>
               </View>
             </View>
 
             <View style={styles.row}>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[3].label}:</Text>
-                <Text style={styles.value}>{data[3].value}</Text>
+                <BaseText style={styles.label}>{data[3].label}:</BaseText>
+                <BaseText style={styles.value}>{data[3].value}</BaseText>
               </View>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[4].label}:</Text>
-                <Text style={styles.value}>{data[4].value}</Text>
+                <BaseText style={styles.label}>{data[4].label}:</BaseText>
+                <BaseText style={styles.value}>{data[4].value}</BaseText>
               </View>
             </View>
           </View>
@@ -76,21 +76,21 @@ const CompletedDetails: React.FC = () => {
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.headerRow}>
-              <Text style={styles.sectionTitle}>Visit Details</Text>
+              <BaseText style={styles.sectionTitle}>Visit Details</BaseText>
               <View style={styles.completedBadge}>
-                <Text style={styles.completedText}>Completed</Text>
+                <BaseText style={styles.completedBaseText}>Completed</BaseText>
               </View>
             </View>
 
             <View style={styles.centerRow}>
               {[5, 6].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <Text style={[styles.value, styles.centeredValue]}>
+                  <BaseText style={[styles.value, styles.centeredValue]}>
                     {data[index].value}
-                  </Text>
-                  <Text style={[styles.label, styles.centeredLabel]}>
+                  </BaseText>
+                  <BaseText style={[styles.label, styles.centeredLabel]}>
                     {data[index].label}
-                  </Text>
+                  </BaseText>
                 </View>
               ))}
             </View>
@@ -98,24 +98,24 @@ const CompletedDetails: React.FC = () => {
             <View style={styles.centerRow}>
               {[7, 8].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <Text style={[styles.value, styles.centeredValue]}>
+                  <BaseText style={[styles.value, styles.centeredValue]}>
                     {data[index].value}
-                  </Text>
-                  <Text style={[styles.label, styles.centeredLabel]}>
+                  </BaseText>
+                  <BaseText style={[styles.label, styles.centeredLabel]}>
                     {data[index].label}
-                  </Text>
+                  </BaseText>
                 </View>
               ))}
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <Text style={[styles.value, styles.centeredValue]}>{data[9].value}</Text>
-              <Text style={[styles.label, styles.centeredLabel]}>{data[9].label}</Text>
+              <BaseText style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseText>
+              <BaseText style={[styles.label, styles.centeredLabel]}>{data[9].label}</BaseText>
             </View>
 
             <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-              <Text style={[styles.value, styles.centeredValue]}>{data[10].value}</Text>
-              <Text style={[styles.label, styles.centeredLabel]}>{data[10].label}</Text>
+              <BaseText style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseText>
+              <BaseText style={[styles.label, styles.centeredLabel]}>{data[10].label}</BaseText>
             </View>
           </View>
         </Card>
@@ -126,7 +126,7 @@ const CompletedDetails: React.FC = () => {
           onPress={() => navigation.navigate("Feedback")}
           style={styles.feedbackButton}
         >
-          <Text style={styles.feedbackButtonText}>Give Feedback</Text>
+          <BaseText style={styles.feedbackButtonBaseText}>Give Feedback</BaseText>
         </TouchableOpacity>
       </View>
     </View>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 50,
   },
-  completedText: {
+  completedBaseText: {
     color: "white",
     fontWeight: "bold",
     fontSize: 14,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
    borderRadius:50,
    paddingHorizontal:110
   },
-  feedbackButtonText: {
+  feedbackButtonBaseText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",

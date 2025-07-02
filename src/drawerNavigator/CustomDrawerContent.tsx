@@ -8,9 +8,10 @@ import {
 } from 'react-native';
 import { DrawerContentScrollView } from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
+import BaseText from '../components/Common/BaseText';
 
 const CustomDrawerContent = (props: any) => {
-  const [showDrawerModal, setShowDrawerModal] = useState(true); // true to show by default
+  const [showDrawerModal, setShowDrawerModal] = useState(true); 
 
   const menuItems = [
     { label: 'Documents', icon: Imagepath.DOCUMENTS_ICON_SVG, screen: 'DocumentListScreen' },
@@ -53,9 +54,9 @@ const CustomDrawerContent = (props: any) => {
         <View style={styles.header}>
           <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
           <View>
-            <Text style={styles.username}>Aman Gupta</Text>
+            <BaseText style={styles.username}>Aman Gupta</BaseText>
             <TouchableOpacity onPress={() => props.navigation.navigate('ProfileScreen')}>
-              <Text style={styles.viewProfile}>View Profile</Text>
+              <BaseText style={styles.viewProfile}>View Profile</BaseText>
             </TouchableOpacity>
           </View>
         </View>
@@ -71,7 +72,7 @@ const CustomDrawerContent = (props: any) => {
               <View style={styles.iconWrapper}>
                 {React.createElement(item.icon, { width: 22, height: 22 })}
               </View>
-              <Text style={styles.menuLabel}>{item.label}</Text>
+              <BaseText style={styles.menuLabel}>{item.label}</BaseText>
             </TouchableOpacity>
           ))}
         </ScrollView>

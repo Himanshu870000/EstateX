@@ -1,7 +1,6 @@
 import React from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -13,6 +12,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BackButton from "../../ReusableComponents/BackButton";
+import BaseText from "../Common/BaseText";
 
 type DetailItem = {
   label: string;
@@ -40,11 +40,11 @@ const UpcomingDetails: React.FC = () => {
          <BackButton onPress={()=>navigation.goBack()}/>
         <View>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>Ramky One Karnival</Text>
+            <BaseText style={styles.title}>Ramky One Karnival</BaseText>
              <Image source={require('../../assets/SVGImages/Map/Map.png')}
              style={{width:90,height:90,bottom:-20}}/>
           </View>
-          <Text style={styles.bookingId}>Booking ID: {data[0].value}</Text>
+          <BaseText style={styles.bookingId}>Booking ID: {data[0].value}</BaseText>
         </View>
 
         {/* First Card */}
@@ -52,23 +52,23 @@ const UpcomingDetails: React.FC = () => {
           <View>
             <View style={styles.row}>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[1].label}:</Text>
-                <Text style={styles.value}>{data[1].value}</Text>
+                <BaseText style={styles.label}>{data[1].label}:</BaseText>
+                <BaseText style={styles.value}>{data[1].value}</BaseText>
               </View>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[2].label}:</Text>
-                <Text style={styles.value}>{data[2].value}</Text>
+                <BaseText style={styles.label}>{data[2].label}:</BaseText>
+                <BaseText style={styles.value}>{data[2].value}</BaseText>
               </View>
             </View>
 
             <View style={styles.row}>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[3].label}:</Text>
-                <Text style={styles.value}>{data[3].value}</Text>
+                <BaseText style={styles.label}>{data[3].label}:</BaseText>
+                <BaseText style={styles.value}>{data[3].value}</BaseText>
               </View>
               <View style={styles.column}>
-                <Text style={styles.label}>{data[4].label}:</Text>
-                <Text style={styles.value}>{data[4].value}</Text>
+                <BaseText style={styles.label}>{data[4].label}:</BaseText>
+                <BaseText style={styles.value}>{data[4].value}</BaseText>
               </View>
             </View>
           </View>
@@ -78,52 +78,52 @@ const UpcomingDetails: React.FC = () => {
         <Card>
           <View>
             <View style={styles.headerRow}>
-              <Text style={styles.sectionTitle}>Visit Details</Text>
+              <BaseText style={styles.sectionTitle}>Visit Details</BaseText>
               <View style={styles.upcomingButton}>
-                <Text style={styles.upcomingButtonText}>Scheduled</Text>
+                <BaseText style={styles.upcomingButtonBaseText}>Scheduled</BaseText>
               </View>
             </View>
 
             <View style={styles.centerRow}>
               {[5, 6].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <Text
+                  <BaseText
                     style={[
                       styles.value,
                       { color: GlobalStyles.colors.Dark_Blue, fontSize: 20 },
                     ]}
                   >
                     {data[index].value}
-                  </Text>
-                  <Text
+                  </BaseText>
+                  <BaseText
                     style={[
                       styles.label,
                       { fontWeight: "normal", fontSize: 14 },
                     ]}
                   >
                     {data[index].label}
-                  </Text>
+                  </BaseText>
                 </View>
               ))}
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <Text
+              <BaseText
                 style={[
                   styles.value,
                   { color: GlobalStyles.colors.Dark_Blue, fontSize: 20 },
                 ]}
               >
                 {data[7].value}
-              </Text>
-              <Text
+              </BaseText>
+              <BaseText
                 style={[
                   styles.label,
                   { fontWeight: "normal", fontSize: 14 },
                 ]}
               >
                 {data[7].label}
-              </Text>
+              </BaseText>
             </View>
           </View>
         </Card>
@@ -135,13 +135,13 @@ const UpcomingDetails: React.FC = () => {
           style={styles.cancelButton}
           onPress={() => navigation.navigate("CancelVisit")}
         >
-          <Text style={styles.cancelButtonText}>Cancel Visit</Text>
+          <BaseText style={styles.cancelButtonBaseText}>Cancel Visit</BaseText>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.rescheduleButton}
           onPress={() => navigation.navigate("Reschedule")}
         >
-          <Text style={styles.rescheduleButtonText}>Reschedule</Text>
+          <BaseText style={styles.rescheduleButtonBaseText}>Reschedule</BaseText>
         </TouchableOpacity>
       </View>
     </View>
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 50,
   },
-  upcomingButtonText: {
+  upcomingButtonBaseText: {
     color: "white",
     fontWeight: "bold",
     fontSize: 14,
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     alignItems: "center",
   },
-  rescheduleButtonText: {
+  rescheduleButtonBaseText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
-  cancelButtonText: {
+  cancelButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 16,
     fontWeight: "600",

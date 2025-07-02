@@ -4,19 +4,19 @@ import {
   View,
   TouchableOpacity,
   StyleSheet,
-  Text,
   ViewStyle,
   TextStyle,
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import BaseText from "../components/Common/BaseText";
 
 type DropdownProps = {
   options: string[];
   selected: string;
   onSelect: (value: string) => void;
   style?: ViewStyle;
-  textStyle?: TextStyle;
+  BaseTextStyle?: BaseTextStyle;
 };
 
 const Dropdown: React.FC<DropdownProps> = ({
@@ -24,7 +24,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   selected,
   onSelect,
   style,
-  textStyle,
+  TextStyle,
 }) => {
   const [visible, setVisible] = useState(false);
 
@@ -39,7 +39,7 @@ const Dropdown: React.FC<DropdownProps> = ({
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
          <Imagepath.DOWN_ARROW_SVG/>
-        <Text style={[styles.cardText, textStyle]}>{selected}</Text>
+        <BaseText style={[styles.cardBaseText,TextStyle]}>{selected}</BaseText>
       </TouchableOpacity>
 
       {visible && (
@@ -50,7 +50,7 @@ const Dropdown: React.FC<DropdownProps> = ({
               onPress={() => handleSelect(item)}
               style={styles.dropdownItem}
             >
-              <Text style={styles.dropdownText}>{item}</Text>
+              <BaseText style={styles.dropdownBaseText}>{item}</BaseText>
             </TouchableOpacity>
           ))}
         </View>
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Silver_Gray,
     elevation: 2,
   },
-  cardText: {
+  cardBaseText: {
     flex: 1,
     fontSize: 16,
     color: "#333",
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
-  dropdownText: {
+  dropdownBaseText: {
     fontSize: 16,
     color: "#333",
   },

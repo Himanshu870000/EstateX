@@ -1,5 +1,6 @@
 import React from 'react';
-import {View, Text, StyleSheet, Dimensions} from 'react-native';
+import {View,StyleSheet, Dimensions} from 'react-native';
+import BaseText from './Common/BaseText';
 
 const barData = [
   {month: 'Nov’25', value: 40, completed: true},
@@ -19,7 +20,7 @@ const ConstructionChart = ({construction_status}: any) => {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Construction Status</Text>
+      <BaseText style={styles.title}>Construction Status</BaseText>
 
       <View style={styles.chartWrapper}>
         {/* Dotted horizontal grid lines */}
@@ -62,7 +63,7 @@ const ConstructionChart = ({construction_status}: any) => {
                 />
 
                 {/* Label */}
-                <Text style={styles.barLabel}>{bar.month}</Text>
+                <BaseText style={styles.barLabel}>{bar.month}</BaseText>
               </View>
             );
           })}

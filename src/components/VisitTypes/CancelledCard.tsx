@@ -1,11 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View,StyleSheet, TouchableOpacity } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
+import BaseText from "../Common/BaseText";
 
 type CancelledVisit = {
   title: string;
@@ -44,19 +45,19 @@ const CancelledCard: React.FC = () => {
             <View style={styles.cardContent}>
               <View style={{ flexDirection: 'row' }}>
                 <Imagepath.LOCATION_SVG />
-                <Text style={styles.title}>{ele.title}</Text>
+                <BaseText style={styles.title}>{ele.title}</BaseText>
                 <View style={{ marginLeft: 70 }}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
-              <Text style={styles.subtitle}>{ele.address}</Text>
-              <Text style={styles.text}>Visit Date: <Text style={{fontWeight:'normal'}}>{ele.visitDate}</Text></Text>
-              <Text style={styles.text}>Visit Time: <Text style={{fontWeight:'normal'}}>{ele.visitTime}</Text></Text>
-              <Text style={styles.text}>Cancelled On: <Text style={{fontWeight:"normal"}}>{ele.cancelledOn}</Text></Text>
-              <Text style={styles.text}>Remarks: {ele.remarks}</Text>
+              <BaseText style={styles.subtitle}>{ele.address}</BaseText>
+              <BaseText style={styles.BaseText}>Visit Date: <BaseText style={{fontWeight:'normal'}}>{ele.visitDate}</BaseText></BaseText>
+              <BaseText style={styles.BaseText}>Visit Time: <BaseText style={{fontWeight:'normal'}}>{ele.visitTime}</BaseText></BaseText>
+              <BaseText style={styles.BaseText}>Cancelled On: <BaseText style={{fontWeight:"normal"}}>{ele.cancelledOn}</BaseText></BaseText>
+              <BaseText style={styles.BaseText}>Remarks: {ele.remarks}</BaseText>
 
               <View style={styles.cancelledButton}>
-                <Text style={styles.cancelledButtonText}>Cancelled</Text>
+                <BaseText style={styles.cancelledButtonBaseText}>Cancelled</BaseText>
               </View>
             </View>
           </Card>
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     marginLeft: 55,
     marginTop: -20,
   },
-  text: {
+  BaseText: {
     fontSize: 14,
     color: "#333",
     fontWeight:'bold'
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     alignSelf: "flex-start",
   },
-  cancelledButtonText: {
+  cancelledButtonBaseText: {
     color: "white",
     fontWeight: "bold",
   },

@@ -1,7 +1,6 @@
 import React, {useRef, useEffect, useState} from 'react';
 import {
   View,
-  Text,
   ScrollView,
   Image,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import BaseText from './Common/BaseText';
 
 const {width} = Dimensions.get('window');
 
@@ -62,7 +62,7 @@ const CarouselCard = ({banner_images_url}: any) => {
               source={{uri: item.image_url}}
               style={styles.carouselImage}
             />
-            <Text style={styles.carouselText}>{item.banner_Heading}</Text>
+            <BaseText style={styles.carouselBaseText}>{item.banner_Heading}</BaseText>
           </View>
         ))}
       </ScrollView>
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     height: 180,
     resizeMode: 'cover',
   },
-  carouselText: {
+  carouselBaseText: {
     position: 'absolute',
     bottom: 24,
     left: 25,

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -13,6 +12,7 @@ import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import BaseText from "../Common/BaseText";
 
 const data = [
   {
@@ -40,7 +40,7 @@ const UpcomingProjects = () => {
     <View>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView style={styles.container}>
-        <Text style={styles.heading}>Upcoming Projects</Text>
+        <BaseText style={styles.heading}>Upcoming Projects</BaseText>
         {data.map((item, index) => {
           const isExpanded = expandedIndex === index;
 
@@ -48,28 +48,28 @@ const UpcomingProjects = () => {
             <Card key={index} style={styles.card}>
               <View>
                 {item.Image}
-                <Text style={styles.title}>{item.title}</Text>
+                <BaseText style={styles.title}>{item.title}</BaseText>
 
                 {!isExpanded ? (
                   <View style={styles.locationAndReadMore}>
                     <View style={styles.locationRow}>
                       <Imagepath.LOCATION_EVENT_SVG />
-                      <Text style={styles.location}>{item.location}</Text>
+                      <BaseText style={styles.location}>{item.location}</BaseText>
                     </View>
                     <TouchableOpacity onPress={() => setExpandedIndex(index)}>
-                      <Text style={styles.readToggle}>Read More</Text>
+                      <BaseText style={styles.readToggle}>Read More</BaseText>
                     </TouchableOpacity>
                   </View>
                 ) : (
                   <View>
                     <View style={styles.locationRow}>
                       <Imagepath.LOCATION_EVENT_SVG />
-                      <Text style={styles.location}>{item.location}</Text>
+                      <BaseText style={styles.location}>{item.location}</BaseText>
                     </View>
-                    <Text style={styles.description}>{item.description}</Text>
+                    <BaseText style={styles.description}>{item.description}</BaseText>
                     <View style={styles.readToggleContainer}>
                       <TouchableOpacity onPress={() => setExpandedIndex(null)}>
-                        <Text style={styles.readToggle}>Read Less</Text>
+                        <BaseText style={styles.readToggle}>Read Less</BaseText>
                       </TouchableOpacity>
                     </View>
                   </View>
