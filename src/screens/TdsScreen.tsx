@@ -1,7 +1,6 @@
 import React from 'react';
 import {
     View,
-    Text,
     StyleSheet,
     Linking,
     TouchableOpacity,
@@ -14,6 +13,7 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import BaseText from '../components/Common/BaseText';
 
 const TdsScreen: React.FC = () => {
     const openWebsite = () => {
@@ -28,27 +28,27 @@ const TdsScreen: React.FC = () => {
               <BackButton onPress={() => navigation.goBack()} />
         
         <ScrollView contentContainerStyle={styles.container}>
-            <Text style={styles.heading}>
+            <BaseText style={styles.heading}>
                 How to pay TDS through challan 26QB online?
-            </Text>
+            </BaseText>
 
-            <Text style={styles.paragraph}>
+            <BaseText style={styles.paragraph}>
                 At Ramky Estates, we guide you through the TDS payment process. Visit
                 the TIN NSDL website, fill in your property details, your & Estate
                 information, buyer and seller details, and the TDS amount. Complete the
                 payment using net banking or debit card, and download the acknowledgment
                 receipt for your records.
-            </Text>
+            </BaseText>
 
-            <Text style={styles.paragraph}>Here are the detailed steps to be followed:</Text>
+            <BaseText style={styles.paragraph}>Here are the detailed steps to be followed:</BaseText>
 
             <TouchableOpacity onPress={openWebsite}>
-                <Text style={[styles.linkLabel, styles.boldText]}>
+                <BaseText style={[styles.linkLabel, styles.boldBaseText]}>
                     Website Link:{' '}
-                    <Text style={styles.linkUrl}>
+                    <BaseText style={styles.linkUrl}>
                         https://www.incometax.gov.in/iec/foportal/
-                    </Text>
-                </Text>
+                    </BaseText>
+                </BaseText>
             </TouchableOpacity>
 
             <Card>
@@ -78,9 +78,9 @@ type StepProps = {
 const Step: React.FC<StepProps> = ({ number, description, ImageComponent }) => (
     <View style={{ marginBottom: 24 }}>
         {description && (
-            <Text style={styles.stepText}>
-                <Text style={styles.boldText}>Step {number}:</Text> {description}
-            </Text>
+            <BaseText style={styles.stepBaseText}>
+                <BaseText style={styles.boldBaseText}>Step {number}:</BaseText> {description}
+            </BaseText>
         )}
         <View style={{ marginTop: 10 }}>
             <ImageComponent />
@@ -119,12 +119,12 @@ const styles = StyleSheet.create({
         color: '#217AFF',
         textDecorationLine: 'none',
     },
-    boldText: {
+    boldBaseText: {
         fontSize: 14,
         fontWeight: 'bold',
         color: '#222',
     },
-    stepText: {
+    stepBaseText: {
         fontSize: 14,
         color: '#444',
         lineHeight: 22,

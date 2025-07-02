@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -13,6 +12,7 @@ import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/type";
+import BaseText from "../components/Common/BaseText";
 
 const types = ["Upcoming", "Completed", "Cancelled"] as const;
 type VisitType = typeof types[number];
@@ -42,19 +42,19 @@ const VisitScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.heading}>Visits</Text>
+        <BaseText style={styles.heading}>Visits</BaseText>
 
         <View style={styles.row}>
           {types.map((ele, index) => (
             <TouchableOpacity key={index} onPress={() => setSelectedType(ele)}>
-              <Text
+              <BaseText
                 style={[
                   styles.item,
                   selectedType === ele && styles.active,
                 ]}
               >
                 {ele}
-              </Text>
+              </BaseText>
             </TouchableOpacity>
           ))}
         </View>
@@ -67,7 +67,7 @@ const VisitScreen: React.FC = () => {
           style={styles.scheduledButton}
           onPress={() => navigation.navigate("ScheduleForm")}
         >
-          <Text style={styles.scheduleButtonText}>Schedule a visit</Text>
+          <BaseText style={styles.scheduleButtonBaseText}>Schedule a visit</BaseText>
         </TouchableOpacity>
       </View>
     </View>
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  scheduleButtonText: {
+  scheduleButtonBaseText: {
     fontSize: 16,
     color: GlobalStyles.colors.White,
     textAlign: "center",
