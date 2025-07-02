@@ -21,6 +21,7 @@ import FastImage from 'react-native-fast-image';
 import { useDispatch, useSelector } from 'react-redux';
 import { getDashboardData } from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 const { width } = Dimensions.get('window');
 
@@ -66,7 +67,7 @@ const DashboardScreen = () => {
       <Progress.Circle
         size={100}
         progress={percent / 100}
-        showsBaseText={false}
+        showsText={false}
         thickness={18}
         color={color}
         unfilledColor="#eee"
@@ -95,7 +96,7 @@ const DashboardScreen = () => {
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <View style={{ padding: 12,}}>
           <View style={{ flexDirection: 'row',justifyContent:'space-between'  }}>
-            <BaseText style={styles.welcomeBaseText}>Welcome {currentUser?.customerData?.matchedUser?.Name}</BaseText>
+            <BaseTextBold style={styles.welcomeBaseText}>Welcome {currentUser?.customerData?.matchedUser?.Name}</BaseTextBold>
             
             <FastImage
               source={Imagepath.HI_GIF}
@@ -256,8 +257,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    color: '#000',
-    BaseTextAlign: 'center',
+    textAlign: 'center',
     marginTop: 6,
   },
   infoCard: {

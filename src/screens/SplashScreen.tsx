@@ -10,6 +10,7 @@ import {
   AppState,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import BaseTextBold from '../components/Common/BaseTextBold';
 import HomeScreen from './HomeScreen';
 import LoginModal from '../components/LoginModal';
 import OTPModal from '../components/OTPModal';
@@ -141,8 +142,8 @@ const SplashScreen = () => {
               <Imagepath.DECADES_LOGO_SVG />
             </View>
             <View style={styles.contactWrapper}>
-              <BaseText style={styles.contact}>customer.support@ramky.com</BaseText>
-              <BaseText style={styles.contact}>+91 9100434848</BaseText>
+              <BaseTextBold style={styles.contact}>customer.support@ramky.com</BaseTextBold>
+              <BaseTextBold style={styles.contact}>+91 9100434848</BaseTextBold>
             </View>
           </View>
         </View>

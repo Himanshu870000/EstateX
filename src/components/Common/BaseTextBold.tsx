@@ -15,7 +15,7 @@ const BaseTextBold: React.FC<BaseTextBoldProps> = ({ children, style, ...otherPr
 
 const styles = StyleSheet.create({
   defaultStyle: {
-    fontFamily: FontFamily.SF_Pro_Bold,
+    fontFamily: 'SF-Pro-Display-Bold',
     color: '#000000',
   },
 });

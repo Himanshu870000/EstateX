@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     color: '#eee',
-    BaseTextAlign: 'center',
+    textAlign: 'center',
     lineHeight: 20,
   },
 });
