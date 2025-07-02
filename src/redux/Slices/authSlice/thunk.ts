@@ -13,6 +13,10 @@ export interface BookingRequestParams {
   userEmail:string,
   bookingId:string
 }
+export interface EventRequestParams {
+  eventId:string;
+  userEmail:string;
+}
 
 export interface UserInfo {
   id: string;
@@ -27,6 +31,8 @@ export interface UserFacingIssue {
 export interface DashboardData {}
 export interface Projects {}
 export interface BookingList {}
+export interface Events {}
+export interface Faqs {}
 
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
@@ -83,7 +89,7 @@ export const getProjects = createAsyncThunk<
     const response = await SF_APIS.get(
       `apexrest/projects`,
     );
-    return response.data as DashboardData;
+    return response.data as Projects;
   } catch (error: any) {
     return rejectWithValue(error);
   }
@@ -96,12 +102,55 @@ BookingRequestParams,//req param
   {rejectValue: any}
 >(`${USER}/getBookings`, async (params, {rejectWithValue}) => {
   try {
-    console.log(params);
-    
     const response = await SF_APIS.get(
       `apexrest/bookingDetails?userEmail=${params?.userEmail}&bookingId=a1GIn000000jXspMAE`,
     );
-    return response.data as DashboardData;
+    return response.data as BookingList;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Events List
+export const getEvents = createAsyncThunk<
+Events, // Returned value
+  {rejectValue: any}
+>(`${USER}/getEvents`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/events`,
+    );
+    return response.data as Events;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+// ✅ Register Events
+export const registerEvent = createAsyncThunk<
+Events, // Returned value
+EventRequestParams,
+  {rejectValue: any}
+>(`${USER}/registerEvent`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.post(
+      `apexrest/events`,params
+    );
+    return response.data as Events;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Faqs
+export const getFaqs = createAsyncThunk<
+Faqs, // Returned value
+  {rejectValue: any}
+>(`${USER}/Faqs`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/faqDetails?`
+    );
+    return response.data as Events;
   } catch (error: any) {
     return rejectWithValue(error);
   }

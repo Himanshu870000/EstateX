@@ -1,14 +1,86 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import UpcomingEvents from "../components/Events/UpcomingEvents";
 import Header from "../ReusableComponents/Header";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import { useDispatch } from "react-redux";
+import { getEvents, registerEvent } from "../redux/Slices/authSlice/thunk";
+import FastImage from "react-native-fast-image";
+import GlassmorphismEffect from "../ReusableComponents/GlassmorphismEffect";
+import Imagepath from "../Utils/imagepath";
 
 const EventScreen: React.FC = () => {
+  const dispatch = useDispatch();
+  const [eventList, setEventList] = useState([])
+  const [modalVisible, setModalVisible] = useState(false);
+
+  useEffect(() => {
+    geEtventList();
+  }, [])
+
+  const geEtventList = () => {
+    dispatch(getEvents())
+      .unwrap()
+      .then(response => {
+        console.log('response---->', response);
+        setEventList(response?.events)
+      })
+      .catch(error => {
+        console.error('Error fetching user info:', error);
+      });
+  }
+
+  const register_Event = (id:any) => {
+    dispatch(registerEvent({
+      eventId: "a1kIn000000M4EcIAK",
+      userEmail: "dhayalan2531@gmail.com"
+    }))
+      .unwrap()
+      .then(response => {
+        console.log('response---->', response);
+        setModalVisible(true)
+        // if (response?.customerData?.customerValidate == "Customer Found") {
+        //   setShowOTP(true);
+        //   setShowLoginModal(false);
+        // }
+        // else {
+        //   Alert.alert(response?.customerData?.customerValidate)
+        // }
+      })
+      .catch(error => {
+        console.error('Error fetching user info:', error);
+      });
+  }
+
+
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Events</Text>
-      <UpcomingEvents />
+      {eventList && <UpcomingEvents eventList={eventList} onPressRegister={(id:any) => register_Event(id)} />}
+
+         {/* Glassmorphism Success Modal */}
+      <GlassmorphismEffect
+        showModal={modalVisible}
+        modalHandler={() => setModalVisible(false)}
+        onPressBackDrop={()=>{}}
+      >
+        {/* ✅ Render GIF properly */}
+        <FastImage
+          source={Imagepath.EVENT_CALENDAR_GIF}
+          style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+        />
+        <Text style={styles.modalTitle}>Registration Complete</Text>
+        <Text style={styles.modalText}>
+          Congratulations! You are registered for the event. Please find the
+          event details on your registered email ID.
+        </Text>
+        <TouchableOpacity
+          style={styles.modalButton}
+          onPress={() => setModalVisible(false)}
+        >
+          <Text style={styles.modalButtonText}>Close</Text>
+        </TouchableOpacity>
+      </GlassmorphismEffect>
     </View>
   );
 };
@@ -25,6 +97,31 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     marginBottom: 12,
-    marginTop:30
-  }
+    marginTop: 30
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginTop: 20,
+    marginBottom: 12,
+    color: "#fff",
+  },
+  modalText: {
+    fontSize: 14,
+    color: "#fff",
+    textAlign: "center",
+    marginBottom: 20
+  },
+  modalButton: {
+    backgroundColor: GlobalStyles.colors.White,
+    paddingVertical: 10,
+    paddingHorizontal: 100,
+    borderRadius: 50,
+    alignSelf: "center",
+  },
+  modalButtonText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: "bold",
+  },
 });

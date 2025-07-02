@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   FlatList,
+  Image,
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
@@ -30,26 +31,44 @@ const eventData: Event[] = [
   },
 ];
 
-const UpcomingEvents: React.FC = () => {
-  const [modalVisible, setModalVisible] = useState(false);
+const UpcomingEvents: React.FC = ({ eventList,onPressRegister }: any) => {
+  
+  const formatTime = (isoTime: string) => {
+    const date = new Date(isoTime);
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+  };
+  const formatDate = (isoDate: string) => {
+  const date = new Date(isoDate);
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+};
+
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={eventData}
+        data={eventList}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <Card>
             <View style={{ flexDirection: 'row' }}>
-              <Imagepath.EVENT_IMAGE_SVG />
+              {/* <Imagepath.EVENT_IMAGE_SVG /> */}
+              <Image source={{uri:item?.banner_image}} style={{height:80,width:80,borderRadius:12}}/>
               <Text style={styles.title}>{item.title}</Text>
             </View>
             <Text style={styles.description}>{item.description}</Text>
 
             <View style={{ marginTop: 30 }}>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                 <Imagepath.CALENDAR_SVg />
-                <Text style={styles.date}>{item.date}</Text>
+                <Text style={styles.date}>
+                  {formatDate(item.startDate)}  {formatTime(item?.startDate+ ' ' +item.start_time)} – {formatTime(item?.startDate+ ' ' +item.end_time)}
+                </Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <Imagepath.LOCATION_EVENT_SVG />
@@ -59,36 +78,13 @@ const UpcomingEvents: React.FC = () => {
 
             <TouchableOpacity
               style={styles.button}
-              onPress={() => setModalVisible(true)}
+              onPress={()=>onPressRegister(item?.id)}
             >
               <Text style={styles.buttonText}>Register Now</Text>
             </TouchableOpacity>
           </Card>
         )}
       />
-
-      {/* Glassmorphism Success Modal */}
-      <GlassmorphismEffect
-        showModal={modalVisible}
-        modalHandler={() => setModalVisible(false)}
-      >
-        {/* ✅ Render GIF properly */}
-        <FastImage
-          source={Imagepath.EVENT_CALENDAR_GIF}
-          style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
-        />
-        <Text style={styles.modalTitle}>Registration Complete</Text>
-        <Text style={styles.modalText}>
-          Congratulations! You are registered for the event. Please find the
-          event details on your registered email ID.
-        </Text>
-        <TouchableOpacity
-          style={styles.modalButton}
-          onPress={() => setModalVisible(false)}
-        >
-          <Text style={styles.modalButtonText}>Close</Text>
-        </TouchableOpacity>
-      </GlassmorphismEffect>
     </View>
   );
 };
@@ -101,16 +97,16 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   title: {
-    fontSize: 17,
-    fontWeight: "bold",
+    fontSize: 20,
+    fontWeight: "700",
     marginBottom: 4,
     marginLeft: 15,
-    color:GlobalStyles.colors.Secondary_Blue
+    color: GlobalStyles.colors.Secondary_Blue
   },
   description: {
     fontSize: 14,
     marginBottom: 4,
-    marginLeft: 80,
+    marginLeft: 95,
     marginTop: -35,
   },
   date: {
@@ -134,29 +130,5 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     fontWeight: "bold",
   },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginTop: 20,
-    marginBottom: 12,
-    color: "#fff",
-  },
-  modalText: {
-    fontSize: 14,
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: 20
-  },
-  modalButton: {
-    backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 10,
-    paddingHorizontal: 100,
-    borderRadius: 50,
-    alignSelf: "center",
-  },
-  modalButtonText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontWeight: "bold",
-  },
+  
 });
