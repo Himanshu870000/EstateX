@@ -2,7 +2,6 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -18,6 +17,7 @@ import { RootStackParamList } from "../../navigation/type";
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import Imagepath from '../../Utils/imagepath';
+import BaseText from '../../components/Common/BaseText';
 
 const ReferralForm = () => {
   const [property, setProperty] = useState('');
@@ -32,17 +32,17 @@ const ReferralForm = () => {
         <BackButton onPress={() => navigation.goBack()} />
 
         <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 120 }}>
-          <Text style={styles.title}>Refer & Earn</Text>
+          <BaseText style={styles.title}>Refer & Earn</BaseText>
 
           {/* Property Dropdown */}
-          <Text style={styles.label}>Property Name</Text>
+          <BaseText style={styles.label}>Property Name</BaseText>
           <TouchableOpacity style={styles.dropdown}>
-            <Text style={styles.dropdownText}>{property || 'Select'}</Text>
+            <BaseText style={styles.dropdownBaseText}>{property || 'Select'}</BaseText>
             <Icon name="chevron-down-outline" size={18} color="#666" />
           </TouchableOpacity>
 
           {/* Full Name */}
-          <Text style={styles.label}>Full Name</Text>
+          <BaseText style={styles.label}>Full Name</BaseText>
           <TextInput
             style={styles.input}
             placeholder="Enter full name"
@@ -52,13 +52,13 @@ const ReferralForm = () => {
           />
 
           {/* Phone Number */}
-          <Text style={styles.label}>Phone Number</Text>
+          <BaseText style={styles.label}>Phone Number</BaseText>
           <View style={styles.phoneInputContainer}>
             <Image
               source={{ uri: 'https://flagcdn.com/w40/in.png' }}
               style={styles.flag}
             />
-            <Text style={styles.countryCode}>91</Text>
+            <BaseText style={styles.countryCode}>91</BaseText>
             <Icon name="chevron-down-outline" size={14} color="#555" style={{ marginRight: 6 }} />
             <TextInput
               style={styles.phoneInput}
@@ -78,7 +78,7 @@ const ReferralForm = () => {
             style={styles.submitBtn}
             onPress={() => setIsModalVisible(true)}
           >
-            <Text style={styles.submitText}>Submit Referral</Text>
+            <BaseText style={styles.submitBaseText}>Submit Referral</BaseText>
           </TouchableOpacity>
         </View>
 
@@ -92,15 +92,15 @@ const ReferralForm = () => {
           source={Imagepath.THUMB_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-          <Text style={styles.modalTitle}>Referral Sent</Text>
-          <Text style={styles.modalText}>
+          <BaseText style={styles.modalTitle}>Referral Sent</BaseText>
+          <BaseText style={styles.modalBaseText}>
             Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
-          </Text>
+          </BaseText>
           <TouchableOpacity
             style={styles.modalButton}
             onPress={() => setIsModalVisible(false)}
           >
-            <Text style={styles.modalButtonText}>Continue</Text>
+            <BaseText style={styles.modalButtonBaseText}>Continue</BaseText>
           </TouchableOpacity>
         </GlassmorphismEffect>
       </View>
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  dropdownText: {
+  dropdownBaseText: {
     fontSize: 14,
     color: '#333',
   },
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 40,
   },
-  submitText: {
+  submitBaseText: {
     color: '#fff',
     fontSize: 15,
     fontWeight: '600',
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     color: '#fff',
   },
-  modalText: {
+  modalBaseText: {
     fontSize: 14,
     color: '#eee',
     textAlign: 'center',
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#084B88',
   },
-  modalButtonText: {
+  modalButtonBaseText: {
     color: '#084B88',
     fontWeight: '600',
     fontSize: 15,

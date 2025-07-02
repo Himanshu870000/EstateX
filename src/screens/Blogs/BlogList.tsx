@@ -1,7 +1,6 @@
 import React from "react";
 import {
     View,
-    Text,
     StyleSheet,
     ScrollView,
     TouchableOpacity,
@@ -12,6 +11,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import BaseText from "../../components/Common/BaseText";
 
 const data = [
     {
@@ -41,7 +41,7 @@ const BlogList = () => {
         <View>
             <ScrollView contentContainerStyle={styles.container}>
                 <BackButton onPress={() => navigation.goBack()} />
-                <Text style={styles.heading}>Recommended Blogs</Text>
+                <BaseText style={styles.heading}>Recommended Blogs</BaseText>
 
                 {data.map((item, index) => {
                     const SvgImage = item.image;
@@ -52,21 +52,21 @@ const BlogList = () => {
                                 <SvgImage />
 
                                 <View style={styles.typeRow}>
-                                    <Text style={styles.typeText}>{type[index]}</Text>
+                                    <BaseText style={styles.typeBaseText}>{type[index]}</BaseText>
                                     <Imagepath.BOOKMARK_SVG width={20} height={20} />
                                 </View>
                             </View>
 
                             {/* Blog content */}
-                            <Text style={styles.content}>{item.content}</Text>
+                            <BaseText style={styles.content}>{item.content}</BaseText>
 
                             {/* Date and Read more row */}
                             <View style={styles.row}>
-                                <Text style={styles.date}>{item.date}</Text>
+                                <BaseText style={styles.date}>{item.date}</BaseText>
                                 <TouchableOpacity
                                     onPress={() => navigation.navigate("BlogScreen")}
                                 >
-                                    <Text style={styles.readMore}>Read more</Text>
+                                    <BaseText style={styles.readMore}>Read more</BaseText>
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         borderRadius: 8,
     },
-    typeText: {
+    typeBaseText: {
         fontSize: 14,
         fontWeight: "600",
         color: GlobalStyles.colors.White,

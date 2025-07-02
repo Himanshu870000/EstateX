@@ -1,11 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View,StyleSheet, ScrollView } from 'react-native';
 import Imagepath from "../../Utils/imagepath";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import BaseText from "../../components/Common/BaseText";
 
 const BlogScreen = () => {
     const navigation =
@@ -20,23 +21,23 @@ const BlogScreen = () => {
                 </View>
 
                 <View style={styles.titleRow}>
-                    <Text style={styles.title}>Real Estate 101</Text>
-                    <Text style={styles.date}>4 December, 2024</Text>
+                    <BaseText style={styles.title}>Real Estate 101</BaseText>
+                    <BaseText style={styles.date}>4 December, 2024</BaseText>
                 </View>
 
-                <Text style={styles.subtitle}>
+                <BaseText style={styles.subtitle}>
                     Why Fresh Bookings are a Smart Choice Over Resale Homes
-                </Text>
+                </BaseText>
 
                 <View style={styles.logoSection}>
                     <Imagepath.MAIN_LOGO_SVG width={50} height={50} />
-                    <Text style={styles.author}>Ramky Group</Text>
+                    <BaseText style={styles.author}>Ramky Group</BaseText>
                     <View style={{ left: 120 }}>
                         <Imagepath.SHARE_SVG width={30} height={30} />
                     </View>
                 </View>
 
-                <Text style={styles.content}>
+                <BaseText style={styles.content}>
                     Choosing between Fresh Bookings or Resale Homes is a significant
                     decision for any potential homeowner. Both options have unique
                     benefits, but fresh bookings often stand out for their modern
@@ -45,11 +46,11 @@ const BlogScreen = () => {
                     value. In this guide, we will explore why fresh bookings might be the
                     best choice for your new home, helping you make an informed decision
                     that aligns with your needs and future aspirations.
-                </Text>
+                </BaseText>
 
                 <View style={styles.footer}>
                     <Imagepath.EYE_SVG width={25} height={25} />
-                    <Text style={styles.views}>563 Views</Text>
+                    <BaseText style={styles.views}>563 Views</BaseText>
 
                     <View style={styles.socialIcons}>
                         <Imagepath.INSTAGRAM_SVG width={30} height={30} />

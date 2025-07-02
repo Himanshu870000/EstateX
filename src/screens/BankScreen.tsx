@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { JSX } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   Modal,
   TouchableOpacity,
@@ -16,6 +15,7 @@ import BackButton from "../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import BaseText from "../components/Common/BaseText";
 
 type Bank = {
   id: string;
@@ -68,16 +68,16 @@ const BankScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
-      <Text style={styles.title}>Banking Partners</Text>
+      <BaseText style={styles.title}>Banking Partners</BaseText>
 
       <View style={styles.row}>
         {bankDetails.slice(0, 2).map((bank) => (
           <Card key={bank.id} style={styles.card as ViewStyle}>
             {bank.icon}
-            <Text style={styles.bankName}>{bank.name}</Text>
-            <Text style={styles.region}>{bank.region}</Text>
+            <BaseText style={styles.bankName}>{bank.name}</BaseText>
+            <BaseText style={styles.region}>{bank.region}</BaseText>
             <TouchableOpacity onPress={() => handleCardPress(bank)}>
-              <Text style={styles.link}>View Details</Text>
+              <BaseText style={styles.link}>View Details</BaseText>
             </TouchableOpacity>
           </Card>
         ))}
@@ -86,10 +86,10 @@ const BankScreen: React.FC = () => {
       <View style={styles.centeredRow}>
         <Card style={styles.card as ViewStyle}>
           {bankDetails[2].icon}
-          <Text style={styles.bankName}>{bankDetails[2].name}</Text>
-          <Text style={styles.region}>{bankDetails[2].region}</Text>
+          <BaseText style={styles.bankName}>{bankDetails[2].name}</BaseText>
+          <BaseText style={styles.region}>{bankDetails[2].region}</BaseText>
           <TouchableOpacity onPress={() => handleCardPress(bankDetails[2])}>
-            <Text style={styles.link}>View Details</Text>
+            <BaseText style={styles.link}>View Details</BaseText>
           </TouchableOpacity>
         </Card>
       </View>
@@ -110,18 +110,18 @@ const BankScreen: React.FC = () => {
                 <View style={styles.bankHeaderColumn}>
                   <View style={styles.bankHeaderRow}>
                     {selectedBank.icon}
-                    <Text style={styles.modalTitle}>{selectedBank.name}</Text>
+                    <BaseText style={styles.modalTitle}>{selectedBank.name}</BaseText>
                   </View>
-                  <Text style={styles.modalRegion}>{selectedBank.region}</Text>
+                  <BaseText style={styles.modalRegion}>{selectedBank.region}</BaseText>
                 </View>
 
-                <Text style={styles.detailsText}>
+                <BaseText style={styles.detailsBaseText}>
                   Bank Representative: {selectedBank.rep}
-                </Text>
+                </BaseText>
                 <View style={styles.contactRow}>
-                  <Text style={styles.detailsText}>
+                  <BaseText style={styles.detailsBaseText}>
                     Contact: {selectedBank.contact}
-                  </Text>
+                  </BaseText>
                   <Imagepath.CALL_ICON_SVG width={20} height={20} />
                 </View>
               </View>
@@ -150,7 +150,7 @@ interface Styles {
   modalContent: ViewStyle;
   modalTitle: TextStyle;
   modalRegion: TextStyle;
-  detailsText: TextStyle;
+  detailsBaseText: TextStyle;
   contactRow: ViewStyle;
   bankHeaderRow: ViewStyle;
   bankHeaderColumn: ViewStyle;
@@ -236,7 +236,7 @@ const styles = StyleSheet.create<Styles>({
     marginLeft: 55,
     bottom:20
   },
-  detailsText: {
+  detailsBaseText: {
     fontSize: 12,
     color: "#333",
     textAlign: "left",

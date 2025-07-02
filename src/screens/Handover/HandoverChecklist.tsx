@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
@@ -10,6 +9,7 @@ import {
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
+import BaseText from '../../components/Common/BaseText';
 
 const checklistItems = [
   { id: 1, title: 'Dinning & Kitchen', subtitle: 'Flooring' },
@@ -38,7 +38,7 @@ const HandoverChecklist = ({ navigation }) => {
         <BackButton onPress={() => navigation.goBack()} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.pageTitle}>Type A</Text>
+        <BaseText style={styles.pageTitle}>Type A</BaseText>
         {checklistItems.map((item) => {
           const response = responses[item.id] || {};
           return (
@@ -48,12 +48,12 @@ const HandoverChecklist = ({ navigation }) => {
                   <Imagepath.HANDOVER_HOME_SVG />
                 </View>
                 <View>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-                  <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
+                  <BaseText style={styles.cardTitle}>{item.title}</BaseText>
+                  <BaseText style={styles.cardSubtitle}>{item.subtitle}</BaseText>
                 </View>
               </View>
 
-              <Text style={styles.label}>Action</Text>
+              <BaseText style={styles.label}>Action</BaseText>
               <View style={styles.actionRow}>
                 <TouchableOpacity
                   style={[
@@ -62,14 +62,14 @@ const HandoverChecklist = ({ navigation }) => {
                   ]}
                   onPress={() => handleResponse(item.id, 'action', 'Yes')}
                 >
-                  <Text
+                  <BaseText
                     style={[
-                      styles.buttonText,
-                      response.action === 'Yes' && styles.selectedText,
+                      styles.buttonBaseText,
+                      response.action === 'Yes' && styles.selectedBaseText,
                     ]}
                   >
                     Yes
-                  </Text>
+                  </BaseText>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
@@ -78,23 +78,23 @@ const HandoverChecklist = ({ navigation }) => {
                   ]}
                   onPress={() => handleResponse(item.id, 'action', 'No')}
                 >
-                  <Text
+                  <BaseText
                     style={[
-                      styles.buttonText,
-                      response.action === 'No' && styles.selectedText,
+                      styles.buttonBaseText,
+                      response.action === 'No' && styles.selectedBaseText,
                     ]}
                   >
                     No
-                  </Text>
+                  </BaseText>
                 </TouchableOpacity>
               </View>
 
-              <Text style={styles.label}>Remarks</Text>
+              <BaseText style={styles.label}>Remarks</BaseText>
               <TextInput
                 placeholder="Enter remarks"
                 style={styles.input}
                 value={response.remarks || ''}
-                onChangeText={(text) => handleResponse(item.id, 'remarks', text)}
+                onChangeText={(Text) => handleResponse(item.id, 'remarks', BaseText)}
                 multiline
               />
             </View>
@@ -106,7 +106,7 @@ const HandoverChecklist = ({ navigation }) => {
           onPress={() => navigation.navigate('HandoverList')}
           style={styles.submitButton}
         >
-          <Text style={styles.submitText}>Submit</Text>
+          <BaseText style={styles.submitBaseText}>Submit</BaseText>
         </TouchableOpacity>
       </ScrollView>
     </View>
@@ -192,10 +192,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#003F8F',
     borderColor: '#003F8F',
   },
-  buttonText: {
+  buttonBaseText: {
     color: '#000',
   },
-  selectedText: {
+  selectedBaseText: {
     color: '#fff',
   },
   input: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     marginTop: 90,
     bottom:-30
   },
-  submitText: {
+  submitBaseText: {
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     fontSize: 16,

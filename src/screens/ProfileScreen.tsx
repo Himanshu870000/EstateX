@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   TouchableOpacity,
   TextInput,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import BaseText from "../components/Common/BaseText";
 
 const ProfileScreen: React.FC = () => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -30,18 +30,18 @@ const ProfileScreen: React.FC = () => {
             </View>
           )}
 
-          <Text style={styles.header}>Aman Gupta</Text>
+          <BaseText style={styles.header}>Aman Gupta</BaseText>
 
           <TouchableOpacity style={styles.editButton} onPress={toggleEdit}>
-            <Text style={styles.editText}>
+            <BaseText style={styles.editBaseText}>
               {isEditing ? "Save Profile" : "Edit Profile"}
-            </Text>
+            </BaseText>
           </TouchableOpacity>
         </View>
 
         {/* Input Fields */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.label}>First Name</Text>
+          <BaseText style={styles.label}>First Name</BaseText>
           <TextInput
             editable={isEditing}
             style={[styles.input, isEditing && styles.inputEditing]}
@@ -51,7 +51,7 @@ const ProfileScreen: React.FC = () => {
         </View>
 
         <View style={styles.fieldContainer}>
-          <Text style={styles.label}>Last Name</Text>
+          <BaseText style={styles.label}>Last Name</BaseText>
           <TextInput
             editable={isEditing}
             style={[styles.input, isEditing && styles.inputEditing]}
@@ -61,7 +61,7 @@ const ProfileScreen: React.FC = () => {
         </View>
 
         <View style={styles.fieldContainer}>
-          <Text style={styles.label}>Email ID</Text>
+          <BaseText style={styles.label}>Email ID</BaseText>
           <TextInput
             editable={isEditing}
             style={[styles.input, isEditing && styles.inputEditing]}
@@ -73,7 +73,7 @@ const ProfileScreen: React.FC = () => {
 
         {/* Phone Number with Flag Icon */}
         <View style={styles.fieldContainer}>
-          <Text style={styles.label}>Phone Number</Text>
+          <BaseText style={styles.label}>Phone Number</BaseText>
           <View style={[styles.inputWithFlag, isEditing && styles.inputEditing]}>
             <Imagepath.INDIAN_FLAG_SVg width={24} height={24} />
             <TextInput
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
-  editText: {
+  editBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: "500",
   },

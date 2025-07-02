@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -14,6 +13,7 @@ import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import BaseText from '../../components/Common/BaseText';
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -48,7 +48,7 @@ const DocumentDetailList = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <BackButton onPress={() => navigation.goBack()} />
-        <Text style={styles.headerTitle}>Ramky One Odyssey</Text>
+        <BaseText style={styles.headerTitle}>Ramky One Odyssey</BaseText>
 
         <View style={styles.tabRow}>
           {TABS.map((tab) => (
@@ -60,9 +60,9 @@ const DocumentDetailList = () => {
               }}
               style={styles.tabItem}
             >
-              <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
+              <BaseText style={[styles.tabBaseText, activeTab === tab && styles.activeTabBaseText]}>
                 {tab}
-              </Text>
+              </BaseText>
               {activeTab === tab && <View style={styles.underline} />}
             </TouchableOpacity>
           ))}
@@ -72,7 +72,7 @@ const DocumentDetailList = () => {
           {documents.map((item, index) => (
             <View key={index} style={styles.itemContainer}>
               <View style={styles.itemRow}>
-                <Text style={styles.itemText}>{item}</Text>
+                <BaseText style={styles.itemBaseText}>{item}</BaseText>
 
                 <TouchableOpacity onPress={() => handleToggle(index)}>
                   <Imagepath.ATTACHMENT_SVG />
@@ -137,11 +137,11 @@ const styles = StyleSheet.create({
   tabItem: {
     marginRight: 50
   },
-  tabText: {
+  tabBaseText: {
     fontSize: 14,
     color: '#888',
   },
-  activeTabText: {
+  activeTabBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '700',
   },
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
   },
-  itemText: {
+  itemBaseText: {
     fontSize: 15,
     color: '#000',
   },

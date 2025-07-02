@@ -14,6 +14,7 @@ import BackButton from "../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import BaseText from "../components/Common/BaseText";
 
 const types = ["Billing", "Agreement", "Home Loan"] as const;
 type FaqType = typeof types[number];
@@ -39,19 +40,19 @@ const FaqScreen: React.FC = () => {
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.heading}>FAQs</Text>
+        <BaseText style={styles.heading}>FAQs</BaseText>
 
         <View style={styles.row}>
           {types.map((type, index) => (
             <TouchableOpacity key={index} onPress={() => setSelectedType(type)}>
-              <Text
+              <BaseText
                 style={[
                   styles.item,
                   selectedType === type && styles.activeItem,
                 ]}
               >
                 {type}
-              </Text>
+              </BaseText>
             </TouchableOpacity>
           ))}
         </View>
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     marginTop: 24,
   },
-  contentText: {
+  contentBaseText: {
     fontSize: 16,
     color: "#333",
     lineHeight: 22,

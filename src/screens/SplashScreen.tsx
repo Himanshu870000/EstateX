@@ -5,7 +5,6 @@ import {
   Animated,
   Dimensions,
   ImageBackground,
-  Text,
   TouchableOpacity,
   Alert,
   AppState,
@@ -19,6 +18,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/type';
 import VerificationSuccessModal from '../components/VerificationSuccessModal';
 import Imagepath from '../Utils/imagepath';
+import BaseText from '../components/Common/BaseText';
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '../redux/store';
 import { getOtp } from '../redux/Slices/authSlice/thunk';
@@ -141,8 +141,8 @@ const SplashScreen = () => {
               <Imagepath.DECADES_LOGO_SVG />
             </View>
             <View style={styles.contactWrapper}>
-              <Text style={styles.contact}>customer.support@ramky.com</Text>
-              <Text style={styles.contact}>+91 9100434848</Text>
+              <BaseText style={styles.contact}>customer.support@ramky.com</BaseText>
+              <BaseText style={styles.contact}>+91 9100434848</BaseText>
             </View>
           </View>
         </View>
@@ -150,7 +150,7 @@ const SplashScreen = () => {
       <TouchableOpacity
         style={styles.loginBtn}
         onPress={() => setShowLoginModal(true)}>
-        <Text style={styles.loginText}>Login</Text>
+        <BaseText style={styles.loginBaseText}>Login</BaseText>
       </TouchableOpacity>
       <LoginModal
         onPressBackDrop={() => setShowLoginModal(false)}
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     bottom: 20,
     borderColor: '#fff',
   },
-  loginText: {
+  loginBaseText: {
     fontSize: 16,
     fontWeight: '600',
   },

@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import Card from "../ReusableComponents/Card";
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
@@ -7,6 +7,7 @@ import BackButton from "../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import BaseText from "../components/Common/BaseText";
 
 const data = [
   {
@@ -35,20 +36,20 @@ const ServiceScreen = () => {
     <BackButton onPress={()=>navigation.goBack()}/>
 
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>Services</Text>
+      <BaseText style={styles.header}>Services</BaseText>
 
       {data.map((item, index) => (
         <Card key={index} style={styles.card}>
           {/* Icon and Title Row */}
           <View style={styles.iconTitleRow}>
             <Imagepath.SERVICE_SVG width={30} height={30} />
-            <Text style={styles.title}>{item.title}</Text>
+            <BaseText style={styles.title}>{item.title}</BaseText>
           </View>
 
-          {/* Remaining Text aligned to left */}
-          {item.subtitle && <Text style={styles.subtitle}>{item.subtitle}</Text>}
-          {item.address && <Text style={styles.address}>{item.address}</Text>}
-          <Text style={styles.phone}>{item.phoneNumber}</Text>
+          {/* Remaining BaseText aligned to left */}
+          {item.subtitle && <BaseText style={styles.subtitle}>{item.subtitle}</BaseText>}
+          {item.address && <BaseText style={styles.address}>{item.address}</BaseText>}
+          <BaseText style={styles.phone}>{item.phoneNumber}</BaseText>
         </Card>
       ))}
     </ScrollView>

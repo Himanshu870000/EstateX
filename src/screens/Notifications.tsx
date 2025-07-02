@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import BaseText from '../components/Common/BaseText';
 
 const notifications = [
   {
@@ -41,26 +41,26 @@ const Notifications = ({ navigation }) => {
         style={styles.backRow}
       >
         <Ionicons name="chevron-back" size={22} color="#000" />
-        <Text style={styles.backText}>Back</Text>
+        <BaseText style={styles.backBaseText}>Back</BaseText>
       </TouchableOpacity>
 
-      <Text style={styles.header}>Notifications</Text>
+      <BaseText style={styles.header}>Notifications</BaseText>
 
       {/* Sections */}
       {Object.entries(groupedData).map(([section, items]) => (
         <View key={section} style={{ marginTop: 16 }}>
-          <Text style={styles.sectionTitle}>{section}</Text>
+          <BaseText style={styles.sectionTitle}>{section}</BaseText>
           {items.map((item) => (
             <View key={item.id} style={styles.card}>
               <View style={styles.iconCircle}>
                 <Ionicons name="notifications-outline" size={18} color="#fff" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.message} numberOfLines={2}>
+                <BaseText style={styles.title}>{item.title}</BaseText>
+                <BaseText style={styles.message} numberOfLines={2}>
                   {item.message}
-                </Text>
-                <Text style={styles.time}>{item.time}</Text>
+                </BaseText>
+                <BaseText style={styles.time}>{item.time}</BaseText>
               </View>
             </View>
           ))}
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  backText: {
+  backBaseText: {
     fontSize: 16,
     color: '#000',
     marginLeft: 4,

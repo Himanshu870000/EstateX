@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -21,6 +20,7 @@ import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
 import { useDispatch, useSelector } from 'react-redux';
 import { getDashboardData } from '../redux/Slices/authSlice/thunk';
+import BaseText from '../components/Common/BaseText';
 
 const { width } = Dimensions.get('window');
 
@@ -53,7 +53,7 @@ const DashboardScreen = () => {
     title: string,
     percent: number,
     color: string,
-    subText: string,
+    subBaseText: string,
     nav: keyof RootStackParamList | ''
   ) => (
     <TouchableOpacity
@@ -62,19 +62,19 @@ const DashboardScreen = () => {
         if (nav) navigation.navigate(nav);
       }}
     >
-      <Text style={styles.progressTitle}>{title}</Text>
+      <BaseText style={styles.progressTitle}>{title}</BaseText>
       <Progress.Circle
         size={100}
         progress={percent / 100}
-        showsText={false}
+        showsBaseText={false}
         thickness={18}
         color={color}
         unfilledColor="#eee"
         borderWidth={0}
       />
-      <View style={styles.progressTextWrap}>
-        <Text style={styles.progressLabel}>{percent}%</Text>
-        <Text style={styles.progressSubText}>{subText}</Text>
+      <View style={styles.progressBaseTextWrap}>
+        <BaseText style={styles.progressLabel}>{percent}%</BaseText>
+        <BaseText style={styles.progressSubBaseText}>{subBaseText}</BaseText>
       </View>
     </TouchableOpacity>
   );
@@ -95,19 +95,20 @@ const DashboardScreen = () => {
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <View style={{ padding: 12,}}>
           <View style={{ flexDirection: 'row',justifyContent:'space-between'  }}>
-            <Text style={styles.welcomeText}>Welcome {currentUser?.customerData?.matchedUser?.Name}</Text>
+            <BaseText style={styles.welcomeBaseText}>Welcome {currentUser?.customerData?.matchedUser?.Name}</BaseText>
+            
             <FastImage
               source={Imagepath.HI_GIF}
               style={{ width: 80, height: 80, marginBottom: 20 }}
             />
           </View>
-          <Text style={styles.dateText}>
+          <BaseText style={styles.dateBaseText}>
             {new Intl.DateTimeFormat('en-GB', {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
             }).format(new Date())}
-          </Text>
+          </BaseText>
         </View>
         {/* Image Card */}
         <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
@@ -123,7 +124,7 @@ const DashboardScreen = () => {
               }}
             >
               {item.component && <item.component width={30} height={30} />}
-              <Text style={styles.label}>{item.label}</Text>
+              <BaseText style={styles.label}>{item.label}</BaseText>
             </TouchableOpacity>
           ))}
         </View>
@@ -133,8 +134,8 @@ const DashboardScreen = () => {
         {/* Documents */}
         <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate("DocumentListScreen")}>
           <View>
-            <Text style={styles.infoTitle}>Documents</Text>
-            <Text style={styles.infoSub}>My Documents, Project Documents</Text>
+            <BaseText style={styles.infoTitle}>Documents</BaseText>
+            <BaseText style={styles.infoSub}>My Documents, Project Documents</BaseText>
           </View>
           <Imagepath.DOCUMENTS_SVG style={{ position: 'absolute', bottom: 0, right: 10 }} />
         </TouchableOpacity>
@@ -142,8 +143,8 @@ const DashboardScreen = () => {
         {/* TDS */}
         <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate('TdsScreen')}>
           <View>
-            <Text style={styles.infoTitle}>How to pay TDS?</Text>
-            <Text style={styles.infoSub}>A Step-by-step guide to TDS payment</Text>
+            <BaseText style={styles.infoTitle}>How to pay TDS?</BaseText>
+            <BaseText style={styles.infoSub}>A Step-by-step guide to TDS payment</BaseText>
           </View>
           <Imagepath.TDS_SVG style={{ position: 'absolute', bottom: 0, right: 10 }} />
         </TouchableOpacity>
@@ -159,11 +160,11 @@ const DashboardScreen = () => {
         {/* Refer & Earn */}
         <View style={styles.referralCard}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.referralText}>
+            <BaseText style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
-            </Text>
+            </BaseText>
             <TouchableOpacity style={styles.referralButton} onPress={() => navigation.navigate("ReferralList")}>
-              <Text style={styles.referralButtonText}>Refer & Earn Now</Text>
+              <BaseText style={styles.referralButtonBaseText}>Refer & Earn Now</BaseText>
             </TouchableOpacity>
           </View>
           <ReferImage width={100} height={100} style={styles.referralImage} />
@@ -172,15 +173,15 @@ const DashboardScreen = () => {
         {/* FAQs */}
         <TouchableOpacity style={styles.faqCard} onPress={() => navigation.navigate('FaqScreen')}>
           <View>
-            <Text style={styles.faqTitle}>FAQs</Text>
-            <Text style={styles.faqSubtitle}>Billing, Agreement, Home Loan, etc.</Text>
+            <BaseText style={styles.faqTitle}>FAQs</BaseText>
+            <BaseText style={styles.faqSubtitle}>Billing, Agreement, Home Loan, etc.</BaseText>
           </View>
           <FaqMsg width={90} height={100} style={[styles.referralImage, { top: 20, right: 20 }]} />
         </TouchableOpacity>
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <Text style={styles.helpTitle}>We got your back!</Text>
+          <BaseText style={styles.helpTitle}>We got your back!</BaseText>
           <View style={styles.helpRow}>
             {[
               { icon: <Imagepath.BLOGS_SVG />, label: 'Blogs', screen: 'BlogList' },
@@ -192,7 +193,7 @@ const DashboardScreen = () => {
               const content = (
                 <>
                   {item.icon}
-                  <Text style={styles.helpLabel}>{item.label}</Text>
+                  <BaseText style={styles.helpLabel}>{item.label}</BaseText>
                 </>
               );
 
@@ -232,8 +233,8 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
   },
   logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
-  welcomeText: { fontSize: 20, fontWeight: '700', marginTop: 20, marginLeft: 20 },
-  dateText: { fontSize: 14, color: GlobalStyles.colors.Dark_Grey, marginLeft: 20, marginTop: -40, marginBottom: 30 },
+  welcomeBaseText: { fontSize: 20, marginTop: 20, marginLeft: 20, },
+  dateBaseText: { fontSize: 14, color: GlobalStyles.colors.Dark_Grey, marginLeft: 20, marginTop: -40, marginBottom: 30 },
   iconWrap: { flexDirection: 'row', alignItems: 'center' },
   card: {
     flexDirection: 'row',
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     color: '#000',
-    textAlign: 'center',
+    BaseTextAlign: 'center',
     marginTop: 6,
   },
   infoCard: {
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     elevation: 2,
   },
-  progressTextWrap: {
+  progressBaseTextWrap: {
     position: 'absolute',
     top: 50,
     alignItems: 'center',
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
     color: '#333',
     marginTop:35
   },
-  progressSubText: {
+  progressSubBaseText: {
     fontSize: 10,
     color: '#666',
   },
@@ -333,7 +334,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
   },
-  referralText: {
+  referralBaseText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop:15
   },
-  referralButtonText: {
+  referralButtonBaseText: {
     fontSize: 14,
     color: '#19253D',
     fontWeight: '600',
@@ -409,7 +410,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#333',
     marginTop: 6,
-    textAlign: 'center',
+    BaseTextAlign: 'center',
   },
   headingContainer: {
     flexDirection: 'row',
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 12,
   },
-  textContainer: {
+  BaseTextContainer: {
     flexDirection: 'column',
   },
   gifIcon: {
@@ -450,7 +451,7 @@ const styles = StyleSheet.create({
     height: 60,
     resizeMode: 'contain',
   },
-  tdsOverlayText: {
+  tdsOverlayBaseText: {
     position: 'absolute',
     bottom: 4,
     fontSize: 14,
@@ -458,7 +459,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     paddingHorizontal: 4,
     borderRadius: 4,
-    textAlign: 'left',
+    BaseTextAlign: 'left',
     marginRight: 20
   },
 

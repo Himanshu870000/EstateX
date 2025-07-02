@@ -1,14 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View,StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
 import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
+import BaseText from '../../components/Common/BaseText';
 
 const invoices = [
   {
@@ -33,21 +33,21 @@ const InvoiceList = () => {
   return (
     <View style={styles.container}>
           <BackButton onPress={() => navigation.goBack()} />
-      <Text style={styles.heading}>Invoices</Text>
+      <BaseText style={styles.heading}>Invoices</BaseText>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {invoices.map((item) => (
           <View key={item.id} style={styles.card}>
             <View style={styles.cardContent}>
-              <View style={styles.textContainer}>
-                <Text style={styles.projectName}>{item.project}</Text>
-                <Text style={styles.invoiceStatus}>
+              <View style={styles.BaseTextContainer}>
+                <BaseText style={styles.projectName}>{item.project}</BaseText>
+                <BaseText style={styles.invoiceStatus}>
                   {item.overdue} Overdue, {item.unpaid} Unpaid
-                </Text>
+                </BaseText>
                 <TouchableOpacity
                   style={styles.detailsRow}
                   onPress={() => navigation.navigate('InvoiceDetailsScreen')}
                 >
-                  <Text style={styles.viewDetails}>View details</Text>
+                  <BaseText style={styles.viewDetails}>View details</BaseText>
                   <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
                 </TouchableOpacity>
               </View>
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-end',
   },
-  textContainer: {
+  BaseTextContainer: {
     flex: 1,
     paddingRight: 8,
   },

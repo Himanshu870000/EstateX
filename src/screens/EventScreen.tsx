@@ -1,13 +1,13 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View,StyleSheet } from "react-native";
 import UpcomingEvents from "../components/Events/UpcomingEvents";
-import Header from "../ReusableComponents/Header";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import BaseText from "../components/Common/BaseText";
 
 const EventScreen: React.FC = () => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Events</Text>
+      <BaseText style={styles.heading}>Events</BaseText>
       <UpcomingEvents />
     </View>
   );

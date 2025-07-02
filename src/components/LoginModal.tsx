@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: '#fff',
     marginTop: 30,
-    fontFamily: 'SF-Pro-Rounded-Heavy',
+    fontFamily: 'SF-Pro-RHeavyounded-',
   },
 
   subtitle: {
