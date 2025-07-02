@@ -174,34 +174,12 @@ const DashboardScreen = () => {
 
         {/* Progress Cards */}
         <View style={styles.progressGrid}>
-          {renderProgressCard(
-            'Payments',
-            dashboardData?.payment_completion_percentage,
-            '#a855f7',
-            'Complete',
-            'InvoiceList',
-          )}
-          {renderProgressCard(
-            'Handover',
-            dashboardData?.handover_completion_percentage,
-            '#22c55e',
-            'Complete',
-            'HandoverList',
-          )}
-          {renderProgressCard(
-            'Support',
-            dashboardData?.support_completion_percentage,
-            '#f97316',
-            'Pending',
-            'SupportScreen',
-          )}
-          {renderProgressCard(
-            'Refer & Earn',
-            dashboardData?.refer_completion_percentage,
-            '#3b82f6',
-            'Accepted',
-            'ReferralList',
-          )}
+           {dashboardData && <View style={styles.progressGrid}>
+          {renderProgressCard('Payments', dashboardData?.payment_completion_percentage, '#a855f7', 'Complete', 'InvoiceList')}
+          {renderProgressCard('Handover', dashboardData?.handover_completion_percentage, '#22c55e', 'Complete', 'HandoverList')}
+          {renderProgressCard('Support', dashboardData?.support_completion_percentage, '#f97316', 'Pending', 'SupportScreen')}
+          {renderProgressCard('Refer & Earn', dashboardData?.refer_completion_percentage, '#3b82f6', 'Accepted', 'ReferralList')}
+        </View>}
         </View>
 
         {/* Refer & Earn */}

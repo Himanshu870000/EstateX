@@ -1,146 +1,206 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Dimensions,
+  Animated,
+} from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
-import { useNavigation } from '@react-navigation/native';
-import EventScreen from '../screens/EventScreen';
-import HomeScreen from '../screens/HomeScreen';
+import Svg, { Path } from 'react-native-svg';
+
+import DashboardScreen from '../screens/DashboardScreen';
 import VisitScreen from '../screens/VisitScreen';
-import DashboardScreen from '../screens/DashboardScreen'
-import Bookings from './Bookings';
-import BookingLogo from '../assets/SVGImages/BottomTab/Booking.svg';
-import ProjectLogo from '../assets/SVGImages/BottomTab/Project.svg';
-import HomeLogo from '../assets/SVGImages/BottomTab/Home.svg';
-import VisitLogo from '../assets/SVGImages/BottomTab/visits.svg';
-import EventLogo from '../assets/SVGImages/BottomTab/events.svg';
+import EventScreen from '../screens/EventScreen';
 import ProjectScreen from '../screens/Project/ProjectScreen';
-import BookingLogo_s from '../assets/SVGImages/BottomTab/Booking_s.svg';
-import ProjectLogo_s from '../assets/SVGImages/BottomTab/Project_s.svg';
-import HomeLogo_s from '../assets/SVGImages/BottomTab/Home_s.svg';
-import VisitLogo_s from '../assets/SVGImages/BottomTab/visits_s.svg';
-import EventLogo_s from '../assets/SVGImages/BottomTab/events_s.svg';
+import Bookings from './Bookings';
 import Header from '../ReusableComponents/Header';
-
-
+import Imagepath from '../Utils/imagepath';
 
 const Tab = createBottomTabNavigator();
+const { width } = Dimensions.get('window');
 
-const Dummy = ({ name }: any) => (
-  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-    <Text>{name} Screen</Text>
-  </View>
-);
+const TABS = [
+  {
+    name: 'Bookings',
+    icon: Imagepath.BOOKING_LOGO_SVG,
+    whiteIcon: Imagepath.BOOKING_WHITE_LOGO_SVG,
+  },
+  {
+    name: 'Projects',
+    icon: Imagepath.PROJECT_LOGO_SVG,
+    whiteIcon: Imagepath.PROJECT_WHITE_LOGO_SVG,
+  },
+  {
+    name: 'Home',
+    icon: Imagepath.HOME_LOGO_SVG,
+    whiteIcon: Imagepath.HOME_WHITE_LOGO_SVG,
+  },
+  {
+    name: 'Visits',
+    icon: Imagepath.VISIT_LOGO_SVG,
+    whiteIcon: Imagepath.VISIT_WHITE_LOGO_SVG,
+  },
+  {
+    name: 'Events',
+    icon: Imagepath.EVENT_LOGO_SVG,
+    whiteIcon: Imagepath.EVENT_WHITE_LOGO_SVG,
+  },
+];
 
-const CustomTabBarButton = ({children}:any) => (
-  <TouchableOpacity style={styles.centerButton} activeOpacity={0.7}>
-    <View style={styles.centerButtonView}>
-      {children}
+const getIcon = (name: string, focused: boolean) => {
+  const tab = TABS.find(t => t.name === name);
+  if (!tab) return null;
+  const Icon = focused ? tab.whiteIcon : tab.icon;
+  return <Icon/>;
+};
+
+const CustomTabBar = ({ state, navigation }) => {
+  const tabWidth = width / state.routes.length;
+  const animatedX = useRef(new Animated.Value(tabWidth / 2)).current;
+
+  useEffect(() => {
+    Animated.spring(animatedX, {
+      toValue: state.index * tabWidth + tabWidth / 2,
+      useNativeDriver: false,
+      speed: 20,
+      bounciness: 8,
+    }).start();
+  }, [state.index]);
+
+  return (
+    <View style={styles.container}>
+      <Svg width={width} height={70}>
+        <Path
+          d={`
+            M0 0
+            H${state.index * tabWidth + tabWidth / 2 - 35}
+            Q${state.index * tabWidth + tabWidth / 2} 0 ${state.index * tabWidth + tabWidth / 2 + 35} 0
+            H${width}
+            V70
+            H0
+            Z
+          `}
+          fill="#fff"
+        />
+      </Svg>
+
+      {/* Animated active circle */}
+      <Animated.View
+        style={[
+          styles.activeCircleOuter,
+          {
+            left: Animated.subtract(animatedX, 32.5),
+          },
+        ]}
+      >
+        <View style={styles.activeCircleInner}>
+          {getIcon(state.routes[state.index].name, true)}
+        </View>
+      </Animated.View>
+
+      {/* Tab Buttons */}
+      <View style={styles.tabRow}>
+        {state.routes.map((route, index) => {
+          const focused = index === state.index;
+          return (
+            <TouchableOpacity
+              key={route.key}
+              style={styles.tabButton}
+              onPress={() => navigation.navigate(route.name)}
+              activeOpacity={0.7}
+            >
+              {!focused && getIcon(route.name, false)}
+              <Text
+                style={[
+                  styles.tabLabel,
+                  focused && {
+                    color: '#0c4ca3',
+                    fontWeight: '600',
+                    marginTop: '45%',
+                  },
+                ]}
+              >
+                {route.name}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
-  </TouchableOpacity>
-);
+  );
+};
 
-const BottomTabNavigator = () => {
+const BottomNavigation = () => {
   return (
     <Tab.Navigator
+      tabBar={props => <CustomTabBar {...props} />}
       screenOptions={{
-        tabBarShowLabel: true,
-        tabBarStyle: styles.tabBar,
-        tabBarLabelStyle: { fontSize: 12, marginBottom: 14,color:'#000', },
-        header:()=><Header/>,
-        headerShown: true,
+        header: () => <Header />,
       }}
-      initialRouteName='Home'
+      initialRouteName="Home"
     >
-      <Tab.Screen
-        name="Bookings"
-        component={Bookings}
-        options={{
-          
-          tabBarIcon: ({ focused }) => (
-              focused ? (
-              <CustomTabBarButton children={<BookingLogo_s width={24} height={24} />}/>
-               ) : ( <BookingLogo width={28} height={28}  />  )
-              // <BookingLogo width={28} height={28} fill={focused ? '#0c4ca3' : '#888'} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Projects"
-        component={ProjectScreen}
-        options={{
-          tabBarIcon: ({ focused }) => (
-              focused ? (
-              <CustomTabBarButton children={<ProjectLogo_s width={64} height={64} />}/>
-               ) : ( <ProjectLogo width={28} height={28}  />  )
-              // <ProjectLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Home"
-        component={DashboardScreen}
-        options={{
-          tabBarIcon: ({ focused }) =>
-            focused ? (
-              <CustomTabBarButton children={<HomeLogo width={28} height={28} />}/>
-            ) : (
-                <HomeLogo width={28} height={28} />
-            ),
-        }}
-      />
-      <Tab.Screen
-        name="Visits"
-        component={VisitScreen}
-        options={{
-          tabBarIcon: ({ focused }) =>
-             focused ? (
-              <CustomTabBarButton children={<VisitLogo_s width={64} height={64} />}/>
-               ) : ( <VisitLogo width={28} height={28}  />  )
-        }}
-      />
-      <Tab.Screen
-        name="Events"
-        component={EventScreen}
-        options={{
-          tabBarIcon: ({ focused }) => (
-              focused ? (
-              <CustomTabBarButton children={<EventLogo_s width={64} height={64} />}/>
-               ) : ( <EventLogo width={28} height={28}  />  )
-              // <EventLogo width={24} height={24} fill={focused ? '#0c4ca3' : '#888'} />
-          ),
-        }}
-      />
+      <Tab.Screen name="Bookings" component={Bookings} />
+      <Tab.Screen name="Projects" component={ProjectScreen} />
+      <Tab.Screen name="Home" component={DashboardScreen} />
+      <Tab.Screen name="Visits" component={VisitScreen} />
+      <Tab.Screen name="Events" component={EventScreen} />
     </Tab.Navigator>
   );
 };
 
-export default BottomTabNavigator;
+export default BottomNavigation;
 
 const styles = StyleSheet.create({
-  tabBar: {
+  container: {
+    height: 70,
     position: 'absolute',
-    // height: 70,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    bottom: 0,
+    width: '100%',
     backgroundColor: '#fff',
-    elevation: 5,
-    paddingHorizontal: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 4,
+    elevation: 10,
   },
-  centerButton: {
-    top: -30,
-    justifyContent: 'center',
+  tabRow: {
+    flexDirection: 'row',
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: 70,
     alignItems: 'center',
+    justifyContent: 'space-around',
   },
-  centerButtonView: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  tabButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+  },
+  activeCircleOuter: {
+    position: 'absolute',
+    width: 65,
+    height: 33,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    backgroundColor: '#efefef',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  activeCircleInner: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: '#0c4ca3',
-    justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 0,
-    borderColor: '#fff',
-    elevation: 8,
+    justifyContent: 'center',
+    bottom: 7,
+  },
+  tabLabel: {
+    fontSize: 11,
+    color: '#888',
+    marginTop: 6,
   },
 });
