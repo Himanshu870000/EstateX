@@ -9,6 +9,10 @@ export interface GetUserDetailsParams {
 export interface DashboardRequestParams {
   user_id: string;
 }
+export interface BookingRequestParams {
+  userEmail:string,
+  bookingId:string
+}
 
 export interface UserInfo {
   id: string;
@@ -21,7 +25,8 @@ export interface UserFacingIssue {
 }
 
 export interface DashboardData {}
-export interface Projects {"upcoming_projects":{},"projects":[]}
+export interface Projects {}
+export interface BookingList {}
 
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
@@ -72,12 +77,29 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
-  DashboardRequestParams, // Params passed in
   {rejectValue: any}
 >(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
       `apexrest/projects`,
+    );
+    return response.data as DashboardData;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Booking List
+export const getBookingList = createAsyncThunk<
+BookingList, // Returned value
+BookingRequestParams,//req param
+  {rejectValue: any}
+>(`${USER}/getBookings`, async (params, {rejectWithValue}) => {
+  try {
+    console.log(params);
+    
+    const response = await SF_APIS.get(
+      `apexrest/bookingDetails?userEmail=${params?.userEmail}&bookingId=a1GIn000000jXspMAE`,
     );
     return response.data as DashboardData;
   } catch (error: any) {

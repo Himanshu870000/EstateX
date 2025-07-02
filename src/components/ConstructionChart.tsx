@@ -15,7 +15,7 @@ const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}:any) => {
-  console.log(construction_status);
+  // console.log(construction_status);
   
   return (
     <View style={styles.card}>
@@ -37,7 +37,7 @@ const ConstructionChart = ({construction_status}:any) => {
 
         {/* Bars */}
         <View style={styles.chartContainer}>
-          {construction_status.map((bar, index) => {
+          {construction_status && construction_status.map((bar, index) => {
             const barHeight = (bar.value / 100) * MAX_BAR_HEIGHT;
             const isFuture = !bar?.isCompleted;
             return (

@@ -20,6 +20,8 @@ import BackButton from '../ReusableComponents/BackButton';
 const ApplicantCard = ({ label, name, color, icon }: any) => {
     const navigation: any = useNavigation();
     const IconComponent = icon;
+    
+    
 
     return (
         <View style={styles.card}>
@@ -41,7 +43,7 @@ const ApplicantCard = ({ label, name, color, icon }: any) => {
 };
 
 
-const BookingDetailsScreen = () => {
+const BookingDetailsScreen = ({route}:any) => {
     const [activeTab, setActiveTab] = useState('Booking Details');
     const [showViewer, setShowViewer] = useState(false);
     const [searchText, setSearchText] = useState('');
@@ -50,6 +52,9 @@ const BookingDetailsScreen = () => {
         { label: 'Option1', value: 1 },
         { label: 'Option2', value: 2 },
     ]);
+   const { booking_data } = route.params;
+
+    console.log(route?.params?.booking_data);
     const navigation = useNavigation()
     const paymentData = [
         {
@@ -116,8 +121,9 @@ const BookingDetailsScreen = () => {
             />
             <ScrollView style={styles.container}>
 
-                <Text style={styles.projectTitle}>Ramky One Odyssey</Text>
-                <Text style={styles.bookingId}>Booking ID: 0090</Text>
+                <Text style={styles.projectTitle}>{booking_data?.project}</Text>
+                <Text style={styles.bookingId}>Booking ID: {booking_data?.booking_id}</Text>
+
 
                 <ApplicantCard
                     label="First Applicant"

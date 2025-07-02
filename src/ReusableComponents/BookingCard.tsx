@@ -24,7 +24,7 @@ const BookingCard: React.FC<BookingCardProps> = ({ id, title, subtitle, image,on
   return (
     <TouchableOpacity  onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
-        <Image source={image} style={styles.cardImage} />
+        <Image source={{uri:image}} style={styles.cardImage} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <View style={styles.cardContent}>
