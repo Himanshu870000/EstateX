@@ -30,7 +30,11 @@ const SplashPage = () => {
       // Delay before navigating
       setTimeout(() => {
         if(currentUser)
-        navigation.navigate('DrawerNavigator'); // or 'Login'
+        {
+          console.log(currentUser);
+          
+          navigation.navigate('DrawerNavigator');
+        } // or 'Login'
         else
         navigation.navigate('Splash'); // or 'Login'
       }, 1000);

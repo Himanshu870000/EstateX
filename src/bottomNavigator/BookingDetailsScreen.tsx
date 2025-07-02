@@ -21,6 +21,8 @@ const ApplicantCard = ({ label, name, color, icon }: any) => {
     const navigation: any = useNavigation();
     const IconComponent = icon;
 
+
+
     return (
         <View style={styles.card}>
             <View>
@@ -41,45 +43,22 @@ const ApplicantCard = ({ label, name, color, icon }: any) => {
 };
 
 
-const BookingDetailsScreen = () => {
+const BookingDetailsScreen = ({ route }: any) => {
     const [activeTab, setActiveTab] = useState('Booking Details');
     const [showViewer, setShowViewer] = useState(false);
+    const [currentDocUrl, setCurrentDocUrl] = useState('');
     const [searchText, setSearchText] = useState('');
     const [filterList, setFilterList] = useState<any>([
         { label: 'All', value: 0 },
         { label: 'Option1', value: 1 },
         { label: 'Option2', value: 2 },
     ]);
+    const { booking_data } = route.params;
+
+    console.log(route?.params?.booking_data);
     const navigation = useNavigation()
-    const paymentData = [
-        {
-            id: '1',
-            title: 'Booking Amount',
-            receiptNo: 'RM001',
-            status: 'Paid',
-            amount: '₹5,66,255',
-            dueDate: '25/5/2025',
-            unpaidAmount: '₹0',
-        },
-        {
-            id: '2',
-            title: '30 Days from booking',
-            receiptNo: 'RM002',
-            status: 'Partial Paid',
-            amount: '₹5,66,255',
-            dueDate: '25/5/2025',
-            unpaidAmount: '₹0',
-        },
-        {
-            id: '3',
-            title: 'Basement Slab of respective block',
-            receiptNo: 'RM003',
-            status: 'Unpaid',
-            amount: '₹5,66,255',
-            dueDate: '25/5/2025',
-            unpaidAmount: '₹0',
-        },
-    ];
+
+    const paymentData = booking_data?.payment_plan?.payment_list || [];
     const [filteredPayments, setFilteredPayments] = useState(paymentData);
 
     useEffect(() => {
@@ -88,13 +67,34 @@ const BookingDetailsScreen = () => {
         } else {
             const lowerSearch = searchText.toLowerCase();
             const filtered = paymentData.filter(item =>
-                item.title.toLowerCase().includes(lowerSearch) ||
-                item.receiptNo.toLowerCase().includes(lowerSearch) ||
-                item.status.toLowerCase().includes(lowerSearch)
+                item.payment_name.toLowerCase().includes(lowerSearch) ||
+                item.reciept_no.toLowerCase().includes(lowerSearch) ||
+                item.payment_status.toLowerCase().includes(lowerSearch)
+            );
+            setFilteredPayments(filtered);
+        }
+    }, [searchText, booking_data]);
+
+    useEffect(() => {
+        if (searchText.trim() === '') {
+            setFilteredPayments(paymentData);
+        } else {
+            const lowerSearch = searchText.toLowerCase();
+            const filtered = paymentData.filter(item =>
+                item.payment_name.toLowerCase().includes(lowerSearch) ||
+                item.receiptNo.toLowerCase().includes(lowerSearch) //||
+                // item.payment_status.toLowerCase().includes(lowerSearch)
             );
             setFilteredPayments(filtered);
         }
     }, [searchText]);
+
+    const formatToLakh = (amount: string) => {
+        const num = parseFloat(amount.replace(/,/g, ''));
+        if (isNaN(num)) return amount;
+        return `${(num / 100000).toFixed(1)} L`;
+    };
+
 
 
 
@@ -109,28 +109,26 @@ const BookingDetailsScreen = () => {
 
     return (
         <View style={{ flex: 1 }}>
-            <BackButton onPress={()=>navigation.goBack()} />
+            <BackButton onPress={() => navigation.goBack()} />
             <DocumentViewer visible={showViewer}
                 onClose={() => setShowViewer(false)}
-                uri="https://www.princexml.com/samples/invoice-colorful/invoicesample.pdf" // or .png, .jpg
+                uri={currentDocUrl}// or .png, .jpg "https://www.princexml.com/samples/invoice-colorful/invoicesample.pdf" 
             />
             <ScrollView style={styles.container}>
 
-                <Text style={styles.projectTitle}>Ramky One Odyssey</Text>
-                <Text style={styles.bookingId}>Booking ID: 0090</Text>
+                <Text style={styles.projectTitle}>{booking_data?.project}</Text>
+                <Text style={styles.bookingId}>Booking ID: {booking_data?.booking_id}</Text>
 
-                <ApplicantCard
-                    label="First Applicant"
-                    name="Ayush Mehta"
-                    color="#4AA2E9"
-                    icon={Imagepath.BLUE_PERSON_SVG}
-                />
-                <ApplicantCard
-                    label="Second Applicant"
-                    name="Rekha Mehta"
-                    color="#F7931E"
-                    icon={Imagepath.ORANGE_PERSON_SVG}
-                />
+
+                {booking_data?.applicants?.map((applicant: any, index: number) => (
+                    <ApplicantCard
+                        key={`applicant_${index}`}
+                        label={applicant?.role}
+                        name={applicant.name}
+                        color={index === 0 ? "#4AA2E9" : "#F7931E"}
+                        icon={index === 0 ? Imagepath.BLUE_PERSON_SVG : Imagepath.ORANGE_PERSON_SVG}
+                    />
+                ))}
                 <View style={styles.infoCard}>
                     <View style={styles.tabsContainer}>
                         {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
@@ -208,40 +206,42 @@ const BookingDetailsScreen = () => {
 
                     {activeTab === 'Documents' && (
                         <View style={styles.detailsContainer}>
-                            {[
-                                'Booking Form',
-                                'Invoice Copy',
-                                'Agreement of Sale',
-                                'Sale Deed',
-                                'Sale Deed Acknowledgement',
-                                'Handover & Possession Letter',
-                            ].map((doc, index) => (
+
+                            {booking_data?.documents?.map((doc: any, index: number) => (
                                 <View key={index} style={styles.docRow}>
-                                    <Text style={styles.docTitle}>{doc}</Text>
+                                    <Text style={styles.docTitle}>{doc.document_title}</Text>
                                     <View style={styles.docIcons}>
-                                        <Imagepath.ATTACHMENT_SVG  onPress={() => setShowViewer(true)} />
-                                        <Imagepath.DownloadIcon  onPress={() => setShowViewer(true)} />
+                                        <Imagepath.ATTACHMENT_SVG onPress={() => {
+                                            setCurrentDocUrl(doc?.document_url)
+                                            setShowViewer(true);
+                                            // If using DocumentViewer, you need to pass the correct URL too
+                                        }} />
+                                        <Imagepath.DownloadIcon onPress={() => {
+                                            // Logic to download or preview
+                                        }} />
                                     </View>
                                 </View>
                             ))}
+
                         </View>
                     )}
+
                     {activeTab === 'Payment Plan' && (
                         <View style={styles.detailsContainer}>
                             {/* Top 3 summary boxes */}
                             <View style={styles.summaryRow}>
                                 <View style={[styles.summaryBox, { backgroundColor: '#0074B7' }]}>
-                                    <Text style={styles.summaryAmount}>₹29.9 L</Text>
+                                    <Text style={styles.summaryAmount}>₹{formatToLakh(booking_data.payment_plan.payment_summary.total)}</Text>
                                     <Text style={styles.summarySubText}>+GST</Text>
                                     <Text style={styles.summaryLabel}>Total Amount</Text>
                                 </View>
                                 <View style={[styles.summaryBox, { backgroundColor: '#E77817' }]}>
-                                    <Text style={styles.summaryAmount}>₹22.2 L</Text>
+                                    <Text style={styles.summaryAmount}>₹{formatToLakh(booking_data.payment_plan.payment_summary.amount_due)}</Text>
                                     <Text style={styles.summarySubText}>+GST</Text>
                                     <Text style={styles.summaryLabel}>Amount Due</Text>
                                 </View>
                                 <View style={[styles.summaryBox, { backgroundColor: '#21B354' }]}>
-                                    <Text style={styles.summaryAmount}>₹7.6 L</Text>
+                                    <Text style={styles.summaryAmount}>₹{formatToLakh(booking_data.payment_plan.payment_summary.amount_paid)}</Text>
                                     <Text style={styles.summarySubText}>+GST</Text>
                                     <Text style={styles.summaryLabel}>Amount Paid</Text>
                                 </View>
@@ -252,7 +252,7 @@ const BookingDetailsScreen = () => {
                                 <DropdownModal
                                     placeholder={'Select'}
                                     data={filterList}
-                                    onSelect={(item:any) => {
+                                    onSelect={(item: any) => {
                                     }}
                                     style={styles.dropdown}
                                 />
@@ -276,30 +276,30 @@ const BookingDetailsScreen = () => {
                             {filteredPayments.map((item, index) => (
                                 <View style={styles.paymentCard} key={`pay_${index}`}>
                                     <Text style={styles.paymentTitle} numberOfLines={1} ellipsizeMode="tail">
-                                        {item.title}
+                                        {item.payment_name}
                                     </Text>
-                                    <Text style={styles.paymentSub}>Receipt No: {item.receiptNo}</Text>
+                                    <Text style={styles.paymentSub}>Receipt No: {item.reciept_no}</Text>
 
                                     {/* Status Badge */}
                                     <View
                                         style={[
                                             styles.statusBadge,
-                                            item.status === 'Paid'
+                                            item.payment_status === 'Paid'
                                                 ? { backgroundColor: '#23A455' }
-                                                : item.status === 'Partial Paid'
+                                                : item.payment_status === 'Partial Paid'
                                                     ? { backgroundColor: '#0079D0' }
                                                     : { backgroundColor: '#FFA500' },
                                         ]}
                                     >
-                                        <Text style={styles.statusText}>{item.status}</Text>
+                                        <Text style={styles.statusText}>{item.payment_status}</Text>
                                     </View>
 
-                                    <Text style={styles.alignment}>Amount: {item.amount}</Text>
-                                    <Text style={styles.alignment}>Due Date: {item.dueDate}</Text>
-                                    <Text style={styles.alignment}>Unpaid Amount: {item.unpaidAmount}</Text>
+                                    <Text style={styles.alignment}>Amount: ₹{item.amount}</Text>
+                                    <Text style={styles.alignment}>Due Date: {item.due_date}</Text>
+                                    <Text style={styles.alignment}>Unpaid Amount: ₹{item.unpaid_amount}</Text>
 
                                     <View style={styles.paymentActions}>
-                                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1, marginRight: 50,gap:15 }}>
+                                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1, marginRight: 50, gap: 15 }}>
                                             <TouchableOpacity style={styles.iconCircle}>
                                                 <Imagepath.EYE_BLUE_SVG />
                                             </TouchableOpacity>
@@ -313,11 +313,11 @@ const BookingDetailsScreen = () => {
                                                 styles.payNowButton,
                                                 styles.payNowDisabled,
                                             ]}
-                                            disabled={item.status === 'Paid'}
+                                            disabled={item.payment_status === 'Paid'}
                                         >
                                             <Text
                                                 style={{
-                                                    color: item.status === 'Paid' ? '#999' : '#000',
+                                                    color: item.payment_status === 'Paid' ? '#999' : '#000',
                                                     fontWeight: '500', textAlign: 'center'
                                                 }}
                                             >
@@ -357,13 +357,13 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
         color: '#000',
-        marginTop:70,
-        marginBottom:10
+        marginTop: 70,
+        marginBottom: 10
     },
     bookingId: {
         fontSize: 14,
         color: '#777',
-        marginBottom:25
+        marginBottom: 25
     },
     card: {
         backgroundColor: '#fff',
@@ -480,21 +480,21 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         color: '#fff',
-        left :7
+        left: 7
     },
     summarySubText: {
         fontSize: 12,
         color: '#fff',
-        left:7,
-        top:4
-        
+        left: 7,
+        top: 4
+
     },
     summaryLabel: {
         fontSize: 10,
         color: '#fff',
         marginTop: 4,
-        top:8,
-        marginBottom:10
+        top: 8,
+        marginBottom: 10
     },
     filterRow: {
         flexDirection: 'row',
@@ -551,8 +551,8 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#666',
         marginBottom: 6,
-        top:5,
-        bottom:10
+        top: 5,
+        bottom: 10
     },
     statusBadgePaid: {
         alignSelf: 'flex-start',
@@ -561,8 +561,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         marginBottom: 6,
-        top:5
-    
+        top: 5
+
     },
     statusBadgePartial: {
         alignSelf: 'flex-start',
@@ -585,8 +585,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#0079D0',
         padding: 10,
         borderRadius: 25,
-        alignItems:'center',
-        justifyContent:'center',
+        alignItems: 'center',
+        justifyContent: 'center',
         height: 40,
         width: 40
     },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         marginBottom: 10,
-        marginTop:10
+        marginTop: 10
     },
     payNowButton: {
         paddingHorizontal: 16,
@@ -647,9 +647,9 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         shadowOffset: { width: 0, height: 2 },
     },
-    alignment:{
-        marginTop:7,
-        bottom:10
+    alignment: {
+        marginTop: 7,
+        bottom: 10
     },
 });
 

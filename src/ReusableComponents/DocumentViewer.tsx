@@ -10,7 +10,6 @@ import {
   Dimensions,
 } from 'react-native';
 import Pdf from 'react-native-pdf';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Imagepath from '../Utils/imagepath';
 
 type Props = {
@@ -32,7 +31,7 @@ const DocumentViewer = ({ visible, onClose, uri }: Props) => {
           {/* File Viewer */}
           {extension === 'pdf' ? (
             <Pdf
-              source={{ uri }}
+              source={{ uri:uri }}
               style={styles.pdf}
               onError={(error) => console.log('PDF error:', error)}
               trustAllCerts={false}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -6,41 +6,52 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native";
-import GlobalStyles from "../assets/GlobalStyles/ColorCode"
-import Billing from "../components/FAQType/Billing";
-import Agreement from "../components/FAQType/Agreement";
-import HomeLoan from "../components/FAQType/HomeLoan";
+import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import BackButton from "../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
-import BaseText from "../components/Common/BaseText";
+import { useDispatch } from "react-redux";
+import { getFaqs } from "../redux/Slices/authSlice/thunk";
+import FaqCategory from "../components/FAQType/FaqCategory";
 
-const types = ["Billing", "Agreement", "Home Loan"] as const;
+const types = ["Billing", "Agreement", "Home Loan", "Construction", "Others"] as const;
 type FaqType = typeof types[number];
 
 const FaqScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<FaqType>("Billing");
+  const [faqsData, setFaqsData] = useState<{ [key: string]: any[] }>({});
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    fetchFaqs();
+  }, []);
+
+  const fetchFaqs = () => {
+    dispatch(getFaqs())
+      .unwrap()
+      .then((response) => {
+        console.log("Fetched FAQs -->", response);
+        if (response?.faqCategories) {
+          setFaqsData(response.faqCategories);
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching FAQs:", error);
+      });
+  };
 
   const renderContent = () => {
-    switch (selectedType) {
-      case "Billing":
-        return <Billing />
-      case "Agreement":
-        return <Agreement />
-      case "Home Loan":
-        return <HomeLoan />
-      default:
-        return null;
-    }
+    const selectedFaqList = faqsData[selectedType] || [];
+    return <FaqCategory data={selectedFaqList} />;
   };
 
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <BaseText style={styles.heading}>FAQs</BaseText>
+      <ScrollView contentContainerStyle={styles.scrollContent} >
+        <Text style={styles.heading}>FAQs</Text>
 
         <View style={styles.row}>
           {types.map((type, index) => (
@@ -66,7 +77,7 @@ const FaqScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey 
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   scrollContent: {
     padding: 16,
@@ -75,18 +86,19 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "bold",
     marginBottom: 30,
-    marginTop:60
+    marginTop: 60,
   },
   row: {
     flexDirection: "row",
     gap: 16,
     paddingBottom: 4,
+    flexWrap: "wrap",
   },
   item: {
     fontSize: 16,
     paddingBottom: 6,
     paddingHorizontal: 8,
-    color: "#999", // or GlobalStyles.colors.Grey,
+    color: "#999",
   },
   activeItem: {
     fontWeight: "bold",
@@ -96,11 +108,6 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     marginTop: 24,
-  },
-  contentBaseText: {
-    fontSize: 16,
-    color: "#333",
-    lineHeight: 22,
   },
 });
 

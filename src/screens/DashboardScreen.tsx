@@ -33,22 +33,23 @@ const DashboardScreen = () => {
   );
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
 
-  useEffect(() => {
-    const params = {
-      user_id: '005J20000023FRWIA2',
-    };
-
-    dispatch(getDashboardData(params))
-      .unwrap()
-      .then(response => {
-        console.log('Dashboard response:', response);
-      })
-      .catch(error => {
-        console.error('Error fetching dashboard data:', error);
-      });
-  }, [dispatch]);
-
-  console.log('dashboardDatadashboardData-->', dashboardData);
+    useEffect(() => {
+      const params = {
+        user_id: '005J20000023FRWIA2',
+      };
+  
+      dispatch(getDashboardData(params))
+        .unwrap()
+        .then(response => {
+          // console.log('Dashboard response:', response);
+        })
+        .catch(error => {
+          console.error('Error fetching dashboard data:', error);
+        });
+    }, [dispatch]);
+  
+    // console.log('dashboardDatadashboardData-->', dashboardData);
+  
 
   const renderProgressCard = (
     title: string,
@@ -121,7 +122,7 @@ const DashboardScreen = () => {
           </BaseText>
         </View>
         {/* Image Card */}
-        <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
+        {dashboardData?.banner_images_url &&<CarouselCard banner_images_url={dashboardData?.banner_images_url} />}
 
         {/* Shortcuts */}
         <View style={styles.card}>
@@ -173,14 +174,12 @@ const DashboardScreen = () => {
         </TouchableOpacity>
 
         {/* Progress Cards */}
-        <View style={styles.progressGrid}>
-           {dashboardData && <View style={styles.progressGrid}>
+        {dashboardData && <View style={styles.progressGrid}>
           {renderProgressCard('Payments', dashboardData?.payment_completion_percentage, '#a855f7', 'Complete', 'InvoiceList')}
           {renderProgressCard('Handover', dashboardData?.handover_completion_percentage, '#22c55e', 'Complete', 'HandoverList')}
           {renderProgressCard('Support', dashboardData?.support_completion_percentage, '#f97316', 'Pending', 'SupportScreen')}
           {renderProgressCard('Refer & Earn', dashboardData?.refer_completion_percentage, '#3b82f6', 'Accepted', 'ReferralList')}
         </View>}
-        </View>
 
         {/* Refer & Earn */}
         <View style={styles.referralCard}>
