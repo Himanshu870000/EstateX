@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,8 @@ import {
   Dimensions,
   Animated,
 } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Svg, { Path } from 'react-native-svg';
-
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import Svg, {Path} from 'react-native-svg';
 import DashboardScreen from '../screens/DashboardScreen';
 import VisitScreen from '../screens/VisitScreen';
 import EventScreen from '../screens/EventScreen';
@@ -19,7 +18,7 @@ import Header from '../ReusableComponents/Header';
 import Imagepath from '../Utils/imagepath';
 
 const Tab = createBottomTabNavigator();
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
 const TABS = [
   {
@@ -53,10 +52,10 @@ const getIcon = (name: string, focused: boolean) => {
   const tab = TABS.find(t => t.name === name);
   if (!tab) return null;
   const Icon = focused ? tab.whiteIcon : tab.icon;
-  return <Icon/>;
+  return <Icon />;
 };
 
-const CustomTabBar = ({ state, navigation }) => {
+const CustomTabBar = ({state, navigation}) => {
   const tabWidth = width / state.routes.length;
   const animatedX = useRef(new Animated.Value(tabWidth / 2)).current;
 
@@ -76,7 +75,9 @@ const CustomTabBar = ({ state, navigation }) => {
           d={`
             M0 0
             H${state.index * tabWidth + tabWidth / 2 - 35}
-            Q${state.index * tabWidth + tabWidth / 2} 0 ${state.index * tabWidth + tabWidth / 2 + 35} 0
+            Q${state.index * tabWidth + tabWidth / 2} 0 ${
+            state.index * tabWidth + tabWidth / 2 + 35
+          } 0
             H${width}
             V70
             H0
@@ -93,8 +94,7 @@ const CustomTabBar = ({ state, navigation }) => {
           {
             left: Animated.subtract(animatedX, 32.5),
           },
-        ]}
-      >
+        ]}>
         <View style={styles.activeCircleInner}>
           {getIcon(state.routes[state.index].name, true)}
         </View>
@@ -109,8 +109,7 @@ const CustomTabBar = ({ state, navigation }) => {
               key={route.key}
               style={styles.tabButton}
               onPress={() => navigation.navigate(route.name)}
-              activeOpacity={0.7}
-            >
+              activeOpacity={0.7}>
               {!focused && getIcon(route.name, false)}
               <Text
                 style={[
@@ -120,8 +119,7 @@ const CustomTabBar = ({ state, navigation }) => {
                     fontWeight: '600',
                     marginTop: '45%',
                   },
-                ]}
-              >
+                ]}>
                 {route.name}
               </Text>
             </TouchableOpacity>
@@ -139,8 +137,7 @@ const BottomNavigation = () => {
       screenOptions={{
         header: () => <Header />,
       }}
-      initialRouteName="Home"
-    >
+      initialRouteName="Home">
       <Tab.Screen name="Bookings" component={Bookings} />
       <Tab.Screen name="Projects" component={ProjectScreen} />
       <Tab.Screen name="Home" component={DashboardScreen} />
@@ -160,7 +157,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#fff',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: {width: 0, height: 4},
     shadowOpacity: 1,
     shadowRadius: 4,
     elevation: 10,
