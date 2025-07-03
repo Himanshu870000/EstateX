@@ -18,6 +18,7 @@ import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const ReferralForm = () => {
   const [property, setProperty] = useState('');
@@ -32,7 +33,7 @@ const ReferralForm = () => {
         <BackButton onPress={() => navigation.goBack()} />
 
         <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 120 }}>
-          <BaseText style={styles.title}>Refer & Earn</BaseText>
+          <BaseTextBold style={styles.title}>Refer & Earn</BaseTextBold>
 
           {/* Property Dropdown */}
           <BaseText style={styles.label}>Property Name</BaseText>
@@ -78,7 +79,7 @@ const ReferralForm = () => {
             style={styles.submitBtn}
             onPress={() => setIsModalVisible(true)}
           >
-            <BaseText style={styles.submitBaseText}>Submit Referral</BaseText>
+            <BaseTextBold style={styles.submitBaseText}>Submit Referral</BaseTextBold>
           </TouchableOpacity>
         </View>
 
@@ -92,7 +93,7 @@ const ReferralForm = () => {
           source={Imagepath.THUMB_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-          <BaseText style={styles.modalTitle}>Referral Sent</BaseText>
+          <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
           <BaseText style={styles.modalBaseText}>
             Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
           </BaseText>
@@ -100,7 +101,7 @@ const ReferralForm = () => {
             style={styles.modalButton}
             onPress={() => setIsModalVisible(false)}
           >
-            <BaseText style={styles.modalButtonBaseText}>Continue</BaseText>
+            <BaseTextBold style={styles.modalButtonBaseText}>Continue</BaseTextBold>
           </TouchableOpacity>
         </GlassmorphismEffect>
       </View>
@@ -118,9 +119,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: '700',
     marginVertical: 10,
-    color: '#000',
     marginTop: 60,
   },
   label: {
@@ -191,7 +190,6 @@ const styles = StyleSheet.create({
   submitBaseText: {
     color: '#fff',
     fontSize: 15,
-    fontWeight: '600',
   },
   fixedBottom: {
     position: 'absolute',
@@ -204,7 +202,6 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: '600',
     marginBottom: 10,
     color: '#fff',
   },
@@ -224,7 +221,6 @@ const styles = StyleSheet.create({
   },
   modalButtonBaseText: {
     color: '#084B88',
-    fontWeight: '600',
     fontSize: 15,
   },
 });

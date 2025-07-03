@@ -9,6 +9,7 @@ import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const invoices = [
   {
@@ -33,13 +34,13 @@ const InvoiceList = () => {
   return (
     <View style={styles.container}>
           <BackButton onPress={() => navigation.goBack()} />
-      <BaseText style={styles.heading}>Invoices</BaseText>
+      <BaseTextBold style={styles.heading}>Invoices</BaseTextBold>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {invoices.map((item) => (
           <View key={item.id} style={styles.card}>
             <View style={styles.cardContent}>
               <View style={styles.BaseTextContainer}>
-                <BaseText style={styles.projectName}>{item.project}</BaseText>
+                <BaseTextBold style={styles.projectName}>{item.project}</BaseTextBold>
                 <BaseText style={styles.invoiceStatus}>
                   {item.overdue} Overdue, {item.unpaid} Unpaid
                 </BaseText>
@@ -47,7 +48,7 @@ const InvoiceList = () => {
                   style={styles.detailsRow}
                   onPress={() => navigation.navigate('InvoiceDetailsScreen')}
                 >
-                  <BaseText style={styles.viewDetails}>View details</BaseText>
+                  <BaseTextBold style={styles.viewDetails}>View details</BaseTextBold>
                   <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
                 </TouchableOpacity>
               </View>
@@ -68,9 +69,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    fontWeight: '700',
     marginBottom: 16,
-    color: '#232323',
     lineHeight: 28,
     marginVertical: 20,
     marginTop:60
@@ -96,8 +95,6 @@ const styles = StyleSheet.create({
   },
   projectName: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#222',
   },
   invoiceStatus: {
     fontSize: 14,
@@ -107,7 +104,7 @@ const styles = StyleSheet.create({
   detailsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop:10
+  
   },
   viewDetails: {
     fontSize: 14,

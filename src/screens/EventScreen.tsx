@@ -3,11 +3,12 @@ import { View,StyleSheet } from "react-native";
 import UpcomingEvents from "../components/Events/UpcomingEvents";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import BaseText from "../components/Common/BaseText";
+import BaseTextBold from "../components/Common/BaseTextBold";
 
 const EventScreen: React.FC = () => {
   return (
     <View style={styles.container}>
-      <BaseText style={styles.heading}>Events</BaseText>
+      <BaseTextBold style={styles.heading}>Events</BaseTextBold>
       <UpcomingEvents />
     </View>
   );
@@ -23,7 +24,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    fontWeight: "bold",
     marginBottom: 12,
     marginTop:30
   }

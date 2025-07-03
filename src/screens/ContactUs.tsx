@@ -4,9 +4,16 @@ import Dropdown from '../ReusableComponents/DropDown';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
+import BackButton from '../ReusableComponents/BackButton';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('Ramky One Odyssey');
+
+   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const projectOptions = [
     'Ramky One Odyssey',
@@ -15,10 +22,11 @@ const ContactUs = () => {
 
   return (
     <View style={styles.container}>
+        <BackButton onPress={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.heading}>
-          <BaseText style={styles.header}>Let's Talk</BaseText>
+          <BaseTextBold style={styles.header}>Let's Talk</BaseTextBold>
           <BaseText style={styles.subBaseText}>Need to get in touch with us?</BaseText>
         </View>
 
@@ -35,7 +43,7 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.LOCATION_SVG />
-            <BaseText style={styles.cardTitle}> Property Address</BaseText>
+            <BaseTextBold style={styles.cardTitle}> Property Address</BaseTextBold>
           </View>
           <BaseText style={styles.cardBaseText}>
             9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad - 500 032.
@@ -49,7 +57,7 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.EMAIL_SVG width={40} height={40} />
-            <BaseText style={styles.cardTitle}> Email</BaseText>
+            <BaseTextBold style={styles.cardTitle}> Email</BaseTextBold>
           </View>
           <BaseText style={styles.cardBaseText}>customer.support@ramky.com</BaseText>
           <View style={styles.rowEnd}>
@@ -61,7 +69,7 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.CALL_SVG width={40} height={40}/>
-            <BaseText style={styles.cardTitle}> CRM Contact</BaseText>
+            <BaseTextBold style={styles.cardTitle}> CRM Contact</BaseTextBold>
           </View>
           <BaseText style={styles.cardBaseText}>Sai Krishna: +91 9100434848</BaseText>
           <View style={styles.rowEnd}>
@@ -73,7 +81,7 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.LOCATION_SVG />
-            <BaseText style={styles.cardTitle}> Corporate Address</BaseText>
+            <BaseTextBold style={styles.cardTitle}> Corporate Address</BaseTextBold>
           </View>
           <BaseText style={styles.cardBaseText}>
             9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad – 500 032.
@@ -99,11 +107,10 @@ const styles = StyleSheet.create({
   heading: {
     marginBottom: 16,
     paddingHorizontal: 4,
-    marginTop:20
+    marginTop:70
   },
   header: {
     fontSize: 20,
-    fontWeight: 'bold',
   },
   subBaseText: {
     fontSize: 14,
@@ -131,8 +138,7 @@ const styles = StyleSheet.create({
     gap:10
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 16
   },
   cardBaseText: {
     fontSize: 14,

@@ -2,7 +2,6 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
     View,
-    Text,
     StyleSheet,
     TouchableOpacity,
     Image,
@@ -16,6 +15,8 @@ import Card from '../ReusableComponents/Card';
 import DocumentViewer from '../ReusableComponents/DocumentViewer';
 import DropdownModal from '../ReusableComponents/DropdownModal';
 import BackButton from '../ReusableComponents/BackButton';
+import BaseTextBold from '../components/Common/BaseTextBold';
+import BaseText from '../components/Common/BaseText';
 
 const ApplicantCard = ({ label, name, color, icon }: any) => {
     const navigation: any = useNavigation();
@@ -24,10 +25,10 @@ const ApplicantCard = ({ label, name, color, icon }: any) => {
     return (
         <View style={styles.card}>
             <View>
-                <Text style={styles.cardLabel}>{label}</Text>
-                <Text style={styles.cardName}>{name}</Text>
+                <BaseTextBold style={styles.cardLabel}>{label}</BaseTextBold>
+                <BaseText style={styles.cardName}>{name}</BaseText>
                 <TouchableOpacity style={styles.detailsRow} onPress={() => navigation.navigate("ApplicantDetailsScreen")}>
-                    <Text style={styles.detailsLink}>View details</Text>
+                    <BaseTextBold style={styles.detailsLink}>View details</BaseTextBold>
                     <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
                 </TouchableOpacity>
             </View>
@@ -100,9 +101,9 @@ const BookingDetailsScreen = () => {
 
     const renderTab = (label: any, index: number) => (
         <TouchableOpacity key={`key_${index}`} onPress={() => setActiveTab(label)} style={styles.tabItem}>
-            <Text style={[styles.tabText, activeTab === label && styles.activeTabText]}>
+            <BaseTextBold style={[styles.tabBaseText, activeTab === label && styles.activeTabBaseText]}>
                 {label}
-            </Text>
+            </BaseTextBold>
             {activeTab === label && <View style={styles.tabIndicator} />}
         </TouchableOpacity>
     );
@@ -116,8 +117,8 @@ const BookingDetailsScreen = () => {
             />
             <ScrollView style={styles.container}>
 
-                <Text style={styles.projectTitle}>Ramky One Odyssey</Text>
-                <Text style={styles.bookingId}>Booking ID: 0090</Text>
+                <BaseTextBold style={styles.projectTitle}>Ramky One Odyssey</BaseTextBold>
+                <BaseText style={styles.bookingId}>Booking ID: 0090</BaseText>
 
                 <ApplicantCard
                     label="First Applicant"
@@ -140,67 +141,67 @@ const BookingDetailsScreen = () => {
                         <View style={styles.detailsContainer}>
                             <View style={styles.row}>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Booking Date:</Text>
-                                    <Text style={styles.value}>12/06/2024</Text>
+                                    <BaseTextBold style={styles.label}>Booking Date:</BaseTextBold>
+                                    <BaseText style={styles.value}>12/06/2024</BaseText>
                                 </View>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>No. of car parks:</Text>
-                                    <Text style={styles.value}>2</Text>
-                                </View>
-                            </View>
-
-                            <View style={styles.row}>
-                                <View style={styles.column}>
-                                    <Text style={styles.label}>Flat/Villa:</Text>
-                                    <Text style={styles.value}>Flat</Text>
-                                </View>
-                                <View style={styles.column}>
-                                    <Text style={styles.label}>Property Value (GST Ex.):</Text>
-                                    <Text style={styles.value}>2,11,69,460.00</Text>
+                                    <BaseTextBold style={styles.label}>No. of car parks:</BaseTextBold>
+                                    <BaseText style={styles.value}>2</BaseText>
                                 </View>
                             </View>
 
                             <View style={styles.row}>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Tower/Block/Villa:</Text>
-                                    <Text style={styles.value}>Block A</Text>
+                                    <BaseTextBold style={styles.label}>Flat/Villa:</BaseTextBold>
+                                    <BaseText style={styles.value}>Flat</BaseText>
                                 </View>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Other Charges (GST Ex.):</Text>
-                                    <Text style={styles.value}>-</Text>
-                                </View>
-                            </View>
-
-                            <View style={styles.row}>
-                                <View style={styles.column}>
-                                    <Text style={styles.label}>Unit Type:</Text>
-                                    <Text style={styles.value}>2BHK</Text>
-                                </View>
-                                <View style={styles.column}>
-                                    <Text style={styles.label}>Maintenance:</Text>
-                                    <Text style={styles.value}>-</Text>
+                                    <BaseTextBold style={styles.label}>Property Value (GST Ex.):</BaseTextBold>
+                                    <BaseText style={styles.value}>2,11,69,460.00</BaseText>
                                 </View>
                             </View>
 
                             <View style={styles.row}>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Unit Number:</Text>
-                                    <Text style={styles.value}>801</Text>
+                                    <BaseTextBold style={styles.label}>Tower/Block/Villa:</BaseTextBold>
+                                    <BaseText style={styles.value}>Block A</BaseText>
                                 </View>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Corpus Fund:</Text>
-                                    <Text style={styles.value}>-</Text>
+                                    <BaseTextBold style={styles.label}>Other Charges (GST Ex.):</BaseTextBold>
+                                    <BaseText style={styles.value}>-</BaseText>
                                 </View>
                             </View>
 
                             <View style={styles.row}>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Square Feet:</Text>
-                                    <Text style={styles.value}>1235</Text>
+                                    <BaseTextBold style={styles.label}>Unit Type:</BaseTextBold>
+                                    <BaseText style={styles.value}>2BHK</BaseText>
                                 </View>
                                 <View style={styles.column}>
-                                    <Text style={styles.label}>Legal & Documentation Charges:</Text>
-                                    <Text style={styles.value}>-</Text>
+                                    <BaseTextBold style={styles.label}>Maintenance:</BaseTextBold>
+                                    <BaseText style={styles.value}>-</BaseText>
+                                </View>
+                            </View>
+
+                            <View style={styles.row}>
+                                <View style={styles.column}>
+                                    <BaseTextBold style={styles.label}>Unit Number:</BaseTextBold>
+                                    <BaseText style={styles.value}>801</BaseText>
+                                </View>
+                                <View style={styles.column}>
+                                    <BaseTextBold style={styles.label}>Corpus Fund:</BaseTextBold>
+                                    <BaseText style={styles.value}>-</BaseText>
+                                </View>
+                            </View>
+
+                            <View style={styles.row}>
+                                <View style={styles.column}>
+                                    <BaseTextBold style={styles.label}>Square Feet:</BaseTextBold>
+                                    <BaseText style={styles.value}>1235</BaseText>
+                                </View>
+                                <View style={styles.column}>
+                                    <BaseTextBold style={styles.label}>Legal & Documentation Charges:</BaseTextBold>
+                                    <BaseText style={styles.value}>-</BaseText>
                                 </View>
                             </View>
                         </View>
@@ -217,7 +218,7 @@ const BookingDetailsScreen = () => {
                                 'Handover & Possession Letter',
                             ].map((doc, index) => (
                                 <View key={index} style={styles.docRow}>
-                                    <Text style={styles.docTitle}>{doc}</Text>
+                                    <BaseText style={styles.docTitle}>{doc}</BaseText>
                                     <View style={styles.docIcons}>
                                         <Imagepath.ATTACHMENT_SVG  onPress={() => setShowViewer(true)} />
                                         <Imagepath.DownloadIcon  onPress={() => setShowViewer(true)} />
@@ -231,26 +232,26 @@ const BookingDetailsScreen = () => {
                             {/* Top 3 summary boxes */}
                             <View style={styles.summaryRow}>
                                 <View style={[styles.summaryBox, { backgroundColor: '#0074B7' }]}>
-                                    <Text style={styles.summaryAmount}>₹29.9 L</Text>
-                                    <Text style={styles.summarySubText}>+GST</Text>
-                                    <Text style={styles.summaryLabel}>Total Amount</Text>
+                                    <BaseTextBold style={styles.summaryAmount}>₹29.9 L</BaseTextBold>
+                                    <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
+                                    <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
                                 </View>
                                 <View style={[styles.summaryBox, { backgroundColor: '#E77817' }]}>
-                                    <Text style={styles.summaryAmount}>₹22.2 L</Text>
-                                    <Text style={styles.summarySubText}>+GST</Text>
-                                    <Text style={styles.summaryLabel}>Amount Due</Text>
+                                    <BaseTextBold style={styles.summaryAmount}>₹22.2 L</BaseTextBold>
+                                    <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
+                                    <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
                                 </View>
                                 <View style={[styles.summaryBox, { backgroundColor: '#21B354' }]}>
-                                    <Text style={styles.summaryAmount}>₹7.6 L</Text>
-                                    <Text style={styles.summarySubText}>+GST</Text>
-                                    <Text style={styles.summaryLabel}>Amount Paid</Text>
+                                    <BaseTextBold style={styles.summaryAmount}>₹7.6 L</BaseTextBold>
+                                    <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
+                                    <BaseText style={styles.summaryLabel}>Amount Paid</BaseText>
                                 </View>
                             </View>
 
                             {/* Filters */}
                             <View style={styles.filterRow}>
                                 <DropdownModal
-                                    placeholder={'Select'}
+                                    placeholder={'All'}
                                     data={filterList}
                                     onSelect={(item:any) => {
                                     }}
@@ -263,22 +264,22 @@ const BookingDetailsScreen = () => {
                                         placeholderTextColor="#585858"
                                         style={{ marginLeft: 8, flex: 1, padding: 0, color: '#000' }}
                                         value={searchText}
-                                        onChangeText={text => setSearchText(text)}
+                                        onChangeText={Text => setSearchText(Text)}
                                     />
                                 </View>
                             </View>
 
                             {/* Coming Soon */}
                             <View style={styles.comingSoonBanner}>
-                                <Text style={styles.comingSoonText}>Payment gateway “COMING SOON”</Text>
+                                <BaseTextBold style={styles.comingSoonBaseText}>Payment gateway “COMING SOON”</BaseTextBold>
                             </View>
 
                             {filteredPayments.map((item, index) => (
                                 <View style={styles.paymentCard} key={`pay_${index}`}>
-                                    <Text style={styles.paymentTitle} numberOfLines={1} ellipsizeMode="tail">
+                                    <BaseTextBold style={styles.paymentTitle} numberOfLines={1} ellipsizeMode="tail">
                                         {item.title}
-                                    </Text>
-                                    <Text style={styles.paymentSub}>Receipt No: {item.receiptNo}</Text>
+                                    </BaseTextBold>
+                                    <BaseText style={styles.paymentSub}>Receipt No: {item.receiptNo}</BaseText>
 
                                     {/* Status Badge */}
                                     <View
@@ -291,12 +292,12 @@ const BookingDetailsScreen = () => {
                                                     : { backgroundColor: '#FFA500' },
                                         ]}
                                     >
-                                        <Text style={styles.statusText}>{item.status}</Text>
+                                        <BaseText style={styles.statusBaseText}>{item.status}</BaseText>
                                     </View>
 
-                                    <Text style={styles.alignment}>Amount: {item.amount}</Text>
-                                    <Text style={styles.alignment}>Due Date: {item.dueDate}</Text>
-                                    <Text style={styles.alignment}>Unpaid Amount: {item.unpaidAmount}</Text>
+                                    <BaseText style={styles.alignment}>Amount: {item.amount}</BaseText>
+                                    <BaseText style={styles.alignment}>Due Date: {item.dueDate}</BaseText>
+                                    <BaseText style={styles.alignment}>Unpaid Amount: {item.unpaidAmount}</BaseText>
 
                                     <View style={styles.paymentActions}>
                                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', flex: 1, marginRight: 50,gap:15 }}>
@@ -315,14 +316,14 @@ const BookingDetailsScreen = () => {
                                             ]}
                                             disabled={item.status === 'Paid'}
                                         >
-                                            <Text
+                                            <BaseText
                                                 style={{
                                                     color: item.status === 'Paid' ? '#999' : '#000',
-                                                    fontWeight: '500', textAlign: 'center'
+                                                    fontWeight: '500',textAlign: 'center'
                                                 }}
                                             >
                                                 Pay Now
-                                            </Text>
+                                            </BaseText>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
@@ -348,15 +349,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 12,
     },
-    backText: {
+    backBaseText: {
         fontSize: 16,
         marginLeft: 6,
         color: '#000',
     },
     projectTitle: {
         fontSize: 18,
-        fontWeight: 'bold',
-        color: '#000',
         marginTop:70,
         marginBottom:10
     },
@@ -423,12 +422,12 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderColor: '#eee',
     },
-    tabText: {
+    tabBaseText: {
         fontSize: 14,
         color: '#282828',
         fontWeight: '400',
     },
-    activeTabText: {
+    activeTabBaseText: {
         color: '#02468F',
         fontWeight: '600',
     },
@@ -478,11 +477,10 @@ const styles = StyleSheet.create({
     },
     summaryAmount: {
         fontSize: 16,
-        fontWeight: 'bold',
         color: '#fff',
         left :7
     },
-    summarySubText: {
+    summarySubBaseText: {
         fontSize: 12,
         color: '#fff',
         left:7,
@@ -529,10 +527,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 12,
     },
-    comingSoonText: {
-        fontWeight: 'bold',
-        color: '#000',
-        fontStyle: 'italic'
+    comingSoonBaseText: {
+        fontStyle: 'italic',
+        fontWeight:'bold'
     },
     paymentCard: {
         backgroundColor: '#fff',
@@ -543,7 +540,6 @@ const styles = StyleSheet.create({
         borderColor: '#EBEAEA'
     },
     paymentTitle: {
-        fontWeight: 'bold',
         fontSize: 15,
         marginBottom: 4,
     },
@@ -572,7 +568,7 @@ const styles = StyleSheet.create({
         paddingVertical: 4,
         marginBottom: 6,
     },
-    statusText: {
+    statusBaseText: {
         fontSize: 12,
         color: '#fff',
     },

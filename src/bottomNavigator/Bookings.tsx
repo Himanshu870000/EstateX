@@ -9,6 +9,7 @@ import {
 import BookingCard from '../ReusableComponents/BookingCard';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 const bookings = [
   {
@@ -31,7 +32,7 @@ const Bookings = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Bookings</Text>
+      <BaseTextBold style={styles.heading}>Bookings</BaseTextBold>
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         {bookings.map((item) => (
           <BookingCard
@@ -59,8 +60,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#212121',
     marginBottom: 16,
   },
 });

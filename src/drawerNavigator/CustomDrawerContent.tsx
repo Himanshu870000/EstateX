@@ -9,6 +9,7 @@ import {
 import { DrawerContentScrollView } from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 const CustomDrawerContent = (props: any) => {
   const [showDrawerModal, setShowDrawerModal] = useState(true); 
@@ -54,7 +55,7 @@ const CustomDrawerContent = (props: any) => {
         <View style={styles.header}>
           <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
           <View>
-            <BaseText style={styles.username}>Aman Gupta</BaseText>
+            <BaseTextBold style={styles.username}>Aman Gupta</BaseTextBold>
             <TouchableOpacity onPress={() => props.navigation.navigate('ProfileScreen')}>
               <BaseText style={styles.viewProfile}>View Profile</BaseText>
             </TouchableOpacity>
@@ -95,9 +96,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   username: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000',
+    fontSize: 16
   },
   viewProfile: {
     fontSize: 12,

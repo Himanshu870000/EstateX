@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../../components/Common/BaseText";
+import BaseTextBold from "../../components/Common/BaseTextBold";
 
 const BlogScreen = () => {
     const navigation =
@@ -25,9 +26,9 @@ const BlogScreen = () => {
                     <BaseText style={styles.date}>4 December, 2024</BaseText>
                 </View>
 
-                <BaseText style={styles.subtitle}>
+                <BaseTextBold style={styles.subtitle}>
                     Why Fresh Bookings are a Smart Choice Over Resale Homes
-                </BaseText>
+                </BaseTextBold>
 
                 <View style={styles.logoSection}>
                     <Imagepath.MAIN_LOGO_SVG width={50} height={50} />
@@ -74,7 +75,7 @@ const styles = StyleSheet.create({
     imageContainer: {
         alignItems: 'center',
         marginBottom: 20,
-        marginTop: 60
+        marginTop: 80
     },
     title: {
         fontSize: 13,
@@ -86,7 +87,6 @@ const styles = StyleSheet.create({
     },
     subtitle: {
         fontSize: 24,
-        fontWeight: '600',
         marginBottom: 12,
     },
     logoSection: {

@@ -14,6 +14,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 const TdsScreen: React.FC = () => {
     const openWebsite = () => {
@@ -28,27 +29,25 @@ const TdsScreen: React.FC = () => {
               <BackButton onPress={() => navigation.goBack()} />
         
         <ScrollView contentContainerStyle={styles.container}>
-            <BaseText style={styles.heading}>
+            <BaseTextBold style={styles.heading}>
                 How to pay TDS through challan 26QB online?
-            </BaseText>
+            </BaseTextBold>
 
             <BaseText style={styles.paragraph}>
                 At Ramky Estates, we guide you through the TDS payment process. Visit
                 the TIN NSDL website, fill in your property details, your & Estate
                 information, buyer and seller details, and the TDS amount. Complete the
                 payment using net banking or debit card, and download the acknowledgment
-                receipt for your records.
+                receipt for your records.Here are the detailed steps to be followed:
             </BaseText>
 
-            <BaseText style={styles.paragraph}>Here are the detailed steps to be followed:</BaseText>
-
             <TouchableOpacity onPress={openWebsite}>
-                <BaseText style={[styles.linkLabel, styles.boldBaseText]}>
+                <BaseTextBold style={[styles.linkLabel, styles.boldBaseText]}>
                     Website Link:{' '}
-                    <BaseText style={styles.linkUrl}>
+                    <BaseTextBold style={styles.linkUrl}>
                         https://www.incometax.gov.in/iec/foportal/
-                    </BaseText>
-                </BaseText>
+                    </BaseTextBold>
+                </BaseTextBold>
             </TouchableOpacity>
 
             <Card>
@@ -79,7 +78,7 @@ const Step: React.FC<StepProps> = ({ number, description, ImageComponent }) => (
     <View style={{ marginBottom: 24 }}>
         {description && (
             <BaseText style={styles.stepBaseText}>
-                <BaseText style={styles.boldBaseText}>Step {number}:</BaseText> {description}
+                <BaseTextBold style={styles.boldBaseText}>Step {number}:</BaseTextBold> {description}
             </BaseText>
         )}
         <View style={{ marginTop: 10 }}>
@@ -98,9 +97,7 @@ const styles = StyleSheet.create({
     },
     heading: {
         fontSize: 20,
-        fontWeight: 'bold',
         marginBottom: 12,
-        color: '#222',
         marginTop:50
     },
     paragraph: {
@@ -121,7 +118,6 @@ const styles = StyleSheet.create({
     },
     boldBaseText: {
         fontSize: 14,
-        fontWeight: 'bold',
         color: '#222',
     },
     stepBaseText: {

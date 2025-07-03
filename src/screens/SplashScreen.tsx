@@ -151,7 +151,7 @@ const SplashScreen = () => {
       <TouchableOpacity
         style={styles.loginBtn}
         onPress={() => setShowLoginModal(true)}>
-        <BaseText style={styles.loginBaseText}>Login</BaseText>
+        <BaseTextBold style={styles.loginBaseText}>Login</BaseTextBold>
       </TouchableOpacity>
       <LoginModal
         onPressBackDrop={() => setShowLoginModal(false)}

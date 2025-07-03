@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 
 type DetailItem = {
@@ -37,7 +38,7 @@ const CancelledDetails: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         
         <View style={styles.titleRow}>
-          <BaseText style={styles.title}>Ramky One Karnival</BaseText>
+          <BaseTextBold style={styles.title}>Ramky One Karnival</BaseTextBold>
           <Image source={require('../../assets/SVGImages/Map/Map.png')}
                     style={{width:90,height:90,bottom:-20}}/>
         </View>
@@ -72,16 +73,16 @@ const CancelledDetails: React.FC = () => {
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.headerRow}>
-              <BaseText style={styles.sectionTitle}>Visit Details</BaseText>
+              <BaseTextBold style={styles.sectionTitle}>Visit Details</BaseTextBold>
               <View style={styles.cancelledBadge}>
-                <BaseText style={styles.cancelledBaseText}>Cancelled</BaseText>
+                <BaseTextBold style={styles.cancelledBaseText}>Cancelled</BaseTextBold>
               </View>
             </View>
 
             <View style={styles.centerRow}>
               {[5, 6].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <BaseText style={[styles.value, styles.centeredValue]}>{data[index].value}</BaseText>
+                  <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[index].value}</BaseTextBold>
                   <BaseText style={[styles.label, styles.centeredLabel]}>{data[index].label}</BaseText>
                 </View>
               ))}
@@ -90,19 +91,19 @@ const CancelledDetails: React.FC = () => {
             <View style={styles.centerRow}>
               {[7, 8].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <BaseText style={[styles.value, styles.centeredValue]}>{data[index].value}</BaseText>
+                  <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[index].value}</BaseTextBold>
                   <BaseText style={[styles.label, styles.centeredLabel]}>{data[index].label}</BaseText>
                 </View>
               ))}
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseText style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseTextBold>
               <BaseText style={[styles.label, styles.centeredLabel]}>{data[9].label}</BaseText>
             </View>
 
             <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-              <BaseText style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseTextBold>
               <BaseText style={[styles.label, styles.centeredLabel]}>{data[10].label}</BaseText>
             </View>
           </View>
@@ -125,7 +126,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "bold",
     marginBottom: 8,
     color: GlobalStyles.colors.Black,
   },
@@ -156,13 +156,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: "500",
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
     fontSize: 14,
-    fontWeight: "600",
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
@@ -174,7 +172,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: "bold",
     color: GlobalStyles.colors.Black,
   },
   cancelledBadge: {
@@ -185,7 +182,6 @@ const styles = StyleSheet.create({
   },
   cancelledBaseText: {
     color: "white",
-    fontWeight: "bold",
     fontSize: 14,
   },
   centerRow: {

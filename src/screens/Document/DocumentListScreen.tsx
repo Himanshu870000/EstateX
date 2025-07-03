@@ -12,6 +12,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/type';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 type DocumentItem = {
   id: string;
@@ -47,7 +48,7 @@ const DocumentListScreen = () => {
 
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
-        <BaseText style={styles.headerBaseText}>Documents</BaseText>
+        <BaseTextBold style={styles.headerBaseText}>Documents</BaseTextBold>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -80,9 +81,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   headerBaseText: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
+    fontSize:20,
     marginTop: 60
   },
   scrollContent: {

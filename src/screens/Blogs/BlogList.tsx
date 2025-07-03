@@ -12,6 +12,8 @@ import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../../components/Common/BaseText";
+import BaseTextBold from "../../components/Common/BaseTextBold";
+
 
 const data = [
     {
@@ -41,7 +43,7 @@ const BlogList = () => {
         <View>
             <ScrollView contentContainerStyle={styles.container}>
                 <BackButton onPress={() => navigation.goBack()} />
-                <BaseText style={styles.heading}>Recommended Blogs</BaseText>
+                <BaseTextBold style={styles.heading}>Recommended Blogs</BaseTextBold>
 
                 {data.map((item, index) => {
                     const SvgImage = item.image;
@@ -58,15 +60,15 @@ const BlogList = () => {
                             </View>
 
                             {/* Blog content */}
-                            <BaseText style={styles.content}>{item.content}</BaseText>
+                            <BaseTextBold style={styles.content}>{item.content}</BaseTextBold>
 
                             {/* Date and Read more row */}
                             <View style={styles.row}>
-                                <BaseText style={styles.date}>{item.date}</BaseText>
+                                <BaseTextBold style={styles.date}>{item.date}</BaseTextBold>
                                 <TouchableOpacity
                                     onPress={() => navigation.navigate("BlogScreen")}
                                 >
-                                    <BaseText style={styles.readMore}>Read more</BaseText>
+                                    <BaseTextBold style={styles.readMore}>Read more</BaseTextBold>
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -87,9 +89,8 @@ const styles = StyleSheet.create({
     },
     heading: {
         fontSize: 20,
-        fontWeight: "bold",
         marginBottom: 30,
-        marginTop: 45,
+        marginTop: 60,
     },
     card: {
         marginBottom: 30,
@@ -123,7 +124,6 @@ const styles = StyleSheet.create({
     },
     content: {
         fontSize: 16,
-        fontWeight: "500",
         textAlign: "left",
         marginTop: -20
 
@@ -142,6 +142,6 @@ const styles = StyleSheet.create({
     readMore: {
         fontSize: 14,
         color: "#0077BD",
-        fontWeight: "500",
+
     },
 });

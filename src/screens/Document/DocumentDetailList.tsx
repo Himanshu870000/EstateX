@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -48,7 +49,7 @@ const DocumentDetailList = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <BackButton onPress={() => navigation.goBack()} />
-        <BaseText style={styles.headerTitle}>Ramky One Odyssey</BaseText>
+        <BaseTextBold style={styles.headerTitle}>Ramky One Odyssey</BaseTextBold>
 
         <View style={styles.tabRow}>
           {TABS.map((tab) => (
@@ -60,9 +61,9 @@ const DocumentDetailList = () => {
               }}
               style={styles.tabItem}
             >
-              <BaseText style={[styles.tabBaseText, activeTab === tab && styles.activeTabBaseText]}>
+              <BaseTextBold style={[styles.tabBaseText, activeTab === tab && styles.activeTabBaseText]}>
                 {tab}
-              </BaseText>
+              </BaseTextBold>
               {activeTab === tab && <View style={styles.underline} />}
             </TouchableOpacity>
           ))}
@@ -120,8 +121,6 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
     paddingHorizontal: 16,
     marginVertical: 12,
     marginTop: 70,
@@ -143,7 +142,6 @@ const styles = StyleSheet.create({
   },
   activeTabBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontWeight: '700',
   },
   underline: {
     marginTop: 6,

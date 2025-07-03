@@ -14,6 +14,7 @@ import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const months = [
   "June 2024 Updates",
@@ -43,7 +44,7 @@ const ProjectUpdates = () => {
     <View style={{ flex: 1, backgroundColor: "#F5F5F5" }}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
-        <BaseText style={styles.title}>Ramky One Odyssey</BaseText>
+        <BaseTextBold style={styles.title}>Ramky One Odyssey</BaseTextBold>
         <BaseText style={styles.subTitle}>Unit Number: 801, Block A</BaseText>
 
         {months.map((month, index) => (
@@ -75,7 +76,7 @@ const ProjectUpdates = () => {
 
             {selected === month && (
               <View style={styles.dropdownContent}>
-                <BaseText style={styles.sectionTitle}>Images</BaseText>
+                <BaseTextBold style={styles.sectionTitle}>Images</BaseTextBold>
                 <View style={styles.imageRow}>
                   {/* Only this image opens the modal */}
                   <TouchableOpacity
@@ -94,9 +95,9 @@ const ProjectUpdates = () => {
                   </TouchableOpacity>
                 </View>
 
-                <BaseText style={[styles.sectionTitle, { marginTop: 16 }]}>
+                <BaseTextBold style={[styles.sectionTitle, { marginTop: 16 }]}>
                   Videos
-                </BaseText>
+                </BaseTextBold>
                 <View style={styles.imageRow}>
                   {/* No modal on press */}
                   <TouchableOpacity>
@@ -139,7 +140,6 @@ const styles = StyleSheet.create({
   title: {
     marginTop: 80,
     fontSize: 24,
-    fontWeight: "bold",
     paddingBottom: 10,
     marginLeft: 10,
   },
@@ -179,7 +179,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: "bold",
     marginBottom: 8,
     color: "#333",
   },

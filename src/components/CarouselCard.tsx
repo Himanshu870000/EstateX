@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from './Common/BaseText';
+import BaseTextBold from './Common/BaseTextBold';
 
 const {width} = Dimensions.get('window');
 
@@ -62,7 +63,7 @@ const CarouselCard = ({banner_images_url}: any) => {
               source={{uri: item.image_url}}
               style={styles.carouselImage}
             />
-            <BaseText style={styles.carouselBaseText}>{item.banner_Heading}</BaseText>
+            <BaseTextBold style={styles.carouselBaseText}>{item.banner_Heading}</BaseTextBold>
           </View>
         ))}
       </ScrollView>
@@ -106,7 +107,6 @@ const styles = StyleSheet.create({
     left: 25,
     color: '#fff',
     fontSize: 20,
-    fontWeight: '700',
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,

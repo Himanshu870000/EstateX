@@ -14,6 +14,7 @@ import { RootStackParamList } from "../../navigation/type";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const data = [
   {
@@ -69,7 +70,7 @@ const SupportType = () => {
               {item.icon}
               <View style={styles.titleContainer}>
                 <View style={styles.titleRow}>
-                  <BaseText style={styles.title}>{item.title}</BaseText>
+                  <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
                   <View
                     style={[
                       styles.statusBadge,
@@ -78,7 +79,7 @@ const SupportType = () => {
                         : styles.pending,
                     ]}
                   >
-                    <BaseText style={styles.statusBaseText}>{item.status}</BaseText>
+                    <BaseTextBold style={styles.statusBaseText}>{item.status}</BaseTextBold>
                   </View>
                 </View>
                 <BaseText style={styles.id}>{item.id}</BaseText>
@@ -100,7 +101,7 @@ const SupportType = () => {
                 style={styles.rateButton}
                 onPress={() => setShowPreRateModal(true)}
               >
-                <BaseText style={styles.rateButtonBaseText}>Rate Us</BaseText>
+                <BaseTextBold style={styles.rateButtonBaseText}>Rate Us</BaseTextBold>
               </TouchableOpacity>
             )}
           </Card>
@@ -111,10 +112,10 @@ const SupportType = () => {
         style={styles.button}
         onPress={() => navigation.navigate("ServiceRequest")}
       >
-        <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
+        <BaseTextBold style={styles.buttonBaseText}>Create New Request</BaseTextBold>
       </TouchableOpacity>
 
-      {/* Modal 1: Pre-Rating Confirmation */}
+
       <GlassmorphismEffect
         showModal={showPreRateModal}
         modalHandler={() => setShowPreRateModal(false)}
@@ -137,7 +138,7 @@ const SupportType = () => {
               navigation.navigate("ServiceRequest");
             }}
           >
-            <BaseText style={styles.blueBaseText}>Raise Again</BaseText>
+            <BaseTextBold style={styles.blueBaseText}>Raise Again</BaseTextBold>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -149,7 +150,7 @@ const SupportType = () => {
               setShowRateModal(true);
             }}
           >
-            <BaseText style={styles.whiteBaseText}>Continue</BaseText>
+            <BaseTextBold style={styles.whiteBaseText}>Continue</BaseTextBold>
           </TouchableOpacity>
         </View>
       </GlassmorphismEffect>
@@ -176,7 +177,7 @@ const SupportType = () => {
               style={styles.blueButton}
               onPress={() => setShowThankYou(true)}
             >
-              <BaseText style={styles.whiteBaseText}>Submit</BaseText>
+              <BaseTextBold style={styles.whiteBaseText}>Submit</BaseTextBold>
             </TouchableOpacity>
           </>
         ) : (
@@ -194,7 +195,7 @@ const SupportType = () => {
               style={styles.closeButton}
               onPress={() => setShowRateModal(false)}
             >
-              <BaseText style={styles.closeButtonBaseText}>Close</BaseText>
+              <BaseTextBold style={styles.closeButtonBaseText}>Close</BaseTextBold>
             </TouchableOpacity>
           </>
         )}
@@ -226,8 +227,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "bold",
-    color: "#333",
     flex: 1,
   },
   id: {
@@ -258,7 +257,7 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 50,
     alignSelf: "flex-start",
   },
   resolved: {
@@ -270,7 +269,7 @@ const styles = StyleSheet.create({
   statusBaseText: {
     color: "#fff",
     fontSize: 12,
-    fontWeight: "600",
+
   },
   rateButton: {
     marginTop: 12,
@@ -301,7 +300,6 @@ const styles = StyleSheet.create({
   buttonBaseText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "bold",
   },
   modalTitle: {
     color: "#fff",

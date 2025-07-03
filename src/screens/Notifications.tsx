@@ -8,6 +8,11 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
+import BackButton from '../ReusableComponents/BackButton';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
 
 const notifications = [
   {
@@ -26,25 +31,23 @@ const notifications = [
   },
 ];
 
-const Notifications = ({ navigation }) => {
+const Notifications = () => {
+
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
   const groupedData = notifications.reduce((acc, item) => {
     acc[item.section] = acc[item.section] || [];
     acc[item.section].push(item);
     return acc;
   }, {});
 
-  return (
-    <ScrollView style={styles.container}>
-      {/* Back header */}
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.backRow}
-      >
-        <Ionicons name="chevron-back" size={22} color="#000" />
-        <BaseText style={styles.backBaseText}>Back</BaseText>
-      </TouchableOpacity>
 
-      <BaseText style={styles.header}>Notifications</BaseText>
+  return (
+    <View style={{flex:1}}>
+        <BackButton onPress={() => navigation.goBack()} />
+     <ScrollView style={styles.container}>
+      <BaseTextBold style={styles.header}>Notifications</BaseTextBold>
 
       {/* Sections */}
       {Object.entries(groupedData).map(([section, items]) => (
@@ -67,6 +70,7 @@ const Notifications = ({ navigation }) => {
         </View>
       ))}
     </ScrollView>
+    </View>
   );
 };
 
@@ -90,8 +94,7 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
+    marginTop:60
   },
   sectionTitle: {
     fontSize: 14,

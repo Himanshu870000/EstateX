@@ -16,6 +16,7 @@ import { RootStackParamList } from "../../navigation/type";
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
 
 const ServiceRequest: React.FC = () => {
   const [showSuccess, setShowSuccess] = useState(false);
@@ -33,13 +34,12 @@ const ServiceRequest: React.FC = () => {
       <BackButton onPress={() => navigation.goBack()} />
 
       <View style={styles.container}>
-        <BaseText style={styles.heading}>Raise a Service Request</BaseText>
+        <BaseTextBold style={styles.heading}>Raise a Service Request</BaseTextBold>
         <BaseText>
           Please select the type of issue that best matches your inquiry or request below.
         </BaseText>
 
-        {/* Select an Issue */}
-        <BaseText style={styles.label}>Select an Issue</BaseText>
+        <BaseTextBold style={styles.label}>Select an Issue</BaseTextBold>
         <View style={styles.inputWithIcon}>
           <TextInput
             style={styles.inputWithPadding}
@@ -72,7 +72,7 @@ const ServiceRequest: React.FC = () => {
       {/* Fixed Submit Button */}
       <View style={styles.fixedButtonContainer}>
         <TouchableOpacity style={styles.button} onPress={handleSubmit}>
-          <BaseText style={styles.buttonBaseText}>Submit</BaseText>
+          <BaseTextBold style={styles.buttonBaseText}>Submit</BaseTextBold>
         </TouchableOpacity>
       </View>
 
@@ -82,9 +82,9 @@ const ServiceRequest: React.FC = () => {
           source={Imagepath.APPROVED_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-        <BaseText style={styles.successBaseText}>
+        <BaseTextBold style={styles.successBaseText}>
           Your request has been raised successfully!
-        </BaseText>
+        </BaseTextBold>
         <BaseText style={styles.modalDescription}>
           We have received your service request and it is now being reviewed by our team.
           Thank you for contacting Ramky Estates.
@@ -93,7 +93,7 @@ const ServiceRequest: React.FC = () => {
           onPress={handleClose}
           style={styles.continueButton}
         >
-          <BaseText style={styles.continueButtonBaseText}>Close</BaseText>
+          <BaseTextBold style={styles.continueButtonBaseText}>Close</BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </KeyboardAvoidingView>
@@ -112,7 +112,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 22,
-    fontWeight: 'bold',
     marginVertical: 20,
     marginTop: 50,
   },
@@ -167,11 +166,10 @@ const styles = StyleSheet.create({
   buttonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
-    fontWeight: 'bold',
+
   },
   successBaseText: {
     fontSize: 18,
-    fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 12,
     color: GlobalStyles.colors.White,
@@ -191,7 +189,6 @@ const styles = StyleSheet.create({
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 16
   },
 });

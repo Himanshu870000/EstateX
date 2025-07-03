@@ -13,6 +13,7 @@ import Imagepath from "../../Utils/imagepath";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const data = [
   {
@@ -40,7 +41,7 @@ const UpcomingProjects = () => {
     <View>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView style={styles.container}>
-        <BaseText style={styles.heading}>Upcoming Projects</BaseText>
+        <BaseTextBold style={styles.heading}>Upcoming Projects</BaseTextBold>
         {data.map((item, index) => {
           const isExpanded = expandedIndex === index;
 
@@ -48,7 +49,7 @@ const UpcomingProjects = () => {
             <Card key={index} style={styles.card}>
               <View>
                 {item.Image}
-                <BaseText style={styles.title}>{item.title}</BaseText>
+                <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
 
                 {!isExpanded ? (
                   <View style={styles.locationAndReadMore}>
@@ -57,7 +58,7 @@ const UpcomingProjects = () => {
                       <BaseText style={styles.location}>{item.location}</BaseText>
                     </View>
                     <TouchableOpacity onPress={() => setExpandedIndex(index)}>
-                      <BaseText style={styles.readToggle}>Read More</BaseText>
+                      <BaseTextBold style={styles.readToggle}>Read More</BaseTextBold>
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -69,7 +70,7 @@ const UpcomingProjects = () => {
                     <BaseText style={styles.description}>{item.description}</BaseText>
                     <View style={styles.readToggleContainer}>
                       <TouchableOpacity onPress={() => setExpandedIndex(null)}>
-                        <BaseText style={styles.readToggle}>Read Less</BaseText>
+                        <BaseTextBold style={styles.readToggle}>Read Less</BaseTextBold>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -95,7 +96,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginLeft: 4,
     fontSize: 20,
-    fontWeight: "bold",
   },
   card: {
     marginBottom: 8,
@@ -105,7 +105,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "bold",
     marginTop: 12,
   },
   locationAndReadMore: {
@@ -126,7 +125,6 @@ const styles = StyleSheet.create({
   },
   readToggle: {
     color: GlobalStyles.colors.Primary_Blue,
-    fontWeight: "bold",
     fontSize: 14,
     paddingBottom: 1, // fine-tune vertical alignment
   },

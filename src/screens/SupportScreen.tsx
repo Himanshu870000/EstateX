@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
+import BaseTextBold from "../components/Common/BaseTextBold";
 
 const SupportScreen: React.FC = () => {
     const [selectedMonth, setSelectedMonth] = useState("This Month");
@@ -15,7 +16,7 @@ const SupportScreen: React.FC = () => {
     return (
         <View style={styles.container}>
               <BackButton onPress={() => navigation.goBack()} />
-            <BaseText style={{fontWeight:'bold',marginBottom:30,fontSize:20,marginTop:60}}>Support</BaseText>
+            <BaseTextBold style={{marginBottom:30,fontSize:20,marginTop:60}}>Support</BaseTextBold>
             <Dropdown
                 options={["This Month", "Last Month", "This Year"]}
                 selected={selectedMonth}

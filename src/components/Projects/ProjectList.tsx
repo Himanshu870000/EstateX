@@ -16,6 +16,7 @@ import { RootStackParamList } from "../../navigation/type";
 import { useDispatch } from "react-redux";
 import { getProjects } from "../../redux/Slices/authSlice/thunk";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const data = [
   {
@@ -62,7 +63,7 @@ const ProjectList = () => {
         contentContainerStyle={{ paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
-        <BaseText style={styles.heading}>Construction Updates</BaseText>
+        <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
         <View style={styles.upcomingCard}>
 
           <View style={styles.imageContainer}>
@@ -78,7 +79,7 @@ const ProjectList = () => {
             >
             </LinearGradient>
             <TouchableOpacity style={styles.viewButton} onPress={() => navigation.navigate('UpcomingProjects')}>
-              <BaseText style={styles.viewButtonBaseText}>View Projects</BaseText>
+              <BaseTextBold style={styles.viewButtonBaseText}>View Projects</BaseTextBold>
             </TouchableOpacity>
           </View>
         </View>
@@ -92,7 +93,7 @@ const ProjectList = () => {
                 style={{height:125,width:'100%',borderRadius:12}}
               />
               {/* { <Imagepath.BUILDING_2_SVG />} */}
-              <BaseText style={styles.title}>{item.name}</BaseText>
+              <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
               <BaseText style={styles.content}>{item.description}</BaseText>
               <View style={styles.arrowContainer}>
                 <TouchableOpacity
@@ -118,7 +119,7 @@ const styles = StyleSheet.create({
   heading: {
     marginTop: 30,
     fontSize: 20,
-    fontWeight: "bold",
+    marginBottom:20
 
   },
   upcomingCard: {
@@ -144,12 +145,9 @@ const styles = StyleSheet.create({
   },
   viewButtonBaseText: {
     color: "#fff",
-    fontWeight: "600",
-
   },
   title: {
     fontSize: 16,
-    fontWeight: "bold",
     marginTop: 8,
   },
   content: {

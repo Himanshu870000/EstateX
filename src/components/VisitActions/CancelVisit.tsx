@@ -16,6 +16,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -42,7 +43,7 @@ const CancelVisit: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <BaseText style={styles.heading}>Cancel Visit</BaseText>
+        <BaseTextBold style={styles.heading}>Cancel Visit</BaseTextBold>
         <BaseText style={styles.paragraph}>
           If you have any questions or need further {"\n"}
           assistance, please feel free to reach out to us.{"\n"}
@@ -51,14 +52,14 @@ const CancelVisit: React.FC = () => {
 
         {!modalVisible && (
           <>
-            <BaseText style={styles.subHeading}>Property Details</BaseText>
+            <BaseTextBold style={styles.subHeading}>Property Details</BaseTextBold>
             <Card>
               <View style={styles.row}>
                 <View style={styles.buildingIcon}>
                   <Imagepath.BUILDING_01_SVG width={100} height={100} />
                 </View>
                 <View style={styles.detailBaseTextContainer}>
-                  <BaseText style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseText>
+                  <BaseTextBold style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseTextBold>
 
                   <View style={styles.iconRow}>
                     <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
@@ -73,7 +74,7 @@ const CancelVisit: React.FC = () => {
               </View>
             </Card>
 
-            <BaseText style={styles.subHeading}>Reason for cancellation</BaseText>
+            <BaseTextBold style={styles.subHeading}>Reason for cancellation</BaseTextBold>
             <TextInput style={styles.input} multiline={true} />
             <View style={{ height: 80 }} />
           </>
@@ -83,7 +84,7 @@ const CancelVisit: React.FC = () => {
       {!modalVisible && (
         <View style={styles.fixedButtonContainer}>
           <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
-            <BaseText style={styles.cancelButtonBaseText}>Cancel Visit</BaseText>
+            <BaseTextBold style={styles.cancelButtonBaseText}>Cancel Visit</BaseTextBold>
           </TouchableOpacity>
         </View>
       )}
@@ -96,15 +97,15 @@ const CancelVisit: React.FC = () => {
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{ width: 80, height: 80, alignSelf: "center", marginBottom: 20 }}
         />
-        <BaseText style={styles.modalTitle}>
+        <BaseTextBold style={styles.modalTitle}>
           Your upcoming visit has been{'\n'} cancelled successfully!
-        </BaseText>
+        </BaseTextBold>
         <BaseText style={styles.modalParagraph}>
           Your site visit to Ramky One Odyssey has been cancelled.We
           apologize if any inconvenience caused.
         </BaseText>
         <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-          <BaseText style={styles.continueButtonBaseText}>Continue</BaseText>
+          <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
@@ -124,7 +125,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    fontWeight: "bold",
     marginBottom: 8,
     marginTop: 60
   },
@@ -135,7 +135,6 @@ const styles = StyleSheet.create({
   },
   subHeading: {
     fontSize: 14,
-    fontWeight: "bold",
     marginTop: 16,
     marginBottom: 8,
   },
@@ -161,7 +160,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#333",
     marginBottom: 6,
-    fontWeight: "bold",
+    
   },
   iconRow: {
     flexDirection: "row",
@@ -201,11 +200,10 @@ const styles = StyleSheet.create({
   cancelButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
-    fontWeight: "600",
+  
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "bold",
     marginBottom: 10,
     textAlign: "center",
     color: "#fff",
@@ -226,6 +224,6 @@ const styles = StyleSheet.create({
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
-    fontWeight: "600",
+  
   },
 });

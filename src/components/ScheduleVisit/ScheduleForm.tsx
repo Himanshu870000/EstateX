@@ -12,6 +12,11 @@ import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
 import BaseText from '../Common/BaseText';
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import BackButton from '../../ReusableComponents/BackButton';
+import BaseTextBold from '../Common/BaseTextBold';
 
 const ScheduleForm: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
@@ -27,13 +32,16 @@ const ScheduleForm: React.FC = () => {
         setShowButton(true);
     };
 
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
     return (
         <KeyboardAvoidingView
             style={{ flex: 1 }}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+               <BackButton onPress={()=>navigation.goBack()}/>
             <View style={styles.container}>
-                <BaseText style={styles.heading}>Schedule a Visit</BaseText>
+                <BaseTextBold style={styles.heading}>Schedule a Visit</BaseTextBold>
                 <BaseText style={styles.subHeading}>
                     Please select an appointment time that works{"\n"}better for you.
                 </BaseText>
@@ -88,7 +96,7 @@ const ScheduleForm: React.FC = () => {
             {showButton && (
                 <View style={styles.fixedButtonContainer}>
                     <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
-                        <BaseText style={styles.buttonBaseText}>Schedule Now</BaseText>
+                        <BaseTextBold style={styles.buttonBaseText}>Schedule Now</BaseTextBold>
                     </TouchableOpacity>
                 </View>
             )}
@@ -98,7 +106,7 @@ const ScheduleForm: React.FC = () => {
                     source={Imagepath.EVENT_CALENDAR_GIF}
                     style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
                 />
-                <BaseText style={styles.successBaseText}>Your visit has been {"\n"}scheduled!</BaseText>
+                <BaseTextBold style={styles.successBaseText}>Your visit has been {"\n"}scheduled!</BaseTextBold>
                 <BaseText style={styles.modalDescription}>
                     Your site visit to Ramky One North has been
                     scheduled for 24/07/2024 at 12:00 PM.
@@ -108,7 +116,7 @@ const ScheduleForm: React.FC = () => {
                     onPress={handleContinue}
                     style={styles.continueButton}
                 >
-                    <BaseText style={styles.continueButtonBaseText}>Continue</BaseText>
+                    <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
                 </TouchableOpacity>
             </GlassmorphismEffect>
         </KeyboardAvoidingView>
@@ -125,8 +133,7 @@ const styles = StyleSheet.create({
     },
     heading: {
         fontSize: 22,
-        fontWeight: 'bold',
-        marginTop: 20,
+        marginTop: 65,
         marginBottom: 8
     },
     subHeading: {
@@ -173,12 +180,10 @@ const styles = StyleSheet.create({
     },
     buttonBaseText: {
         color: GlobalStyles.colors.White,
-        fontSize: 16,
-        fontWeight: 'bold'
+        fontSize: 16
     },
     successBaseText: {
         fontSize: 20,
-        fontWeight: 'bold',
         textAlign: 'center',
         marginBottom: 12,
         color: GlobalStyles.colors.White
@@ -198,7 +203,6 @@ const styles = StyleSheet.create({
     },
     continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
-        fontSize: 16,
-        fontWeight: 'bold'
+        fontSize: 16
     }
 });

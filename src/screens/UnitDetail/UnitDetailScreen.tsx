@@ -13,12 +13,13 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const InfoCard = ({ icon, title, children }) => (
   <View style={styles.infoCard}>
     <View style={styles.titleRow}>
       <View style={styles.iconCircle}>{icon}</View>
-      <BaseText style={styles.infoTitle}>{title}</BaseText>
+      <BaseTextBold style={styles.infoTitle}>{title}</BaseTextBold>
     </View>
     {children}
   </View>
@@ -32,14 +33,14 @@ const Accordion = ({ title, children }) => {
         style={styles.accordionHeader}
         onPress={() => setExpanded(!expanded)}
       >
-        <BaseText
+        <BaseTextBold
           style={[
             styles.accordionTitle,
             expanded && styles.accordionTitleActive,
           ]}
         >
           {title}
-        </BaseText>
+        </BaseTextBold>
         <Icon
           name={expanded ? 'chevron-up' : 'chevron-down'}
           size={20}
@@ -60,7 +61,7 @@ const UnitDetailScreen = () => {
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
-        <BaseText style={styles.heading}>Ramky Estates & Farms Limited</BaseText>
+        <BaseTextBold style={styles.heading}>Ramky Estates & Farms Limited</BaseTextBold>
         <BaseText style={styles.subHeading}>Booking ID: 0090</BaseText>
 
         <View style={styles.cardRow}>
@@ -147,7 +148,7 @@ const UnitDetailScreen = () => {
 
       <View style={styles.fixedButtonWrapper}>
         <TouchableOpacity style={styles.downloadBtn}>
-          <BaseText style={styles.downloadBaseText}>Download PDF</BaseText>
+          <BaseTextBold style={styles.downloadBaseText}>Download PDF</BaseTextBold>
         </TouchableOpacity>
       </View>
     </View>
@@ -164,8 +165,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#000',
     marginTop: 60,
   },
   subHeading: {
@@ -251,8 +250,7 @@ const styles = StyleSheet.create({
   },
   downloadBaseText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 16
   },
   fixedButtonWrapper: {
     position: 'absolute',

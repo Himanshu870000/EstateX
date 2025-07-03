@@ -13,6 +13,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
+import BaseTextBold from "../components/Common/BaseTextBold";
 
 const types = ["Upcoming", "Completed", "Cancelled"] as const;
 type VisitType = typeof types[number];
@@ -42,19 +43,19 @@ const VisitScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <BaseText style={styles.heading}>Visits</BaseText>
+        <BaseTextBold style={styles.heading}>Visits</BaseTextBold>
 
         <View style={styles.row}>
           {types.map((ele, index) => (
             <TouchableOpacity key={index} onPress={() => setSelectedType(ele)}>
-              <BaseText
+              <BaseTextBold
                 style={[
                   styles.item,
                   selectedType === ele && styles.active,
                 ]}
               >
                 {ele}
-              </BaseText>
+              </BaseTextBold>
             </TouchableOpacity>
           ))}
         </View>
@@ -67,7 +68,7 @@ const VisitScreen: React.FC = () => {
           style={styles.scheduledButton}
           onPress={() => navigation.navigate("ScheduleForm")}
         >
-          <BaseText style={styles.scheduleButtonBaseText}>Schedule a visit</BaseText>
+          <BaseTextBold style={styles.scheduleButtonBaseText}>Schedule a visit</BaseTextBold>
         </TouchableOpacity>
       </View>
     </View>
@@ -85,9 +86,8 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    marginBottom: 45,
+    marginBottom: 8,
     marginTop: 20,
-    fontWeight: "bold",
   },
   row: {
     flexDirection: "row",
@@ -102,7 +102,6 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.Grey,
   },
   active: {
-    fontWeight: "bold",
     borderBottomWidth: 3,
     borderBottomColor: GlobalStyles.colors.Dark_Blue,
     color: GlobalStyles.colors.Dark_Blue,
@@ -128,8 +127,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: GlobalStyles.colors.White,
     textAlign: "center",
-    fontWeight: "bold",
-  },
+  }
 });
 
 export default VisitScreen;

@@ -15,6 +15,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -76,18 +77,18 @@ const FeedBack: React.FC = () => {
     <View style={styles.mainContainer}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <BaseText style={styles.heading}>Feedback Form</BaseText>
+        <BaseTextBold style={styles.heading}>Feedback Form</BaseTextBold>
         <BaseText style={styles.paragraph}>
           Your feedback is essential to help us continually improve our services. Please take a moment to share your thoughts with us.
         </BaseText>
-        <BaseText style={styles.subHeading}>Property Details</BaseText>
+        <BaseTextBold style={styles.subHeading}>Property Details</BaseTextBold>
         <Card>
           <View style={styles.row}>
             <View style={styles.buildingIcon}>
               <Imagepath.BUILDING_01_SVG width={100} height={100} />
             </View>
             <View style={styles.detailBaseTextContainer}>
-              <BaseText style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseText>
+              <BaseTextBold style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseTextBold>
 
               <View style={styles.iconRow}>
                 <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
@@ -105,7 +106,7 @@ const FeedBack: React.FC = () => {
         {query.map((q) => (
           <View key={q.label} style={styles.queryBlock}>
             <View style={styles.queryRow}>
-              <BaseText style={styles.queryLabel}>{q.label}.</BaseText>
+              <BaseTextBold style={styles.queryLabel}>{q.label}.</BaseTextBold>
               <BaseText style={styles.queryValue}>{q.value}</BaseText>
             </View>
             <View style={styles.starRow}>
@@ -138,7 +139,7 @@ const FeedBack: React.FC = () => {
 
       <View style={styles.buttonContainer}>
         <TouchableOpacity onPress={handleSubmit} style={styles.submitButton}>
-          <BaseText style={styles.submitBaseText}>Submit</BaseText>
+          <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
         </TouchableOpacity>
       </View>
 
@@ -151,12 +152,12 @@ const FeedBack: React.FC = () => {
           source={Imagepath.SUCCESS_VISIT_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-        <BaseText style={styles.thankHeading}>Thanks for your Feedback!</BaseText>
+        <BaseTextBold style={styles.thankHeading}>Thanks for your Feedback!</BaseTextBold>
         <BaseText style={styles.thankSubBaseText}>
           Thank you for sharing your feedback with Ramky Estates.
         </BaseText>
         <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-          <BaseText style={styles.continueBaseText}>Continue</BaseText>
+          <BaseTextBold style={styles.continueBaseText}>Continue</BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
@@ -176,7 +177,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    fontWeight: "bold",
     marginBottom: 8,
     marginTop:50
   },
@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
   },
   subHeading: {
     fontSize: 16,
-    fontWeight: "600",
     marginTop: 16,
     marginBottom: 8,
   },
@@ -207,7 +206,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#333",
     marginBottom: 6,
-    fontWeight: "bold",
+
   },
   iconRow: {
     flexDirection: "row",
@@ -235,7 +234,6 @@ const styles = StyleSheet.create({
   },
   queryLabel: {
     fontSize: 14,
-    fontWeight: "bold",
     marginRight: 6,
     width: 20,
   },
@@ -276,11 +274,9 @@ const styles = StyleSheet.create({
   submitBaseText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "bold",
   },
   thankHeading: {
-    fontSize: 19,
-    fontWeight: "bold",
+    fontSize:19,
     marginBottom: 12,
     color: GlobalStyles.colors.White,
   },
@@ -300,7 +296,6 @@ const styles = StyleSheet.create({
   },
   continueBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 16
   },
 });

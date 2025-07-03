@@ -10,6 +10,7 @@ import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useSelector } from 'react-redux';
 import BaseText from './Common/BaseText';
+import BaseTextBold from './Common/BaseTextBold';
 
 const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
   const currentUser = useSelector((state: AppState) => state?.user);
@@ -47,7 +48,7 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
   return (
     <GlassmorphismEffect onPressBackDrop={()=>{console.log('')}} 
        showModal={visible} modalHandler={onClose}>
-      <BaseText style={styles.title}>Verify OTP</BaseText>
+      <BaseTextBold style={styles.title}>Verify OTP</BaseTextBold>
       <BaseText style={styles.subtitle}>Enter the 6-digit verification code</BaseText>
 
       <View style={styles.otpContainer}>
@@ -66,18 +67,18 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
 
 
       <View style={{flexDirection:'row'}}>
-        <BaseText style={styles.resendBaseText}> Didn’t get the code?</BaseText>
+        <BaseTextBold style={styles.resendBaseText}> Didn’t get the code?</BaseTextBold>
         <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);onResendOtp()}}>
-          <BaseText style={[styles.resendBaseText]}> Resend</BaseText>
+          <BaseTextBold style={[styles.resendBaseText]}> Resend</BaseTextBold>
         </TouchableOpacity>
       </View>
 
       <View style={styles.buttonRow}>
         <TouchableOpacity style={styles.backBtn} onPress={onClose}>
-          <BaseText style={styles.backBtnBaseText}>Back</BaseText>
+          <BaseTextBold style={styles.backBtnBaseText}>Back</BaseTextBold>
         </TouchableOpacity>
         <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otpValue.join(''))}>
-          <BaseText style={styles.verifyBtnBaseText}>Verify OTP</BaseText>
+          <BaseTextBold style={styles.verifyBtnBaseText}>Verify OTP</BaseTextBold>
         </TouchableOpacity>
       </View>
     </GlassmorphismEffect>
@@ -89,7 +90,6 @@ export default OTPModal;
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
     color: '#fff',
   },
   subtitle: {
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     color: '#fff',
     fontSize: 13,
-    fontWeight: '700'
+  
   },
   buttonRow: {
     flexDirection: 'row',
@@ -139,7 +139,6 @@ const styles = StyleSheet.create({
   },
   backBtnBaseText: {
     color: GlobalStyles.colors.Dark_Blue ,
-    fontWeight: 'bold',
   },
   verifyBtn: {
     flex: 1,
@@ -151,7 +150,6 @@ const styles = StyleSheet.create({
   },
   verifyBtnBaseText: {
     color: GlobalStyles.colors.White,
-    fontWeight: 'bold',
   },
 });
 

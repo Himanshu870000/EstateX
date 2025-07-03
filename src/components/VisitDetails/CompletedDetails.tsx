@@ -13,6 +13,7 @@ import { RootStackParamList } from "../../navigation/type";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 type DetailItem = {
   label: string;
@@ -41,7 +42,7 @@ const CompletedDetails: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
              <BackButton onPress={()=>navigation.goBack()}/>
           <View style={styles.titleRow}>
-            <BaseText style={styles.title}>Ramky One Karnival</BaseText>
+            <BaseTextBold style={styles.title}>Ramky One Karnival</BaseTextBold>
          <Image source={require('../../assets/SVGImages/Map/Map.png')}
                    style={{width:90,height:90,bottom:-30}}/>
           </View>
@@ -76,18 +77,18 @@ const CompletedDetails: React.FC = () => {
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.headerRow}>
-              <BaseText style={styles.sectionTitle}>Visit Details</BaseText>
+              <BaseTextBold style={styles.sectionTitle}>Visit Details</BaseTextBold>
               <View style={styles.completedBadge}>
-                <BaseText style={styles.completedBaseText}>Completed</BaseText>
+                <BaseTextBold style={styles.completedBaseText}>Completed</BaseTextBold>
               </View>
             </View>
 
             <View style={styles.centerRow}>
               {[5, 6].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <BaseText style={[styles.value, styles.centeredValue]}>
+                  <BaseTextBold style={[styles.value, styles.centeredValue]}>
                     {data[index].value}
-                  </BaseText>
+                  </BaseTextBold>
                   <BaseText style={[styles.label, styles.centeredLabel]}>
                     {data[index].label}
                   </BaseText>
@@ -98,9 +99,9 @@ const CompletedDetails: React.FC = () => {
             <View style={styles.centerRow}>
               {[7, 8].map((index) => (
                 <View key={index} style={styles.fixedInnerCard}>
-                  <BaseText style={[styles.value, styles.centeredValue]}>
+                  <BaseTextBold style={[styles.value, styles.centeredValue]}>
                     {data[index].value}
-                  </BaseText>
+                  </BaseTextBold>
                   <BaseText style={[styles.label, styles.centeredLabel]}>
                     {data[index].label}
                   </BaseText>
@@ -109,12 +110,12 @@ const CompletedDetails: React.FC = () => {
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseText style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseTextBold>
               <BaseText style={[styles.label, styles.centeredLabel]}>{data[9].label}</BaseText>
             </View>
 
             <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-              <BaseText style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseTextBold>
               <BaseText style={[styles.label, styles.centeredLabel]}>{data[10].label}</BaseText>
             </View>
           </View>
@@ -126,7 +127,7 @@ const CompletedDetails: React.FC = () => {
           onPress={() => navigation.navigate("Feedback")}
           style={styles.feedbackButton}
         >
-          <BaseText style={styles.feedbackButtonBaseText}>Give Feedback</BaseText>
+          <BaseTextBold style={styles.feedbackButtonBaseText}>Give Feedback</BaseTextBold>
         </TouchableOpacity>
       </View>
     </View>
@@ -146,7 +147,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "bold",
     marginBottom: 15,
     color: GlobalStyles.colors.Black,
     marginTop:40
@@ -193,13 +193,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: "500",
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
     fontSize: 14,
-    fontWeight: "600",
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
@@ -210,9 +208,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: GlobalStyles.colors.Black,
+    fontSize: 16
   },
   completedBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
@@ -222,7 +218,6 @@ const styles = StyleSheet.create({
   },
   completedBaseText: {
     color: "white",
-    fontWeight: "bold",
     fontSize: 14,
   },
   centerRow: {
@@ -272,6 +267,6 @@ const styles = StyleSheet.create({
   feedbackButtonBaseText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "bold",
+    
   },
 });

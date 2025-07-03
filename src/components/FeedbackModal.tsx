@@ -5,6 +5,7 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useAppDispatch } from '../screens/SplashScreen';
 import { postFaceIssue } from '../redux/Slices/authSlice/thunk';
 import BaseText from './Common/BaseText';
+import BaseTextBold from './Common/BaseTextBold';
 
 const FeedbackModal = ({ isVisible, onClose }) => {
   const [email, setEmail] = useState('');
@@ -41,8 +42,8 @@ const FeedbackModal = ({ isVisible, onClose }) => {
 
   return (
     <GlassmorphismEffect showModal={isVisible} modalHandler={onClose}>
-      <BaseText style={styles.title}>Facing an issue?</BaseText>
-      <BaseText style={styles.subtitle}>Tell us the issue you’re facing</BaseText>
+      <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
+      <BaseTextBold style={styles.subtitle}>Tell us the issue you’re facing</BaseTextBold>
 
       <TextInput
         style={styles.input}
@@ -62,7 +63,7 @@ const FeedbackModal = ({ isVisible, onClose }) => {
         keyboardType="phone-pad"
       />
 
-      <BaseText style={styles.label}>Please let us know where we went wrong.</BaseText>
+      <BaseTextBold style={styles.label}>Please let us know where we went wrong.</BaseTextBold>
 
       <TextInput
         style={[styles.input, styles.multilineInput]}
@@ -79,14 +80,14 @@ const FeedbackModal = ({ isVisible, onClose }) => {
           style={[styles.button, styles.backButton]}
           onPress={onClose}
         >
-          <BaseText style={styles.backBaseText}>Back</BaseText>
+          <BaseTextBold style={styles.backBaseText}>Back</BaseTextBold>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, styles.submitButton]}
           onPress={handleSubmit}
         >
-          <BaseText style={styles.submitBaseText}>Submit</BaseText>
+          <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
         </TouchableOpacity>
       </View>
     </GlassmorphismEffect>
@@ -96,7 +97,6 @@ const FeedbackModal = ({ isVisible, onClose }) => {
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    fontWeight: '600',
     color: '#fff',
     textAlign: 'center',
     marginBottom: 4,
@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: 15,
     width: '100%',
+    fontWeight:'bold'
   },
   multilineInput: {
     height: 100,
@@ -149,11 +150,10 @@ const styles = StyleSheet.create({
   },
   backBaseText: {
     color: GlobalStyles.colors.White,
-    fontWeight: 'bold',
+
   },
   submitBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontWeight: 'bold',
   },
 });
 

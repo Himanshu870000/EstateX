@@ -8,6 +8,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
+import BaseTextBold from "../components/Common/BaseTextBold";
 
 const data = [
   {
@@ -36,14 +37,14 @@ const ServiceScreen = () => {
     <BackButton onPress={()=>navigation.goBack()}/>
 
     <ScrollView style={styles.container}>
-      <BaseText style={styles.header}>Services</BaseText>
+      <BaseTextBold style={styles.header}>Services</BaseTextBold>
 
       {data.map((item, index) => (
         <Card key={index} style={styles.card}>
           {/* Icon and Title Row */}
           <View style={styles.iconTitleRow}>
             <Imagepath.SERVICE_SVG width={30} height={30} />
-            <BaseText style={styles.title}>{item.title}</BaseText>
+            <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
           </View>
 
           {/* Remaining BaseText aligned to left */}
@@ -67,9 +68,7 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: 20,
-    fontWeight: "bold",
     marginBottom: 30,
-    color: "#1a1a1a",
     marginTop:60,
   },
   card: {
@@ -86,20 +85,16 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "700",
-    color: "#333",
     marginLeft: 8, 
   },
   subtitle: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#555",
     marginBottom: 4,
     marginTop:15
   },
   address: {
     fontSize: 12,
-    color: "#666",
     marginBottom: 4,
   },
   phone: {

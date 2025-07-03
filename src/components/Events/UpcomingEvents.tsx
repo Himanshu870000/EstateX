@@ -11,6 +11,7 @@ import Imagepath from "../../Utils/imagepath";
 import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 type Event = {
   id: string;
@@ -42,7 +43,7 @@ const UpcomingEvents: React.FC = () => {
           <Card>
             <View style={{ flexDirection: 'row' }}>
               <Imagepath.EVENT_IMAGE_SVG />
-              <BaseText style={styles.title}>{item.title}</BaseText>
+              <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
             </View>
             <BaseText style={styles.description}>{item.description}</BaseText>
 
@@ -61,7 +62,7 @@ const UpcomingEvents: React.FC = () => {
               style={styles.button}
               onPress={() => setModalVisible(true)}
             >
-              <BaseText style={styles.buttonBaseText}>Register Now</BaseText>
+              <BaseTextBold style={styles.buttonBaseText}>Register Now</BaseTextBold>
             </TouchableOpacity>
           </Card>
         )}
@@ -77,7 +78,7 @@ const UpcomingEvents: React.FC = () => {
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
-        <BaseText style={styles.modalTitle}>Registration Complete</BaseText>
+        <BaseTextBold style={styles.modalTitle}>Registration Complete</BaseTextBold>
         <BaseText style={styles.modalBaseText}>
           Congratulations! You are registered for the event. Please find the
           event details on your registered email ID.
@@ -86,7 +87,7 @@ const UpcomingEvents: React.FC = () => {
           style={styles.modalButton}
           onPress={() => setModalVisible(false)}
         >
-          <BaseText style={styles.modalButtonBaseText}>Close</BaseText>
+          <BaseTextBold style={styles.modalButtonBaseText}>Close</BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
@@ -102,7 +103,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 17,
-    fontWeight: "bold",
     marginBottom: 4,
     marginLeft: 15,
     color:GlobalStyles.colors.Secondary_Blue
@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     marginLeft: 80,
     marginTop: -35,
+    color:'#585858'
   },
   date: {
     fontSize: 14,
@@ -132,12 +133,10 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
-    fontWeight: "bold",
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: "bold",
-    BaseTextAlign: "center",
+    textAlign: "center",
     marginTop: 20,
     marginBottom: 12,
     color: "#fff",
@@ -145,7 +144,7 @@ const styles = StyleSheet.create({
   modalBaseText: {
     fontSize: 14,
     color: "#fff",
-    BaseTextAlign: "center",
+    textAlign: "center",
     marginBottom: 20
   },
   modalButton: {
@@ -156,7 +155,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   modalButtonBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontWeight: "bold",
+    color: GlobalStyles.colors.Dark_Blue
   },
 });

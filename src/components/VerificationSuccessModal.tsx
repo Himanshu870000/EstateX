@@ -9,6 +9,7 @@ import {
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import BaseText from './Common/BaseText';
+import BaseTextBold from './Common/BaseTextBold';
 
 const { width } = Dimensions.get('window');
 
@@ -21,10 +22,10 @@ const VerificationSuccessModal = ({ visible }: { visible: boolean }) => {
           style={styles.icon}
           resizeMode={FastImage.resizeMode.contain}
         />
-        <BaseText style={styles.title}>Verified Successfully.</BaseText>
-        <BaseText style={styles.subtitle}>
+        <BaseTextBold style={styles.title}>Verified Successfully.</BaseTextBold>
+        <BaseTextBold style={styles.subtitle}>
           Please wait we will log you{'\n'}in the system.
-        </BaseText>
+        </BaseTextBold>
       </View>
     </GlassmorphismEffect>
 
@@ -61,7 +62,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
     color: '#fff',
     marginBottom: 8,
     textAlign: 'center',

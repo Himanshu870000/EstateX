@@ -5,6 +5,7 @@ import BackButton from '../../ReusableComponents/BackButton';
 import DropdownModal from '../../ReusableComponents/DropdownModal';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const InvoiceDetailsScreen = () => {
   const navigation = useNavigation();
@@ -29,7 +30,7 @@ const InvoiceDetailsScreen = () => {
   }: any) => {
     return (
       <View style={styles.card}>
-        <BaseText style={styles.cardTitle}>{title}</BaseText>
+        <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
         <BaseText style={styles.cardSubTitle}>Invoice No.: {invoiceNo}</BaseText>
 
         <BaseText style={styles.line}>Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText></BaseText>
@@ -41,14 +42,14 @@ const InvoiceDetailsScreen = () => {
         <BaseText style={styles.line}>Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText></BaseText>
 
         <View style={styles.cardTags}>
-          <BaseText style={[
+          <BaseTextBold style={[
             styles.tagPaid,
             status === 'Unpaid' && { backgroundColor: 'red' },
             status === 'Overdue' && { backgroundColor: '#f59e0b' },
           ]}>
             {status}
-          </BaseText>
-          <BaseText style={styles.tagApproved}>{tdsStatus}</BaseText>
+          </BaseTextBold>
+          <BaseTextBold style={styles.tagApproved}>{tdsStatus}</BaseTextBold>
         </View>
 
         <View style={styles.actionRow}>
@@ -61,9 +62,9 @@ const InvoiceDetailsScreen = () => {
             </TouchableOpacity>
           </View>
           <TouchableOpacity style={styles.viewTdsButton}>
-            <BaseText style={styles.viewTdsBaseText}>
+            <BaseTextBold style={styles.viewTdsBaseText}>
               {tdsSubmission ? 'View TDS' : 'Upload TDS'}
-            </BaseText>
+            </BaseTextBold>
           </TouchableOpacity>
         </View>
       </View>
@@ -75,7 +76,7 @@ const InvoiceDetailsScreen = () => {
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView style={styles.container}>
         {/* Project Info */}
-        <BaseText style={styles.projectName}>Ramky One North</BaseText>
+        <BaseTextBold style={styles.projectName}>Ramky One North</BaseTextBold>
         <BaseText style={styles.bookingId}>Booking ID: 0090</BaseText>
 
         {/* Filter + Status Tags */}
@@ -93,9 +94,9 @@ const InvoiceDetailsScreen = () => {
           <BaseText style={[styles.statusTag, styles.unpaidTag]}>Unpaid</BaseText>
         </View>
 
-        <BaseText style={styles.comingSoonBanner}>
-          Payment gateway <BaseText style={{ fontWeight: 'bold' }}>"COMING SOON"</BaseText>
-        </BaseText>
+        <BaseTextBold style={styles.comingSoonBanner}>
+          Payment gateway "COMING SOON"
+        </BaseTextBold>
 
         {/* Invoice Card */}
         <InvoiceCard
@@ -163,8 +164,7 @@ const styles = StyleSheet.create({
   },
   projectName: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#000',
+    marginTop:60
   },
   bookingId: {
     fontSize: 14,
@@ -237,8 +237,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#222',
     marginBottom: 2,
   },
   cardSubTitle: {

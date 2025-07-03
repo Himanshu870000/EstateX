@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 // Define the data type
 type VisitData = {
@@ -42,27 +43,27 @@ const UpcomingCard: React.FC = () => {
             <View style={styles.cardContent}>
               <View style={{ flexDirection: "row" }}>
                 <Imagepath.LOCATION_SVG />
-                <BaseText style={styles.title}>{ele.title}</BaseText>
+                <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
                 <View style={{ marginLeft: 70 }}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
-              <BaseText style={styles.subtitle}>{ele.address}</BaseText>
-              <BaseText style={styles.BaseText}>
+              <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
+              <BaseTextBold style={styles.BaseText}>
                 Visit Date: <BaseText style={styles.normalBaseText}>{ele.visitDate}</BaseText>
-              </BaseText>
-              <BaseText style={styles.BaseText}>
+              </BaseTextBold>
+              <BaseTextBold style={styles.BaseText}>
                 Visit Time: <BaseText style={styles.normalBaseText}>{ele.visitTime}</BaseText>
-              </BaseText>
-              <BaseText style={styles.BaseText}>
+              </BaseTextBold>
+              <BaseTextBold style={styles.BaseText}>
                 CRM/Handover Person: <BaseText style={styles.normalBaseText}>{ele.handoverPerson}</BaseText>
-              </BaseText>
+              </BaseTextBold>
 
               <View style={styles.upcomingButton}>
-                <BaseText style={styles.upcomingButtonBaseText}>Completed</BaseText>
+                <BaseTextBold style={styles.upcomingButtonBaseText}>Completed</BaseTextBold>
               </View>
               <TouchableOpacity onPress={() => navigation.navigate('Feedback')} style={styles.feedbackButton}>
-                <BaseText style={styles.feedbackButtonBaseText}>Give Feedback</BaseText>
+                <BaseTextBold style={styles.feedbackButtonBaseText}>Give Feedback</BaseTextBold>
               </TouchableOpacity>
 
             </View>
@@ -81,7 +82,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "bold",
     marginBottom: 4,
     marginLeft: 15,
   },
@@ -93,9 +93,7 @@ const styles = StyleSheet.create({
     marginTop: -20,
   },
   BaseText: {
-    fontSize: 14,
-    color: "#333",
-    fontWeight: "bold",
+    fontSize: 14
   },
   normalBaseText: {
     fontWeight: "normal",
@@ -110,7 +108,6 @@ const styles = StyleSheet.create({
   },
   upcomingButtonBaseText: {
     color: "white",
-    fontWeight: "bold",
     fontSize: 14,
   },
   feedbackButton: {
@@ -126,8 +123,7 @@ const styles = StyleSheet.create({
 
 feedbackButtonBaseText: {
   color: GlobalStyles.colors.Dark_Blue,
-  fontSize: 14,
-  fontWeight: "bold",
+  fontSize: 14
 },
 
 });

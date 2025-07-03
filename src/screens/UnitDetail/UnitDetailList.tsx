@@ -11,6 +11,7 @@ import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const units = [
   {
@@ -35,7 +36,7 @@ const UnitDetailList = () => {
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
-      <BaseText style={styles.heading}>Unit Details</BaseText>
+      <BaseTextBold style={styles.heading}>Unit Details</BaseTextBold>
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         {units.map((item) => (
           <BookingCard
@@ -63,8 +64,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#212121',
     marginBottom: 16,
     marginTop:60
   },

@@ -7,8 +7,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
-// Define the data type
 type VisitData = {
   title: string;
   address: string;
@@ -42,24 +42,24 @@ const UpcomingCard: React.FC = () => {
             <View style={styles.cardContent}>
               <View style={{ flexDirection: "row" }}>
                 <Imagepath.LOCATION_SVG />
-                <BaseText style={styles.title}>{ele.title}</BaseText>
+                <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
                 <View style={{ marginLeft: 70 }}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
-              <BaseText style={styles.subtitle}>{ele.address}</BaseText>
-              <BaseText style={styles.BaseText}>
+              <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
+              <BaseTextBold style={styles.BaseText}>
                 Visit Date: <BaseText style={styles.normalBaseText}>{ele.visitDate}</BaseText>
-              </BaseText>
-              <BaseText style={styles.BaseText}>
+              </BaseTextBold>
+              <BaseTextBold style={styles.BaseText}>
                 Visit Time: <BaseText style={styles.normalBaseText}>{ele.visitTime}</BaseText>
-              </BaseText>
-              <BaseText style={styles.BaseText}>
+              </BaseTextBold>
+              <BaseTextBold style={styles.BaseText}>
                 CRM/Handover Person: <BaseText style={styles.normalBaseText}>{ele.handoverPerson}</BaseText>
-              </BaseText>
+              </BaseTextBold>
 
               <View style={styles.upcomingButton}>
-                <BaseText style={styles.upcomingButtonBaseText}>Scheduled</BaseText>
+                <BaseTextBold style={styles.upcomingButtonBaseText}>Scheduled</BaseTextBold>
               </View>
             </View>
           </Card>
@@ -77,7 +77,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "bold",
     marginBottom: 4,
     marginLeft: 15,
   },
@@ -91,7 +90,6 @@ const styles = StyleSheet.create({
   BaseText: {
     fontSize: 14,
     color: "#333",
-    fontWeight: "bold",
   },
   normalBaseText: {
     fontWeight: "normal",
@@ -106,7 +104,6 @@ const styles = StyleSheet.create({
   },
   upcomingButtonBaseText: {
     color: "white",
-    fontWeight: "bold",
     fontSize: 14,
   },
 });

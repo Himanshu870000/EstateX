@@ -10,6 +10,7 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const checklistItems = [
   { id: 1, title: 'Dinning & Kitchen', subtitle: 'Flooring' },
@@ -38,7 +39,7 @@ const HandoverChecklist = ({ navigation }) => {
         <BackButton onPress={() => navigation.goBack()} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <BaseText style={styles.pageTitle}>Type A</BaseText>
+        <BaseTextBold style={styles.pageTitle}>Type A</BaseTextBold>
         {checklistItems.map((item) => {
           const response = responses[item.id] || {};
           return (
@@ -48,7 +49,7 @@ const HandoverChecklist = ({ navigation }) => {
                   <Imagepath.HANDOVER_HOME_SVG />
                 </View>
                 <View>
-                  <BaseText style={styles.cardTitle}>{item.title}</BaseText>
+                  <BaseTextBold style={styles.cardTitle}>{item.title}</BaseTextBold>
                   <BaseText style={styles.cardSubtitle}>{item.subtitle}</BaseText>
                 </View>
               </View>
@@ -106,7 +107,7 @@ const HandoverChecklist = ({ navigation }) => {
           onPress={() => navigation.navigate('HandoverList')}
           style={styles.submitButton}
         >
-          <BaseText style={styles.submitBaseText}>Submit</BaseText>
+          <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
         </TouchableOpacity>
       </ScrollView>
     </View>
@@ -125,8 +126,6 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
     paddingHorizontal: 16,
     marginTop: 60,
     marginBottom: 20,
@@ -162,8 +161,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: 'bold',
-    color: '#000',
   },
   cardSubtitle: {
     fontSize: 13,

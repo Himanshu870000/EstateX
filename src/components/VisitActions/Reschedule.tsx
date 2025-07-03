@@ -17,6 +17,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
 import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
 
 const propertyDetails: string[] = [
     "Ramky One Odyssey",
@@ -52,19 +53,19 @@ const Reschedule: React.FC = () => {
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
-                <BaseText style={styles.heading}>Reschedule Visit</BaseText>
+                <BaseTextBold style={styles.heading}>Reschedule Visit</BaseTextBold>
                 <BaseText style={styles.paragraph}>
                     Please select a new appointment time that works better for you.
                 </BaseText>
 
-                <BaseText style={styles.subHeading}>Property Details</BaseText>
+                <BaseTextBold style={styles.subHeading}>Property Details</BaseTextBold>
                 <Card>
                     <View style={styles.row}>
                         <View style={styles.buildingIcon}>
                             <Imagepath.BUILDING_01_SVG width={100} height={100} />
                         </View>
                         <View style={styles.detailBaseTextContainer}>
-                            <BaseText style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseText>
+                            <BaseTextBold style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseTextBold>
 
                             <View style={styles.iconRow}>
                                 <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
@@ -132,7 +133,7 @@ const Reschedule: React.FC = () => {
             {/* Fixed bottom button */}
             <View style={styles.fixedButtonContainer}>
                 <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-                    <BaseText style={styles.confirmButtonBaseText}>Confirm Reschedule</BaseText>
+                    <BaseTextBold style={styles.confirmButtonBaseText}>Confirm Reschedule</BaseTextBold>
                 </TouchableOpacity>
             </View>
 
@@ -151,9 +152,9 @@ const Reschedule: React.FC = () => {
                         marginBottom: 20
                     }}
                 />
-                <BaseText style={styles.modalTitle}>
+                <BaseTextBold style={styles.modalTitle}>
                     Your upcoming visit {"\n"}has been rescheduled!
-                </BaseText>
+                </BaseTextBold>
                 <BaseText style={styles.modalBaseText}>
                     Your site visit to Ramky One North has been rescheduled to 24/07/2024 at 12:00 PM.
                     We look forward to showing you the property on the new date.
@@ -162,7 +163,7 @@ const Reschedule: React.FC = () => {
                     style={styles.continueButton}
                     onPress={() => setShowSuccessMessage(false)}
                 >
-                    <BaseText style={styles.continueButtonBaseText}>Continue</BaseText>
+                    <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
                 </TouchableOpacity>
             </GlassmorphismEffect>
         </View>
@@ -182,7 +183,6 @@ const styles = StyleSheet.create({
     },
     heading: {
         fontSize: 20,
-        fontWeight: "bold",
         marginBottom: 8,
         marginTop: 70
     },
@@ -193,7 +193,6 @@ const styles = StyleSheet.create({
     },
     subHeading: {
         fontSize: 16,
-        fontWeight: "600",
         marginTop: 16,
         marginBottom: 8
     },
@@ -219,7 +218,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: "#333",
         marginBottom: 6,
-        fontWeight: "bold"
+    
     },
     inputContainer: {
         position: "relative",
@@ -264,12 +263,10 @@ const styles = StyleSheet.create({
     },
     confirmButtonBaseText: {
         color: GlobalStyles.colors.White,
-        fontSize: 14,
-        fontWeight: "600"
+        fontSize:14
     },
     modalTitle: {
         fontSize: 20,
-        fontWeight: "bold",
         marginBottom: 12,
         textAlign: "center",
         color: "#fff"
@@ -287,7 +284,6 @@ const styles = StyleSheet.create({
     },
     continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
-        fontWeight: "bold",
         fontSize: 14
     },
     iconRow: {

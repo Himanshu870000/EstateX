@@ -15,6 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
+import BaseTextBold from "../components/Common/BaseTextBold";
 
 const types = ["Billing", "Agreement", "Home Loan"] as const;
 type FaqType = typeof types[number];
@@ -40,19 +41,19 @@ const FaqScreen: React.FC = () => {
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <BaseText style={styles.heading}>FAQs</BaseText>
+        <BaseTextBold style={styles.heading}>FAQs</BaseTextBold>
 
         <View style={styles.row}>
           {types.map((type, index) => (
             <TouchableOpacity key={index} onPress={() => setSelectedType(type)}>
-              <BaseText
+              <BaseTextBold
                 style={[
                   styles.item,
                   selectedType === type && styles.activeItem,
                 ]}
               >
                 {type}
-              </BaseText>
+              </BaseTextBold>
             </TouchableOpacity>
           ))}
         </View>
@@ -73,7 +74,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 22,
-    fontWeight: "bold",
     marginBottom: 30,
     marginTop:60
   },
@@ -89,7 +89,6 @@ const styles = StyleSheet.create({
     color: "#999", // or GlobalStyles.colors.Grey,
   },
   activeItem: {
-    fontWeight: "bold",
     borderBottomWidth: 2,
     borderBottomColor: GlobalStyles.colors.Dark_Blue,
     color: GlobalStyles.colors.Dark_Blue,

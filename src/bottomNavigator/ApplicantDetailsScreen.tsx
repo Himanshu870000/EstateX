@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -11,6 +10,9 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BackButton from '../ReusableComponents/BackButton';
+import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
+
 
 const ApplicantDetailsScreen = () => {
 
@@ -31,8 +33,8 @@ const ApplicantDetailsScreen = () => {
             />
           </View>
           <View>
-            <Text style={styles.profileName}>Ayush Mehta</Text>
-            <Text style={styles.profileRole}>First Applicant</Text>
+            <BaseTextBold style={styles.profileName}>Ayush Mehta</BaseTextBold>
+            <BaseText style={styles.profileRole}>First Applicant</BaseText>
           </View>
         </View>
 
@@ -52,8 +54,8 @@ const ApplicantDetailsScreen = () => {
 // Reusable InfoRow Component
 const InfoRow = ({ label, value }: { label: string; value: string }) => (
   <View style={styles.infoRow}>
-    <Text style={styles.label}>{label}</Text>
-    <Text style={styles.value}>{value}</Text>
+    <BaseTextBold style={styles.label}>{label}</BaseTextBold>
+    <BaseText style={styles.value}>{value}</BaseText>
   </View>
 );
 
@@ -69,7 +71,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  backText: {
+  backBaseText: {
     fontSize: 16,
     marginLeft: 6,
     color: '#000',
@@ -97,8 +99,6 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000',
   },
   profileRole: {
     fontSize: 14,
@@ -119,9 +119,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontWeight: 'bold',
     fontSize: 14,
-    color: '#000',
     marginBottom: 2,
   },
   value: {

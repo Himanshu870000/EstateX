@@ -15,6 +15,7 @@ import BackButton from '../../ReusableComponents/BackButton';
 import Imagepath from '../../Utils/imagepath';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 const referrals = [
   {
@@ -41,7 +42,7 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
   return (
     <View style={styles.container}>
       <BackButton onPress={()=>navigation.goBack()}/>
-      <BaseText style={styles.heading}>Refer & Earn</BaseText>
+      <BaseTextBold style={styles.heading}>Refer & Earn</BaseTextBold>
 
       <TouchableOpacity style={styles.dropdown}>
         <Icon name="chevron-down" size={18} color="#000" />
@@ -56,7 +57,7 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
                 <Imagepath.PERSON_SVG />
               </View>
               <View style={styles.details}>
-                <BaseText style={styles.name}>{item.name}</BaseText>
+                <BaseTextBold style={styles.name}>{item.name}</BaseTextBold>
                 <BaseText style={styles.property}>Property Name: {item.property}</BaseText>
               </View>
             </View>
@@ -70,14 +71,14 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
                 item.status === 'Booked' ? styles.booked : styles.notBooked,
               ]}
             >
-              <BaseText style={styles.statusBaseText}>{item.status}</BaseText>
+              <BaseTextBold style={styles.statusBaseText}>{item.status}</BaseTextBold>
             </View>
           </View>
         ))}
       </ScrollView>
 
       <TouchableOpacity style={styles.referButton} onPress={() => navigation.navigate('ReferralForm')}>
-        <BaseText style={styles.referButtonBaseText}>Refer now</BaseText>
+        <BaseTextBold style={styles.referButtonBaseText}>Refer now</BaseTextBold>
       </TouchableOpacity>
     </View>
   );
@@ -95,8 +96,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#222',
     marginBottom: 30,
     marginTop:60
   },
@@ -164,9 +163,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#000',
+    fontSize: 15
   },
   property: {
     fontSize: 12,

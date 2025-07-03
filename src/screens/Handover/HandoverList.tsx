@@ -11,6 +11,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
@@ -62,14 +63,14 @@ const HandoverList = () => {
             {/* Checklist */}
             <ScrollView contentContainerStyle={styles.list}>
 
-                <BaseText style={styles.pageTitle}>
+                <BaseTextBold style={styles.pageTitle}>
                     Handover (Checklist for final handling over)
-                </BaseText>
+                </BaseTextBold>
 
                 <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
                     <BuildingIcon width={90} height={90} style={styles.projectImage} />
                     <View style={styles.projectInfo}>
-                        <BaseText style={styles.projectName}>Ramky Integrated Township LTD.</BaseText>
+                        <BaseTextBold style={styles.projectName}>Ramky Integrated Township LTD.</BaseTextBold>
                         <BaseText style={styles.projectLocation}>
                             Project Name: Ramky Gardenia Grove Villas
                         </BaseText>
@@ -78,7 +79,7 @@ const HandoverList = () => {
                 {checklistData.map(({ type, items, status, color, Icon }, index) => (
                     <View key={index} style={styles.card}>
                         <TouchableOpacity onPress={() => navigation.navigate('HandoverChecklist')}>
-                            <BaseText style={styles.cardTitle}>{type}</BaseText>
+                            <BaseTextBold style={styles.cardTitle}>{type}</BaseTextBold>
                             <BaseText style={styles.cardSubtitle}>
                                 {items === 0
                                     ? 'No action items required'
@@ -120,8 +121,6 @@ const styles = StyleSheet.create({
     },
     pageTitle: {
         fontSize: 20,
-        fontWeight: 'bold',
-        color: '#000',
         marginBottom: 25,
         marginTop: 70
     },
@@ -145,7 +144,6 @@ const styles = StyleSheet.create({
     projectName: {
         fontSize: 17,
         color: '#fff',
-        fontWeight: 'bold',
         marginBottom: 4,
     },
     projectLocation: {

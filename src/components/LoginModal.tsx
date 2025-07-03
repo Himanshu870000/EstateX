@@ -13,6 +13,7 @@ import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from './Common/BaseText';
+import BaseTextBold from './Common/BaseTextBold';
 
 const {height, width} = Dimensions.get('window');
 
@@ -67,10 +68,10 @@ const LoginModal = ({
           <View style={styles.iconWrapper}>
             <Imagepath.PROFILE_ICON_SVG />
           </View>
-          <BaseText style={styles.title}>Welcome Back!</BaseText>
-          <BaseText style={styles.subtitle}>
+          <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
+          <BaseTextBold style={styles.subtitle}>
             Unlock the door to seamless experience
-          </BaseText>
+          </BaseTextBold>
         </View>
         <Animated.View
           style={[styles.animatedForm, {transform: [{translateY: slideAnim}]}]}>
@@ -107,7 +108,7 @@ const LoginModal = ({
           </TouchableOpacity>
 
           <TouchableOpacity onPress={onPressFaceIssue}>
-            <BaseText style={styles.helpBaseText}>Facing an issue?</BaseText>
+            <BaseTextBold style={styles.helpBaseText}>Facing an issue?</BaseTextBold>
           </TouchableOpacity>
         </Animated.View>
       </View>
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: '#fff',
     marginTop: 30,
-    fontFamily: 'SF-Pro-RHeavyounded-',
+  
   },
 
   subtitle: {
@@ -185,7 +186,6 @@ const styles = StyleSheet.create({
   },
   helpBaseText: {
     fontSize: 16,
-    fontWeight: '600',
     color: '#fff',
     textDecorationLine: 'underline',
     textAlign: 'center',
