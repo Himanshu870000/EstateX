@@ -1,35 +1,36 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Image,
-} from "react-native";
-import LinearGradient from "react-native-linear-gradient";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Imagepath from "../../Utils/imagepath";
-import Card from "../../ReusableComponents/Card";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import { useDispatch } from "react-redux";
-import { getProjects } from "../../redux/Slices/authSlice/thunk";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import Imagepath from '../../Utils/imagepath';
+import Card from '../../ReusableComponents/Card';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import {useDispatch} from 'react-redux';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
+import {
+  getProjects,
+  getProjectUpdates,
+} from '../../redux/Slices/authSlice/thunk';
 
 const data = [
   {
     image: <Imagepath.BUILDING_1_SVG />,
-    title: "Ramky One Odyssey",
-    content:
-      "Ramky One Odyssey is an exclusive edifice of 36 floors de...",
+    title: 'Ramky One Odyssey',
+    content: 'Ramky One Odyssey is an exclusive edifice of 36 floors de...',
   },
   {
     image: <Imagepath.BUILDING_2_SVG />,
-    title: "Ramky One Orion",
-    content:
-      "Ramky One Orion is a combination of next-gen design,...",
+    title: 'Ramky One Orion',
+    content: 'Ramky One Orion is a combination of next-gen design,...',
   },
 ];
 
@@ -40,16 +41,26 @@ const ProjectList = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    geProject()
-  }, [])
-
+    geProject();
+  }, []);
 
   const geProject = () => {
     dispatch(getProjects())
       .unwrap()
       .then(response => {
         console.log('response---->', response);
-        setProjects(response)
+        setProjects(response);
+      })
+      .catch(error => {
+        console.error('Error fetching user info:', error);
+      });
+  };
+  const geProject_Updates = () => {
+    dispatch(getProjectUpdates())
+      .unwrap()
+      .then(response => {
+        console.log('response---->', response);
+        navigation.navigate('ProjectUpdates', response?.project);
       })
       .catch(error => {
         console.error('Error fetching user info:', error);
@@ -60,26 +71,26 @@ const ProjectList = () => {
     <SafeAreaView>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
-      >
+        contentContainerStyle={{paddingBottom: 120}}
+        showsVerticalScrollIndicator={false}>
         <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
         <View style={styles.upcomingCard}>
-
           <View style={styles.imageContainer}>
             <Image
-              source={{ uri: projects?.upcoming_projects?.banner_image_url }}
+              source={{uri: projects?.upcoming_projects?.banner_image_url}}
               style={styles.image}
             />
             <LinearGradient
-              colors={["#02468F", "#260CCB", "#0063CD"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.diagonalCut}
-            >
-            </LinearGradient>
-            <TouchableOpacity style={styles.viewButton} onPress={() => navigation.navigate('UpcomingProjects')}>
-              <BaseTextBold style={styles.viewButtonBaseText}>View Projects</BaseTextBold>
+              colors={['#02468F', '#260CCB', '#0063CD']}
+              start={{x: 0, y: 0}}
+              end={{x: 1, y: 0}}
+              style={styles.diagonalCut}></LinearGradient>
+            <TouchableOpacity
+              style={styles.viewButton}
+              onPress={() => navigation.navigate('UpcomingProjects')}>
+              <BaseTextBold style={styles.viewButtonBaseText}>
+                View Projects
+              </BaseTextBold>
             </TouchableOpacity>
           </View>
         </View>
@@ -87,22 +98,20 @@ const ProjectList = () => {
         {/* Remaining Cards */}
         {projects?.projects?.map((item, index) => (
           <Card key={index}>
-            <View style={{}}>
+            <TouchableOpacity onPress={() => geProject_Updates()} style={{}}>
               <Image
-                source={{ uri: item?.image_url }}
-                style={{height:125,width:'100%',borderRadius:12}}
+                source={{uri: item?.image_url}}
+                style={{height: 125, width: '100%', borderRadius: 12}}
               />
               {/* { <Imagepath.BUILDING_2_SVG />} */}
               <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
               <BaseText style={styles.content}>{item.description}</BaseText>
               <View style={styles.arrowContainer}>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate("ProjectUpdates")}
-                >
+                <TouchableOpacity>
                   <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
                 </TouchableOpacity>
               </View>
-            </View>
+            </TouchableOpacity>
           </Card>
         ))}
       </ScrollView>
@@ -119,32 +128,31 @@ const styles = StyleSheet.create({
   heading: {
     marginTop: 30,
     fontSize: 20,
-    marginBottom:20
-
+    marginBottom: 20,
   },
   upcomingCard: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderRadius: 12,
-    overflow: "hidden",
+    overflow: 'hidden',
     marginBottom: 30,
     height: 140,
-    position: "relative",
+    position: 'relative',
   },
   viewButton: {
     position: 'absolute',
     right: 25,
     top: 50,
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#fff",
+    borderColor: '#fff',
     marginLeft: 60,
-    zIndex: 1000
+    zIndex: 1000,
   },
   viewButtonBaseText: {
-    color: "#fff",
+    color: '#fff',
   },
   title: {
     fontSize: 16,
@@ -152,14 +160,13 @@ const styles = StyleSheet.create({
   },
   content: {
     fontSize: 16,
-    color: "#444",
+    color: '#444',
     marginTop: 4,
   },
   arrowContainer: {
-    alignSelf: "flex-end",
+    alignSelf: 'flex-end',
     marginTop: -40,
-    left: 10
-
+    left: 10,
   },
   imageContainer: {
     width: '100%',
@@ -178,7 +185,6 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     backgroundColor: '#fff',
-    transform: [{ rotate: '45deg' }],
+    transform: [{rotate: '45deg'}],
   },
-
 });

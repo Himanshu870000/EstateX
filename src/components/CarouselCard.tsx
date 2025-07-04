@@ -14,6 +14,8 @@ import BaseTextBold from './Common/BaseTextBold';
 
 const {width} = Dimensions.get('window');
 
+const CarouselCard = ({banner_images_url}:any) => {
+
 const carouselData = [
   {
     image: require('../assets/building.png'),
@@ -30,6 +32,7 @@ const carouselData = [
 ];
 
 const CarouselCard = ({banner_images_url}: any) => {
+
   const scrollRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 

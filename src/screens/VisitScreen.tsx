@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -12,8 +12,12 @@ import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/type";
+import { useDispatch } from "react-redux";
+import { getVisits } from "../redux/Slices/authSlice/thunk";
+
 import BaseText from "../components/Common/BaseText";
 import BaseTextBold from "../components/Common/BaseTextBold";
+
 
 const types = ["Upcoming", "Completed", "Cancelled"] as const;
 type VisitType = typeof types[number];
@@ -25,20 +29,42 @@ type NavigationProp = NativeStackNavigationProp<
 
 const VisitScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<VisitType>("Upcoming");
+  const [visits, setVisits] = useState<any>([]);
   const navigation = useNavigation<NavigationProp>();
+  const dispatch = useDispatch();
 
-  const renderCard = () => {
-    switch (selectedType) {
-      case "Upcoming":
-        return <UpcomingCard />;
-      case "Completed":
-        return <CompletedCard />;
-      case "Cancelled":
-        return <CancelledCard />;
-      default:
-        return null;
-    }
+  useEffect(() => {
+    fetchVisits();
+  }, []);
+
+  const fetchVisits = () => {
+    dispatch(getVisits())
+      .unwrap()
+      .then((response) => {
+        console.log("Fetched FAQs -->", response);
+        if (response?.visits?.visits) {
+          setVisits(response.visits.visits);
+        }
+
+      })
+      .catch((error) => {
+        console.error("Error fetching FAQs:", error);
+      });
   };
+
+const renderCard = () => {
+  switch (selectedType) {
+    case "Upcoming":
+      return <UpcomingCard data={visits.upcoming || []} />;
+    case "Completed":
+      return <CompletedCard data={visits.completed || []} />;
+    case "Cancelled":
+      return <CancelledCard data={visits.cancelled || []} />;
+    default:
+      return null;
+  }
+};
+
 
   return (
     <View style={styles.container}>
@@ -93,7 +119,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 20,
     paddingBottom: 4,
-    left:10
+    left: 10
   },
   item: {
     fontSize: 16,

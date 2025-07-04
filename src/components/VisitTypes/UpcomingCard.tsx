@@ -1,34 +1,37 @@
-import React from "react";
-import { View,StyleSheet, TouchableOpacity } from "react-native";
-import Card from "../../ReusableComponents/Card";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import Imagepath from "../../Utils/imagepath";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
+import React from 'react';
+import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import Card from '../../ReusableComponents/Card';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import Imagepath from '../../Utils/imagepath';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
 
 type VisitData = {
   title: string;
   address: string;
-  visitDate: string;
-  visitTime: string;
-  handoverPerson: string;
 };
 
-const data: VisitData[] = [
-  {
-    title: "Ramky One Karnival",
-    address: "2nd Phase, 4th cross, 16th Main Rd,...",
-    visitDate: "24/5/2023, Wednesday",
-    visitTime: "11:00 AM",
-    handoverPerson: "Manoj Desai",
-  },
-];
+const UpcomingCard: React.FC<{data: VisitData[]}> = ({data}) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-const UpcomingCard: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const formatTime = (time: string) => {
+    const date = new Date(`1970-01-01T${time}`);
+    return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  };
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      weekday: 'long',
+    });
+  };
 
   return (
     <View>
@@ -36,30 +39,40 @@ const UpcomingCard: React.FC = () => {
         <TouchableOpacity
           key={index}
           activeOpacity={0.9}
-          onPress={() => navigation.navigate("UpcomingDetails")}
-        >
+          onPress={() => navigation.navigate('UpcomingDetails', {visit: ele})}>
           <Card>
             <View style={styles.cardContent}>
-              <View style={{ flexDirection: "row" }}>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Imagepath.LOCATION_SVG />
                 <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
-                <View style={{ marginLeft: 70 }}>
+                <View style={{marginLeft: 70}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
               <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                Visit Date: <BaseText style={styles.normalBaseText}>{ele.visitDate}</BaseText>
+                Visit Date:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {ele.visitDate}
+                </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                Visit Time: <BaseText style={styles.normalBaseText}>{ele.visitTime}</BaseText>
+                Visit Time:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {ele.visitTime}
+                </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                CRM/Handover Person: <BaseText style={styles.normalBaseText}>{ele.handoverPerson}</BaseText>
+                CRM/Handover Person:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {ele.handoverPerson}
+                </BaseText>
               </BaseTextBold>
 
               <View style={styles.upcomingButton}>
-                <BaseTextBold style={styles.upcomingButtonBaseText}>Scheduled</BaseTextBold>
+                <BaseTextBold style={styles.upcomingButtonBaseText}>
+                  Scheduled
+                </BaseTextBold>
               </View>
             </View>
           </Card>
@@ -89,21 +102,21 @@ const styles = StyleSheet.create({
   },
   BaseText: {
     fontSize: 14,
-    color: "#333",
+    color: '#333',
   },
   normalBaseText: {
-    fontWeight: "normal",
+    fontWeight: 'normal',
   },
   upcomingButton: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 50,
-    alignSelf: "flex-start",
+    alignSelf: 'flex-start',
     marginTop: 10,
   },
   upcomingButtonBaseText: {
-    color: "white",
+    color: 'white',
     fontSize: 14,
   },
 });

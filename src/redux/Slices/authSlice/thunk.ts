@@ -9,6 +9,21 @@ export interface GetUserDetailsParams {
 export interface DashboardRequestParams {
   user_id: string;
 }
+export interface BookingRequestParams {
+  userEmail: string;
+  bookingId: string;
+}
+export interface ProjectUpdateReqParam {
+  projectName: string;
+}
+export interface EventRequestParams {
+  eventId: string;
+  userEmail: string;
+}
+export interface VisitRequestParams {
+  visitId: string;
+  userEmail: string;
+}
 
 export interface UserInfo {
   id: string;
@@ -22,6 +37,10 @@ export interface UserFacingIssue {
 
 export interface DashboardData {}
 export interface Projects {}
+export interface BookingList {}
+export interface Events {}
+export interface Faqs {}
+export interface Visits {}
 
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
@@ -72,12 +91,97 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
-  DashboardRequestParams, // Params passed in
   {rejectValue: any}
 >(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/projects`);
-    return response.data as DashboardData;
+    return response.data as Projects;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Project Updates
+export const getProjectUpdates = createAsyncThunk<
+  Projects, // Returned value
+  ProjectUpdateReqParam,
+  {rejectValue: any}
+>(`${USER}/getProjectUpdates`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/projectUpdates?projectName=Ramky One Astra`,
+    );
+    return response.data as Projects;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Booking List
+export const getBookingList = createAsyncThunk<
+  BookingList, // Returned value
+  BookingRequestParams, //req param
+  {rejectValue: any}
+>(`${USER}/getBookings`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/bookingDetails?userEmail=${params?.userEmail}&bookingId=a1GIn000000jXspMAE`,
+    );
+    return response.data as BookingList;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Events List
+export const getEvents = createAsyncThunk<
+  Events, // Returned value
+  {rejectValue: any}
+>(`${USER}/getEvents`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(`apexrest/events`);
+    return response.data as Events;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+// ✅ Register Events
+export const registerEvent = createAsyncThunk<
+  Events, // Returned value
+  EventRequestParams,
+  {rejectValue: any}
+>(`${USER}/registerEvent`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.post(`apexrest/events`, params);
+    return response.data as Events;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// ✅ Get Faqs
+export const getFaqs = createAsyncThunk<
+  Faqs, // Returned value
+  {rejectValue: any}
+>(`${USER}/Faqs`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(`apexrest/faqDetails?`);
+    return response.data as Events;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+export const getVisits = createAsyncThunk<
+  Visits, // Returned value
+  VisitRequestParams,
+  {rejectValue: any}
+>(`${USER}/visits`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/visits?userEmail=dhayalan2531@gmail.com&visitId=a1tIn000000DGwJIAW`,
+    );
+    return response.data as Visits;
   } catch (error: any) {
     return rejectWithValue(error);
   }

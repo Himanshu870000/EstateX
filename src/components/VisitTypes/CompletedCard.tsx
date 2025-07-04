@@ -1,35 +1,42 @@
-import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
-import Card from "../../ReusableComponents/Card";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import Imagepath from "../../Utils/imagepath";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
+import React from 'react';
+import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import Card from '../../ReusableComponents/Card';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import Imagepath from '../../Utils/imagepath';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
 
-// Define the data type
-type VisitData = {
-  title: string;
+// Data type from API
+export type VisitData = {
+  visit_time: string;
+  visit_date: string;
+  status: string;
+  property_name: string;
+  crm_person: string;
   address: string;
-  visitDate: string;
-  visitTime: string;
-  handoverPerson: string;
 };
 
-const data: VisitData[] = [
-  {
-    title: "Ramky One Karnival",
-    address: "2nd Phase, 4th cross, 16th Main Rd,...",
-    visitDate: "24/5/2023, Wednesday",
-    visitTime: "11:00 AM",
-    handoverPerson: "Manoj Desai",
-  },
-];
+const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-const UpcomingCard: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const formatTime = (time: string) => {
+    const date = new Date(`1970-01-01T${time}`);
+    return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  };
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      weekday: 'long',
+    });
+  };
 
   return (
     <View>
@@ -37,35 +44,48 @@ const UpcomingCard: React.FC = () => {
         <TouchableOpacity
           key={index}
           activeOpacity={0.9}
-          onPress={() => navigation.navigate("CompletedDetails")}
-        >
+          onPress={() => navigation.navigate('CompletedDetails', {visit: ele})}>
           <Card>
             <View style={styles.cardContent}>
-              <View style={{ flexDirection: "row" }}>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Imagepath.LOCATION_SVG />
                 <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
-                <View style={{ marginLeft: 70 }}>
+                <View style={{marginLeft: 70}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
               <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                Visit Date: <BaseText style={styles.normalBaseText}>{ele.visitDate}</BaseText>
+                Visit Date:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {ele.visitDate}
+                </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                Visit Time: <BaseText style={styles.normalBaseText}>{ele.visitTime}</BaseText>
+                Visit Time:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {ele.visitTime}
+                </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                CRM/Handover Person: <BaseText style={styles.normalBaseText}>{ele.handoverPerson}</BaseText>
+                CRM/Handover Person:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {ele.handoverPerson}
+                </BaseText>
               </BaseTextBold>
 
               <View style={styles.upcomingButton}>
-                <BaseTextBold style={styles.upcomingButtonBaseText}>Completed</BaseTextBold>
+                <BaseTextBold style={styles.upcomingButtonBaseText}>
+                  Completed
+                </BaseTextBold>
               </View>
-              <TouchableOpacity onPress={() => navigation.navigate('Feedback')} style={styles.feedbackButton}>
-                <BaseTextBold style={styles.feedbackButtonBaseText}>Give Feedback</BaseTextBold>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Feedback')}
+                style={styles.feedbackButton}>
+                <BaseTextBold style={styles.feedbackButtonBaseText}>
+                  Give Feedback
+                </BaseTextBold>
               </TouchableOpacity>
-
             </View>
           </Card>
         </TouchableOpacity>
@@ -74,8 +94,7 @@ const UpcomingCard: React.FC = () => {
   );
 };
 
-export default UpcomingCard;
-
+export default CompletedCard;
 const styles = StyleSheet.create({
   cardContent: {
     gap: 6,
@@ -93,37 +112,36 @@ const styles = StyleSheet.create({
     marginTop: -20,
   },
   BaseText: {
-    fontSize: 14
+    fontSize: 14,
   },
   normalBaseText: {
-    fontWeight: "normal",
+    fontWeight: 'normal',
   },
-  upcomingButton: {
+  completedButton: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 50,
-    alignSelf: "flex-start",
+    alignSelf: 'flex-start',
     marginTop: 10,
   },
   upcomingButtonBaseText: {
-    color: "white",
+    color: 'white',
     fontSize: 14,
   },
   feedbackButton: {
-  marginTop: 10,
-  paddingVertical: 10,
-  paddingHorizontal: 95,
-  backgroundColor: "#fff",
-  borderRadius: 50,
-  alignSelf: "center",
-  borderWidth: 1,
-  borderColor: GlobalStyles.colors.Dark_Blue,
-},
+    marginTop: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 95,
+    backgroundColor: '#fff',
+    borderRadius: 50,
+    alignSelf: 'center',
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.Dark_Blue,
+  },
 
-feedbackButtonBaseText: {
-  color: GlobalStyles.colors.Dark_Blue,
-  fontSize: 14
-},
-
+  feedbackButtonBaseText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontSize: 14,
+  },
 });
