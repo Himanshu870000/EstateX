@@ -13,21 +13,6 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const { width } = Dimensions.get('window');
 
-const carouselData = [
-  {
-    image: require('../assets/building.png'),
-    title: 'Ramky One Odyssey',
-  },
-  {
-    image: require('../assets/building.png'),
-    title: 'Ramky One Harmony',
-  },
-  {
-    image: require('../assets/building.png'),
-    title: 'Ramky One Summit',
-  },
-];
-
 const CarouselCard = ({banner_images_url}:any) => {
   const scrollRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);

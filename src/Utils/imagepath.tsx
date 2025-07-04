@@ -94,6 +94,7 @@ import DownloadIconWhite from "../assets/SVGImages/Bookings/DownloadIconWhite.sv
 import EyeBlue from "../assets/SVGImages/Bookings/EyeBlue.svg"
 import DownloadBlue from "../assets/SVGImages/Bookings/DownloadBlue.svg"
 import Person from "../assets/SVGImages/Refer/Person.svg"
+import video_icon from "../assets/SVGImages/Projects/video_icon.svg"
 
 
 
@@ -200,7 +201,8 @@ const Imagepath = {
     DownloadIconWhite:DownloadIconWhite,
     EYE_BLUE_SVG:EyeBlue,
     DOWNLOAD_BLUE_SVG:DownloadBlue,
-    PERSON_SVG:Person
+    PERSON_SVG:Person,
+    VIDEO_ICON:video_icon
 
 
 }

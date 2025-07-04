@@ -7,53 +7,83 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 
-type CancelledVisit = {
-  title: string;
+// Data type for each visit
+export type CancelledVisit = {
+  visit_time: string;
+  visit_date: string;
+  status: string;
+  property_name: string;
+  crm_person: string;
   address: string;
-  visitDate: string;
-  visitTime: string;
-  cancelledOn: string;
-  remarks: string;
+  cancelled_on?: string;
+  remarks?: string;
 };
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'CancelledDetails'>;
+type Props = {
+  data: CancelledVisit[];
+};
 
-const data: CancelledVisit[] = [
-  {
-    title: 'Ramky One Karnival',
-    address: '2nd Phase, 4th cross, 16th Main Rd,...',
-    visitDate: '24/5/2023, Wednesday',
-    visitTime: '11:00 AM',
-    cancelledOn: '24/5/2023, Wednesday',
-    remarks: '-',
-  },
-];
+const CancelledCard: React.FC<Props> = ({ data }) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "CancelledDetails">>();
 
-const CancelledCard: React.FC = () => {
-  const navigation = useNavigation<NavigationProp>();
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      weekday: "long",
+    });
+  };
+
+  const formatTime = (timeStr: string) => {
+    const date = new Date(`1970-01-01T${timeStr}`);
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
 
   return (
     <View>
       {data.map((ele, index) => (
         <TouchableOpacity
           key={index}
-          onPress={() => navigation.navigate("CancelledDetails")}
+          onPress={() => navigation.navigate("CancelledDetails", { visit: ele })}
           activeOpacity={0.85}
         >
           <Card>
             <View style={styles.cardContent}>
-              <View style={{ flexDirection: 'row' }}>
+              <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <Text style={styles.title}>{ele.title}</Text>
-                <View style={{ marginLeft: 70 }}>
+                <Text style={styles.title}>{ele.property_name}</Text>
+                <View style={{ marginLeft: "auto" }}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
-              <Text style={styles.subtitle}>{ele.address}</Text>
-              <Text style={styles.text}>Visit Date: <Text style={{fontWeight:'normal'}}>{ele.visitDate}</Text></Text>
-              <Text style={styles.text}>Visit Time: <Text style={{fontWeight:'normal'}}>{ele.visitTime}</Text></Text>
-              <Text style={styles.text}>Cancelled On: <Text style={{fontWeight:"normal"}}>{ele.cancelledOn}</Text></Text>
-              <Text style={styles.text}>Remarks: {ele.remarks}</Text>
+
+              <Text style={styles.subtitle}>
+                {ele.address || "No address available"}
+              </Text>
+
+              <Text style={styles.text}>
+                Visit Date:{" "}
+                <Text style={styles.normalText}>{formatDate(ele.visit_date)}</Text>
+              </Text>
+
+              <Text style={styles.text}>
+                Visit Time:{" "}
+                <Text style={styles.normalText}>{formatTime(ele.visit_time)}</Text>
+              </Text>
+
+              <Text style={styles.text}>
+                Cancelled On:{" "}
+                <Text style={styles.normalText}>
+                  {ele.cancelled_on ? formatDate(ele.cancelled_on) : "-"}
+                </Text>
+              </Text>
+
+              <Text style={styles.text}>
+                Remarks: <Text style={styles.normalText}>{ele.remarks || "-"}</Text>
+              </Text>
 
               <View style={styles.cancelledButton}>
                 <Text style={styles.cancelledButtonText}>Cancelled</Text>
@@ -67,16 +97,19 @@ const CancelledCard: React.FC = () => {
 };
 
 export default CancelledCard;
-
 const styles = StyleSheet.create({
   cardContent: {
     gap: 8,
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   title: {
     fontSize: 16,
     fontWeight: "bold",
-    marginBottom: 4,
     marginLeft: 15,
+    flex: 1,
   },
   subtitle: {
     fontSize: 13,
@@ -88,7 +121,10 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14,
     color: "#333",
-    fontWeight:'bold'
+    fontWeight: "bold",
+  },
+  normalText: {
+    fontWeight: "normal",
   },
   cancelledButton: {
     marginTop: 12,

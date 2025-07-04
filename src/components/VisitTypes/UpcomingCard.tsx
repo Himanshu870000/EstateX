@@ -7,27 +7,33 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 
-// Define the data type
-type VisitData = {
-  title: string;
+// Type based on your API response
+export type VisitData = {
+  visit_time: string;
+  visit_date: string;
+  status: string;
+  property_name: string;
+  crm_person: string;
   address: string;
-  visitDate: string;
-  visitTime: string;
-  handoverPerson: string;
 };
 
-const data: VisitData[] = [
-  {
-    title: "Ramky One Karnival",
-    address: "2nd Phase, 4th cross, 16th Main Rd,...",
-    visitDate: "24/5/2023, Wednesday",
-    visitTime: "11:00 AM",
-    handoverPerson: "Manoj Desai",
-  },
-];
-
-const UpcomingCard: React.FC = () => {
+const UpcomingCard: React.FC<{ data: VisitData[] }> = ({ data }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const formatTime = (time: string) => {
+    const date = new Date(`1970-01-01T${time}`);
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      weekday: "long",
+    });
+  };
 
   return (
     <View>
@@ -35,26 +41,33 @@ const UpcomingCard: React.FC = () => {
         <TouchableOpacity
           key={index}
           activeOpacity={0.9}
-          onPress={() => navigation.navigate("UpcomingDetails")}
+          onPress={() => navigation.navigate("UpcomingDetails", { visit: ele })}
         >
           <Card>
             <View style={styles.cardContent}>
-              <View style={{ flexDirection: "row" }}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Imagepath.LOCATION_SVG />
-                <Text style={styles.title}>{ele.title}</Text>
-                <View style={{ marginLeft: 70 }}>
+                <Text style={styles.title}>{ele.property_name}</Text>
+                <View style={{ marginLeft: "auto" }}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
-              <Text style={styles.subtitle}>{ele.address}</Text>
+
+              <Text style={styles.subtitle}>{ele.address || "No address provided"}</Text>
+
               <Text style={styles.text}>
-                Visit Date: <Text style={styles.normalText}>{ele.visitDate}</Text>
+                Visit Date:{" "}
+                <Text style={styles.normalText}>{formatDate(ele.visit_date)}</Text>
               </Text>
+
               <Text style={styles.text}>
-                Visit Time: <Text style={styles.normalText}>{ele.visitTime}</Text>
+                Visit Time:{" "}
+                <Text style={styles.normalText}>{formatTime(ele.visit_time)}</Text>
               </Text>
+
               <Text style={styles.text}>
-                CRM/Handover Person: <Text style={styles.normalText}>{ele.handoverPerson}</Text>
+                CRM/Handover Person:{" "}
+                <Text style={styles.normalText}>{ele.crm_person}</Text>
               </Text>
 
               <View style={styles.upcomingButton}>
@@ -69,6 +82,7 @@ const UpcomingCard: React.FC = () => {
 };
 
 export default UpcomingCard;
+
 
 const styles = StyleSheet.create({
   cardContent: {

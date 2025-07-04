@@ -15,7 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import { useDispatch } from "react-redux";
-import { getProjects } from "../../redux/Slices/authSlice/thunk";
+import { getProjects, getProjectUpdates } from "../../redux/Slices/authSlice/thunk";
 
 const data = [
   {
@@ -54,6 +54,17 @@ const ProjectList = () => {
         console.error('Error fetching user info:', error);
       });
   };
+  const geProject_Updates= () => {
+    dispatch(getProjectUpdates())
+      .unwrap()
+      .then(response => {
+        console.log('response---->', response);
+        navigation.navigate("ProjectUpdates",response?.project)
+      })
+      .catch(error => {
+        console.error('Error fetching user info:', error);
+      });
+  };
 
   return (
     <SafeAreaView>
@@ -86,7 +97,8 @@ const ProjectList = () => {
         {/* Remaining Cards */}
         {projects?.projects?.map((item, index) => (
           <Card key={index}>
-            <View style={{}}>
+            <TouchableOpacity onPress={() => geProject_Updates()}
+             style={{}}>
               <Image
                 source={{ uri: item?.image_url }}
                 style={{height:125,width:'100%',borderRadius:12}}
@@ -96,12 +108,11 @@ const ProjectList = () => {
               <Text style={styles.content}>{item.description}</Text>
               <View style={styles.arrowContainer}>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate("ProjectUpdates")}
                 >
                   <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
                 </TouchableOpacity>
               </View>
-            </View>
+            </TouchableOpacity>
           </Card>
         ))}
       </ScrollView>

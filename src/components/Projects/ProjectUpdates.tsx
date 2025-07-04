@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   Modal,
+  Image,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -14,6 +15,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import ImageSliderModal from "../ImageSliderModal";
 
 const months = [
   "June 2024 Updates",
@@ -22,20 +24,23 @@ const months = [
   "March 2024 Updates",
 ];
 
-const ProjectUpdates = () => {
+const ProjectUpdates = ({ route }: any) => {
+  const { params } = route
+
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [selected, setSelected] = useState<string | null>("June 2024 Updates");
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [ModalImage, setModalImage] = useState<JSX.Element | null>(null);
+  const [ModalImage, setModalImage] = useState<any | null>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const toggleDropdown = (month: string) => {
     setSelected((prev) => (prev === month ? null : month));
   };
 
-  const handleImagePress = (ImageComponent: JSX.Element) => {
-    setModalImage(ImageComponent);
+  const handleImagePress = (imageuris: any) => {
+    setModalImage(imageuris);
     setModalVisible(true);
   };
 
@@ -43,29 +48,29 @@ const ProjectUpdates = () => {
     <View style={{ flex: 1, backgroundColor: "#F5F5F5" }}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
-        <Text style={styles.title}>Ramky One Odyssey</Text>
-        <Text style={styles.subTitle}>Unit Number: 801, Block A</Text>
+        <Text style={styles.title}>{params?.name}</Text>
+        <Text style={styles.subTitle}>{`Unit Number: ${params?.unit_details?.Unit}, ${params?.unit_details?.Towers}`}</Text>
 
-        {months.map((month, index) => (
+        {params?.updates && params?.updates.map((month, index) => (
           <View key={index} style={styles.cardWrapper}>
             <TouchableOpacity
               style={[
                 styles.dropdownHeader,
-                selected === month && styles.dropdownHeaderActive,
+                selected === month?.month && styles.dropdownHeaderActive,
               ]}
-              onPress={() => toggleDropdown(month)}
+              onPress={() => toggleDropdown(month?.month)}
             >
               <Text
                 style={[
                   styles.dropdownText,
-                  selected === month && styles.dropdownTextActive,
+                  selected === month?.month && styles.dropdownTextActive,
                 ]}
               >
-                {month}
+                {month?.month}
               </Text>
 
               <View style={{ marginLeft: "auto" }}>
-                {selected === month ? (
+                {selected === month?.month ? (
                   <Imagepath.DOWN_ARROW_WHITE_SVG width={20} height={20} />
                 ) : (
                   <Imagepath.DOWN_ARROW_SVG width={20} height={20} />
@@ -73,38 +78,61 @@ const ProjectUpdates = () => {
               </View>
             </TouchableOpacity>
 
-            {selected === month && (
+            {selected === month?.month && (
               <View style={styles.dropdownContent}>
                 <Text style={styles.sectionTitle}>Images</Text>
                 <View style={styles.imageRow}>
-                  {/* Only this image opens the modal */}
-                  <TouchableOpacity
-                    onPress={() =>
-                      handleImagePress(
-                        <Imagepath.BUILDING_5_SVG width="100%" height="100%" />
-                      )
-                    }
-                  >
-                    <Imagepath.BUILDING_5_SVG />
-                  </TouchableOpacity>
+                  {month?.media?.images?.slice(0, 2).map((img: any, imgIndex: number) => {
+                    const remainingCount = month.media.images.length - 2;
 
-                  {/* No modal on press for this */}
-                  <TouchableOpacity>
-                    <Imagepath.BUILDING_6_SVG />
-                  </TouchableOpacity>
+                    return (
+                      <TouchableOpacity
+                        key={imgIndex}
+                        onPress={() => handleImagePress(month.media.images)}
+                        style={styles.imageWrapper}
+                      >
+                        <Image
+                          source={{ uri: img.thumbnail_url }}
+                          style={styles.thumbnail}
+                        />
+
+                        {/* Show overlay on the second image if more images remain */}
+                        {imgIndex === 1 && remainingCount > 0 && (
+                          <View style={styles.overlay}>
+                            <Text style={styles.overlayText}>{`${remainingCount}+`}</Text>
+                          </View>
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
 
                 <Text style={[styles.sectionTitle, { marginTop: 16 }]}>
-                  Videos
+                  {'Videos'}
                 </Text>
                 <View style={styles.imageRow}>
-                  {/* No modal on press */}
-                  <TouchableOpacity>
-                    <Imagepath.VIDEO_1_SVG />
-                  </TouchableOpacity>
-                  <TouchableOpacity>
-                    <Imagepath.VIDEO_2_SVG />
-                  </TouchableOpacity>
+                  {month?.media?.videos?.slice(0, 2).map((video: any, videoIndex: number) => {
+                    const remainingCount = month.media.videos.length - 2;
+                    return (
+                      <TouchableOpacity
+                        key={videoIndex}
+                        // onPress={() => handleImagePress(video.thumbnail_url)}
+                        style={styles.imageWrapper}
+                      >
+                        <Image
+                          source={{ uri: video.thumbnail_url }}
+                          style={styles.thumbnail}
+                        />
+                        {/* <Imagepath.VIDEO_ICON /> */}
+                        {videoIndex === 1 && remainingCount > 0 && (
+                          <View style={styles.overlay}>
+                            <Text style={styles.overlayText}>{`${remainingCount}+`}</Text>
+                            <Imagepath.VIDEO_ICON style={{}} />
+                          </View>
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </View>
             )}
@@ -113,22 +141,12 @@ const ProjectUpdates = () => {
       </ScrollView>
 
       {/* Fullscreen Modal with Close Icon */}
-      <Modal visible={modalVisible} transparent animationType="fade">
-        <View style={styles.modalBackground}>
-          <View style={styles.modalInner}>
-            {/* Close Button */}
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setModalVisible(false)}
-            >
-              <Imagepath.CLOSE_SVG width={30} height={30} />
-            </TouchableOpacity>
-
-            {/* Display Image */}
-            <View style={styles.imageWrapper}>{ModalImage}</View>
-          </View>
-        </View>
-      </Modal>
+      <ImageSliderModal
+        visible={modalVisible}
+        images={ModalImage}
+        startIndex={currentIndex}
+        onClose={() => setModalVisible(false)}
+      />
     </View>
   );
 };
@@ -183,11 +201,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: "#333",
   },
-  imageRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
   modalBackground: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.75)",
@@ -207,10 +220,58 @@ const styles = StyleSheet.create({
     right: 10,
     zIndex: 2,
   },
-  imageWrapper: {
-    width: "100%",
-    height: "100%",
+  thumbnail: {
+    width: '100%',
+    height: 100,
+    borderRadius: 4,
+  },
+
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
     justifyContent: "center",
     alignItems: "center",
+    borderRadius: 8,
+  },
+
+  overlayText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  imageRow: {
+    flexDirection: "row",
+    justifyContent: 'space-between',
+    width: "100%"
+  },
+
+  imageWrapper: {
+    position: "relative",
+    width: '48%'
+  },
+
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#d3d3d3',
+    marginHorizontal: 3,
+  },
+  dotActive: {
+    width: 16,            // 👈 Wider width for active dot
+    height: 8,
+    borderRadius: 4,      // Keep the pill shape
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    marginHorizontal: 4,
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
   },
 });
