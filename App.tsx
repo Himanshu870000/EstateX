@@ -4,7 +4,7 @@ import {NavigationContainer} from '@react-navigation/native';
 import {navigationRef} from './src/navigation/RootNavigation';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import ThemeProvider from './src/theme/ThemeProvider';
-import { StatusBar } from 'react-native';
+import {StatusBar} from 'react-native';
 import {refreshAccessToken} from './src/Api/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SFDC_AUTH_TOKEN} from './src/constants/async_constants';
@@ -12,8 +12,6 @@ import {Provider} from 'react-redux';
 import {PersistGate} from 'redux-persist/integration/react';
 import store, {persistor} from './src/redux/store';
 import AppNavigator from './src/navigation/AppNavigations';
-
-
 
 export default function App() {
   useEffect(() => {
@@ -32,9 +30,6 @@ export default function App() {
     getToken();
   }, []);
 
-
-
-
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
@@ -42,7 +37,10 @@ export default function App() {
           <SafeAreaProvider>
             <NavigationContainer ref={navigationRef}>
               <SafeAreaView style={{flex: 1, backgroundColor: '#ffffff'}}>
-            <StatusBar barStyle={'dark-content'} backgroundColor={'#ffffff'}/>
+                <StatusBar
+                  barStyle={'dark-content'}
+                  backgroundColor={'#ffffff'}
+                />
                 <AppNavigator />
               </SafeAreaView>
             </NavigationContainer>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -9,20 +9,20 @@ import {
   Alert,
   AppState,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import HomeScreen from './HomeScreen';
 import LoginModal from '../components/LoginModal';
 import OTPModal from '../components/OTPModal';
 import FeedbackModal from '../components/FeedbackModal';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigation/type';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import VerificationSuccessModal from '../components/VerificationSuccessModal';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
-import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
-import type { RootState, AppDispatch } from '../redux/store';
-import { getOtp } from '../redux/Slices/authSlice/thunk';
+import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
+import type {RootState, AppDispatch} from '../redux/store';
+import {getOtp} from '../redux/Slices/authSlice/thunk';
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
@@ -66,18 +66,17 @@ const SplashScreen = () => {
 
   const handleGetOtp = (userEmail: string) => {
     const params = {
-      user_email: userEmail,//'dhayalan2531@gmail.com',
+      user_email: userEmail, //'dhayalan2531@gmail.com',
     };
     dispatch(getOtp(params))
       .unwrap()
       .then(response => {
         console.log('response---->', response);
-        if (response?.customerData?.customerValidate == "Customer Found") {
+        if (response?.customerData?.customerValidate == 'Customer Found') {
           setShowOTP(true);
           setShowLoginModal(false);
-        }
-        else {
-          Alert.alert(response?.customerData?.customerValidate)
+        } else {
+          Alert.alert(response?.customerData?.customerValidate);
         }
       })
       .catch(error => {
@@ -88,7 +87,7 @@ const SplashScreen = () => {
   useEffect(() => {
     if (verificationModal) {
       const timeout = setTimeout(() => {
-        setVerificationModal(false)
+        setVerificationModal(false);
         navigation.navigate('DrawerNavigator');
       }, 1000);
 
@@ -97,13 +96,12 @@ const SplashScreen = () => {
   }, [verificationModal]);
 
   const onPressGetOtp = (userEmail: any) => {
-
     handleGetOtp(userEmail);
     setTempMail(userEmail);
     // setShowOTP(true);
-  }
+  };
   const onVerifyOtp = (param: any) => {
-    const {otp}=currentUser?.customerData
+    const {otp} = currentUser?.customerData;
     console.log(param, otp.toString());
     if (param === otp.toString()) {
       setShowLogin(false);
@@ -111,12 +109,10 @@ const SplashScreen = () => {
       setShowLoginModal(false);
       setFeedModalVisible(false);
       setVerificationModal(true);
+    } else {
+      Alert.alert('Please Enter Valid Otp');
     }
-    else {
-      Alert.alert("Please Enter Valid Otp")
-    }
-
-  }
+  };
 
   return (
     <ImageBackground
@@ -128,21 +124,22 @@ const SplashScreen = () => {
         style={[
           styles.logoWrapper,
           {
-            transform: [{ scale }, { translateY }],
+            transform: [{scale}, {translateY}],
           },
-        ]}
-      >
+        ]}>
         <Imagepath.MAIN_LOGO_SVG width={200} height={220} />
       </Animated.View>
 
       {showLogin && (
         <View style={styles.container1}>
-          <View style={{ alignItems: 'center' }}>
+          <View style={{alignItems: 'center'}}>
             <View style={styles.houseImg}>
               <Imagepath.DECADES_LOGO_SVG />
             </View>
             <View style={styles.contactWrapper}>
-              <BaseTextBold style={styles.contact}>customer.support@ramky.com</BaseTextBold>
+              <BaseTextBold style={styles.contact}>
+                customer.support@ramky.com
+              </BaseTextBold>
               <BaseTextBold style={styles.contact}>+91 9100434848</BaseTextBold>
             </View>
           </View>
@@ -165,7 +162,10 @@ const SplashScreen = () => {
 
       <OTPModal
         visible={showOTP}
-        onClose={() => { setShowOTP(false); setShowLoginModal(true) }}
+        onClose={() => {
+          setShowOTP(false);
+          setShowLoginModal(true);
+        }}
         onVerify={(param: any) => onVerifyOtp(param)}
         onResendOtp={() => handleGetOtp(tempMail)}
       />
@@ -211,15 +211,16 @@ const styles = StyleSheet.create({
   },
   contact: {
     fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 10,
+    color: '#0f0f0f',
   },
   loginBtn: {
     backgroundColor: '#fff',
     borderWidth: 1,
     borderRadius: 30,
-    paddingVertical: 10,
-    paddingHorizontal: 50,
+    height: 48,
+    width: '50%',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 30,
     position: 'absolute',
     bottom: 20,
