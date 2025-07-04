@@ -1,27 +1,35 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-} from "react-native";
-import GlobalStyles from "../assets/GlobalStyles/ColorCode";
-import BackButton from "../ReusableComponents/BackButton";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
-import { useDispatch } from "react-redux";
-import { getFaqs } from "../redux/Slices/authSlice/thunk";
-import FaqCategory from "../components/FAQType/FaqCategory";
+} from 'react-native';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import BackButton from '../ReusableComponents/BackButton';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
+import {useDispatch} from 'react-redux';
+import {getFaqs} from '../redux/Slices/authSlice/thunk';
+import FaqCategory from '../components/FAQType/FaqCategory';
+import BaseText from '../components/Common/BaseText';
 
-const types = ["Billing", "Agreement", "Home Loan", "Construction", "Others"] as const;
-type FaqType = typeof types[number];
+const types = [
+  'Billing',
+  'Agreement',
+  'Home Loan',
+  'Construction',
+  'Others',
+] as const;
+type FaqType = (typeof types)[number];
 
 const FaqScreen: React.FC = () => {
-  const [selectedType, setSelectedType] = useState<FaqType>("Billing");
-  const [faqsData, setFaqsData] = useState<{ [key: string]: any[] }>({});
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [selectedType, setSelectedType] = useState<FaqType>('Billing');
+  const [faqsData, setFaqsData] = useState<{[key: string]: any[]}>({});
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -31,14 +39,14 @@ const FaqScreen: React.FC = () => {
   const fetchFaqs = () => {
     dispatch(getFaqs())
       .unwrap()
-      .then((response) => {
-        console.log("Fetched FAQs -->", response);
+      .then(response => {
+        console.log('Fetched FAQs -->', response);
         if (response?.faqCategories) {
           setFaqsData(response.faqCategories);
         }
       })
-      .catch((error) => {
-        console.error("Error fetching FAQs:", error);
+      .catch(error => {
+        console.error('Error fetching FAQs:', error);
       });
   };
 
@@ -50,7 +58,7 @@ const FaqScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.scrollContent} >
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.heading}>FAQs</Text>
 
         <View style={styles.row}>
@@ -60,8 +68,7 @@ const FaqScreen: React.FC = () => {
                 style={[
                   styles.item,
                   selectedType === type && styles.activeItem,
-                ]}
-              >
+                ]}>
                 {type}
               </BaseText>
             </TouchableOpacity>
@@ -84,24 +91,24 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 22,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginBottom: 30,
     marginTop: 60,
   },
   row: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 16,
     paddingBottom: 4,
-    flexWrap: "wrap",
+    flexWrap: 'wrap',
   },
   item: {
     fontSize: 16,
     paddingBottom: 6,
     paddingHorizontal: 8,
-    color: "#999",
+    color: '#999',
   },
   activeItem: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
     borderBottomWidth: 2,
     borderBottomColor: GlobalStyles.colors.Dark_Blue,
     color: GlobalStyles.colors.Dark_Blue,

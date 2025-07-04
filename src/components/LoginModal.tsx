@@ -13,6 +13,8 @@ import {
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import BaseTextBold from './Common/BaseTextBold';
+import BaseText from './Common/BaseText';
 
 const {height, width} = Dimensions.get('window');
 
@@ -62,55 +64,39 @@ const LoginModal = ({
       showModal={visible}
       modalHandler={onClose}
       onPressBackDrop={onPressBackDrop}>
-      <View style={styles.contentWrapper}>
-        <View style={{justifyContent: 'center', alignItems: 'center'}}>
-          <View style={styles.iconWrapper}>
-            <Imagepath.PROFILE_ICON_SVG />
-          </View>
-          <Text style={styles.title}>Welcome Back!</Text>
-          <Text style={styles.subtitle}>
-            Unlock the door to seamless experience
-          </Text>
-        </View>
-        <Animated.View
-          style={[styles.animatedForm, {transform: [{translateY: slideAnim}]}]}>
-          <TextInput
-            placeholder="Enter Email"
-            placeholderTextColor={GlobalStyles.colors.White}
-            style={[
-              styles.input,
-              // emailError ? { borderColor: 'red', borderWidth: 1 } : {},
-            ]}
-            value={email}
-            onChangeText={text => {
-              setEmail(text);
-              // if (!text.trim()) {
-              //   setEmailError('Email is required');
-              // }
-              //  else
-              if (!validateEmail(text)) {
-                setEmailError('Please enter a valid email');
-              } else setEmailError('');
-            }}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-
-          {
-            <Text style={styles.errorText}>
-              {emailError && email ? emailError : ' '}
-            </Text>
-          }
-
-          <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
-            <Text style={styles.otpText}>{'Get OTP'}</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={onPressFaceIssue}>
-            <Text style={styles.helpText}>Facing an issue?</Text>
-          </TouchableOpacity>
-        </Animated.View>
+      <View style={{justifyContent: 'center', alignItems: 'center'}}>
+        <Imagepath.PROFILE_ICON_SVG />
+        <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
+        <BaseTextBold style={styles.subtitle}>
+          Unlock the door to seamless experience
+        </BaseTextBold>
       </View>
+      <TextInput
+        placeholder="Enter Email"
+        placeholderTextColor={GlobalStyles.colors.White}
+        style={[styles.input]}
+        value={email}
+        onChangeText={text => {
+          setEmail(text);
+          if (!validateEmail(text)) {
+            setEmailError('Please enter a valid email');
+          } else setEmailError('');
+        }}
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
+      {
+        <Text style={styles.errorText}>
+          {emailError && email ? emailError : ' '}
+        </Text>
+      }
+      <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
+        <Text style={styles.otpText}>{'Get OTP'}</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={onPressFaceIssue}>
+        <BaseText style={styles.helpText}>Facing an issue?</BaseText>
+      </TouchableOpacity>
     </GlassmorphismEffect>
   );
 };
@@ -128,55 +114,37 @@ const styles = StyleSheet.create({
     width: width * 0.85,
     alignItems: 'center',
   },
-  animatedForm: {
-    width: '100%',
-    marginTop: 20,
-    alignItems: 'center',
-  },
-  iconWrapper: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    // backgroundColor: '#0b66db',
 
-    alignItems: 'center',
-    marginBottom: 12,
-    marginTop: 28,
-  },
+  iconWrapper: {},
   title: {
-    fontSize: 22,
-    marginBottom: 4,
+    fontSize: 24,
     color: '#fff',
     marginTop: 30,
-    fontFamily: 'SF-Pro-RHeavyounded-',
   },
 
   subtitle: {
     fontSize: 14,
     color: '#eee',
     textAlign: 'center',
-    marginTop: 10,
   },
   input: {
-    width: '80%',
+    width: '100%',
     backgroundColor: 'rgba(255,255,255,0.2)',
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
-    marginBottom: 12,
     fontSize: 14,
     fontWeight: 'bold',
-    marginTop: 20,
+    marginTop: '15%',
   },
   otpButton: {
-    width: '80%',
+    width: '100%',
     backgroundColor: GlobalStyles.colors.White,
     borderRadius: 25,
     height: 45,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
-    marginTop: 10,
   },
   otpText: {
     color: GlobalStyles.colors.Dark_Blue,

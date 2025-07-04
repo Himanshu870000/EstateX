@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -6,23 +6,40 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { DrawerContentScrollView } from '@react-navigation/drawer';
+import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
+import {BlurView} from '@react-native-community/blur';
 
 const CustomDrawerContent = (props: any) => {
-  const [showDrawerModal, setShowDrawerModal] = useState(true); // true to show by default
+  const [showDrawerModal, setShowDrawerModal] = useState(true);
 
   const menuItems = [
-    { label: 'Documents', icon: Imagepath.DOCUMENTS_ICON_SVG, screen: 'DocumentListScreen' },
-    { label: 'Invoices', icon: Imagepath.INVOICES_SVG, screen: 'InvoiceList' },
-    { label: 'How to pay TDS', icon: Imagepath.TDS_ICON_SVG, screen: 'TdsScreen' },
-    { label: 'Support', icon: Imagepath.SUPPORT_ICON_SVG, screen: 'SupportScreen' },
-    { label: 'Referrals', icon: Imagepath.REFERRALS_ICON_SVG, screen: 'ReferralList' },
-    { label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen' },
-    { label: 'Who we are', icon: Imagepath.LINK_SVG, screen: 'AboutUsScreen' },
-    { label: 'FAQ', icon: Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen' },
-    { label: 'Let’s Talk', icon: Imagepath.CONTACT_SVG, screen: 'ContactUs' },
-    { label: 'Logout', icon: Imagepath.LOGOUT_SVG, screen: 'Logout' },
+    {
+      label: 'Documents',
+      icon: Imagepath.DOCUMENTS_ICON_SVG,
+      screen: 'DocumentListScreen',
+    },
+    {label: 'Invoices', icon: Imagepath.INVOICES_SVG, screen: 'InvoiceList'},
+    {
+      label: 'How to pay TDS',
+      icon: Imagepath.TDS_ICON_SVG,
+      screen: 'TdsScreen',
+    },
+    {
+      label: 'Support',
+      icon: Imagepath.SUPPORT_ICON_SVG,
+      screen: 'SupportScreen',
+    },
+    {
+      label: 'Referrals',
+      icon: Imagepath.REFERRALS_ICON_SVG,
+      screen: 'ReferralList',
+    },
+    {label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen'},
+    {label: 'Who we are', icon: Imagepath.LINK_SVG, screen: 'AboutUsScreen'},
+    {label: 'FAQ', icon: Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen'},
+    {label: 'Let’s Talk', icon: Imagepath.CONTACT_SVG, screen: 'ContactUs'},
+    {label: 'Logout', icon: Imagepath.LOGOUT_SVG, screen: 'Logout'},
   ];
 
   const handleItemPress = (screen: string) => {
@@ -36,55 +53,70 @@ const CustomDrawerContent = (props: any) => {
   };
 
   return (
-  
-      <DrawerContentScrollView {...props} contentContainerStyle={{ flexGrow: 1 }}>
-        {/* Close Icon */}
-        <TouchableOpacity
-          style={styles.closeButton}
-          onPress={() => {
-            setShowDrawerModal(false);
-            props.navigation.closeDrawer();
-          }}
-        >
-          <Imagepath.CLOSE_ICON_SVG width={25} height={25} />
-        </TouchableOpacity>
+    <DrawerContentScrollView {...props} contentContainerStyle={{flexGrow: 1}}>
+      <BlurView
+        // style={styles.blurView}
+        blurType="light"
+        blurAmount={50}
+        reducedTransparencyFallbackColor="white"
+      />
+      {/* Close Icon */}
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={() => {
+          setShowDrawerModal(false);
+          props.navigation.closeDrawer();
+        }}>
+        <Imagepath.CLOSE_ICON_SVG width={25} height={25} />
+      </TouchableOpacity>
 
-        {/* Header */}
-        <View style={styles.header}>
-          <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
-          <View>
-            <Text style={styles.username}>Aman Gupta</Text>
-            <TouchableOpacity onPress={() => props.navigation.navigate('ProfileScreen')}>
-              <Text style={styles.viewProfile}>View Profile</Text>
-            </TouchableOpacity>
-          </View>
+      {/* Header */}
+      <View style={styles.header}>
+        <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
+        <View>
+          <Text style={styles.username}>Aman Gupta</Text>
+          <TouchableOpacity
+            onPress={() => props.navigation.navigate('ProfileScreen')}>
+            <Text style={styles.viewProfile}>View Profile</Text>
+          </TouchableOpacity>
         </View>
+      </View>
 
-        {/* Menu Items */}
-        <ScrollView style={{ flex: 1 }}>
-          {menuItems.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.menuItem}
-              onPress={() => handleItemPress(item.screen)}
-            >
-              <View style={styles.iconWrapper}>
-                {React.createElement(item.icon, { width: 22, height: 22 })}
-              </View>
-              <Text style={styles.menuLabel}>{item.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </DrawerContentScrollView>
+      {/* Menu Items */}
+      <ScrollView style={{flex: 1}}>
+        {menuItems.map((item, index) => (
+          <TouchableOpacity
+            key={index}
+            style={styles.menuItem}
+            onPress={() => handleItemPress(item.screen)}>
+            <View style={styles.iconWrapper}>
+              {React.createElement(item.icon, {width: 22, height: 22})}
+            </View>
+            <Text style={styles.menuLabel}>{item.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </DrawerContentScrollView>
   );
 };
 
 export default CustomDrawerContent;
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    position: 'relative',
+  },
   closeButton: {
     alignSelf: 'flex-end',
     padding: 15,
+  },
+  absolute: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
   },
   header: {
     flexDirection: 'row',
@@ -123,5 +155,9 @@ const styles = StyleSheet.create({
   menuLabel: {
     fontSize: 14,
     color: '#333',
+  },
+  blurView: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: -1,
   },
 });

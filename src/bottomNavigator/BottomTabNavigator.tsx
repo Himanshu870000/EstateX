@@ -19,7 +19,6 @@ import Imagepath from '../Utils/imagepath';
 
 const Tab = createBottomTabNavigator();
 const {width} = Dimensions.get('window');
-
 const TABS = [
   {
     name: 'Bookings',
