@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   Modal,
+  Text,
   Image,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
