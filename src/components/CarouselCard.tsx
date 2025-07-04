@@ -20,7 +20,7 @@ const CarouselCard = ({banner_images_url}: any) => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const nextIndex = (currentIndex + 1) % banner_images_url.length;
+      const nextIndex = (currentIndex + 1) % banner_images_url?.length;
       scrollRef.current?.scrollTo({x: nextIndex * width, animated: true});
       setCurrentIndex(nextIndex);
     }, 3000);

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   StyleSheet,
@@ -9,60 +9,61 @@ import {
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import CarouselCard from '../components/CarouselCard';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import ConstructionChart from '../components/ConstructionChart';
 import ReferImage from '../assets/SVGImages/refer.svg';
 import FaqMsg from '../assets/SVGImages/faqMsg.svg';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
-import { useDispatch, useSelector } from 'react-redux';
-import { getDashboardData } from '../redux/Slices/authSlice/thunk';
+import {useDispatch, useSelector} from 'react-redux';
+import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
 const DashboardScreen = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-    const dispatch = useDispatch();
-  const dashboardData = useSelector((state:AppState) => state.user.dashboardData);
+  const dispatch = useDispatch();
+  const dashboardData = useSelector(
+    (state: AppState) => state.user.dashboardData,
+  );
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
 
-    useEffect(() => {
-      const params = {
-        user_id: '005J20000023FRWIA2',
-      };
-  
-      dispatch(getDashboardData(params))
-        .unwrap()
-        .then(response => {
-          console.log('Dashboard response:', response);
-        })
-        .catch(error => {
-          console.error('Error fetching dashboard data:', error);
-        });
-    }, [dispatch]);
-  
-    console.log('dashboardDatadashboardData-->', dashboardData);
-  
+  useEffect(() => {
+    const params = {
+      user_id: '005J20000023FRWIA2',
+    };
+
+    dispatch(getDashboardData(params))
+      .unwrap()
+      .then(response => {
+        console.log('Dashboard response:', response);
+      })
+      .catch(error => {
+        console.error('Error fetching dashboard data:', error);
+      });
+  }, [dispatch]);
+
+  console.log('dashboardDatadashboardData-->', dashboardData);
 
   const renderProgressCard = (
     title: string,
     percent: number,
     color: string,
     subBaseText: string,
-    nav: keyof RootStackParamList | ''
+    nav: keyof RootStackParamList | '',
   ) => (
     <TouchableOpacity
       style={styles.progressCard}
       onPress={() => {
         if (nav) navigation.navigate(nav);
-      }}
-    >
+      }}>
       <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
       <Progress.Circle
         size={100}
@@ -85,22 +86,32 @@ const DashboardScreen = () => {
     component?: React.FC<any>;
     screen?: keyof RootStackParamList;
   }[] = [
-    { label: 'Bookings', component: Imagepath.BOOKINGS_SVG, screen: 'Bookings' },
-    { label: 'Payments', component: Imagepath.PAYMENTS_SVG, screen: 'InvoiceList' },
-    { label: 'Unit Details', component: Imagepath.UNIT_SVG, screen: 'UnitDetailList' },
-    { label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank' },
+    {label: 'Bookings', component: Imagepath.BOOKINGS_SVG, screen: 'Bookings'},
+    {
+      label: 'Payments',
+      component: Imagepath.PAYMENTS_SVG,
+      screen: 'InvoiceList',
+    },
+    {
+      label: 'Unit Details',
+      component: Imagepath.UNIT_SVG,
+      screen: 'UnitDetailList',
+    },
+    {label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank'},
   ];
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
-        <View style={{ padding: 12,}}>
-          <View style={{ flexDirection: 'row',justifyContent:'space-between'  }}>
-            <BaseTextBold style={styles.welcomeBaseText}>Welcome {currentUser?.customerData?.matchedUser?.Name}</BaseTextBold>
-            
+      <ScrollView contentContainerStyle={{paddingBottom: 100}}>
+        <View style={{padding: 12}}>
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <BaseTextBold style={styles.welcomeBaseText}>
+              Welcome {currentUser?.customerData?.matchedUser?.Name}
+            </BaseTextBold>
+
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{ width: 80, height: 80, marginBottom: 20 }}
+              style={{width: 80, height: 80, marginBottom: 20}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -122,73 +133,134 @@ const DashboardScreen = () => {
               style={styles.item}
               onPress={() => {
                 if (item.screen) navigation.navigate(item.screen);
-              }}
-            >
+              }}>
               {item.component && <item.component width={30} height={30} />}
               <BaseText style={styles.label}>{item.label}</BaseText>
             </TouchableOpacity>
           ))}
         </View>
 
-        <ConstructionChart construction_status={dashboardData?.construction_status}/>
+        <ConstructionChart
+          construction_status={dashboardData?.construction_status}
+        />
 
         {/* Documents */}
-        <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate("DocumentListScreen")}>
+        <TouchableOpacity
+          style={styles.infoCard}
+          onPress={() => navigation.navigate('DocumentListScreen')}>
           <View>
             <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
-            <BaseText style={styles.infoSub}>My Documents, Project Documents</BaseText>
+            <BaseText style={styles.infoSub}>
+              My Documents, Project Documents
+            </BaseText>
           </View>
-          <Imagepath.DOCUMENTS_SVG style={{ position: 'absolute', bottom: 0, right: 10 }} />
+          <Imagepath.DOCUMENTS_SVG
+            style={{position: 'absolute', bottom: 0, right: 10}}
+          />
         </TouchableOpacity>
 
         {/* TDS */}
-        <TouchableOpacity style={styles.infoCard} onPress={() => navigation.navigate('TdsScreen')}>
+        <TouchableOpacity
+          style={styles.infoCard}
+          onPress={() => navigation.navigate('TdsScreen')}>
           <View>
-            <BaseTextBold style={styles.infoTitle}>How to pay TDS?</BaseTextBold>
-            <BaseText style={styles.infoSub}>A Step-by-step guide to TDS payment</BaseText>
+            <BaseTextBold style={styles.infoTitle}>
+              How to pay TDS?
+            </BaseTextBold>
+            <BaseText style={styles.infoSub}>
+              A Step-by-step guide to TDS payment
+            </BaseText>
           </View>
-          <Imagepath.TDS_SVG style={{ position: 'absolute', bottom: 0, right: 10 }} />
+          <Imagepath.TDS_SVG
+            style={{position: 'absolute', bottom: 0, right: 10}}
+          />
         </TouchableOpacity>
 
         {/* Progress Cards */}
         <View style={styles.progressGrid}>
-          {renderProgressCard('Payments', dashboardData?.payment_completion_percentage, '#a855f7', 'Complete', 'InvoiceList')}
-          {renderProgressCard('Handover', dashboardData?.handover_completion_percentage, '#22c55e', 'Complete', 'HandoverList')}
-          {renderProgressCard('Support', dashboardData?.support_completion_percentage, '#f97316', 'Pending', 'SupportScreen')}
-          {renderProgressCard('Refer & Earn', dashboardData?.refer_completion_percentage, '#3b82f6', 'Accepted', 'ReferralList')}
+          {renderProgressCard(
+            'Payments',
+            dashboardData?.payment_completion_percentage,
+            '#a855f7',
+            'Complete',
+            'InvoiceList',
+          )}
+          {renderProgressCard(
+            'Handover',
+            dashboardData?.handover_completion_percentage,
+            '#22c55e',
+            'Complete',
+            'HandoverList',
+          )}
+          {renderProgressCard(
+            'Support',
+            dashboardData?.support_completion_percentage,
+            '#f97316',
+            'Pending',
+            'SupportScreen',
+          )}
+          {renderProgressCard(
+            'Refer & Earn',
+            dashboardData?.refer_completion_percentage,
+            '#3b82f6',
+            'Accepted',
+            'ReferralList',
+          )}
         </View>
 
         {/* Refer & Earn */}
         <View style={styles.referralCard}>
-          <View style={{ flex: 1 }}>
+          <View style={{flex: 1}}>
             <BaseTextBold style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
             </BaseTextBold>
-            <TouchableOpacity style={styles.referralButton} onPress={() => navigation.navigate("ReferralList")}>
-              <BaseTextBold style={styles.referralButtonBaseText}>Refer & Earn Now</BaseTextBold>
+            <TouchableOpacity
+              style={styles.referralButton}
+              onPress={() => navigation.navigate('ReferralList')}>
+              <BaseTextBold style={styles.referralButtonBaseText}>
+                Refer & Earn Now
+              </BaseTextBold>
             </TouchableOpacity>
           </View>
           <ReferImage width={100} height={100} style={styles.referralImage} />
         </View>
 
         {/* FAQs */}
-        <TouchableOpacity style={styles.faqCard} onPress={() => navigation.navigate('FaqScreen')}>
+        <TouchableOpacity
+          style={styles.faqCard}
+          onPress={() => navigation.navigate('FaqScreen')}>
           <View>
             <BaseTextBold style={styles.faqTitle}>FAQs</BaseTextBold>
-            <BaseText style={styles.faqSubtitle}>Billing, Agreement, Home Loan, etc.</BaseText>
+            <BaseText style={styles.faqSubtitle}>
+              Billing, Agreement, Home Loan, etc.
+            </BaseText>
           </View>
-          <FaqMsg width={90} height={100} style={[styles.referralImage, { top: 20, right: 20 }]} />
+          <FaqMsg
+            width={90}
+            height={100}
+            style={[styles.referralImage, {top: 20, right: 20}]}
+          />
         </TouchableOpacity>
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <BaseTextBold style={styles.helpTitle}>We got your back!</BaseTextBold>
+          <BaseTextBold style={styles.helpTitle}>
+            We got your back!
+          </BaseTextBold>
           <View style={styles.helpRow}>
             {[
-              { icon: <Imagepath.BLOGS_SVG />, label: 'Blogs', screen: 'BlogList' },
-              { icon: <Imagepath.CALENDAR_HOME_SVG/>, label: 'Calendar' },
-              { icon: <Imagepath.SCAN_SVG/>, label: 'Scan N Pay' },
-              { icon: <Imagepath.SERVICE_HOME_SVG/>, label: 'Services', screen: 'Service' },
+              {
+                icon: <Imagepath.BLOGS_SVG />,
+                label: 'Blogs',
+                screen: 'BlogList',
+              },
+              {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
+              {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
+              {
+                icon: <Imagepath.SERVICE_HOME_SVG />,
+                label: 'Services',
+                screen: 'Service',
+              },
             ].map((item, index) => {
               const isTouchable = !!item.screen;
               const content = (
@@ -202,8 +274,7 @@ const DashboardScreen = () => {
                 <TouchableOpacity
                   key={index}
                   style={styles.helpItem}
-                  onPress={() => navigation.navigate(item.screen!)}
-                >
+                  onPress={() => navigation.navigate(item.screen!)}>
                   {content}
                 </TouchableOpacity>
               ) : (
@@ -221,10 +292,8 @@ const DashboardScreen = () => {
 
 export default DashboardScreen;
 
-
-
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey },
+  container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -233,10 +302,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     borderColor: '#ddd',
   },
-  logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
-  welcomeBaseText: { fontSize: 20, marginTop: 20, marginLeft: 20, },
-  dateBaseText: { fontSize: 14, color: GlobalStyles.colors.Dark_Grey, marginLeft: 20, marginTop: -40, marginBottom: 30 },
-  iconWrap: { flexDirection: 'row', alignItems: 'center' },
+  logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
+  welcomeBaseText: {fontSize: 20, marginTop: 20, marginLeft: 20},
+  dateBaseText: {
+    fontSize: 14,
+    color: GlobalStyles.colors.Dark_Grey,
+    marginLeft: 20,
+    marginTop: -40,
+    marginBottom: 30,
+  },
+  iconWrap: {flexDirection: 'row', alignItems: 'center'},
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -247,7 +322,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     elevation: 4,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 8,
   },
@@ -270,18 +345,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     elevation: 2,
-    marginBottom:10
+    marginBottom: 10,
   },
   infoTitle: {
     fontSize: 16,
-    right:20
+    right: 20,
   },
   infoSub: {
     fontSize: 14,
     color: '#777',
     marginTop: 4,
     width: width * 0.55,
-    right:20
+    right: 20,
   },
   infoImage: {
     width: 60,
@@ -312,7 +387,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     color: '#333',
-    marginTop:35
+    marginTop: 35,
   },
   progressSubBaseText: {
     fontSize: 10,
@@ -321,7 +396,7 @@ const styles = StyleSheet.create({
   progressTitle: {
     fontSize: 13,
     color: '#333',
-    marginBottom:20
+    marginBottom: 20,
   },
   referralCard: {
     flexDirection: 'row',
@@ -343,18 +418,17 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
     alignSelf: 'flex-start',
-    marginTop:15
+    marginTop: 15,
   },
   referralButtonBaseText: {
     fontSize: 14,
-    color: '#19253D'
+    color: '#19253D',
   },
   referralImage: {
     width: 80,
     height: 80,
     resizeMode: 'contain',
     marginLeft: 12,
-  
   },
   faqCard: {
     flexDirection: 'row',
@@ -369,16 +443,15 @@ const styles = StyleSheet.create({
   },
   faqTitle: {
     fontSize: 16,
-    color: "#232323",
-    left:8,
-  
+    color: '#232323',
+    left: 8,
   },
   faqSubtitle: {
     fontSize: 14,
     color: '#585858',
     marginTop: 4,
     width: '60%',
-    left:8
+    left: 8,
   },
   helpCard: {
     backgroundColor: '#fff',
@@ -454,7 +527,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 4,
     textAlign: 'left',
-    marginRight: 20
+    marginRight: 20,
   },
-
 });
