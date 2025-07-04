@@ -56,14 +56,14 @@ const FaqScreen: React.FC = () => {
         <View style={styles.row}>
           {types.map((type, index) => (
             <TouchableOpacity key={index} onPress={() => setSelectedType(type)}>
-              <Text
+              <BaseText
                 style={[
                   styles.item,
                   selectedType === type && styles.activeItem,
                 ]}
               >
                 {type}
-              </Text>
+              </BaseText>
             </TouchableOpacity>
           ))}
         </View>

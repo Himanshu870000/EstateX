@@ -1,7 +1,6 @@
 import React from 'react';
 import {
     View,
-    Text,
     StyleSheet,
     TouchableOpacity,
     ScrollView,
@@ -11,6 +10,7 @@ import BackButton from '../../ReusableComponents/BackButton';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
+import BaseText from '../../components/Common/BaseText';
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
@@ -62,31 +62,31 @@ const HandoverList = () => {
             {/* Checklist */}
             <ScrollView contentContainerStyle={styles.list}>
 
-                <Text style={styles.pageTitle}>
+                <BaseText style={styles.pageTitle}>
                     Handover (Checklist for final handling over)
-                </Text>
+                </BaseText>
 
                 <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
                     <BuildingIcon width={90} height={90} style={styles.projectImage} />
                     <View style={styles.projectInfo}>
-                        <Text style={styles.projectName}>Ramky Integrated Township LTD.</Text>
-                        <Text style={styles.projectLocation}>
+                        <BaseText style={styles.projectName}>Ramky Integrated Township LTD.</BaseText>
+                        <BaseText style={styles.projectLocation}>
                             Project Name: Ramky Gardenia Grove Villas
-                        </Text>
+                        </BaseText>
                     </View>
                 </LinearGradient>
                 {checklistData.map(({ type, items, status, color, Icon }, index) => (
                     <View key={index} style={styles.card}>
                         <TouchableOpacity onPress={() => navigation.navigate('HandoverChecklist')}>
-                            <Text style={styles.cardTitle}>{type}</Text>
-                            <Text style={styles.cardSubtitle}>
+                            <BaseText style={styles.cardTitle}>{type}</BaseText>
+                            <BaseText style={styles.cardSubtitle}>
                                 {items === 0
                                     ? 'No action items required'
                                     : `${items} action items required`}
-                            </Text>
+                            </BaseText>
                             {status === 'Completed' && (
                                 <View style={styles.completedBadge}>
-                                    <Text style={styles.completedText}>Completed</Text>
+                                    <BaseText style={styles.completedBaseText}>Completed</BaseText>
                                 </View>
                             )}
                         </TouchableOpacity>
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: '#fff'
     },
-    backText: {
+    backBaseText: {
         fontSize: 16,
         color: '#000',
         marginLeft: 4,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
         marginTop: 8,
         alignSelf: 'flex-start',
     },
-    completedText: {
+    completedBaseText: {
         color: '#fff',
         fontSize: 12,
         fontWeight: '600',

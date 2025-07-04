@@ -1,13 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import {View, Text, StyleSheet, Dimensions} from 'react-native';
 
 const barData = [
-  { month: 'Nov’25', value: 40, completed: true },
-  { month: 'Dec’25', value: 50, completed: true },
-  { month: 'Jan’25', value: 70, completed: true },
-  { month: 'Feb’25', value: 90, completed: true, current: true },
-  { month: 'Mar’25', value: 90, completed: false },
-  { month: 'Apr’25', value: 100, completed: false },
+  {month: 'Nov’25', value: 40, completed: true},
+  {month: 'Dec’25', value: 50, completed: true},
+  {month: 'Jan’25', value: 70, completed: true},
+  {month: 'Feb’25', value: 90, completed: true, current: true},
+  {month: 'Mar’25', value: 90, completed: false},
+  {month: 'Apr’25', value: 100, completed: false},
 ];
 
 const MAX_BAR_HEIGHT = 140;
@@ -37,7 +37,7 @@ const ConstructionChart = ({construction_status}:any) => {
 
         {/* Bars */}
         <View style={styles.chartContainer}>
-          {construction_status && construction_status.map((bar, index) => {
+          {construction_status && construction_status?.map((bar, index) => {
             const barHeight = (bar.value / 100) * MAX_BAR_HEIGHT;
             const isFuture = !bar?.isCompleted;
             return (
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     elevation: 4,
     shadowColor: '#000',
     shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowRadius: 6,
   },
   title: {
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#232323',
     textAlign: 'center',
-    fontWeight:'500',
+    fontWeight: '500',
   },
   dotContainer: {
     alignItems: 'center',

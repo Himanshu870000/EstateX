@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import Dropdown from '../ReusableComponents/DropDown';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
+import BaseText from '../components/Common/BaseText';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('Ramky One Odyssey');
@@ -17,8 +18,8 @@ const ContactUs = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.heading}>
-          <Text style={styles.header}>Let's Talk</Text>
-          <Text style={styles.subText}>Need to get in touch with us?</Text>
+          <BaseText style={styles.header}>Let's Talk</BaseText>
+          <BaseText style={styles.subBaseText}>Need to get in touch with us?</BaseText>
         </View>
 
         {/* Dropdown */}
@@ -27,20 +28,20 @@ const ContactUs = () => {
           selected={selectedProject}
           onSelect={setSelectedProject}
           style={styles.dropdownStyle}
-          textStyle={styles.dropdownText}
+          textStyle={styles.dropdownBaseText}
         />
 
 
         <Card>
           <View style={styles.row}>
             <Imagepath.LOCATION_SVG />
-            <Text style={styles.cardTitle}> Property Address</Text>
+            <BaseText style={styles.cardTitle}> Property Address</BaseText>
           </View>
-          <Text style={styles.cardText}>
+          <BaseText style={styles.cardBaseText}>
             9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad - 500 032.
-          </Text>
+          </BaseText>
           <View style={styles.rowEnd}>
-            <Text style={styles.cardLink}>Open Location on Maps</Text>
+            <BaseText style={styles.cardLink}>Open Location on Maps</BaseText>
             <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
           </View>
         </Card>
@@ -48,11 +49,11 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.EMAIL_SVG width={40} height={40} />
-            <Text style={styles.cardTitle}> Email</Text>
+            <BaseText style={styles.cardTitle}> Email</BaseText>
           </View>
-          <Text style={styles.cardText}>customer.support@ramky.com</Text>
+          <BaseText style={styles.cardBaseText}>customer.support@ramky.com</BaseText>
           <View style={styles.rowEnd}>
-            <Text style={styles.cardLink}>Email Us</Text>
+            <BaseText style={styles.cardLink}>Email Us</BaseText>
             <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
           </View>
         </Card>
@@ -60,11 +61,11 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.CALL_SVG width={40} height={40}/>
-            <Text style={styles.cardTitle}> CRM Contact</Text>
+            <BaseText style={styles.cardTitle}> CRM Contact</BaseText>
           </View>
-          <Text style={styles.cardText}>Sai Krishna: +91 9100434848</Text>
+          <BaseText style={styles.cardBaseText}>Sai Krishna: +91 9100434848</BaseText>
           <View style={styles.rowEnd}>
-            <Text style={styles.cardLink}>Call Us</Text>
+            <BaseText style={styles.cardLink}>Call Us</BaseText>
             <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
           </View>
         </Card>
@@ -72,13 +73,13 @@ const ContactUs = () => {
         <Card>
           <View style={styles.row}>
             <Imagepath.LOCATION_SVG />
-            <Text style={styles.cardTitle}> Corporate Address</Text>
+            <BaseText style={styles.cardTitle}> Corporate Address</BaseText>
           </View>
-          <Text style={styles.cardText}>
+          <BaseText style={styles.cardBaseText}>
             9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad – 500 032.
-          </Text>
+          </BaseText>
           <View style={styles.rowEnd}>
-            <Text style={styles.cardLink}>Open Location on Maps</Text>
+            <BaseText style={styles.cardLink}>Open Location on Maps</BaseText>
             <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
           </View>
         </Card>
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
   },
-  subText: {
+  subBaseText: {
     fontSize: 14,
     color: '#555',
     marginBottom: 20,
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     marginBottom: 20,
   },
-  dropdownText: {
+  dropdownBaseText: {
     fontSize: 16,
     color: '#000',
   },
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  cardText: {
+  cardBaseText: {
     fontSize: 14,
     color: '#333',
     marginVertical: 4,

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Linking,
@@ -13,12 +12,13 @@ import BackButton from '../../ReusableComponents/BackButton';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
+import BaseText from '../../components/Common/BaseText';
 
 const InfoCard = ({ icon, title, children }) => (
   <View style={styles.infoCard}>
     <View style={styles.titleRow}>
       <View style={styles.iconCircle}>{icon}</View>
-      <Text style={styles.infoTitle}>{title}</Text>
+      <BaseText style={styles.infoTitle}>{title}</BaseText>
     </View>
     {children}
   </View>
@@ -32,14 +32,14 @@ const Accordion = ({ title, children }) => {
         style={styles.accordionHeader}
         onPress={() => setExpanded(!expanded)}
       >
-        <Text
+        <BaseText
           style={[
             styles.accordionTitle,
             expanded && styles.accordionTitleActive,
           ]}
         >
           {title}
-        </Text>
+        </BaseText>
         <Icon
           name={expanded ? 'chevron-up' : 'chevron-down'}
           size={20}
@@ -60,31 +60,31 @@ const UnitDetailScreen = () => {
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
-        <Text style={styles.heading}>Ramky Estates & Farms Limited</Text>
-        <Text style={styles.subHeading}>Booking ID: 0090</Text>
+        <BaseText style={styles.heading}>Ramky Estates & Farms Limited</BaseText>
+        <BaseText style={styles.subHeading}>Booking ID: 0090</BaseText>
 
         <View style={styles.cardRow}>
           <InfoCard
             icon={<Imagepath.LOCATION_SVG width={30} height={30} />}
             title="Corporate Address"
           >
-            <Text style={styles.cardContent}>
+            <BaseText style={styles.cardContent}>
               10th Floor, Ramky Grandiose Gachibowli, Hyderabad-32
-            </Text>
+            </BaseText>
           </InfoCard>
         </View>
 
         <View style={styles.cardRow}>
           <InfoCard icon={<Imagepath.CALL_SVG />} title="Phone">
-            <Text style={styles.cardContent}>+91 40 2301 5000</Text>
+            <BaseText style={styles.cardContent}>+91 40 2301 5000</BaseText>
           </InfoCard>
           <InfoCard icon={<Imagepath.WEBSITE_SVG />} title="Website">
-            <Text
-              style={styles.linkText}
+            <BaseText
+              style={styles.linkBaseText}
               onPress={() => Linking.openURL('https://www.ramkyestates.com')}
             >
               www.ramkyestates.com
-            </Text>
+            </BaseText>
           </InfoCard>
         </View>
 
@@ -102,8 +102,8 @@ const UnitDetailScreen = () => {
             ['Total Sale Value with GST (A):', '₹2,21,69,460.00'],
           ].map(([label, value], index) => (
             <View style={styles.detailRow} key={index}>
-              <Text style={styles.label}>{label}</Text>
-              <Text style={styles.value}>{value}</Text>
+              <BaseText style={styles.label}>{label}</BaseText>
+              <BaseText style={styles.value}>{value}</BaseText>
             </View>
           ))}
         </Accordion>
@@ -123,8 +123,8 @@ const UnitDetailScreen = () => {
             ],
           ].map(([label, value], index) => (
             <View style={styles.detailRow} key={index}>
-              <Text style={styles.label}>{label}</Text>
-              <Text style={styles.value}>{value}</Text>
+              <BaseText style={styles.label}>{label}</BaseText>
+              <BaseText style={styles.value}>{value}</BaseText>
             </View>
           ))}
         </Accordion>
@@ -138,8 +138,8 @@ const UnitDetailScreen = () => {
             ['Total Due Payable (F):', '₹10,000'],
           ].map(([label, value], index) => (
             <View style={styles.detailRow} key={index}>
-              <Text style={styles.label}>{label}</Text>
-              <Text style={styles.value}>{value}</Text>
+              <BaseText style={styles.label}>{label}</BaseText>
+              <BaseText style={styles.value}>{value}</BaseText>
             </View>
           ))}
         </Accordion>
@@ -147,7 +147,7 @@ const UnitDetailScreen = () => {
 
       <View style={styles.fixedButtonWrapper}>
         <TouchableOpacity style={styles.downloadBtn}>
-          <Text style={styles.downloadText}>Download PDF</Text>
+          <BaseText style={styles.downloadBaseText}>Download PDF</BaseText>
         </TouchableOpacity>
       </View>
     </View>
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#333',
   },
-  linkText: {
+  linkBaseText: {
     fontSize: 12,
     color: '#007AFF',
     textDecorationLine: 'underline',
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 30,
   },
-  downloadText: {
+  downloadBaseText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',

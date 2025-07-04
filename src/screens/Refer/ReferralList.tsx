@@ -14,6 +14,7 @@ import { RootStackParamList } from "../../navigation/type";
 import BackButton from '../../ReusableComponents/BackButton';
 import Imagepath from '../../Utils/imagepath';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import BaseText from '../../components/Common/BaseText';
 
 const referrals = [
   {
@@ -40,11 +41,11 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
   return (
     <View style={styles.container}>
       <BackButton onPress={()=>navigation.goBack()}/>
-      <Text style={styles.heading}>Refer & Earn</Text>
+      <BaseText style={styles.heading}>Refer & Earn</BaseText>
 
       <TouchableOpacity style={styles.dropdown}>
         <Icon name="chevron-down" size={18} color="#000" />
-        <Text style={styles.dropdownText}>This month</Text>
+        <BaseText style={styles.dropdownBaseText}>This month</BaseText>
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -55,13 +56,13 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
                 <Imagepath.PERSON_SVG />
               </View>
               <View style={styles.details}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.property}>Property Name: {item.property}</Text>
+                <BaseText style={styles.name}>{item.name}</BaseText>
+                <BaseText style={styles.property}>Property Name: {item.property}</BaseText>
               </View>
             </View>
 
-            <Text style={styles.info}>Email ID: <Text style={styles.infoValue}>{item.email}</Text></Text>
-            <Text style={styles.info}>Phone Number: <Text style={styles.infoValue}>{item.phone}</Text></Text>
+            <BaseText style={styles.info}>Email ID: <BaseText style={styles.infoValue}>{item.email}</BaseText></BaseText>
+            <BaseText style={styles.info}>Phone Number: <BaseText style={styles.infoValue}>{item.phone}</BaseText></BaseText>
 
             <View
               style={[
@@ -69,14 +70,14 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
                 item.status === 'Booked' ? styles.booked : styles.notBooked,
               ]}
             >
-              <Text style={styles.statusText}>{item.status}</Text>
+              <BaseText style={styles.statusBaseText}>{item.status}</BaseText>
             </View>
           </View>
         ))}
       </ScrollView>
 
       <TouchableOpacity style={styles.referButton} onPress={() => navigation.navigate('ReferralForm')}>
-        <Text style={styles.referButtonText}>Refer now</Text>
+        <BaseText style={styles.referButtonBaseText}>Refer now</BaseText>
       </TouchableOpacity>
     </View>
   );
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 16,
   },
-  dropdownText: {
+  dropdownBaseText: {
     fontSize: 14,
     color: '#222',
     right:200
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
   },
-  referButtonText: {
+  referButtonBaseText: {
     color: '#fff',
     fontSize: 15,
     fontWeight: '600',
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
   notBooked: {
     backgroundColor: '#f97316',
   },
-  statusText: {
+  statusBaseText: {
     fontSize: 12,
     color: '#fff',
     fontWeight: '600',

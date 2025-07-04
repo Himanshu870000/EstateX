@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, {useRef, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -11,16 +11,34 @@ import {
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
 const CarouselCard = ({banner_images_url}:any) => {
+
+const carouselData = [
+  {
+    image: require('../assets/building.png'),
+    title: 'Ramky One Odyssey',
+  },
+  {
+    image: require('../assets/building.png'),
+    title: 'Ramky One Harmony',
+  },
+  {
+    image: require('../assets/building.png'),
+    title: 'Ramky One Summit',
+  },
+];
+
+const CarouselCard = ({banner_images_url}: any) => {
+
   const scrollRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const nextIndex = (currentIndex + 1) % banner_images_url.length;
-      scrollRef.current?.scrollTo({ x: nextIndex * width, animated: true });
+      const nextIndex = (currentIndex + 1) % banner_images_url?.length;
+      scrollRef.current?.scrollTo({x: nextIndex * width, animated: true});
       setCurrentIndex(nextIndex);
     }, 3000);
 
@@ -34,32 +52,34 @@ const CarouselCard = ({banner_images_url}:any) => {
 
   return (
     <View style={styles.carouselWrapper}>
-  <ScrollView
-    ref={scrollRef}
-    horizontal
-    pagingEnabled
-    showsHorizontalScrollIndicator={false}
-    onMomentumScrollEnd={handleScroll}
-    scrollEventThrottle={16}
-  >
-    {banner_images_url.map((item, index) => (
-      <View key={index} style={styles.carouselCard}>
-        <Image source={{ uri: item.image_url }} style={styles.carouselImage} />
-        <Text style={styles.carouselText}>{item.banner_Heading}</Text>
-      </View>
-    ))}
-  </ScrollView>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={handleScroll}
+        scrollEventThrottle={16}>
+        {banner_images_url?.map((item, index) => (
+          <View key={index} style={styles.carouselCard}>
+            <Image
+              source={{uri: item.image_url}}
+              style={styles.carouselImage}
+            />
+            <Text style={styles.carouselText}>{item.banner_Heading}</Text>
+          </View>
+        ))}
+      </ScrollView>
 
       {/* Pagination Dots */}
-       <View style={styles.pagination}>
-    {banner_images_url.map((_, index) => (
-      <View
-        key={index}
-        style={index === currentIndex ? styles.dotActive : styles.dot}
-      />
-    ))}
-  </View>
-</View>
+      <View style={styles.pagination}>
+        {banner_images_url?.map((_, index) => (
+          <View
+            key={index}
+            style={index === currentIndex ? styles.dotActive : styles.dot}
+          />
+        ))}
+      </View>
+    </View>
   );
 };
 
@@ -91,15 +111,15 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: { width: 1, height: 1 },
+    textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,
   },
-pagination: {
-  flexDirection: 'row',
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginTop: 10,
-},
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
 
   dot: {
     width: 8,
@@ -109,10 +129,10 @@ pagination: {
     marginHorizontal: 3,
   },
   dotActive: {
-  width: 16,            // 👈 Wider width for active dot
-  height: 8,
-  borderRadius: 4,      // Keep the pill shape
-  backgroundColor: GlobalStyles.colors.Dark_Blue,
-  marginHorizontal: 4,
-},
+    width: 16, // 👈 Wider width for active dot
+    height: 8,
+    borderRadius: 4, // Keep the pill shape
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    marginHorizontal: 4,
+  },
 });

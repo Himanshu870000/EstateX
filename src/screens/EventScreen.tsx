@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import UpcomingEvents from "../components/Events/UpcomingEvents";
-import Header from "../ReusableComponents/Header";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import { useDispatch } from "react-redux";
 import { getEvents, registerEvent } from "../redux/Slices/authSlice/thunk";

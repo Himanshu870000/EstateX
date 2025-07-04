@@ -95,6 +95,16 @@ import EyeBlue from "../assets/SVGImages/Bookings/EyeBlue.svg"
 import DownloadBlue from "../assets/SVGImages/Bookings/DownloadBlue.svg"
 import Person from "../assets/SVGImages/Refer/Person.svg"
 import video_icon from "../assets/SVGImages/Projects/video_icon.svg"
+import Booking_Logo from "../assets/SVGImages/BotttomNavigation/Booking_Logo.svg"
+import Booking_White_Logo from "../assets/SVGImages/BotttomNavigation/Booking_White_Logo.svg"
+import Project_Logo from "../assets/SVGImages/BotttomNavigation/Project_Logo.svg"
+import Project_White_Logo from "../assets/SVGImages/BotttomNavigation/Project_White_Logo.svg"
+import Visit_Logo from "../assets/SVGImages/BotttomNavigation/Visit_Logo.svg"
+import Visit_White_Logo from "../assets/SVGImages/BotttomNavigation/Visit_White_Logo.svg"
+import Event_Logo from "../assets/SVGImages/BotttomNavigation/Event_Logo.svg"
+import Event_White_Logo from "../assets/SVGImages/BotttomNavigation/Event_White_Logo.svg"
+import Home_Logo from "../assets/SVGImages/BotttomNavigation/Home_Logo.svg"
+import Home_White_Logo from "../assets/SVGImages/BotttomNavigation/Home_White_Logo.svg"
 
 
 
@@ -203,6 +213,17 @@ const Imagepath = {
     DOWNLOAD_BLUE_SVG:DownloadBlue,
     PERSON_SVG:Person,
     VIDEO_ICON:video_icon
+
+    BOOKING_LOGO_SVG:Booking_Logo,
+    BOOKING_WHITE_LOGO_SVG:Booking_White_Logo,
+    HOME_LOGO_SVG:Home_Logo,
+    HOME_WHITE_LOGO_SVG:Home_White_Logo,
+    PROJECT_LOGO_SVG:Project_Logo,
+    PROJECT_WHITE_LOGO_SVG:Project_White_Logo,
+    VISIT_LOGO_SVG:Visit_Logo,
+    VISIT_WHITE_LOGO_SVG:Visit_White_Logo,
+    EVENT_LOGO_SVG:Event_Logo,
+    EVENT_WHITE_LOGO_SVG:Event_White_Logo
 
 
 }

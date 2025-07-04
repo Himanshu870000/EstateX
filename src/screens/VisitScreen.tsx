@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -15,6 +14,9 @@ import { useNavigation } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/type";
 import { useDispatch } from "react-redux";
 import { getVisits } from "../redux/Slices/authSlice/thunk";
+
+import BaseText from "../components/Common/BaseText";
+
 
 const types = ["Upcoming", "Completed", "Cancelled"] as const;
 type VisitType = typeof types[number];
@@ -66,19 +68,19 @@ const renderCard = () => {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.heading}>Visits</Text>
+        <BaseText style={styles.heading}>Visits</BaseText>
 
         <View style={styles.row}>
           {types.map((ele, index) => (
             <TouchableOpacity key={index} onPress={() => setSelectedType(ele)}>
-              <Text
+              <BaseText
                 style={[
                   styles.item,
                   selectedType === ele && styles.active,
                 ]}
               >
                 {ele}
-              </Text>
+              </BaseText>
             </TouchableOpacity>
           ))}
         </View>
@@ -91,7 +93,7 @@ const renderCard = () => {
           style={styles.scheduledButton}
           onPress={() => navigation.navigate("ScheduleForm")}
         >
-          <Text style={styles.scheduleButtonText}>Schedule a visit</Text>
+          <BaseText style={styles.scheduleButtonBaseText}>Schedule a visit</BaseText>
         </TouchableOpacity>
       </View>
     </View>
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  scheduleButtonText: {
+  scheduleButtonBaseText: {
     fontSize: 16,
     color: GlobalStyles.colors.White,
     textAlign: "center",

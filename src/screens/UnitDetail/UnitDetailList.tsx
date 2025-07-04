@@ -8,6 +8,9 @@ import {
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
+import BaseText from '../../components/Common/BaseText';
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
 
 const units = [
   {
@@ -26,12 +29,13 @@ const units = [
 
 
 const UnitDetailList = () => {
-  const navigation = useNavigation();
+   const navigation =
+     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
-      <Text style={styles.heading}>Unit Details</Text>
+      <BaseText style={styles.heading}>Unit Details</BaseText>
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         {units.map((item) => (
           <BookingCard
