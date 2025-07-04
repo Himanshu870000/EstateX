@@ -21,10 +21,8 @@ import FastImage from 'react-native-fast-image';
 import {useDispatch, useSelector} from 'react-redux';
 import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
-import BaseTextBold from '../components/Common/BaseTextBold';
 
 const {width} = Dimensions.get('window');
-
 const DashboardScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -43,14 +41,14 @@ const DashboardScreen = () => {
     dispatch(getDashboardData(params))
       .unwrap()
       .then(response => {
-        console.log('Dashboard response:', response);
+        // console.log('Dashboard response:', response);
       })
       .catch(error => {
         console.error('Error fetching dashboard data:', error);
       });
   }, [dispatch]);
 
-  console.log('dashboardDatadashboardData-->', dashboardData);
+  // console.log('dashboardDatadashboardData-->', dashboardData);
 
   const renderProgressCard = (
     title: string,
@@ -64,11 +62,11 @@ const DashboardScreen = () => {
       onPress={() => {
         if (nav) navigation.navigate(nav);
       }}>
-      <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
+      <BaseText style={styles.progressTitle}>{title}</BaseText>
       <Progress.Circle
         size={100}
         progress={percent / 100}
-        showsText={false}
+        showsBaseText={false}
         thickness={18}
         color={color}
         unfilledColor="#eee"
@@ -105,25 +103,26 @@ const DashboardScreen = () => {
       <ScrollView contentContainerStyle={{paddingBottom: 100}}>
         <View style={{padding: 12}}>
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-            <BaseTextBold style={styles.welcomeBaseText}>
+            <BaseText style={styles.welcomeBaseText}>
               Welcome {currentUser?.customerData?.matchedUser?.Name}
-            </BaseTextBold>
-
+            </BaseText>
             <FastImage
               source={Imagepath.HI_GIF}
               style={{width: 80, height: 80, marginBottom: 20}}
             />
           </View>
-          <BaseTextBold style={styles.dateBaseText}>
+          <BaseText style={styles.dateBaseText}>
             {new Intl.DateTimeFormat('en-GB', {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
             }).format(new Date())}
-          </BaseTextBold>
+          </BaseText>
         </View>
         {/* Image Card */}
-        <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
+        {dashboardData?.banner_images_url && (
+          <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
+        )}
 
         {/* Shortcuts */}
         <View style={styles.card}>
@@ -149,7 +148,7 @@ const DashboardScreen = () => {
           style={styles.infoCard}
           onPress={() => navigation.navigate('DocumentListScreen')}>
           <View>
-            <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
+            <BaseText style={styles.infoTitle}>Documents</BaseText>
             <BaseText style={styles.infoSub}>
               My Documents, Project Documents
             </BaseText>
@@ -164,9 +163,7 @@ const DashboardScreen = () => {
           style={styles.infoCard}
           onPress={() => navigation.navigate('TdsScreen')}>
           <View>
-            <BaseTextBold style={styles.infoTitle}>
-              How to pay TDS?
-            </BaseTextBold>
+            <BaseText style={styles.infoTitle}>How to pay TDS?</BaseText>
             <BaseText style={styles.infoSub}>
               A Step-by-step guide to TDS payment
             </BaseText>
@@ -177,49 +174,51 @@ const DashboardScreen = () => {
         </TouchableOpacity>
 
         {/* Progress Cards */}
-        <View style={styles.progressGrid}>
-          {renderProgressCard(
-            'Payments',
-            dashboardData?.payment_completion_percentage,
-            '#a855f7',
-            'Complete',
-            'InvoiceList',
-          )}
-          {renderProgressCard(
-            'Handover',
-            dashboardData?.handover_completion_percentage,
-            '#22c55e',
-            'Complete',
-            'HandoverList',
-          )}
-          {renderProgressCard(
-            'Support',
-            dashboardData?.support_completion_percentage,
-            '#f97316',
-            'Pending',
-            'SupportScreen',
-          )}
-          {renderProgressCard(
-            'Refer & Earn',
-            dashboardData?.refer_completion_percentage,
-            '#3b82f6',
-            'Accepted',
-            'ReferralList',
-          )}
-        </View>
+        {dashboardData && (
+          <View style={styles.progressGrid}>
+            {renderProgressCard(
+              'Payments',
+              dashboardData?.payment_completion_percentage,
+              '#a855f7',
+              'Complete',
+              'InvoiceList',
+            )}
+            {renderProgressCard(
+              'Handover',
+              dashboardData?.handover_completion_percentage,
+              '#22c55e',
+              'Complete',
+              'HandoverList',
+            )}
+            {renderProgressCard(
+              'Support',
+              dashboardData?.support_completion_percentage,
+              '#f97316',
+              'Pending',
+              'SupportScreen',
+            )}
+            {renderProgressCard(
+              'Refer & Earn',
+              dashboardData?.refer_completion_percentage,
+              '#3b82f6',
+              'Accepted',
+              'ReferralList',
+            )}
+          </View>
+        )}
 
         {/* Refer & Earn */}
         <View style={styles.referralCard}>
           <View style={{flex: 1}}>
-            <BaseTextBold style={styles.referralBaseText}>
+            <BaseText style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
-            </BaseTextBold>
+            </BaseText>
             <TouchableOpacity
               style={styles.referralButton}
               onPress={() => navigation.navigate('ReferralList')}>
-              <BaseTextBold style={styles.referralButtonBaseText}>
+              <BaseText style={styles.referralButtonBaseText}>
                 Refer & Earn Now
-              </BaseTextBold>
+              </BaseText>
             </TouchableOpacity>
           </View>
           <ReferImage width={100} height={100} style={styles.referralImage} />
@@ -230,7 +229,7 @@ const DashboardScreen = () => {
           style={styles.faqCard}
           onPress={() => navigation.navigate('FaqScreen')}>
           <View>
-            <BaseTextBold style={styles.faqTitle}>FAQs</BaseTextBold>
+            <BaseText style={styles.faqTitle}>FAQs</BaseText>
             <BaseText style={styles.faqSubtitle}>
               Billing, Agreement, Home Loan, etc.
             </BaseText>
@@ -244,9 +243,7 @@ const DashboardScreen = () => {
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <BaseTextBold style={styles.helpTitle}>
-            We got your back!
-          </BaseTextBold>
+          <BaseText style={styles.helpTitle}>We got your back!</BaseText>
           <View style={styles.helpRow}>
             {[
               {
@@ -332,7 +329,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    textAlign: 'center',
+    color: '#000',
+    BaseTextAlign: 'center',
     marginTop: 6,
   },
   infoCard: {
@@ -349,6 +347,7 @@ const styles = StyleSheet.create({
   },
   infoTitle: {
     fontSize: 16,
+    fontWeight: '600',
     right: 20,
   },
   infoSub: {
@@ -395,6 +394,7 @@ const styles = StyleSheet.create({
   },
   progressTitle: {
     fontSize: 13,
+    fontWeight: '600',
     color: '#333',
     marginBottom: 20,
   },
@@ -410,6 +410,7 @@ const styles = StyleSheet.create({
   referralBaseText: {
     color: '#fff',
     fontSize: 16,
+    fontWeight: '600',
     marginBottom: 10,
   },
   referralButton: {
@@ -423,6 +424,7 @@ const styles = StyleSheet.create({
   referralButtonBaseText: {
     fontSize: 14,
     color: '#19253D',
+    fontWeight: '600',
   },
   referralImage: {
     width: 80,
@@ -443,6 +445,7 @@ const styles = StyleSheet.create({
   },
   faqTitle: {
     fontSize: 16,
+    fontWeight: '700',
     color: '#232323',
     left: 8,
   },
@@ -463,6 +466,7 @@ const styles = StyleSheet.create({
   },
   helpTitle: {
     fontSize: 14,
+    fontWeight: '600',
     marginBottom: 16,
   },
   helpRow: {
@@ -477,7 +481,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#333',
     marginTop: 6,
-    textAlign: 'center',
+    BaseTextAlign: 'center',
   },
   headingContainer: {
     flexDirection: 'row',
@@ -526,7 +530,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     paddingHorizontal: 4,
     borderRadius: 4,
-    textAlign: 'left',
+    BaseTextAlign: 'left',
     marginRight: 20,
   },
 });
