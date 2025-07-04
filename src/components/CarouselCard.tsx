@@ -14,25 +14,7 @@ import BaseTextBold from './Common/BaseTextBold';
 
 const {width} = Dimensions.get('window');
 
-const CarouselCard = ({banner_images_url}:any) => {
-
-const carouselData = [
-  {
-    image: require('../assets/building.png'),
-    title: 'Ramky One Odyssey',
-  },
-  {
-    image: require('../assets/building.png'),
-    title: 'Ramky One Harmony',
-  },
-  {
-    image: require('../assets/building.png'),
-    title: 'Ramky One Summit',
-  },
-];
-
 const CarouselCard = ({banner_images_url}: any) => {
-
   const scrollRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -66,7 +48,9 @@ const CarouselCard = ({banner_images_url}: any) => {
               source={{uri: item.image_url}}
               style={styles.carouselImage}
             />
-            <BaseTextBold style={styles.carouselBaseText}>{item.banner_Heading}</BaseTextBold>
+            <BaseTextBold style={styles.carouselBaseText}>
+              {item.banner_Heading}
+            </BaseTextBold>
           </View>
         ))}
       </ScrollView>
