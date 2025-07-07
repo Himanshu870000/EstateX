@@ -110,13 +110,15 @@ const styles = StyleSheet.create({
   locationAndReadMore: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center", // ensures vertical alignment
+    alignItems: "center", 
     marginTop: 10,
     marginBottom: 10,
   },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
+    gap:5,
+
   },
   location: {
     fontSize: 14,

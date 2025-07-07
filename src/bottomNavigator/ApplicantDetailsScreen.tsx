@@ -6,21 +6,22 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import BackButton from '../ReusableComponents/BackButton';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 
-
-const ApplicantDetailsScreen = () => {
-
+const ApplicantDetailsScreen = ({route}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+  const {data} = route.params;
+  console.log('data---->', data);
+
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{flex: 1}}>
       <BackButton onPress={() => navigation.goBack()} />
 
       <ScrollView style={styles.container}>
@@ -33,18 +34,18 @@ const ApplicantDetailsScreen = () => {
             />
           </View>
           <View>
-            <BaseTextBold style={styles.profileName}>Ayush Mehta</BaseTextBold>
-            <BaseText style={styles.profileRole}>First Applicant</BaseText>
+            <BaseTextBold style={styles.profileName}>{data?.name}</BaseTextBold>
+            <BaseText style={styles.profileRole}>{data?.role}</BaseText>
           </View>
         </View>
 
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <InfoRow label="Date of Birth:" value="23-10-1994" />
-          <InfoRow label="Mobile Number:" value="9876543210" />
-          <InfoRow label="Email ID:" value="ayush@gmail.com" />
+          <InfoRow label="Date of Birth:" value={data?.dob} />
+          <InfoRow label="Mobile Number:" value={data?.mobile} />
+          <InfoRow label="Email ID:" value={data?.email} />
           <InfoRow label="Aadhaar Number:" value="9801 8989 1234 7819" />
-          <InfoRow label="Pan Number:" value="AXD09382673" />
+          <InfoRow label="Pan Number:" value={data?.pan} />
         </View>
       </ScrollView>
     </View>
@@ -52,7 +53,7 @@ const ApplicantDetailsScreen = () => {
 };
 
 // Reusable InfoRow Component
-const InfoRow = ({ label, value }: { label: string; value: string }) => (
+const InfoRow = ({label, value}: {label: string; value: string}) => (
   <View style={styles.infoRow}>
     <BaseTextBold style={styles.label}>{label}</BaseTextBold>
     <BaseText style={styles.value}>{value}</BaseText>
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
-    marginTop: 70
+    marginTop: 70,
   },
   avatarContainer: {
     marginRight: 12,

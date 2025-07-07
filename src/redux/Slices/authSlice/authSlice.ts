@@ -1,5 +1,11 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {getDashboardData, getOtp, postFaceIssue} from './thunk';
+import {
+  getBookingList,
+  getBookingListDetails,
+  getDashboardData,
+  getOtp,
+  postFaceIssue,
+} from './thunk';
 
 export const USER = 'user';
 
@@ -15,12 +21,18 @@ export interface UserFacingIssue {
 
 export interface DashboardData {}
 
+export interface BookingData {}
+
+export interface BookingDetails {}
+
 export interface AuthState {
   userInfo?: UserInfo;
   is_login: boolean;
   loading: boolean;
   loginIssue?: UserFacingIssue;
   dashboardData?: DashboardData;
+  bookingData?: BookingData;
+  bookingDetails?: BookingDetails;
 }
 
 const initialState: AuthState = {
@@ -29,6 +41,8 @@ const initialState: AuthState = {
   loading: false,
   loginIssue: undefined,
   dashboardData: undefined,
+  bookingData: undefined,
+  bookingDetails: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -82,6 +96,40 @@ export const AuthSlice = createSlice({
         },
       )
       .addCase(getDashboardData.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Booking records
+
+    builder
+      .addCase(getBookingList.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getBookingList.fulfilled,
+        (state, action: PayloadAction<BookingData>) => {
+          state.bookingData = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getBookingList.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Booking Details
+
+    builder
+      .addCase(getBookingListDetails.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getBookingListDetails.fulfilled,
+        (state, action: PayloadAction<BookingDetails>) => {
+          state.bookingDetails = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getBookingListDetails.rejected, state => {
         state.loading = false;
       });
   },

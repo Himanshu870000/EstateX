@@ -55,6 +55,7 @@ const ProjectList = () => {
         console.error('Error fetching user info:', error);
       });
   };
+
   const geProject_Updates = () => {
     dispatch(getProjectUpdates())
       .unwrap()

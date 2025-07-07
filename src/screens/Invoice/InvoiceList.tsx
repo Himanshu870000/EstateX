@@ -69,10 +69,10 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    marginBottom: 16,
+    marginBottom: 30,
     lineHeight: 28,
     marginVertical: 20,
-    marginTop:60
+    marginTop:90
   },
   scrollContent: {
     paddingBottom: 24,
@@ -82,7 +82,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 20,
     height: 121,
-    marginBottom: 12,
+    marginBottom: 30,
+    
   },
   cardContent: {
     flexDirection: 'row',
@@ -104,7 +105,6 @@ const styles = StyleSheet.create({
   detailsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  
   },
   viewDetails: {
     fontSize: 14,

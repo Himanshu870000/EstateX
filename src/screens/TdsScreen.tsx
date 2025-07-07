@@ -53,7 +53,7 @@ const TdsScreen: React.FC = () => {
             <Card>
                 <Step
                     number={1}
-                    description="Log in to your account on the Income Tax e-filing portal. Select e-File > click on e-Pay Tax from the dropdown."
+                    description="Log in to your account on the Income Tax e-filing portal. Select e-File > click on e-Pay Tax from the dropdown as shown below"
                     ImageComponent={Imagepath.STEP1_SVG}
                 />
                 <Step number={2} ImageComponent={Imagepath.STEP2_SVG} />
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     heading: {
         fontSize: 20,
         marginBottom: 12,
-        marginTop:50
+        marginTop:70
     },
     paragraph: {
         fontSize: 14,

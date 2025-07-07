@@ -21,6 +21,7 @@ import FastImage from 'react-native-fast-image';
 import {useDispatch, useSelector} from 'react-redux';
 import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 const {width} = Dimensions.get('window');
 const DashboardScreen = () => {
@@ -64,7 +65,7 @@ const DashboardScreen = () => {
       <Progress.Circle
         size={100}
         progress={percent / 100}
-        showsBaseText={false}
+        showsText={false}
         thickness={18}
         color={color}
         unfilledColor="#eee"
@@ -82,7 +83,11 @@ const DashboardScreen = () => {
     component?: React.FC<any>;
     screen?: keyof RootStackParamList;
   }[] = [
-    {label: 'Bookings', component: Imagepath.BOOKINGS_SVG, screen: 'Bookings'},
+    {
+      label: 'Bookings',
+      component: Imagepath.BOOKINGS_SVG,
+      screen: 'Bookings',
+    },
     {
       label: 'Payments',
       component: Imagepath.PAYMENTS_SVG,
@@ -101,21 +106,21 @@ const DashboardScreen = () => {
       <ScrollView contentContainerStyle={{paddingBottom: 100}}>
         <View style={{padding: 12}}>
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-            <BaseText style={styles.welcomeBaseText}>
+            <BaseTextBold style={styles.welcomeBaseText}>
               Welcome {currentUser?.customerData?.matchedUser?.Name}
-            </BaseText>
+            </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
               style={{width: 80, height: 80, marginBottom: 20}}
             />
           </View>
-          <BaseText style={styles.dateBaseText}>
+          <BaseTextBold style={styles.dateBaseText}>
             {new Intl.DateTimeFormat('en-GB', {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
             }).format(new Date())}
-          </BaseText>
+          </BaseTextBold>
         </View>
 
         {dashboardData?.banner_images_url && (
@@ -141,10 +146,10 @@ const DashboardScreen = () => {
         />
 
         <TouchableOpacity
-          style={styles.infoCard}
+          style={[styles.infoCard, {bottom: 5}]}
           onPress={() => navigation.navigate('DocumentListScreen')}>
           <View>
-            <BaseText style={styles.infoTitle}>Documents</BaseText>
+            <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
             <BaseText style={styles.infoSub}>
               My Documents, Project Documents
             </BaseText>
@@ -158,7 +163,9 @@ const DashboardScreen = () => {
           style={styles.infoCard}
           onPress={() => navigation.navigate('TdsScreen')}>
           <View>
-            <BaseText style={styles.infoTitle}>How to pay TDS?</BaseText>
+            <BaseTextBold style={styles.infoTitle}>
+              How to pay TDS?
+            </BaseTextBold>
             <BaseText style={styles.infoSub}>
               A Step-by-step guide to TDS payment
             </BaseText>
@@ -324,7 +331,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     color: '#000',
-    BaseTextAlign: 'center',
+    textAlign: 'center',
     marginTop: 6,
   },
   infoCard: {
@@ -475,7 +482,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#333',
     marginTop: 6,
-    BaseTextAlign: 'center',
+    textAlign: 'center',
   },
   headingContainer: {
     flexDirection: 'row',
@@ -524,7 +531,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     paddingHorizontal: 4,
     borderRadius: 4,
-    BaseTextAlign: 'left',
+    textAlign: 'left',
     marginRight: 20,
   },
 });

@@ -1,13 +1,7 @@
-
 import React from 'react';
-import {
-  View,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import {View, Image, StyleSheet, TouchableOpacity} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 
@@ -19,23 +13,27 @@ type BookingCardProps = {
   onPress: () => void;
 };
 
-const BookingCard: React.FC<BookingCardProps> = ({ id, title, subtitle, image,onPress }) => {
+const BookingCard: React.FC<BookingCardProps> = ({
+  id,
+  title,
+  subtitle,
+  image,
+  onPress,
+}) => {
   const navigation = useNavigation();
 
   return (
-    <TouchableOpacity  onPress={onPress} style={styles.card}>
+    <TouchableOpacity onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
-        <Image source={image} style={styles.cardImage} />
+        <Image source={{uri: image}} style={styles.cardImage} />
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
         <View style={styles.cardContent}>
           <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
           <BaseText style={styles.cardSubtitle}>{subtitle}</BaseText>
         </View>
-        <TouchableOpacity
-          style={styles.iconContainer}
-        >
-          <Icon name="arrow-forward-circle" size={28} color="#0057B8" />
+        <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
+          <Icon name="arrow-forward-circle" size={28} color="#01458f" />
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -49,11 +47,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     overflow: 'hidden',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 4,
     position: 'relative',
+    marginHorizontal: '5%',
   },
   imageWrapper: {
     padding: 15,
