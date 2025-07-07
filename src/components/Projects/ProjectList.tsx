@@ -95,7 +95,6 @@ const ProjectList = () => {
           </View>
         </View>
 
-        {/* Remaining Cards */}
         {projects?.projects?.map((item, index) => (
           <Card key={index}>
             <TouchableOpacity onPress={() => geProject_Updates()} style={{}}>

@@ -1,14 +1,9 @@
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
+import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import BookingCard from '../ReusableComponents/BookingCard';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import BaseTextBold from '../components/Common/BaseTextBold';
 
 const bookings = [
@@ -27,14 +22,14 @@ const bookings = [
 ];
 
 const Bookings = () => {
-   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <View style={styles.container}>
       <BaseTextBold style={styles.heading}>Bookings</BaseTextBold>
-      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
-        {bookings.map((item) => (
+      <ScrollView contentContainerStyle={{paddingBottom: 20}}>
+        {bookings.map(item => (
           <BookingCard
             key={item.id}
             id={item.id}
@@ -42,7 +37,7 @@ const Bookings = () => {
             subtitle={item.subtitle}
             image={item.image}
             onPress={() =>
-              navigation.navigate('BookingDetailsScreen', { bookingId: item.id })
+              navigation.navigate('BookingDetailsScreen', {bookingId: item.id})
             }
           />
         ))}

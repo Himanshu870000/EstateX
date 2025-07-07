@@ -48,8 +48,6 @@ const DashboardScreen = () => {
       });
   }, [dispatch]);
 
-  // console.log('dashboardDatadashboardData-->', dashboardData);
-
   const renderProgressCard = (
     title: string,
     percent: number,
@@ -119,12 +117,11 @@ const DashboardScreen = () => {
             }).format(new Date())}
           </BaseText>
         </View>
-        {/* Image Card */}
+
         {dashboardData?.banner_images_url && (
           <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
         )}
 
-        {/* Shortcuts */}
         <View style={styles.card}>
           {SHORTCUTS.map((item, index) => (
             <TouchableOpacity
@@ -143,7 +140,6 @@ const DashboardScreen = () => {
           construction_status={dashboardData?.construction_status}
         />
 
-        {/* Documents */}
         <TouchableOpacity
           style={styles.infoCard}
           onPress={() => navigation.navigate('DocumentListScreen')}>
@@ -158,7 +154,6 @@ const DashboardScreen = () => {
           />
         </TouchableOpacity>
 
-        {/* TDS */}
         <TouchableOpacity
           style={styles.infoCard}
           onPress={() => navigation.navigate('TdsScreen')}>
@@ -173,7 +168,6 @@ const DashboardScreen = () => {
           />
         </TouchableOpacity>
 
-        {/* Progress Cards */}
         {dashboardData && (
           <View style={styles.progressGrid}>
             {renderProgressCard(

@@ -15,6 +15,7 @@ import {useDispatch} from 'react-redux';
 import {getFaqs} from '../redux/Slices/authSlice/thunk';
 import FaqCategory from '../components/FAQType/FaqCategory';
 import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 const types = [
   'Billing',
