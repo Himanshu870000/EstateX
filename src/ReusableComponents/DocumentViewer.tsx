@@ -19,26 +19,35 @@ type Props = {
   uri: string;
 };
 
-const DocumentViewer = ({ visible, onClose, uri }: Props) => {
-  const extension = uri.split('.').pop()?.toLowerCase();
+const DocumentViewer = ({visible, onClose, uri}: Props) => {
+  const getFileExtension = (url: string) => {
+    try {
+      const cleanUrl = url.split('?')[0]; // remove query params
+      return cleanUrl.split('.').pop()?.toLowerCase();
+    } catch (e) {
+      return '';
+    }
+  };
+
+  const extension = getFileExtension(uri);
 
   return (
     <Modal visible={visible} transparent={true} animationType="fade">
       <View style={styles.modalOverlay}>
-         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Imagepath.CLOSE_SVG height={28} width={28}/>
-          </TouchableOpacity>
+        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+          <Imagepath.CLOSE_SVG height={28} width={28} />
+        </TouchableOpacity>
         <View style={styles.modalContent}>
           {/* File Viewer */}
           {extension === 'pdf' ? (
             <Pdf
-              source={{ uri }}
+              source={{uri}}
               style={styles.pdf}
-              onError={(error) => console.log('PDF error:', error)}
+              onError={error => console.log('PDF error:', error)}
               trustAllCerts={false}
             />
           ) : ['png', 'jpg', 'jpeg'].includes(extension || '') ? (
-            <Image source={{ uri }} style={styles.image} resizeMode="contain" />
+            <Image source={{uri}} style={styles.image} resizeMode="contain" />
           ) : (
             <View style={styles.unsupported}>
               <BaseText>Unsupported file type</BaseText>

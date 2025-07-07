@@ -1,15 +1,14 @@
-
-import React, { useState } from "react";
+import React, {useState} from 'react';
 import {
   View,
   TouchableOpacity,
   StyleSheet,
   ViewStyle,
   TextStyle,
-} from "react-native";
-import Imagepath from "../Utils/imagepath";
-import GlobalStyles from "../assets/GlobalStyles/ColorCode";
-import BaseText from "../components/Common/BaseText";
+} from 'react-native';
+import Imagepath from '../Utils/imagepath';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import BaseText from '../components/Common/BaseText';
 
 type DropdownProps = {
   options: string[];
@@ -38,18 +37,17 @@ const Dropdown: React.FC<DropdownProps> = ({
   return (
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
-         <Imagepath.DOWN_ARROW_SVG/>
-        <BaseText style={[styles.cardBaseText,TextStyle]}>{selected}</BaseText>
+        <Imagepath.DOWN_ARROW_SVG />
+        <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
       </TouchableOpacity>
 
       {visible && (
         <View style={styles.dropdownCard}>
-          {options.map((item) => (
+          {options.map(item => (
             <TouchableOpacity
               key={item}
               onPress={() => handleSelect(item)}
-              style={styles.dropdownItem}
-            >
+              style={styles.dropdownItem}>
               <BaseText style={styles.dropdownBaseText}>{item}</BaseText>
             </TouchableOpacity>
           ))}
@@ -63,14 +61,14 @@ export default Dropdown;
 
 const styles = StyleSheet.create({
   dropdownWrapper: {
-    position: "relative",
+    position: 'relative',
     zIndex: 10,
-    marginBottom:12
+    marginBottom: 12,
   },
   card: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor:GlobalStyles.colors.White,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 12,
     paddingVertical: 15,
     borderRadius: 10,
@@ -81,25 +79,24 @@ const styles = StyleSheet.create({
   cardBaseText: {
     flex: 1,
     fontSize: 16,
-    color: "#333",
-    marginLeft:10
+    color: '#333',
+    marginLeft: 10,
   },
   dropdownCard: {
-    position: "absolute",
-    top: "100%",
+    position: 'absolute',
+    top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
     borderRadius: 8,
     marginTop: 6,
     paddingVertical: 4,
     elevation: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 4,
     zIndex: 10,
-  
   },
   dropdownItem: {
     paddingVertical: 12,
@@ -107,6 +104,6 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: 16,
-    color: "#333",
+    color: '#333',
   },
 });

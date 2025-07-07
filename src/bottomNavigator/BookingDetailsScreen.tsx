@@ -23,6 +23,8 @@ import {
   getBookingList,
   getBookingListDetails,
 } from '../redux/Slices/authSlice/thunk';
+import Dropdown from '../ReusableComponents/DropDown';
+import FilterDropdown from '../ReusableComponents/FilterDropdown';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();
@@ -55,6 +57,7 @@ const BookingDetailsScreen = ({route}) => {
   const [activeTab, setActiveTab] = useState('Booking Details');
   const [showViewer, setShowViewer] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('All');
   const [filterList, setFilterList] = useState<any>([
     {label: 'All', value: 0},
     {label: 'Option1', value: 1},
@@ -105,9 +108,9 @@ const BookingDetailsScreen = ({route}) => {
       const lowerSearch = searchText.toLowerCase();
       const filtered = paymentData.filter(
         item =>
-          item.title.toLowerCase().includes(lowerSearch) ||
-          item.receiptNo.toLowerCase().includes(lowerSearch) ||
-          item.status.toLowerCase().includes(lowerSearch),
+          item.payment_name.toLowerCase().includes(lowerSearch) ||
+          item.reciept_no.toLowerCase().includes(lowerSearch) ||
+          item.payment_status.toLowerCase().includes(lowerSearch),
       );
       setFilteredPayments(filtered);
     }
@@ -160,7 +163,7 @@ const BookingDetailsScreen = ({route}) => {
       <DocumentViewer
         visible={showViewer}
         onClose={() => setShowViewer(false)}
-        uri={documentUri}
+        uri="https://firebasestorage.googleapis.com/v0/b/rockland-e886b.firebasestorage.app/o/Project%2FRamky_Project_Dummy.pdf?alt=media&token=debbf50f-53ec-41ce-b68d-b593b2db9483"
       />
 
       <ScrollView style={styles.container}>
@@ -394,11 +397,11 @@ const BookingDetailsScreen = ({route}) => {
 
               {/* Filters */}
               <View style={styles.filterRow}>
-                <DropdownModal
-                  placeholder={'All'}
-                  data={filterList}
-                  onSelect={(item: any) => {}}
+                <FilterDropdown
                   style={styles.dropdown}
+                  options={['All', 'Paid', 'Partial Paid', 'Unpaid']}
+                  selected={selectedMonth}
+                  onSelect={val => setSelectedMonth(val)}
                 />
                 <View style={styles.searchBox}>
                   <Imagepath.SEARCH_SVG />
@@ -425,10 +428,10 @@ const BookingDetailsScreen = ({route}) => {
                     style={styles.paymentTitle}
                     numberOfLines={1}
                     ellipsizeMode="tail">
-                    {item.title}
+                    {item?.payment_name}
                   </BaseTextBold>
                   <BaseText style={styles.paymentSub}>
-                    Receipt No: {item.receiptNo}
+                    Receipt No: {item?.reciept_no}
                   </BaseText>
 
                   {/* Status Badge */}
@@ -442,18 +445,18 @@ const BookingDetailsScreen = ({route}) => {
                         : {backgroundColor: '#FFA500'},
                     ]}>
                     <BaseText style={styles.statusBaseText}>
-                      {item.status}
+                      {item?.payment_status}
                     </BaseText>
                   </View>
 
                   <BaseText style={styles.alignment}>
-                    Amount: {item.amount}
+                    Amount: {item?.amount}
                   </BaseText>
                   <BaseText style={styles.alignment}>
-                    Due Date: {item.dueDate}
+                    Due Date: {item?.due_date}
                   </BaseText>
                   <BaseText style={styles.alignment}>
-                    Unpaid Amount: {item.unpaidAmount}
+                    Unpaid Amount: {item?.unpaid_amount}
                   </BaseText>
 
                   <View style={styles.paymentActions}>
@@ -660,13 +663,13 @@ const styles = StyleSheet.create({
   },
   dropdown: {
     backgroundColor: '#ffffff',
-    padding: 10,
-    borderRadius: 20,
-    paddingHorizontal: 16,
+    borderRadius: 30,
     borderWidth: 1,
     borderColor: '#D8D8D8',
     flexDirection: 'row',
-    // width: '48%'
+    width: 150,
+    height: 45,
+    marginTop: '7%',
   },
   searchBox: {
     flexDirection: 'row',
@@ -674,7 +677,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D8D8D8',
     padding: 10,
-    borderRadius: 20,
+    borderRadius: 30,
     paddingHorizontal: 16,
     width: '48%',
   },

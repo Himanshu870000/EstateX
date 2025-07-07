@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   Modal,
   View,
@@ -12,9 +12,14 @@ import {
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 
-const { height: screenHeight } = Dimensions.get('window');
+const {height: screenHeight} = Dimensions.get('window');
 
-const DropdownModal = ({ data, onSelect,placeholder='Select',style }: any) => {
+const DropdownModal = ({
+  data,
+  onSelect,
+  placeholder = 'Select',
+  style,
+}: any) => {
   const [visible, setVisible] = useState(false);
   const [selected, setSelected] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -27,15 +32,14 @@ const DropdownModal = ({ data, onSelect,placeholder='Select',style }: any) => {
   };
 
   const filteredData = data?.filter((item: any) =>
-    item.label?.toLowerCase().includes(searchQuery.toLowerCase())
+    item.label?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
     <View>
       <TouchableOpacity
-        style={[styles.dropdownButton,style]}
-        onPress={() => setVisible(true)}
-      >
+        style={[styles.dropdownButton, style]}
+        onPress={() => setVisible(true)}>
         <Imagepath.DOWN_ARROW_BLACK_SVG />
         <BaseText style={styles.buttonBaseText}>
           {selected ? selected.label : placeholder}
@@ -46,8 +50,7 @@ const DropdownModal = ({ data, onSelect,placeholder='Select',style }: any) => {
         transparent
         visible={visible}
         animationType="slide"
-        onRequestClose={() => setVisible(false)}
-      >
+        onRequestClose={() => setVisible(false)}>
         <TouchableWithoutFeedback onPress={() => setVisible(false)}>
           <View style={styles.modalOverlay} />
         </TouchableWithoutFeedback>
@@ -63,12 +66,11 @@ const DropdownModal = ({ data, onSelect,placeholder='Select',style }: any) => {
 
           <FlatList
             data={filteredData}
-            keyExtractor={(item) => item?.value?.toString()}
-            renderItem={({ item }) => (
+            keyExtractor={item => item?.value?.toString()}
+            renderItem={({item}) => (
               <TouchableOpacity
                 style={styles.item}
-                onPress={() => handleSelect(item)}
-              >
+                onPress={() => handleSelect(item)}>
                 <BaseText style={styles.itemBaseText}>{item?.label}</BaseText>
               </TouchableOpacity>
             )}
@@ -91,9 +93,9 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     fontSize: 14,
-    fontWeight:'700',
+    fontWeight: '700',
     color: '#232323',
-    marginLeft:6,
+    marginLeft: 6,
   },
   modalOverlay: {
     flex: 1,
