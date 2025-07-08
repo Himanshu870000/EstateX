@@ -68,12 +68,13 @@ const UpcomingEvents: React.FC = () => {
         )}
       />
 
-      {/* Glassmorphism Success Modal */}
+
       <GlassmorphismEffect
         showModal={modalVisible}
         modalHandler={() => setModalVisible(false)}
+  
       >
-        {/* ✅ Render GIF properly */}
+        
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}

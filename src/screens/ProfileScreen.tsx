@@ -9,18 +9,25 @@ import {
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import BaseText from "../components/Common/BaseText";
+import BackButton from "../ReusableComponents/BackButton";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
 
 const ProfileScreen: React.FC = () => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
+
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const toggleEdit = () => {
     setIsEditing((prev) => !prev);
   };
 
   return (
+    <View style={{flex:1}}>
+    <BackButton onPress={()=>navigation.goBack()}/>
     <ScrollView contentContainerStyle={styles.scrollContainer}>
       <View>
-        {/* Top Section Centered */}
         <View style={styles.profileTop}>
           <Imagepath.PROFILE_ICON_SVG />
 
@@ -87,6 +94,7 @@ const ProfileScreen: React.FC = () => {
         </View>
       </View>
     </ScrollView>
+    </View>
   );
 };
 
@@ -99,6 +107,7 @@ const styles = StyleSheet.create({
   profileTop: {
     alignItems: "center",
     marginBottom: 30,
+    marginTop:90
   },
   plusIcon: {
     marginTop: -12,

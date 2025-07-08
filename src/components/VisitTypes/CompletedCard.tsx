@@ -55,34 +55,34 @@ const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
                 </View>
               </View>
               <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Visit Date:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {ele.visitDate}
                 </BaseText>
               </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Visit Time:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {ele.visitTime}
                 </BaseText>
               </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 CRM/Handover Person:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {ele.handoverPerson}
                 </BaseText>
               </BaseTextBold>
 
               <View style={styles.upcomingButton}>
-                <BaseTextBold style={styles.upcomingButtonBaseText}>
+                <BaseTextBold style={styles.upcomingButtonText}>
                   Completed
                 </BaseTextBold>
               </View>
               <TouchableOpacity
                 onPress={() => navigation.navigate('Feedback')}
                 style={styles.feedbackButton}>
-                <BaseTextBold style={styles.feedbackButtonBaseText}>
+                <BaseTextBold style={styles.feedbackButtonText}>
                   Give Feedback
                 </BaseTextBold>
               </TouchableOpacity>
@@ -111,10 +111,10 @@ const styles = StyleSheet.create({
     marginLeft: 55,
     marginTop: -20,
   },
-  BaseText: {
+  text: {
     fontSize: 14,
   },
-  normalBaseText: {
+  normalText: {
     fontWeight: 'normal',
   },
   completedButton: {
@@ -125,14 +125,14 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop: 10,
   },
-  upcomingButtonBaseText: {
+  upcomingButtonText: {
     color: 'white',
     fontSize: 14,
   },
   feedbackButton: {
     marginTop: 10,
     paddingVertical: 10,
-    paddingHorizontal: 95,
+    paddingHorizontal: 80,
     backgroundColor: '#fff',
     borderRadius: 50,
     alignSelf: 'center',
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Dark_Blue,
   },
 
-  feedbackButtonBaseText: {
+  feedbackButtonText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
   },

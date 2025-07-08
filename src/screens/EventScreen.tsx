@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 12,
-    marginTop: 30,
+    marginBottom: 25,
+    marginTop: 15,
   },
   modalTitle: {
     fontSize: 20,

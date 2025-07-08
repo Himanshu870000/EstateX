@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   contentContainer: {
-    padding: 16,
     gap: 16,
   },
   queryContainer: {
@@ -85,8 +84,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 12,
     marginBottom: 12,
-    elevation: 2, // Android shadow
-    shadowColor: "#000", // iOS shadow
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
@@ -101,7 +98,6 @@ const styles = StyleSheet.create({
   },
   queryBaseText: {
     fontSize: 16,
-    color: "#333",
     flex: 1,
   },
   activeBaseText: {

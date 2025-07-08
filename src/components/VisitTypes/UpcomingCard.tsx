@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   upcomingButton: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 10,
+    paddingVertical: 5,
     paddingHorizontal: 20,
     borderRadius: 50,
     alignSelf: 'flex-start',

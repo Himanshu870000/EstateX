@@ -94,7 +94,6 @@ const BookingDetailsScreen = ({route}) => {
 
   const navigation = useNavigation();
 
-  console.log('Booking details----->', bookingDetails.booking_data);
 
   const paymentData =
     bookingDetails?.booking_data?.payment_plan?.payment_list || [];

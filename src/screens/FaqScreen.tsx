@@ -16,6 +16,9 @@ import {getFaqs} from '../redux/Slices/authSlice/thunk';
 import FaqCategory from '../components/FAQType/FaqCategory';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import Billing from '../components/FAQType/Billing';
+import Agreement from '../components/FAQType/Agreement';
+import HomeLoan from '../components/FAQType/HomeLoan';
 
 const types = [
   'Billing',

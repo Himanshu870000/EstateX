@@ -6,13 +6,13 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BackButton from '../ReusableComponents/BackButton';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
+import { RootStackParamList } from "../navigation/type";
 
 const notifications = [
   {
@@ -56,10 +56,10 @@ const Notifications = () => {
           {items.map((item) => (
             <View key={item.id} style={styles.card}>
               <View style={styles.iconCircle}>
-                <Ionicons name="notifications-outline" size={18} color="#fff" />
+              <Imagepath.NOTIFICATION_ICON_SVG/>
               </View>
               <View style={{ flex: 1 }}>
-                <BaseText style={styles.title}>{item.title}</BaseText>
+                <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
                 <BaseText style={styles.message} numberOfLines={2}>
                   {item.message}
                 </BaseText>

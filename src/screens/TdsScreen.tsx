@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
         marginBottom: 14,
     },
     linkUrl: {
-        fontSize: 14,
+        fontSize: 13,
         color: '#217AFF',
         textDecorationLine: 'none',
     },

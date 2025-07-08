@@ -5,7 +5,8 @@ import {
     StyleSheet,
     TouchableOpacity,
     KeyboardAvoidingView,
-    Platform
+    Platform,
+    ScrollView
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
@@ -35,6 +36,7 @@ const ScheduleForm: React.FC = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
     return (
+        <ScrollView>
         <KeyboardAvoidingView
             style={{ flex: 1 }}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -94,7 +96,7 @@ const ScheduleForm: React.FC = () => {
             </View>
 
             {showButton && (
-                <View style={styles.fixedButtonContainer}>
+                <View>
                     <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
                         <BaseTextBold style={styles.buttonBaseText}>Schedule Now</BaseTextBold>
                     </TouchableOpacity>
@@ -120,6 +122,7 @@ const ScheduleForm: React.FC = () => {
                 </TouchableOpacity>
             </GlassmorphismEffect>
         </KeyboardAvoidingView>
+      </ScrollView>
     );
 };
 
@@ -166,17 +169,13 @@ const styles = StyleSheet.create({
         top: 16,
         zIndex: 1
     },
-    fixedButtonContainer: {
-        position: 'absolute',
-        bottom: 10,
-        left: 20,
-        right: 20
-    },
     button: {
         backgroundColor: GlobalStyles.colors.Dark_Blue,
-        paddingVertical: 14,
+        paddingVertical: 8,
         borderRadius: 50,
-        alignItems: 'center'
+        alignItems: 'center',
+        marginLeft:20,
+        marginRight:20
     },
     buttonBaseText: {
         color: GlobalStyles.colors.White,
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
     },
     continueButton: {
         backgroundColor: GlobalStyles.colors.White,
-        paddingVertical: 10,
+        paddingVertical: 8,
         paddingHorizontal: 85,
         borderRadius: 50,
         alignSelf: 'center'

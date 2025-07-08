@@ -1,14 +1,14 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import UpcomingCard from '../components/VisitTypes/UpcomingCard';
 import CompletedCard from '../components/VisitTypes/CompletedCard';
 import CancelledCard from '../components/VisitTypes/CancelledCard';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {useNavigation} from '@react-navigation/native';
-import type {RootStackParamList} from '../navigation/type';
-import {useDispatch} from 'react-redux';
-import {getVisits} from '../redux/Slices/authSlice/thunk';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import type { RootStackParamList } from '../navigation/type';
+import { useDispatch } from 'react-redux';
+import { getVisits } from '../redux/Slices/authSlice/thunk';
 
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
@@ -75,17 +75,18 @@ const VisitScreen: React.FC = () => {
         </View>
 
         <View style={styles.cardContainer}>{renderCard()}</View>
+        <View>
+          <TouchableOpacity
+            style={styles.scheduledButton}
+            onPress={() => navigation.navigate('ScheduleForm')}>
+            <BaseTextBold style={styles.scheduleButtonBaseText}>
+              Schedule a visit
+            </BaseTextBold>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
-      <View style={styles.fixedButtonContainer}>
-        <TouchableOpacity
-          style={styles.scheduledButton}
-          onPress={() => navigation.navigate('ScheduleForm')}>
-          <BaseTextBold style={styles.scheduleButtonBaseText}>
-            Schedule a visit
-          </BaseTextBold>
-        </TouchableOpacity>
-      </View>
+
     </View>
   );
 };
@@ -124,16 +125,10 @@ const styles = StyleSheet.create({
   cardContainer: {
     marginTop: 20,
   },
-  fixedButtonContainer: {
-    position: 'absolute',
-    bottom: 100,
-    left: 20,
-    right: 20,
-  },
   scheduledButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
