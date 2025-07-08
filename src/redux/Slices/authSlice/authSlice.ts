@@ -5,6 +5,20 @@ import {
   getDashboardData,
   getOtp,
   postFaceIssue,
+  getProjects,
+  getProjectUpdates,
+  getEvents,
+  getFaqs,
+  getVisits,
+  getReferrals,
+  addCase,
+  createReferralLead,
+  FaqQuestion,
+  FaqCategory,
+  Faqs,
+  ReferralsResponse,
+  AddCaseResponse,
+  CreateReferralLeadResponse,
 } from './thunk';
 
 export const USER = 'user';
@@ -33,6 +47,14 @@ export interface AuthState {
   dashboardData?: DashboardData;
   bookingData?: BookingData;
   bookingDetails?: BookingDetails;
+  projects?: any;
+  projectUpdates?: any;
+  events?: any;
+  faqs?: Faqs;
+  visits?: any;
+  referrals?: ReferralsResponse;
+  supportCase?: AddCaseResponse;
+  referralLead?: CreateReferralLeadResponse;
 }
 
 const initialState: AuthState = {
@@ -43,6 +65,14 @@ const initialState: AuthState = {
   dashboardData: undefined,
   bookingData: undefined,
   bookingDetails: undefined,
+  projects: undefined, // Add to initial state
+  projectUpdates: undefined, // Add to initial state
+  events: undefined,
+  faqs: undefined,
+  visits: undefined,
+  referrals: undefined,
+  supportCase: undefined,
+  referralLead: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -130,6 +160,110 @@ export const AuthSlice = createSlice({
         },
       )
       .addCase(getBookingListDetails.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Projects List
+    builder
+      .addCase(getProjects.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getProjects.fulfilled, (state, action: PayloadAction<any>) => {
+        state.projects = action.payload;
+        state.loading = false;
+      })
+      .addCase(getProjects.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Project Updates
+    builder
+      .addCase(getProjectUpdates.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getProjectUpdates.fulfilled, (state, action: PayloadAction<any>) => {
+        state.projectUpdates = action.payload;
+        state.loading = false;
+      })
+      .addCase(getProjectUpdates.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Events List
+    builder
+      .addCase(getEvents.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getEvents.fulfilled, (state, action: PayloadAction<any>) => {
+        state.events = action.payload;
+        state.loading = false;
+      })
+      .addCase(getEvents.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Faqs
+    builder
+      .addCase(getFaqs.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getFaqs.fulfilled, (state, action: PayloadAction<Faqs>) => {
+        state.faqs = action.payload;
+        state.loading = false;
+      })
+      .addCase(getFaqs.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Visits
+    builder
+      .addCase(getVisits.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getVisits.fulfilled, (state, action: PayloadAction<any>) => {
+        state.visits = action.payload;
+        state.loading = false;
+      })
+      .addCase(getVisits.rejected, state => {
+        state.loading = false;
+      });
+
+    // get Referrals
+    builder
+      .addCase(getReferrals.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getReferrals.fulfilled, (state, action: PayloadAction<ReferralsResponse>) => {
+        state.referrals = action.payload;
+        state.loading = false;
+      })
+      .addCase(getReferrals.rejected, state => {
+        state.loading = false;
+      });
+
+    // addCase (Support)
+    builder
+      .addCase(addCase.pending, state => {
+        state.loading = true;
+      })
+      .addCase(addCase.fulfilled, (state, action: PayloadAction<AddCaseResponse>) => {
+        state.supportCase = action.payload;
+        state.loading = false;
+      })
+      .addCase(addCase.rejected, state => {
+        state.loading = false;
+      });
+
+    // createReferralLead
+    builder
+      .addCase(createReferralLead.pending, state => {
+        state.loading = true;
+      })
+      .addCase(createReferralLead.fulfilled, (state, action: PayloadAction<CreateReferralLeadResponse>) => {
+        state.referralLead = action.payload;
+        state.loading = false;
+      })
+      .addCase(createReferralLead.rejected, state => {
         state.loading = false;
       });
   },
