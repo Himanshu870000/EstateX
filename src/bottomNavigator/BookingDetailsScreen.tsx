@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -97,10 +97,11 @@ const BookingDetailsScreen = ({route}) => {
 
   const [filteredPayments, setFilteredPayments] = useState(paymentData);
 
-  useEffect(() => {
-    let filtered = [...paymentData];
+  const stablePaymentData = useMemo(() => paymentData, [paymentData]);
 
-    // Filter by dropdown (payment_status)
+  useEffect(() => {
+    let filtered = [...stablePaymentData];
+
     if (selectedMonth !== 'All') {
       filtered = filtered.filter(
         item =>
@@ -108,7 +109,6 @@ const BookingDetailsScreen = ({route}) => {
       );
     }
 
-    // Filter by search text
     if (searchText.trim() !== '') {
       const lowerSearch = searchText.toLowerCase();
       filtered = filtered.filter(
@@ -120,7 +120,7 @@ const BookingDetailsScreen = ({route}) => {
     }
 
     setFilteredPayments(filtered);
-  }, [searchText, selectedMonth, paymentData]);
+  }, [searchText, selectedMonth, stablePaymentData]);
 
   const renderTab = (label: any, index: number) => (
     <TouchableOpacity
