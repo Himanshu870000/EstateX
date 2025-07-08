@@ -58,15 +58,15 @@ const BookingDetailsScreen = ({route}) => {
   const [showViewer, setShowViewer] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('All');
-  const [filterList, setFilterList] = useState<any>([
-    {label: 'All', value: 0},
-    {label: 'Option1', value: 1},
-    {label: 'Option2', value: 2},
-  ]);
   const [documentUri, setDocumentUri] = useState('');
+  const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
+  const [receiptUri, setReceiptUri] = useState('');
+
   const downloadPdf = async (url, filename) => {
     // your RNFetchBlob-based logic to download PDF
   };
+
+  console.log('receipt uriiii --->', receiptUri);
 
   const dispatch = useDispatch();
   const {userInfo, bookingDetails} = useSelector(
@@ -102,19 +102,29 @@ const BookingDetailsScreen = ({route}) => {
   const [filteredPayments, setFilteredPayments] = useState(paymentData);
 
   useEffect(() => {
-    if (searchText.trim() === '') {
-      setFilteredPayments(paymentData);
-    } else {
+    let filtered = [...paymentData];
+
+    // Filter by dropdown (payment_status)
+    if (selectedMonth !== 'All') {
+      filtered = filtered.filter(
+        item =>
+          item.payment_status.toLowerCase() === selectedMonth.toLowerCase(),
+      );
+    }
+
+    // Filter by search text
+    if (searchText.trim() !== '') {
       const lowerSearch = searchText.toLowerCase();
-      const filtered = paymentData.filter(
+      filtered = filtered.filter(
         item =>
           item.payment_name.toLowerCase().includes(lowerSearch) ||
           item.reciept_no.toLowerCase().includes(lowerSearch) ||
           item.payment_status.toLowerCase().includes(lowerSearch),
       );
-      setFilteredPayments(filtered);
     }
-  }, [searchText]);
+
+    setFilteredPayments(filtered);
+  }, [searchText, selectedMonth, paymentData]);
 
   const renderTab = (label: any, index: number) => (
     <TouchableOpacity
@@ -163,7 +173,7 @@ const BookingDetailsScreen = ({route}) => {
       <DocumentViewer
         visible={showViewer}
         onClose={() => setShowViewer(false)}
-        uri="https://firebasestorage.googleapis.com/v0/b/rockland-e886b.firebasestorage.app/o/Project%2FRamky_Project_Dummy.pdf?alt=media&token=debbf50f-53ec-41ce-b68d-b593b2db9483"
+        uri={documentUri}
       />
 
       <ScrollView style={styles.container}>
@@ -338,7 +348,7 @@ const BookingDetailsScreen = ({route}) => {
                     {/* View icon */}
                     <Imagepath.ATTACHMENT_SVG
                       onPress={() => {
-                        setDocumentUri(doc?.document_url); // assuming you have state for uri
+                        setDocumentUri(doc?.document_url);
                         setShowViewer(true);
                       }}
                     />
@@ -468,9 +478,15 @@ const BookingDetailsScreen = ({route}) => {
                         marginRight: '60%',
                         gap: 15,
                       }}>
-                      <TouchableOpacity style={styles.iconCircle}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setReceiptUri(item.receipt_url);
+                          setReceiptViewerVisible(true);
+                        }}
+                        style={styles.iconCircle}>
                         <Imagepath.EYE_BLUE_SVG />
                       </TouchableOpacity>
+
                       <TouchableOpacity style={styles.iconCircle}>
                         <Imagepath.DOWNLOAD_BLUE_SVG />
                       </TouchableOpacity>
@@ -495,6 +511,11 @@ const BookingDetailsScreen = ({route}) => {
           )}
         </View>
       </ScrollView>
+      <DocumentViewer
+        visible={receiptViewerVisible}
+        onClose={() => setReceiptViewerVisible(false)}
+        uri={receiptUri}
+      />
     </View>
   );
 };
