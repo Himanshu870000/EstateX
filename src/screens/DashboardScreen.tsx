@@ -24,6 +24,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import LinearGradient from 'react-native-linear-gradient';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -230,7 +231,7 @@ const DashboardScreen = () => {
         <TouchableOpacity
           style={[styles.infoCard, {bottom: 5}]}
           onPress={() => navigation.navigate('DocumentListScreen')}>
-          <View>
+          <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
             <BaseText style={styles.infoSub}>
               My Documents, Project Documents
@@ -244,7 +245,7 @@ const DashboardScreen = () => {
         <TouchableOpacity
           style={styles.infoCard}
           onPress={() => navigation.navigate('TdsScreen')}>
-          <View>
+          <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>
               How to pay TDS?
             </BaseTextBold>
@@ -262,28 +263,28 @@ const DashboardScreen = () => {
             {renderProgressCard(
               'Payments',
               dashboardData?.payment_completion_percentage,
-              '#a855f7',
+              '#b074ff',
               'Complete',
               'InvoiceList',
             )}
             {renderProgressCard(
               'Handover',
               dashboardData?.handover_completion_percentage,
-              '#22c55e',
+              '#279c48',
               'Complete',
               'HandoverList',
             )}
             {renderProgressCard(
               'Support',
               dashboardData?.support_completion_percentage,
-              '#f97316',
+              '#ff7e19',
               'Pending',
               'SupportScreen',
             )}
             {renderProgressCard(
               'Refer & Earn',
               dashboardData?.refer_completion_percentage,
-              '#3b82f6',
+              '#3ba8df',
               'Accepted',
               'ReferralList',
             )}
@@ -291,11 +292,17 @@ const DashboardScreen = () => {
         )}
 
         {/* Refer & Earn */}
-        <View style={styles.referralCard}>
-          <View style={{flex: 1}}>
-            <BaseText style={styles.referralBaseText}>
+        <LinearGradient
+          colors={['#1C2E7C', '#0051A2']} // dark blue to rich blue
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 0}}
+          style={styles.referralCard}>
+          {/* Left side content */}
+          <View style={{flex: 1, paddingRight: 10}}>
+            <BaseTextBold style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
-            </BaseText>
+            </BaseTextBold>
+
             <TouchableOpacity
               style={styles.referralButton}
               onPress={() => navigation.navigate('ReferralList')}>
@@ -304,8 +311,10 @@ const DashboardScreen = () => {
               </BaseText>
             </TouchableOpacity>
           </View>
-          <ReferImage width={100} height={100} style={styles.referralImage} />
-        </View>
+
+          {/* Right side illustration */}
+          <ReferImage width={90} height={90} style={styles.referralImage} />
+        </LinearGradient>
 
         {/* FAQs */}
         <TouchableOpacity
@@ -326,7 +335,9 @@ const DashboardScreen = () => {
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <BaseText style={styles.helpTitle}>We got your back!</BaseText>
+          <BaseTextBold style={styles.helpTitle}>
+            We got your back!
+          </BaseTextBold>
           <View style={styles.helpRow}>
             {[
               {
@@ -346,7 +357,9 @@ const DashboardScreen = () => {
               const content = (
                 <>
                   {item.icon}
-                  <BaseText style={styles.helpLabel}>{item.label}</BaseText>
+                  <BaseTextBold style={styles.helpLabel}>
+                    {item.label}
+                  </BaseTextBold>
                 </>
               );
 
@@ -450,9 +463,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-around',
     marginTop: 20,
+    marginHorizontal: 10,
   },
   progressCard: {
-    width: width / 2.2,
+    width: width / 2.3,
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
@@ -483,38 +497,44 @@ const styles = StyleSheet.create({
   },
   referralCard: {
     flexDirection: 'row',
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    borderRadius: 16,
-    marginHorizontal: 16,
-    marginTop: 16,
-    padding: 16,
     alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: 16,
+    padding: 20,
+    marginHorizontal: 16,
+    marginTop: 20,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4,
+    height: 150,
   },
+
   referralBaseText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 10,
-  },
-  referralButton: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    alignSelf: 'flex-start',
-    marginTop: 15,
-  },
-  referralButtonBaseText: {
+    color: 'white',
     fontSize: 14,
-    color: '#19253D',
+    marginBottom: 12,
+  },
+
+  referralButton: {
+    backgroundColor: 'white',
+    borderRadius: 50,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    alignSelf: 'flex-start',
+  },
+
+  referralButtonBaseText: {
+    color: '#0051A2',
     fontWeight: '600',
+    fontSize: 12,
   },
+
   referralImage: {
-    width: 80,
-    height: 80,
-    resizeMode: 'contain',
-    marginLeft: 12,
+    marginLeft: 10,
   },
+
   faqCard: {
     flexDirection: 'row',
     backgroundColor: '#fff',
