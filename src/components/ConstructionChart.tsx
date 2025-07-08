@@ -9,7 +9,7 @@ const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}: any) => {
-  console.log('constructon chart-->', construction_status);
+  // console.log('constructon chart-->', construction_status);
 
   return (
     <View style={[styles.card, {bottom: 5}]}>
@@ -58,6 +58,34 @@ const ConstructionChart = ({construction_status}: any) => {
                     },
                   ]}
                 />
+                {bar.flag === true && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -24, // enough room for both dot + line
+                      alignItems: 'center',
+                    }}>
+                    {/* Line */}
+                    <View
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: 'orange',
+                        marginTop: -2, // tight join with the line
+                      }}
+                    />
+                    <View
+                      style={{
+                        width: 1.5,
+                        height: 16,
+                        backgroundColor: 'black',
+                      }}
+                    />
+
+                    {/* Dot */}
+                  </View>
+                )}
 
                 {/* Label */}
                 <BaseText style={styles.barLabel}>{bar.month}</BaseText>
