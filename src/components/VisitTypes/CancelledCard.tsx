@@ -57,7 +57,7 @@ const CancelledCard: React.FC<Props> = ({data}) => {
             <View style={styles.cardContent}>
               <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
+                <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
                 <View style={{marginLeft: 70}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
@@ -66,23 +66,23 @@ const CancelledCard: React.FC<Props> = ({data}) => {
               <BaseTextBold style={styles.BaseText}>
                 Visit Date:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.visitDate}
+                  {formatDate(ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 Visit Time:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.visitTime}
+                  {formatTime(ele.visit_time)}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 Cancelled On:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.cancelledOn}
+                  {ele.cancelled_on ? formatDate(ele.cancelled_on) : "-"}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                Remarks: {ele.remarks}
+                Remarks: {ele.remarks || "-"}
               </BaseTextBold>
 
               <View style={styles.cancelledButton}>

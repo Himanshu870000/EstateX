@@ -31,9 +31,12 @@ const data: DetailItem[] = [
   { label: "CRM-Handover Person", value: "Manoj Desai" },
 ];
 
-const UpcomingDetails: React.FC = () => {
+const UpcomingDetails: React.FC = ({route}:any) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const {params}=route
+    console.log(params);
+    
 
   return (
     <View style={styles.container}>

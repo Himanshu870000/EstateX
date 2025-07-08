@@ -48,7 +48,8 @@ const VisitScreen: React.FC = () => {
   const renderCard = () => {
     switch (selectedType) {
       case 'Upcoming':
-        return <UpcomingCard data={visits.upcoming || []} />;
+        return <UpcomingCard data={visits.upcoming || []} onPressUpcoming={(param:any)=>{ navigation.navigate("UpcomingDetails", param)}}
+         />;
       case 'Completed':
         return <CompletedCard data={visits.completed || []} />;
       case 'Cancelled':

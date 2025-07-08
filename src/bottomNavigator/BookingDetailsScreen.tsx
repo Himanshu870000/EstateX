@@ -9,6 +9,7 @@ import {
   ScrollView,
   FlatList,
   TextInput,
+  Alert,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -25,6 +26,7 @@ import {
 } from '../redux/Slices/authSlice/thunk';
 import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
+import { downloadFile } from '../Utils/Helper';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();
@@ -62,9 +64,7 @@ const BookingDetailsScreen = ({route}) => {
   const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
   const [receiptUri, setReceiptUri] = useState('');
 
-  const downloadPdf = async (url, filename) => {
-    // your RNFetchBlob-based logic to download PDF
-  };
+
 
   const dispatch = useDispatch();
   const {userInfo, bookingDetails} = useSelector(
@@ -139,6 +139,8 @@ const BookingDetailsScreen = ({route}) => {
   );
 
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
+  console.log(applicantDataArray);
+  
 
   const documents = bookingDetails?.booking_data?.documents || [];
 
@@ -160,6 +162,12 @@ const BookingDetailsScreen = ({route}) => {
       return num.toString();
     }
   };
+  const downloadDoc=(async (url:any,title:any)=>{
+    await downloadFile(url,title)
+    // setReceiptUri(item.receipt_url);
+    // setReceiptViewerVisible(true);
+    
+  })
 
   return (
     <View style={{flex: 1}}>
@@ -349,10 +357,8 @@ const BookingDetailsScreen = ({route}) => {
                     {/* Download icon */}
                     <Imagepath.DownloadIcon
                       onPress={() =>
-                        downloadPdf(
-                          doc?.document_url,
-                          `${doc?.document_title}.pdf`,
-                        )
+                        downloadDoc( doc?.document_url,
+                          `${doc?.document_title}.pdf`)
                       }
                     />
                   </View>
@@ -481,7 +487,9 @@ const BookingDetailsScreen = ({route}) => {
                         <Imagepath.EYE_BLUE_SVG />
                       </TouchableOpacity>
 
-                      <TouchableOpacity style={styles.iconCircle}>
+                      <TouchableOpacity
+                      onPress={() => downloadDoc(item?.receipt_url, `${item.payment_name}.pdf`)}
+                      style={styles.iconCircle}>
                         <Imagepath.DOWNLOAD_BLUE_SVG />
                       </TouchableOpacity>
                     </View>

@@ -49,7 +49,7 @@ const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
             <View style={styles.cardContent}>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Imagepath.LOCATION_SVG />
-                <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
+                <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
                 <View style={{marginLeft: 70}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
@@ -58,19 +58,19 @@ const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
               <BaseTextBold style={styles.BaseText}>
                 Visit Date:{' '}
                 <BaseText style={styles.normalBaseText}>
-                  {ele.visitDate}
+                  {formatDate(ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 Visit Time:{' '}
                 <BaseText style={styles.normalBaseText}>
-                  {ele.visitTime}
+                  {formatTime(ele.visit_time)}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 CRM/Handover Person:{' '}
                 <BaseText style={styles.normalBaseText}>
-                  {ele.handoverPerson}
+                  {ele.crm_person}
                 </BaseText>
               </BaseTextBold>
 
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontSize: 16,
+     fontSize: 16,
     marginBottom: 4,
     marginLeft: 15,
   },
@@ -123,6 +123,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 50,
     alignSelf: 'flex-start',
+    marginTop: 10,
+  },
+    upcomingButton: {
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 50,
+    alignSelf: "flex-start",
     marginTop: 10,
   },
   upcomingButtonBaseText: {

@@ -101,7 +101,7 @@ const ScheduleForm: React.FC = () => {
                 </View>
             )}
 
-            <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue}>
+            <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue} onPressBackDrop={()=>{}}>
                 <FastImage
                     source={Imagepath.EVENT_CALENDAR_GIF}
                     style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
