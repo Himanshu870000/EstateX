@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Dimensions,
   AppState,
+  FlatList,
+  Image,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import CarouselCard from '../components/CarouselCard';
@@ -23,6 +25,8 @@ import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 
+const {width: SCREEN_WIDTH} = Dimensions.get('window');
+
 const {width} = Dimensions.get('window');
 const DashboardScreen = () => {
   const navigation =
@@ -34,9 +38,39 @@ const DashboardScreen = () => {
   );
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
 
+  const scrollRef = useRef(null);
+  const chartRef = useRef(null);
+
+  const projects = dashboardData?.projects_data || [];
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Auto-scroll every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const nextIndex = (activeIndex + 1) % projects.length;
+      scrollRef.current?.scrollTo({
+        x: nextIndex * SCREEN_WIDTH,
+        animated: true,
+      });
+      setActiveIndex(nextIndex);
+      chartRef.current?.scrollToIndex({index: nextIndex, animated: true});
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [activeIndex, projects.length]);
+
+  const handleScroll = event => {
+    const xOffset = event.nativeEvent.contentOffset.x;
+    const index = Math.round(xOffset / SCREEN_WIDTH);
+    setActiveIndex(index);
+
+    // Sync construction chart scroll
+    chartRef.current?.scrollToIndex({index, animated: true});
+  };
+
   useEffect(() => {
     const params = {
-      user_id: '005J20000023FRWIA2',
+      user_email: currentUser?.customerData?.matchedUser?.Email,
     };
 
     dispatch(getDashboardData(params))
@@ -111,7 +145,7 @@ const DashboardScreen = () => {
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{width: 80, height: 80, marginBottom: 20}}
+              style={{width: 80, height: 80, marginBottom: 0}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -123,9 +157,33 @@ const DashboardScreen = () => {
           </BaseTextBold>
         </View>
 
-        {dashboardData?.banner_images_url && (
-          <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
-        )}
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={handleScroll}
+          scrollEventThrottle={16}>
+          {projects.map((item, index) => (
+            <View key={index} style={{width: SCREEN_WIDTH, padding: 20}}>
+              <Image
+                source={
+                  item.image_url ? {uri: item.image_url} : {uri: item.image_url}
+                }
+                style={{
+                  width: '100%',
+                  height: 200,
+                  borderRadius: 10,
+                }}
+                resizeMode="cover"
+              />
+              {/* <BaseTextBold
+                style={{fontSize: 16, marginTop: 8, marginLeft: '1%'}}>
+                {item.project_name}
+              </BaseTextBold> */}
+            </View>
+          ))}
+        </ScrollView>
 
         <View style={styles.card}>
           {SHORTCUTS.map((item, index) => (
@@ -140,9 +198,33 @@ const DashboardScreen = () => {
             </TouchableOpacity>
           ))}
         </View>
-
-        <ConstructionChart
-          construction_status={dashboardData?.construction_status}
+        {/* Construction Charts - Horizontal Scroll */}
+        <FlatList
+          ref={chartRef}
+          data={projects}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item, index) => `chart-${item.project_id}-${index}`}
+          contentContainerStyle={{paddingHorizontal: 5, marginTop: 0}}
+          getItemLayout={(_, index) => ({
+            length: 416,
+            offset: 416 * index,
+            index,
+          })}
+          renderItem={({item}) => (
+            <View style={{width: 400, marginRight: 16}}>
+              {/* <BaseTextBold style={{fontSize: 16, marginBottom: 8}}>
+                {item.project_name}
+              </BaseTextBold> */}
+              {item.construction_status?.length > 0 ? (
+                <ConstructionChart
+                  construction_status={item.construction_status}
+                />
+              ) : (
+                <BaseText>No construction data available</BaseText>
+              )}
+            </View>
+          )}
         />
 
         <TouchableOpacity
@@ -306,8 +388,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 20,
-    marginTop: -40,
-    marginBottom: 30,
+    marginTop: -25,
+    marginBottom: 0,
   },
   iconWrap: {flexDirection: 'row', alignItems: 'center'},
   card: {

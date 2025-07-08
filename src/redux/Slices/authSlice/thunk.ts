@@ -7,7 +7,7 @@ export interface GetUserDetailsParams {
 }
 
 export interface DashboardRequestParams {
-  user_id: string;
+  user_email: string;
 }
 export interface BookingRequestParams {
   userEmail: string;
@@ -85,7 +85,7 @@ export const getDashboardData = createAsyncThunk<
 >(`${USER}/getDashboardData`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/dashBoardDetails?userId=${params.user_id}`,
+      `apexrest/dashBoardDetails?userEmail=${params.user_email}`,
     );
     return response.data as DashboardData;
   } catch (error: any) {

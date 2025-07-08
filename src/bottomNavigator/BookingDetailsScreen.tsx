@@ -66,8 +66,6 @@ const BookingDetailsScreen = ({route}) => {
     // your RNFetchBlob-based logic to download PDF
   };
 
-  console.log('receipt uriiii --->', receiptUri);
-
   const dispatch = useDispatch();
   const {userInfo, bookingDetails} = useSelector(
     (state: AppState) => state?.user,
@@ -93,8 +91,6 @@ const BookingDetailsScreen = ({route}) => {
   }, []);
 
   const navigation = useNavigation();
-
-  console.log('Booking details----->', bookingDetails.booking_data);
 
   const paymentData =
     bookingDetails?.booking_data?.payment_plan?.payment_list || [];
@@ -145,8 +141,6 @@ const BookingDetailsScreen = ({route}) => {
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
 
   const documents = bookingDetails?.booking_data?.documents || [];
-
-  console.log('documentUri--->', documentUri);
 
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';

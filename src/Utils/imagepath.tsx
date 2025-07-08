@@ -105,6 +105,7 @@ import Event_Logo from '../assets/SVGImages/BotttomNavigation/Event_Logo.svg';
 import Event_White_Logo from '../assets/SVGImages/BotttomNavigation/Event_White_Logo.svg';
 import Home_Logo from '../assets/SVGImages/BotttomNavigation/Home_Logo.svg';
 import Home_White_Logo from '../assets/SVGImages/BotttomNavigation/Home_White_Logo.svg';
+import Booking_EmptyScreen from '../assets/SVGImages/Bookings/Booking_emptyScreen.svg';
 
 const Imagepath = {
   HAMICON_SVG: HamIcon,
@@ -219,6 +220,7 @@ const Imagepath = {
   VISIT_WHITE_LOGO_SVG: Visit_White_Logo,
   EVENT_LOGO_SVG: Event_Logo,
   EVENT_WHITE_LOGO_SVG: Event_White_Logo,
+  BOOKING_EMPTY_SCREEN: Booking_EmptyScreen,
 };
 
 export default Imagepath;
