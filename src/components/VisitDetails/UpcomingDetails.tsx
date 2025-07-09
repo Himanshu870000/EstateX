@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
     marginRight:1,
-    marginTop:20
+    marginTop:50
   },
   title: {
     fontSize: 20,
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
   },
   upcomingButton: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 6,
-    paddingHorizontal: 16,
+    paddingVertical: 5,
+    paddingHorizontal: 20,
     borderRadius: 50,
   },
   upcomingButtonBaseText: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   rescheduleButton: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 50,
     alignItems: "center",
   },
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 50,
     alignItems: "center",
     borderColor: GlobalStyles.colors.Dark_Blue,

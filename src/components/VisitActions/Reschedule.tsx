@@ -275,12 +275,12 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 50,
     alignItems: "center",
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
-    paddingHorizontal: 99,
+    paddingHorizontal: 90,
   },
   confirmButtonBaseText: {
     color: GlobalStyles.colors.White,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 10,
-    paddingHorizontal: 90,
+    paddingHorizontal: 80,
     borderRadius: 30,
   },
   continueButtonBaseText: {

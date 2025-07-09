@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 50,
     alignItems: "center",
     borderColor: GlobalStyles.colors.Dark_Blue,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 10,
-    paddingHorizontal: 90,
+    paddingHorizontal: 80,
     borderRadius: 50,
   },
   continueButtonBaseText: {
