@@ -34,18 +34,18 @@ const ApplicantDetailsScreen = ({route}) => {
             />
           </View>
           <View>
-            <BaseTextBold style={styles.profileName}>{data?.name}</BaseTextBold>
-            <BaseText style={styles.profileRole}>{data?.role}</BaseText>
+            <BaseTextBold style={styles.profileName}>{ data?.name ? data?.name :'-'}</BaseTextBold>
+            <BaseText style={styles.profileRole}>{data?.role ? data?.role :'-'}</BaseText>
           </View>
         </View>
 
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <InfoRow label="Date of Birth:" value={data?.dob} />
-          <InfoRow label="Mobile Number:" value={data?.mobile} />
-          <InfoRow label="Email ID:" value={data?.email} />
-          <InfoRow label="Aadhaar Number:" value="9801 8989 1234 7819" />
-          <InfoRow label="Pan Number:" value={data?.pan} />
+          <InfoRow label="Date of Birth:" value={data?.dob ? data?.dob :'-'} />
+          <InfoRow label="Mobile Number:" value={data?.mobile ? data?.mobile :'-'} />
+          <InfoRow label="Email ID:" value={data?.email ? data?.email :'-'} />
+          <InfoRow label="Aadhaar Number:" value={data?.adhaar ? data?.adhaar :'-'} />
+          <InfoRow label="Pan Number:" value={data?.pan ? data?.pan :'-'} />
         </View>
       </ScrollView>
     </View>

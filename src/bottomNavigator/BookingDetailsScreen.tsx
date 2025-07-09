@@ -83,7 +83,7 @@ const BookingDetailsScreen = ({route}) => {
     dispatch(getBookingListDetails(params))
       .unwrap()
       .then(response => {
-        // console.log('boking details inside data', response);
+        console.log('boking details inside data', response);
       })
       .catch(error => {
         console.error('Error fetching booking data:', error);
@@ -191,7 +191,7 @@ const BookingDetailsScreen = ({route}) => {
             key={index}
             data={applicant}
             label={`Applicant ${index + 1}`}
-            name={applicant.name}
+            name={applicant.name ? applicant.name :'-'}
             color={index % 2 === 0 ? '#4AA2E9' : '#F58C42'}
             icon={
               index % 2 === 0

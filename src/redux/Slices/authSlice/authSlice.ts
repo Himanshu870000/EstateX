@@ -4,6 +4,7 @@ import {
   getBookingListDetails,
   getDashboardData,
   getOtp,
+  getVisits,
   postFaceIssue,
 } from './thunk';
 
@@ -25,6 +26,8 @@ export interface BookingData {}
 
 export interface BookingDetails {}
 
+export interface VisitDetails {}
+
 export interface AuthState {
   userInfo?: UserInfo;
   is_login: boolean;
@@ -33,6 +36,7 @@ export interface AuthState {
   dashboardData?: DashboardData;
   bookingData?: BookingData;
   bookingDetails?: BookingDetails;
+  visitDetails?: VisitDetails;
 }
 
 const initialState: AuthState = {
@@ -130,6 +134,21 @@ export const AuthSlice = createSlice({
         },
       )
       .addCase(getBookingListDetails.rejected, state => {
+        state.loading = false;
+      });
+
+    builder
+      .addCase(getVisits.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getVisits.fulfilled,
+        (state, action: PayloadAction<VisitDetails>) => {
+          state.visitDetails = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getVisits.rejected, state => {
         state.loading = false;
       });
   },
