@@ -70,6 +70,8 @@ const BookingDetailsScreen = ({route}) => {
   const {userInfo, bookingDetails} = useSelector(
     (state: AppState) => state?.user,
   );
+  const {booking_details}=bookingDetails?.booking_data
+  
   const booking_id = route?.params?.booking_id;
 
   useEffect(() => {
@@ -220,8 +222,7 @@ const BookingDetailsScreen = ({route}) => {
                   </BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.booking_date
+                      booking_details?.booking_date ? booking_details?.booking_date :'-'
                     }
                   </BaseText>
                 </View>
@@ -231,8 +232,7 @@ const BookingDetailsScreen = ({route}) => {
                   </BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.number_of_car_parks
+                      booking_details?.number_of_car_parks ? booking_details?.number_of_car_parks :'-'
                     }
                   </BaseText>
                 </View>
@@ -243,8 +243,7 @@ const BookingDetailsScreen = ({route}) => {
                   <BaseTextBold style={styles.label}>Flat/Villa:</BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.flat_or_villa
+                      booking_details?.flat_or_villa? booking_details?.flat_or_villa : '-'
                     }
                   </BaseText>
                 </View>
@@ -254,8 +253,7 @@ const BookingDetailsScreen = ({route}) => {
                   </BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.property_value_gst_excluded
+                      booking_details?.property_value_gst_excluded ? booking_details?.property_value_gst_excluded :'-'
                     }
                   </BaseText>
                 </View>
@@ -268,8 +266,7 @@ const BookingDetailsScreen = ({route}) => {
                   </BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.tower_block_villa
+                      booking_details?.tower_block_villa ? booking_details?.tower_block_villa :'-'
                     }
                   </BaseText>
                 </View>
@@ -279,8 +276,7 @@ const BookingDetailsScreen = ({route}) => {
                   </BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.other_charges_gst_excluded
+                      booking_details?.other_charges_gst_excluded ? booking_details?.other_charges_gst_excluded : '-'
                     }
                   </BaseText>
                 </View>
@@ -290,13 +286,13 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Unit Type:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {bookingDetails?.booking_data?.booking_details?.unit_type}
+                    {booking_details?.unit_type ? booking_details?.unit_type :'-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Maintenance:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {bookingDetails?.booking_data?.booking_details?.maintenance}
+                    {booking_details?.maintenance ? booking_details?.maintenance : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -305,13 +301,13 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Unit Number:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {bookingDetails?.booking_data?.booking_details?.unit_number}
+                    {booking_details?.unit_number ? booking_details?.unit_number :'-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Corpus Fund:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {bookingDetails?.booking_data?.booking_details?.corpus_fund}
+                    {booking_details?.corpus_fund ? booking_details?.corpus_fund : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -320,7 +316,7 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Square Feet:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {bookingDetails?.booking_data?.booking_details?.square_feet}
+                    {booking_details?.square_feet ? booking_details?.square_feet :'-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
@@ -329,8 +325,7 @@ const BookingDetailsScreen = ({route}) => {
                   </BaseTextBold>
                   <BaseText style={styles.value}>
                     {
-                      bookingDetails?.booking_data?.booking_details
-                        ?.legal_documnetation_charges
+                      booking_details?.legal_documnetation_charges ?  booking_details?.legal_documnetation_charges :'-'
                     }
                   </BaseText>
                 </View>
@@ -438,10 +433,10 @@ const BookingDetailsScreen = ({route}) => {
                     style={styles.paymentTitle}
                     numberOfLines={1}
                     ellipsizeMode="tail">
-                    {item?.payment_name}
+                    {item?.payment_name ? item?.payment_name :'-'}
                   </BaseTextBold>
                   <BaseText style={styles.paymentSub}>
-                    Receipt No: {item?.reciept_no}
+                    Receipt No: {item?.reciept_no ? item?.reciept_no :'-'}
                   </BaseText>
 
                   {/* Status Badge */}
@@ -455,18 +450,18 @@ const BookingDetailsScreen = ({route}) => {
                         : {backgroundColor: '#FFA500'},
                     ]}>
                     <BaseText style={styles.statusBaseText}>
-                      {item?.payment_status}
+                      {item?.payment_status ? item?.payment_status :'-'}
                     </BaseText>
                   </View>
 
                   <BaseText style={styles.alignment}>
-                    Amount: {item?.amount}
+                    Amount: {item?.amount ? item?.amount :'-'}
                   </BaseText>
                   <BaseText style={styles.alignment}>
-                    Due Date: {item?.due_date}
+                    Due Date: {item?.due_date ? item?.due_date : '-'}
                   </BaseText>
                   <BaseText style={styles.alignment}>
-                    Unpaid Amount: {item?.unpaid_amount}
+                    Unpaid Amount: {item?.unpaid_amount ? item?.unpaid_amount :'-'}
                   </BaseText>
 
                   <View style={styles.paymentActions}>

@@ -13,7 +13,8 @@ import Card from '../../ReusableComponents/Card';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/type';
-import {useDispatch} from 'react-redux';
+import {useSelector} from 'react-redux';
+import {useAppDispatch} from '../../screens/SplashScreen';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
 import {
@@ -35,35 +36,26 @@ const data = [
 ];
 
 const ProjectList = () => {
-  const [projects, setProjects] = useState<any>([]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const projects = useSelector((state: any) => state.user.projects);
+  const loading = useSelector((state: any) => state.user.loading);
 
   useEffect(() => {
-    geProject();
+    if (!projects) {
+      dispatch(getProjects());
+    }
   }, []);
 
-  const geProject = () => {
-    dispatch(getProjects())
+  const geProject_Updates = (projectName: string) => {
+    dispatch(getProjectUpdates({ projectName }))
       .unwrap()
-      .then(response => {
-        console.log('response---->', response);
-        setProjects(response);
-      })
-      .catch(error => {
-        console.error('Error fetching user info:', error);
-      });
-  };
-
-  const geProject_Updates = () => {
-    dispatch(getProjectUpdates())
-      .unwrap()
-      .then(response => {
+      .then((response: any) => {
         console.log('response---->', response);
         navigation.navigate('ProjectUpdates', response?.project);
       })
-      .catch(error => {
+      .catch((error: any) => {
         console.error('Error fetching user info:', error);
       });
   };
@@ -96,24 +88,28 @@ const ProjectList = () => {
           </View>
         </View>
 
-        {projects?.projects?.map((item, index) => (
-          <Card key={index}>
-            <TouchableOpacity onPress={() => geProject_Updates()} style={{}}>
-              <Image
-                source={{uri: item?.image_url}}
-                style={{height: 125, width: '100%', borderRadius: 12}}
-              />
-              {/* { <Imagepath.BUILDING_2_SVG />} */}
-              <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
-              <BaseText style={styles.content}>{item.description}</BaseText>
-              <View style={styles.arrowContainer}>
-                <TouchableOpacity>
-                  <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          </Card>
-        ))}
+        {loading ? (
+          <BaseText>Loading...</BaseText>
+        ) : (
+          projects?.projects?.map((item: any, index: number) => (
+            <Card key={index}>
+              <TouchableOpacity onPress={() => geProject_Updates(item.name)} style={{}}>
+                <Image
+                  source={{uri: item?.image_url}}
+                  style={{height: 125, width: '100%', borderRadius: 12}}
+                />
+                {/* { <Imagepath.BUILDING_2_SVG />} */}
+                <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
+                <BaseText style={styles.content}>{item.description}</BaseText>
+                <View style={styles.arrowContainer}>
+                  <TouchableOpacity>
+                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            </Card>
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );

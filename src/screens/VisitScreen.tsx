@@ -7,7 +7,8 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useNavigation} from '@react-navigation/native';
 import type {RootStackParamList} from '../navigation/type';
-import {useDispatch} from 'react-redux';
+import {useSelector} from 'react-redux';
+import {useAppDispatch} from './SplashScreen';
 import {getVisits} from '../redux/Slices/authSlice/thunk';
 
 import BaseText from '../components/Common/BaseText';
@@ -23,27 +24,18 @@ type NavigationProp = NativeStackNavigationProp<
 
 const VisitScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<VisitType>('Upcoming');
-  const [visits, setVisits] = useState<any>([]);
+  const dispatch = useAppDispatch();
+  const visits = useSelector((state: any) => state.user.visits);
+  const loading = useSelector((state: any) => state.user.loading);
   const navigation = useNavigation<NavigationProp>();
-  const dispatch = useDispatch();
 
   useEffect(() => {
-    fetchVisits();
+    if (!visits) {
+      dispatch(getVisits());
+    }
   }, []);
 
-  const fetchVisits = () => {
-    dispatch(getVisits())
-      .unwrap()
-      .then(response => {
-        console.log('Fetched FAQs -->', response);
-        if (response?.visits?.visits) {
-          setVisits(response.visits.visits);
-        }
-      })
-      .catch(error => {
-        console.error('Error fetching FAQs:', error);
-      });
-  };
+  // Use visits in rendering
 
   const renderCard = () => {
     switch (selectedType) {
@@ -51,9 +43,9 @@ const VisitScreen: React.FC = () => {
         return <UpcomingCard data={visits.upcoming || []} onPressUpcoming={(param:any)=>{ navigation.navigate("UpcomingDetails", param)}}
          />;
       case 'Completed':
-        return <CompletedCard data={visits.completed || []} />;
+        return <CompletedCard data={visits?.completed || []} />;
       case 'Cancelled':
-        return <CancelledCard data={visits.cancelled || []} />;
+        return <CancelledCard data={visits?.cancelled || []} />;
       default:
         return null;
     }
