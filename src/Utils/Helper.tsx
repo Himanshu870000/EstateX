@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { NativeModules } from 'react-native';
 import RNFS from 'react-native-fs';
+import LinearGradient from 'react-native-linear-gradient';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import RNFetchBlob from 'rn-fetch-blob';
 
 
@@ -25,6 +27,25 @@ export function noDataView() {
         </View>
     );
 }
+
+export function renderShimmer() {
+     <View>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={{
+            marginHorizontal: 20,
+            marginBottom: 16,
+            height: 200,
+            borderRadius: 8,
+            width: '90%',
+          }}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
+} ;
 
 export function loaderWithButton(status: boolean) {
     return (

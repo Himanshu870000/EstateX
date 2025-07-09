@@ -21,6 +21,7 @@ import {
   getProjects,
   getProjectUpdates,
 } from '../../redux/Slices/authSlice/thunk';
+import { renderShimmer } from '../../Utils/Helper';
 
 const data = [
   {
@@ -89,7 +90,8 @@ const ProjectList = () => {
         </View>
 
         {loading ? (
-          <BaseText>Loading...</BaseText>
+          renderShimmer()
+          // <BaseText>Loading...</BaseText>
         ) : (
           projects?.projects?.map((item: any, index: number) => (
             <Card key={index}>

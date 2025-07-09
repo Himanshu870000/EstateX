@@ -172,17 +172,19 @@ const styles = StyleSheet.create({
     marginTop: 80,
     fontSize: 24,
     paddingBottom: 10,
-    marginLeft: 10,
+    marginLeft: 20,
   },
   subTitle: {
     fontSize: 16,
     paddingBottom: 30,
-    marginLeft: 10,
+    marginLeft: 20,
   },
   cardWrapper: {
     marginHorizontal: 16,
     marginBottom: 12,
   },
+  dropdownText:{fontSize:16,color:"black"},
+  dropdownTextActive:{color:"#fff"},
   dropdownHeader: {
     backgroundColor: 'white',
     padding: 16,

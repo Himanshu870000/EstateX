@@ -25,6 +25,10 @@ import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
+import {
+ widthPercentageToDP as wp,
+ heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -166,7 +170,7 @@ const DashboardScreen = () => {
           onMomentumScrollEnd={handleScroll}
           scrollEventThrottle={16}>
           {projects.map((item, index) => (
-            <View key={index} style={{width: SCREEN_WIDTH, padding: 20}}>
+            <View key={index} style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
               <Image
                 source={
                   item.image_url ? {uri: item.image_url} : {uri: item.image_url}
@@ -182,9 +186,20 @@ const DashboardScreen = () => {
                 style={{fontSize: 16, marginTop: 8, marginLeft: '1%'}}>
                 {item.project_name}
               </BaseTextBold> */}
+              <BaseTextBold style={styles.carouselBaseText}>
+              {item.project_name}
+            </BaseTextBold>
             </View>
           ))}
         </ScrollView>
+        <View style={styles.pagination}>
+                {projects?.map((_, index) => (
+                  <View
+                    key={index}
+                    style={index === activeIndex ? styles.dotActive : styles.dot}
+                  />
+                ))}
+              </View>
 
         <View style={styles.card}>
           {SHORTCUTS.map((item, index) => (
@@ -206,14 +221,14 @@ const DashboardScreen = () => {
           horizontal
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item, index) => `chart-${item.project_id}-${index}`}
-          contentContainerStyle={{paddingHorizontal: 5, marginTop: 0}}
+          contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
           getItemLayout={(_, index) => ({
-            length: 416,
-            offset: 416 * index,
+            length: wp(100),
+            offset: wp(100) * index,
             index,
           })}
           renderItem={({item}) => (
-            <View style={{width: 400, marginRight: 16}}>
+            <View style={{width:wp(100)}}>
               {/* <BaseTextBold style={{fontSize: 16, marginBottom: 8}}>
                 {item.project_name}
               </BaseTextBold> */}
@@ -636,4 +651,36 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     marginRight: 20,
   },
+    dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#d3d3d3',
+    marginHorizontal: 3,
+  },
+  dotActive: {
+    width: 16, // 👈 Wider width for active dot
+    height: 8,
+    borderRadius: 4, // Keep the pill shape
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    marginHorizontal: 4,
+  },
+    pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 8,
+    marginBottom:15
+  },
+  carouselBaseText: {
+    position: 'absolute',
+    bottom: 24,
+    left: 40,
+    color: '#fff',
+    fontSize: 20,
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: {width: 1, height: 1},
+    textShadowRadius: 4,
+  },
+
 });
