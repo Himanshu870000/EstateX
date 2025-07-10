@@ -92,7 +92,6 @@ const HandoverChecklist = ({ navigation }) => {
 
               <BaseText style={styles.label}>Remarks</BaseText>
               <TextInput
-                placeholder="Enter remarks"
                 style={styles.input}
                 value={response.remarks || ''}
                 onChangeText={(Text) => handleResponse(item.id, 'remarks', BaseText)}
@@ -206,8 +205,8 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingHorizontal: 130,
-    paddingVertical: 15,
+    paddingHorizontal: 160,
+    paddingVertical: 8,
     borderRadius: 50,
     alignSelf: 'center',
     marginTop: 90,

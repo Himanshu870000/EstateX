@@ -220,7 +220,8 @@ const Imagepath = {
   VISIT_WHITE_LOGO_SVG: Visit_White_Logo,
   EVENT_LOGO_SVG: Event_Logo,
   EVENT_WHITE_LOGO_SVG: Event_White_Logo,
-  NOTIFICATION_ICON_SVG:Notification
+  NOTIFICATION_ICON_SVG:Notification,
+  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif')
 };
 
 export default Imagepath;

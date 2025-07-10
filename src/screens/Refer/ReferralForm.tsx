@@ -90,7 +90,7 @@ const ReferralForm = () => {
           onPressBackDrop={() => setIsModalVisible(false)}
         >
             <FastImage
-          source={Imagepath.THUMB_GIF}
+          source={Imagepath.MAIL_DELIVERY_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
           <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: '#084B88',
-    paddingVertical: 14,
+    paddingVertical: 10,
     borderRadius: 30,
     alignItems: 'center',
     marginTop: 40,
@@ -214,8 +214,8 @@ const styles = StyleSheet.create({
   modalButton: {
     backgroundColor: '#fff',
     borderRadius: 20,
-    paddingHorizontal: 32,
-    paddingVertical: 10,
+    paddingHorizontal: 90,
+    paddingVertical: 5,
     borderWidth: 1,
     borderColor: '#084B88',
   },

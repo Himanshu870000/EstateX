@@ -183,10 +183,11 @@ const styles = StyleSheet.create({
     completedBadge: {
         backgroundColor: '#27AE60',
         paddingHorizontal: 12,
-        paddingVertical: 4,
+        //paddingVertical: 2,
         borderRadius: 16,
         marginTop: 8,
         alignSelf: 'flex-start',
+        bottom:3
     },
     completedBaseText: {
         color: '#fff',

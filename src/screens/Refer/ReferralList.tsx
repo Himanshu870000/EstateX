@@ -46,7 +46,7 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
 
       <TouchableOpacity style={styles.dropdown}>
         <Icon name="chevron-down" size={18} color="#000" />
-        <BaseText style={styles.dropdownBaseText}>This month</BaseText>
+        <BaseTextBold style={styles.dropdownBaseText}>This month</BaseTextBold>
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: 'white',
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   dropdownBaseText: {
     fontSize: 14,
     color: '#222',
-    right:200
+    right:250
   },
   scrollContent: {
     paddingBottom: 120,
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     bottom: 20,
     alignSelf: 'center',
     width: width - 32,
-    paddingVertical: 14,
+    paddingVertical: 10,
     borderRadius: 24,
     alignItems: 'center',
   },
@@ -182,7 +182,6 @@ const styles = StyleSheet.create({
   statusTag: {
     alignSelf: 'flex-start',
     paddingHorizontal: 14,
-    paddingVertical: 5,
     borderRadius: 20,
     marginTop: 10,
   },

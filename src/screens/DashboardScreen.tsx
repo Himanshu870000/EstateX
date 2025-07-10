@@ -61,7 +61,7 @@ const DashboardScreen = () => {
       onPress={() => {
         if (nav) navigation.navigate(nav);
       }}>
-      <BaseText style={styles.progressTitle}>{title}</BaseText>
+      <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
       <Progress.Circle
         size={100}
         progress={percent / 100}
@@ -244,7 +244,7 @@ const DashboardScreen = () => {
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <BaseText style={styles.helpTitle}>We got your back!</BaseText>
+          <BaseTextBold style={styles.helpTitle}>We got your back!</BaseTextBold>
           <View style={styles.helpRow}>
             {[
               {
