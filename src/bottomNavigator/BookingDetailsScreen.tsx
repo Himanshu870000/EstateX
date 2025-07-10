@@ -26,7 +26,7 @@ import {
 } from '../redux/Slices/authSlice/thunk';
 import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
-import { downloadFile } from '../Utils/Helper';
+import {downloadFile} from '../Utils/Helper';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();
@@ -64,14 +64,12 @@ const BookingDetailsScreen = ({route}) => {
   const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
   const [receiptUri, setReceiptUri] = useState('');
 
-
-
   const dispatch = useDispatch();
   const {userInfo, bookingDetails} = useSelector(
     (state: AppState) => state?.user,
   );
-  const {booking_details}=bookingDetails?.booking_data
-  
+  const booking_details = bookingDetails?.booking_data;
+
   const booking_id = route?.params?.booking_id;
 
   useEffect(() => {
@@ -97,12 +95,10 @@ const BookingDetailsScreen = ({route}) => {
   const paymentData =
     bookingDetails?.booking_data?.payment_plan?.payment_list || [];
 
-  const [filteredPayments, setFilteredPayments] = useState(paymentData);
-
   const stablePaymentData = useMemo(() => paymentData, [paymentData]);
 
-  useEffect(() => {
-    let filtered = [...stablePaymentData];
+  const filteredPayments = useMemo(() => {
+    let filtered = [...paymentData];
 
     if (selectedMonth !== 'All') {
       filtered = filtered.filter(
@@ -121,8 +117,8 @@ const BookingDetailsScreen = ({route}) => {
       );
     }
 
-    setFilteredPayments(filtered);
-  }, [searchText, selectedMonth, stablePaymentData]);
+    return filtered;
+  }, [paymentData, selectedMonth, searchText]);
 
   const renderTab = (label: any, index: number) => (
     <TouchableOpacity
@@ -142,7 +138,6 @@ const BookingDetailsScreen = ({route}) => {
 
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
   console.log(applicantDataArray);
-  
 
   const documents = bookingDetails?.booking_data?.documents || [];
 
@@ -164,12 +159,11 @@ const BookingDetailsScreen = ({route}) => {
       return num.toString();
     }
   };
-  const downloadDoc=(async (url:any,title:any)=>{
-    await downloadFile(url,title)
+  const downloadDoc = async (url: any, title: any) => {
+    await downloadFile(url, title);
     // setReceiptUri(item.receipt_url);
     // setReceiptViewerVisible(true);
-    
-  })
+  };
 
   return (
     <View style={{flex: 1}}>
@@ -193,7 +187,7 @@ const BookingDetailsScreen = ({route}) => {
             key={index}
             data={applicant}
             label={`Applicant ${index + 1}`}
-            name={applicant.name ? applicant.name :'-'}
+            name={applicant.name ? applicant.name : '-'}
             color={index % 2 === 0 ? '#4AA2E9' : '#F58C42'}
             icon={
               index % 2 === 0
@@ -221,9 +215,9 @@ const BookingDetailsScreen = ({route}) => {
                     Booking Date:
                   </BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.booking_date ? booking_details?.booking_date :'-'
-                    }
+                    {booking_details?.booking_date
+                      ? booking_details?.booking_date
+                      : '-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
@@ -231,9 +225,9 @@ const BookingDetailsScreen = ({route}) => {
                     No. of car parks:
                   </BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.number_of_car_parks ? booking_details?.number_of_car_parks :'-'
-                    }
+                    {booking_details?.number_of_car_parks
+                      ? booking_details?.number_of_car_parks
+                      : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -242,9 +236,9 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Flat/Villa:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.flat_or_villa? booking_details?.flat_or_villa : '-'
-                    }
+                    {booking_details?.flat_or_villa
+                      ? booking_details?.flat_or_villa
+                      : '-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
@@ -252,9 +246,9 @@ const BookingDetailsScreen = ({route}) => {
                     Property Value (GST Ex.):
                   </BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.property_value_gst_excluded ? booking_details?.property_value_gst_excluded :'-'
-                    }
+                    {booking_details?.property_value_gst_excluded
+                      ? booking_details?.property_value_gst_excluded
+                      : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -265,9 +259,9 @@ const BookingDetailsScreen = ({route}) => {
                     Tower/Block/Villa:
                   </BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.tower_block_villa ? booking_details?.tower_block_villa :'-'
-                    }
+                    {booking_details?.tower_block_villa
+                      ? booking_details?.tower_block_villa
+                      : '-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
@@ -275,9 +269,9 @@ const BookingDetailsScreen = ({route}) => {
                     Other Charges (GST Ex.):
                   </BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.other_charges_gst_excluded ? booking_details?.other_charges_gst_excluded : '-'
-                    }
+                    {booking_details?.other_charges_gst_excluded
+                      ? booking_details?.other_charges_gst_excluded
+                      : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -286,13 +280,17 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Unit Type:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {booking_details?.unit_type ? booking_details?.unit_type :'-'}
+                    {booking_details?.unit_type
+                      ? booking_details?.unit_type
+                      : '-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Maintenance:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {booking_details?.maintenance ? booking_details?.maintenance : '-'}
+                    {booking_details?.maintenance
+                      ? booking_details?.maintenance
+                      : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -301,13 +299,17 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Unit Number:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {booking_details?.unit_number ? booking_details?.unit_number :'-'}
+                    {booking_details?.unit_number
+                      ? booking_details?.unit_number
+                      : '-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Corpus Fund:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {booking_details?.corpus_fund ? booking_details?.corpus_fund : '-'}
+                    {booking_details?.corpus_fund
+                      ? booking_details?.corpus_fund
+                      : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -316,7 +318,9 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.column}>
                   <BaseTextBold style={styles.label}>Square Feet:</BaseTextBold>
                   <BaseText style={styles.value}>
-                    {booking_details?.square_feet ? booking_details?.square_feet :'-'}
+                    {booking_details?.square_feet
+                      ? booking_details?.square_feet
+                      : '-'}
                   </BaseText>
                 </View>
                 <View style={styles.column}>
@@ -324,9 +328,9 @@ const BookingDetailsScreen = ({route}) => {
                     Legal & Documentation Charges:
                   </BaseTextBold>
                   <BaseText style={styles.value}>
-                    {
-                      booking_details?.legal_documnetation_charges ?  booking_details?.legal_documnetation_charges :'-'
-                    }
+                    {booking_details?.legal_documnetation_charges
+                      ? booking_details?.legal_documnetation_charges
+                      : '-'}
                   </BaseText>
                 </View>
               </View>
@@ -352,8 +356,10 @@ const BookingDetailsScreen = ({route}) => {
                     {/* Download icon */}
                     <Imagepath.DownloadIcon
                       onPress={() =>
-                        downloadDoc( doc?.document_url,
-                          `${doc?.document_title}.pdf`)
+                        downloadDoc(
+                          doc?.document_url,
+                          `${doc?.document_title}.pdf`,
+                        )
                       }
                     />
                   </View>
@@ -433,10 +439,10 @@ const BookingDetailsScreen = ({route}) => {
                     style={styles.paymentTitle}
                     numberOfLines={1}
                     ellipsizeMode="tail">
-                    {item?.payment_name ? item?.payment_name :'-'}
+                    {item?.payment_name ? item?.payment_name : '-'}
                   </BaseTextBold>
                   <BaseText style={styles.paymentSub}>
-                    Receipt No: {item?.reciept_no ? item?.reciept_no :'-'}
+                    Receipt No: {item?.reciept_no ? item?.reciept_no : '-'}
                   </BaseText>
 
                   {/* Status Badge */}
@@ -450,18 +456,19 @@ const BookingDetailsScreen = ({route}) => {
                         : {backgroundColor: '#FFA500'},
                     ]}>
                     <BaseText style={styles.statusBaseText}>
-                      {item?.payment_status ? item?.payment_status :'-'}
+                      {item?.payment_status ? item?.payment_status : '-'}
                     </BaseText>
                   </View>
 
                   <BaseText style={styles.alignment}>
-                    Amount: {item?.amount ? item?.amount :'-'}
+                    Amount: {item?.amount ? item?.amount : '-'}
                   </BaseText>
                   <BaseText style={styles.alignment}>
                     Due Date: {item?.due_date ? item?.due_date : '-'}
                   </BaseText>
                   <BaseText style={styles.alignment}>
-                    Unpaid Amount: {item?.unpaid_amount ? item?.unpaid_amount :'-'}
+                    Unpaid Amount:{' '}
+                    {item?.unpaid_amount ? item?.unpaid_amount : '-'}
                   </BaseText>
 
                   <View style={styles.paymentActions}>
@@ -483,8 +490,13 @@ const BookingDetailsScreen = ({route}) => {
                       </TouchableOpacity>
 
                       <TouchableOpacity
-                      onPress={() => downloadDoc(item?.receipt_url, `${item.payment_name}.pdf`)}
-                      style={styles.iconCircle}>
+                        onPress={() =>
+                          downloadDoc(
+                            item?.receipt_url,
+                            `${item.payment_name}.pdf`,
+                          )
+                        }
+                        style={styles.iconCircle}>
                         <Imagepath.DOWNLOAD_BLUE_SVG />
                       </TouchableOpacity>
                     </View>

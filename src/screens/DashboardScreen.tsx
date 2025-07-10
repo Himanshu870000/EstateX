@@ -26,8 +26,8 @@ import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
 import {
- widthPercentageToDP as wp,
- heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
@@ -170,7 +170,9 @@ const DashboardScreen = () => {
           onMomentumScrollEnd={handleScroll}
           scrollEventThrottle={16}>
           {projects.map((item, index) => (
-            <View key={index} style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
+            <View
+              key={index}
+              style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
               <Image
                 source={
                   item.image_url ? {uri: item.image_url} : {uri: item.image_url}
@@ -187,19 +189,19 @@ const DashboardScreen = () => {
                 {item.project_name}
               </BaseTextBold> */}
               <BaseTextBold style={styles.carouselBaseText}>
-              {item.project_name}
-            </BaseTextBold>
+                {item.project_name}
+              </BaseTextBold>
             </View>
           ))}
         </ScrollView>
         <View style={styles.pagination}>
-                {projects?.map((_, index) => (
-                  <View
-                    key={index}
-                    style={index === activeIndex ? styles.dotActive : styles.dot}
-                  />
-                ))}
-              </View>
+          {projects?.map((_, index) => (
+            <View
+              key={index}
+              style={index === activeIndex ? styles.dotActive : styles.dot}
+            />
+          ))}
+        </View>
 
         <View style={styles.card}>
           {SHORTCUTS.map((item, index) => (
@@ -228,7 +230,7 @@ const DashboardScreen = () => {
             index,
           })}
           renderItem={({item}) => (
-            <View style={{width:wp(100)}}>
+            <View style={{width: wp(100)}}>
               {/* <BaseTextBold style={{fontSize: 16, marginBottom: 8}}>
                 {item.project_name}
               </BaseTextBold> */}
@@ -651,7 +653,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     marginRight: 20,
   },
-    dot: {
+  dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
@@ -665,12 +667,12 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     marginHorizontal: 4,
   },
-    pagination: {
+  pagination: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: 8,
-    marginBottom:15
+    marginBottom: 15,
   },
   carouselBaseText: {
     position: 'absolute',
@@ -682,5 +684,4 @@ const styles = StyleSheet.create({
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,
   },
-
 });
