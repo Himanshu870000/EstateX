@@ -134,11 +134,11 @@ const styles = StyleSheet.create({
     paddingBottom: 60, 
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.05,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 6,
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   iconWrapper: {
     width: 40,
     height: 40,
-    backgroundColor: '#003F8F',
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
@@ -163,13 +163,13 @@ const styles = StyleSheet.create({
   },
   cardSubtitle: {
     fontSize: 13,
-    color: '#888',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   label: {
     fontSize: 14,
     marginTop: 8,
     marginBottom: 6,
-    color: '#222',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   actionRow: {
     flexDirection: 'row',
@@ -179,29 +179,29 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#888',
+    borderColor: GlobalStyles.colors.Grey,
     borderRadius: 20,
     paddingVertical: 8,
     alignItems: 'center',
   },
   selectedButton: {
-    backgroundColor: '#003F8F',
-    borderColor: '#003F8F',
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    borderColor: GlobalStyles.colors.Dark_Blue,
   },
   buttonBaseText: {
-    color: '#000',
+    color: GlobalStyles.colors.Black,
   },
   selectedBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#BDBDBD',
+    borderColor: GlobalStyles.colors.Neutral_Grey,
     borderRadius: 8,
     minHeight: 60,
     padding: 10,
     textAlignVertical: 'top',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
   },
   submitButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,

@@ -169,7 +169,7 @@ const InvoiceDetailsScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     padding: 16,
     flex: 1,
   },
@@ -179,16 +179,16 @@ const styles = StyleSheet.create({
   },
   bookingId: {
     fontSize: 14,
-    color: '#888',
+    color:GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   dropdown: {
-    backgroundColor: '#ffffff',
+    backgroundColor: GlobalStyles.colors.White,
     padding: 10,
     borderRadius: 16,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#D8D8D8',
+    borderColor: GlobalStyles.colors.Grey,
     flexDirection: 'row',
   },
   statusRow: {
@@ -208,32 +208,32 @@ const styles = StyleSheet.create({
     height: 36,
   },
   paidTag: {
-    color: '#21B354',
-    borderColor: '#21B354',
+    color: GlobalStyles.colors.Primary_Green,
+    borderColor: GlobalStyles.colors.Primary_Green,
   },
   overdueTag: {
-    color: '#f59e0b',
-    borderColor: '#f59e0b',
+    color: GlobalStyles.colors.Primary_Orange,
+    borderColor: GlobalStyles.colors.Primary_Orange,
   },
   unpaidTag: {
-    color: 'red',
-    borderColor: 'red',
+    color: GlobalStyles.colors.Primary_Red,
+    borderColor: GlobalStyles.colors.Primary_Red,
   },
   comingSoonBanner: {
-    backgroundColor: '#fcd34d',
+    backgroundColor: GlobalStyles.colors.Primary_Yellow,
     padding: 8,
     borderRadius: 6,
     textAlign: 'center',
     marginVertical: 12,
     fontSize: 13,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 2,
@@ -244,13 +244,13 @@ const styles = StyleSheet.create({
   },
   cardSubTitle: {
     fontSize: 13,
-    color: '#666',
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 12,
   },
   line: {
     fontSize: 14,
     marginBottom: 6,
-    color: '#444',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   value: {
     fontWeight: '600',
@@ -262,8 +262,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   tagPaid: {
-    backgroundColor: '#21B354',
-    color: '#fff',
+    backgroundColor:GlobalStyles.colors.Primary_Green,
+    color: GlobalStyles.colors.White,
     borderRadius: 16,
     paddingVertical: 4,
     paddingHorizontal: 12,
@@ -271,8 +271,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   tagApproved: {
-    backgroundColor: '#21B354',
-    color: '#fff',
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+    color: GlobalStyles.colors.White,
     borderRadius: 16,
     paddingVertical: 4,
     paddingHorizontal: 12,
@@ -286,7 +286,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   iconCircle: {
-    backgroundColor: '#0079D0',
     padding: 10,
     borderRadius: 25,
     height: 40,
@@ -296,13 +295,13 @@ const styles = StyleSheet.create({
   },
   viewTdsButton: {
     borderWidth: 1,
-    borderColor: '#002d64',
+    borderColor: GlobalStyles.colors.Dark_Blue,
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 20,
   },
   viewTdsBaseText: {
-    color: '#002d64',
+    color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
   uploadTdsButton: {
@@ -319,14 +318,14 @@ const styles = StyleSheet.create({
   },
   payNowButton: {
     backgroundColor: GlobalStyles.colors.White,
-    borderColor:'#807F7D',
+    borderColor:GlobalStyles.colors.Dark_Grey,
     borderWidth:1,
     paddingHorizontal: 20,
     paddingVertical: 6,
     borderRadius: 20,
   },
   payNowText: {
-    color: '#807F7D',
+    color: GlobalStyles.colors.Dark_Grey,
     fontWeight: '600',
   },
 });

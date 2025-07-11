@@ -91,7 +91,7 @@ const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7F7',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     padding: 16,
   },
   heading: {
@@ -102,12 +102,12 @@ const styles = StyleSheet.create({
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
+    backgroundColor:GlobalStyles.colors.White,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: GlobalStyles.colors.Grey,
     justifyContent: 'space-between',
     marginBottom: 16,
   },
@@ -130,16 +130,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   referButtonBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: 15,
     fontWeight: '600',
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.05,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
@@ -154,7 +154,6 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#084B88',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -186,14 +185,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   booked: {
-    backgroundColor: '#22c55e',
+    backgroundColor: GlobalStyles.colors.Primary_Red,
   },
   notBooked: {
-    backgroundColor: '#f97316',
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
   },
   statusBaseText: {
     fontSize: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontWeight: '600',
   },
 });

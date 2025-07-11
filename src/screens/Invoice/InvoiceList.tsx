@@ -64,7 +64,7 @@ const InvoiceList = () => {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: '#F2F2F2',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     flex: 1,
   },
   heading: {
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor:GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 20,
     height: 121,
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   },
   invoiceStatus: {
     fontSize: 14,
-    color: '#555',
+    color: GlobalStyles.colors.Dark_Grey,
     marginVertical: 4,
   },
   detailsRow: {
