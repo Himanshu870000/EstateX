@@ -16,9 +16,13 @@ const EventScreen: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
 
   useEffect(() => {
-    if (!events) {
-      dispatch(getEvents());
-    }
+    dispatch(getEvents())
+      .then(response => {
+        console.log('Events fetched successfully:', response);
+      })
+      .catch(error => {
+        console.error('Error fetching events:', error);
+      });
   }, []);
 
   const register_Event = (id: any) => {

@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Linking,
 } from 'react-native';
 import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
@@ -35,18 +36,28 @@ const CustomDrawerContent = (props: any) => {
       icon: Imagepath.REFERRALS_ICON_SVG,
       screen: 'ReferralList',
     },
-    {label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen'},
-    {label: 'Who we are', icon: Imagepath.LINK_SVG, screen: 'AboutUsScreen'},
+    // {label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen'},
+    {
+      label: 'Who we are',
+      icon: Imagepath.LINK_SVG,
+      url: 'https://www.ramkyestates.com/who-we-are/',
+      screen: 'AboutUsScreen',
+    },
     {label: 'FAQ', icon: Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen'},
     {label: 'Let’s Talk', icon: Imagepath.CONTACT_SVG, screen: 'ContactUs'},
     {label: 'Logout', icon: Imagepath.LOGOUT_SVG, screen: 'Logout'},
   ];
 
-  const handleItemPress = (screen: string) => {
-    if (screen === 'Logout') {
+  const handleItemPress = (screenOrUrl: string, isUrl: boolean = false) => {
+    if (isUrl) {
+      Linking.openURL(screenOrUrl).catch(err =>
+        console.error('Failed to open URL:', err),
+      );
+    } else if (screenOrUrl === 'Logout') {
       console.log('Logout');
+      // Add logout logic here
     } else {
-      props.navigation.navigate(screen);
+      props.navigation.navigate(screenOrUrl);
     }
     props.navigation.closeDrawer();
     setShowDrawerModal(false);
@@ -88,7 +99,9 @@ const CustomDrawerContent = (props: any) => {
           <TouchableOpacity
             key={index}
             style={styles.menuItem}
-            onPress={() => handleItemPress(item.screen)}>
+            onPress={() =>
+              handleItemPress(item.url || item.screen, !!item.url)
+            }>
             <View style={styles.iconWrapper}>
               {React.createElement(item.icon, {width: 22, height: 22})}
             </View>

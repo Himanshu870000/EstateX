@@ -318,15 +318,19 @@ export interface ReferralsResponse {
   referrals: Referral[];
 }
 
+export interface InvoiceResponse {
+  invoices: [];
+}
+
 // ✅ Get Referrals List
 export const getReferrals = createAsyncThunk<
   ReferralsResponse,
-  { userEmail: string },
-  { rejectValue: any }
->(`${USER}/getReferrals`, async (params, { rejectWithValue }) => {
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getReferrals`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/referalDetails?userEmail=${params.userEmail}`
+      `apexrest/referalDetails?userEmail=${params.userEmail}`,
     );
     return response.data as ReferralsResponse;
   } catch (error: any) {
@@ -366,11 +370,11 @@ export interface AddCaseResponse {
 export const addCase = createAsyncThunk<
   AddCaseResponse,
   AddCaseRequest,
-  { rejectValue: any }
->(`${USER}/addCase`, async (params, { rejectWithValue }) => {
+  {rejectValue: any}
+>(`${USER}/addCase`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.post('apexrest/services', params);
-    return { message: response.data } as AddCaseResponse;
+    return {message: response.data} as AddCaseResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }
@@ -394,11 +398,26 @@ export interface CreateReferralLeadResponse {
 export const createReferralLead = createAsyncThunk<
   CreateReferralLeadResponse,
   CreateReferralLeadRequest,
-  { rejectValue: any }
->(`${USER}/createReferralLead`, async (params, { rejectWithValue }) => {
+  {rejectValue: any}
+>(`${USER}/createReferralLead`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.post('apexrest/referalDetails', params);
     return response.data as CreateReferralLeadResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+export const getInvoices = createAsyncThunk<
+  InvoiceResponse,
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getInvoices`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/invoice?userEmail=${params.userEmail}`,
+    );
+    return response.data as InvoiceResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }

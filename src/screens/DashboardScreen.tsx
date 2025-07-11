@@ -362,8 +362,8 @@ const DashboardScreen = () => {
                 label: 'Blogs',
                 screen: 'BlogList',
               },
-              {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
-              {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
+              // {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
+              // {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
               {
                 icon: <Imagepath.SERVICE_HOME_SVG />,
                 label: 'Services',
