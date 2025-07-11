@@ -5,13 +5,14 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  AppState,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BackButton from '../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../navigation/type';
-import {useSelector} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import {useAppDispatch} from './SplashScreen';
 import {getFaqs} from '../redux/Slices/authSlice/thunk';
 import FaqCategory from '../components/FAQType/FaqCategory';
@@ -20,6 +21,7 @@ import BaseTextBold from '../components/Common/BaseTextBold';
 import Billing from '../components/FAQType/Billing';
 import Agreement from '../components/FAQType/Agreement';
 import HomeLoan from '../components/FAQType/HomeLoan';
+import {AppDispatch} from '../redux/store';
 
 const types = [
   'Billing',
@@ -32,17 +34,23 @@ type FaqType = (typeof types)[number];
 
 const FaqScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<FaqType>('Billing');
-  const dispatch = useAppDispatch();
   const faqs = useSelector((state: any) => state.user.faqs);
   const loading = useSelector((state: any) => state.user.loading);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    if (!faqs) {
-      dispatch(getFaqs());
-    }
-  }, []);
+    dispatch(getFaqs())
+      .then(response => {
+        console.log('Invoices fetched successfully:', response);
+      })
+      .catch(error => {
+        console.error('Error fetching invoices:', error);
+      });
+  }, [dispatch, currentUser]);
 
   // Use faqs in rendering
   const renderContent = () => {
@@ -108,7 +116,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     paddingBottom: 6,
     paddingHorizontal: 8,
-    color: '#999',
+    color:GlobalStyles.colors.Dark_Grey,
   },
   activeItem: {
     fontWeight: 'bold',
@@ -121,7 +129,7 @@ const styles = StyleSheet.create({
   },
   contentBaseText: {
     fontSize: 16,
-    color: '#333',
+    color: GlobalStyles.colors.Light_Gray,
     lineHeight: 22,
   },
 });

@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ScrollView, AppState} from 'react-native';
 import UpcomingCard from '../components/VisitTypes/UpcomingCard';
 import CompletedCard from '../components/VisitTypes/CompletedCard';
 import CancelledCard from '../components/VisitTypes/CancelledCard';
@@ -25,33 +25,54 @@ type NavigationProp = NativeStackNavigationProp<
 const VisitScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<VisitType>('Upcoming');
   const dispatch = useAppDispatch();
-  const visits = useSelector((state: any) => state.user.visits);
+  const visits = useSelector((state: any) => state.user.visits?.visits?.visits);
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
   const loading = useSelector((state: any) => state.user.loading);
   const navigation = useNavigation<NavigationProp>();
 
+  console.log(visits);
+  
+  
+  
   useEffect(() => {
-    if (!visits) {
-      dispatch(getVisits());
-    }
+    getVisitData("")
+    // if (!visits) {
+    // }
   }, []);
+  const getVisitData = (visitId:any, selectType:any=1)=>{
+    const param ={
+        visitId: visitId,
+        userEmail: currentUser?.customerData?.matchedUser?.Email
+      }
+      dispatch(getVisits(param));
+      if(selectType=='Upcoming' && visits)
+      {
+        navigation.navigate("UpcomingDetails")
+      }
+      else if(selectType =='Completed' && visits)
+      {
+         navigation.navigate('CompletedDetails')
+      }
+      else if(selectType =='Cancelled' && visits)
+      {
+         navigation.navigate('CancelledDetails')
+      }
+  }
 
   // Use visits in rendering
 
   const renderCard = () => {
     switch (selectedType) {
       case 'Upcoming':
-        return (
-          <UpcomingCard
-            data={visits?.upcoming || []}
-            onPressUpcoming={(param: any) => {
-              navigation.navigate('UpcomingDetails', param);
-            }}
-          />
-        );
+        return <UpcomingCard data={visits?.upcoming || []} 
+        onPressUpcoming={(param:any)=>getVisitData(param?.visit?.visit_id,selectedType)}
+         />;
       case 'Completed':
-        return <CompletedCard data={visits?.completed || []} />;
+        return <CompletedCard data={visits?.completed || []} 
+        onPressUpcoming={(param:any)=>getVisitData(param?.visit?.visit_id,selectedType)}/>;
       case 'Cancelled':
-        return <CancelledCard data={visits?.cancelled || []} />;
+        return <CancelledCard data={visits?.cancelled || []} 
+                onPressUpcoming={(param:any)=>getVisitData(param?.visit?.visit_id,selectedType)}/>;
       default:
         return null;
     }
@@ -64,7 +85,7 @@ const VisitScreen: React.FC = () => {
 
         <View style={styles.row}>
           {types.map((ele, index) => (
-            <TouchableOpacity key={index} onPress={() => setSelectedType(ele)}>
+            <TouchableOpacity key={index} onPress={() => setSelectedType(ele)} style={[{flex:1,alignItems:'center',},selectedType === ele && styles.selectedTab]}>
               <BaseTextBold
                 style={[styles.item, selectedType === ele && styles.active]}>
                 {ele}
@@ -74,17 +95,18 @@ const VisitScreen: React.FC = () => {
         </View>
 
         <View style={styles.cardContainer}>{renderCard()}</View>
+        <View>
+          <TouchableOpacity
+            style={styles.scheduledButton}
+            onPress={() => navigation.navigate('ScheduleForm')}>
+            <BaseTextBold style={styles.scheduleButtonBaseText}>
+              Schedule a visit
+            </BaseTextBold>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
-      <View style={styles.fixedButtonContainer}>
-        <TouchableOpacity
-          style={styles.scheduledButton}
-          onPress={() => navigation.navigate('ScheduleForm')}>
-          <BaseTextBold style={styles.scheduleButtonBaseText}>
-            Schedule a visit
-          </BaseTextBold>
-        </TouchableOpacity>
-      </View>
+
     </View>
   );
 };
@@ -105,34 +127,33 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    gap: 20,
+    gap: 10,
     paddingBottom: 4,
-    left: 10,
+    paddingTop: 15,
+    justifyContent:'space-between',
   },
   item: {
     fontSize: 16,
-    paddingBottom: 6,
+    paddingBottom: 8,
     paddingHorizontal: 8,
     color: GlobalStyles.colors.Grey,
+    fontFamily: 'SF Pro',
+    fontWeight:'700'
   },
   active: {
+    color: GlobalStyles.colors.Dark_Blue,
+  },
+  selectedTab:{
     borderBottomWidth: 3,
     borderBottomColor: GlobalStyles.colors.Dark_Blue,
-    color: GlobalStyles.colors.Dark_Blue,
   },
   cardContainer: {
     marginTop: 20,
   },
-  fixedButtonContainer: {
-    position: 'absolute',
-    bottom: 100,
-    left: 20,
-    right: 20,
-  },
   scheduledButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',

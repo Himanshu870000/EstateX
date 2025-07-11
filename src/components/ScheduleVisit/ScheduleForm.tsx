@@ -5,7 +5,8 @@ import {
     StyleSheet,
     TouchableOpacity,
     KeyboardAvoidingView,
-    Platform
+    Platform,
+    ScrollView
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
@@ -17,10 +18,12 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseTextBold from '../Common/BaseTextBold';
+import FilterDropdown from '../../ReusableComponents/FilterDropdown';
 
 const ScheduleForm: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [showButton, setShowButton] = useState(true);
+    const [selectedProject, setSelectedProject] = useState('All');
 
     const handleScheduleNow = () => {
         setShowSuccess(true);
@@ -35,11 +38,12 @@ const ScheduleForm: React.FC = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
     return (
+        <ScrollView>
         <KeyboardAvoidingView
             style={{ flex: 1 }}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-               <BackButton onPress={()=>navigation.goBack()}/>
+            <BackButton onPress={() => navigation.goBack()} />
             <View style={styles.container}>
                 <BaseTextBold style={styles.heading}>Schedule a Visit</BaseTextBold>
                 <BaseText style={styles.subHeading}>
@@ -47,12 +51,19 @@ const ScheduleForm: React.FC = () => {
                 </BaseText>
 
                 <BaseText style={styles.label}>Select Property</BaseText>
-                <View style={styles.inputContainer}>
+                <FilterDropdown
+                    style={styles.dropdown}
+                     options={['Select -', 'Ramky ']}
+                    selected={selectedProject}
+                    onSelect={val => setSelectedProject(val)}
+                    isIconRight={true}
+                />
+                {/* <View style={styles.inputContainer}>
                     <TextInput style={styles.input} placeholder="Select -" />
                     <View style={styles.iconWrapper}>
                         <Imagepath.DOWN_ARROW_SVG />
                     </View>
-                </View>
+                </View> */}
 
                 <BaseText style={styles.label}>Date of Visit</BaseText>
                 <View style={styles.inputContainer}>
@@ -79,12 +90,13 @@ const ScheduleForm: React.FC = () => {
                 </View>
 
                 <BaseText style={styles.label}>Visit Type</BaseText>
-                <View style={styles.inputContainer}>
-                    <TextInput style={styles.input} placeholder="Select -" />
-                    <View style={styles.iconWrapper}>
-                        <Imagepath.DOWN_ARROW_SVG/>
-                    </View>
-                </View>
+                <FilterDropdown
+                    style={styles.dropdown}
+                    options={['Select -', 'Ramky ']}
+                    selected={selectedProject}
+                    onSelect={val => setSelectedProject(val)}
+                    isIconRight={true}
+                />
 
                 <BaseText style={styles.label}>Visit Details</BaseText>
                 <TextInput
@@ -94,14 +106,14 @@ const ScheduleForm: React.FC = () => {
             </View>
 
             {showButton && (
-                <View style={styles.fixedButtonContainer}>
+                <View>
                     <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
                         <BaseTextBold style={styles.buttonBaseText}>Schedule Now</BaseTextBold>
                     </TouchableOpacity>
                 </View>
             )}
 
-            <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue} onPressBackDrop={()=>{}}>
+            <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue} onPressBackDrop={() => { }}>
                 <FastImage
                     source={Imagepath.EVENT_CALENDAR_GIF}
                     style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
@@ -120,6 +132,7 @@ const ScheduleForm: React.FC = () => {
                 </TouchableOpacity>
             </GlassmorphismEffect>
         </KeyboardAvoidingView>
+      </ScrollView>
     );
 };
 
@@ -166,17 +179,13 @@ const styles = StyleSheet.create({
         top: 16,
         zIndex: 1
     },
-    fixedButtonContainer: {
-        position: 'absolute',
-        bottom: 10,
-        left: 20,
-        right: 20
-    },
     button: {
         backgroundColor: GlobalStyles.colors.Dark_Blue,
-        paddingVertical: 14,
+        paddingVertical: 8,
         borderRadius: 50,
-        alignItems: 'center'
+        alignItems: 'center',
+        marginLeft:20,
+        marginRight:20
     },
     buttonBaseText: {
         color: GlobalStyles.colors.White,
@@ -196,7 +205,7 @@ const styles = StyleSheet.create({
     },
     continueButton: {
         backgroundColor: GlobalStyles.colors.White,
-        paddingVertical: 10,
+        paddingVertical: 8,
         paddingHorizontal: 85,
         borderRadius: 50,
         alignSelf: 'center'
@@ -204,5 +213,15 @@ const styles = StyleSheet.create({
     continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
         fontSize: 16
-    }
+    },
+    dropdown: {
+        backgroundColor: '#ffffff',
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: '#D8D8D8',
+        flexDirection: 'row',
+        width: '100%',
+        height: 55,
+        marginTop: '7%',
+    },
 });

@@ -43,7 +43,7 @@ const ReferralList = () => {
 
       <TouchableOpacity style={styles.dropdown}>
         <Icon name="chevron-down" size={18} color="#000" />
-        <BaseText style={styles.dropdownBaseText}>This month</BaseText>
+        <BaseTextBold style={styles.dropdownBaseText}>This month</BaseTextBold>
       </TouchableOpacity>
 
       {loading ? (
@@ -94,7 +94,7 @@ const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7F7',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     padding: 16,
   },
   heading: {
@@ -105,19 +105,19 @@ const styles = StyleSheet.create({
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor:GlobalStyles.colors.White,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: GlobalStyles.colors.Grey,
     justifyContent: 'space-between',
     marginBottom: 16,
   },
   dropdownBaseText: {
     fontSize: 14,
     color: '#222',
-    right:200
+    right:250
   },
   scrollContent: {
     paddingBottom: 120,
@@ -128,21 +128,21 @@ const styles = StyleSheet.create({
     bottom: 20,
     alignSelf: 'center',
     width: width - 32,
-    paddingVertical: 14,
+    paddingVertical: 10,
     borderRadius: 24,
     alignItems: 'center',
   },
   referButtonBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: 15,
     fontWeight: '600',
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.05,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
@@ -157,7 +157,6 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#084B88',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -185,19 +184,18 @@ const styles = StyleSheet.create({
   statusTag: {
     alignSelf: 'flex-start',
     paddingHorizontal: 14,
-    paddingVertical: 5,
     borderRadius: 20,
     marginTop: 10,
   },
   booked: {
-    backgroundColor: '#22c55e',
+    backgroundColor: GlobalStyles.colors.Primary_Red,
   },
   notBooked: {
-    backgroundColor: '#f97316',
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
   },
   statusBaseText: {
     fontSize: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontWeight: '600',
   },
 });

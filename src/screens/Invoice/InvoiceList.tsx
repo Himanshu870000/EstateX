@@ -100,8 +100,9 @@ export default InvoiceList;
 
 const styles = StyleSheet.create({
   container: {
+    padding: 16,
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     flex: 1,
-    backgroundColor: '#F2F2F2',
   },
   heading: {
     fontSize: 22,
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
     marginHorizontal: '5%',
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     marginBottom: 20,
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   },
   invoiceStatus: {
     fontSize: 14,
-    color: '#555',
+    color: GlobalStyles.colors.Dark_Grey,
     marginVertical: 4,
   },
   detailsRow: {

@@ -35,11 +35,11 @@ const ServiceRequest: React.FC = () => {
 
       <View style={styles.container}>
         <BaseTextBold style={styles.heading}>Raise a Service Request</BaseTextBold>
-        <BaseText>
+        <BaseText style={styles.subtitle}>
           Please select the type of issue that best matches your inquiry or request below.
         </BaseText>
 
-        <BaseTextBold style={styles.label}>Select an Issue</BaseTextBold>
+        <BaseText style={styles.label}>Select an Issue</BaseText>
         <View style={styles.inputWithIcon}>
           <TextInput
             style={styles.inputWithPadding}
@@ -113,13 +113,12 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 22,
     marginVertical: 20,
-    marginTop: 50,
+    marginTop: 60
   },
   label: {
     fontSize: 16,
     fontWeight: '600',
-    marginTop: 16,
-    marginBottom: 6,
+    marginBottom:10
   },
   input: {
     borderWidth: 1,
@@ -128,6 +127,7 @@ const styles = StyleSheet.create({
     padding: 14,
     fontSize: 16,
     backgroundColor: GlobalStyles.colors.Half_White,
+    marginBottom:10
   },
   inputWithIcon: {
     position: 'relative',
@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     backgroundColor: GlobalStyles.colors.Half_White,
     paddingRight: 40,
+    marginBottom:20
   },
   iconRight: {
     position: 'absolute',
@@ -156,9 +157,12 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
   },
+  subtitle:{
+    bottom:20,
+  },
   button: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 14,
+    paddingVertical: 8,
     borderRadius: 50,
     alignItems: 'center',
     elevation: 4,
@@ -182,7 +186,7 @@ const styles = StyleSheet.create({
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal:90,
     borderRadius: 50,
     alignSelf: 'center',

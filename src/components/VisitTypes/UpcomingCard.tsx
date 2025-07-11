@@ -9,7 +9,6 @@ import Imagepath from "../../Utils/imagepath";
 import BaseTextBold from "../Common/BaseTextBold";
 import BaseText from "../Common/BaseText";
 
-// Type based on your API response
 export type VisitData = {
   visit_time: string;
   visit_date: string;
@@ -19,7 +18,7 @@ export type VisitData = {
   address: string;
 };
 
-const UpcomingCard: React.FC<{ data: VisitData[]}> = ({ data, onPressUpcoming }) => {
+const UpcomingCard: React.FC<{ data: VisitData[]; onPressUpcoming: any }> = ({ data, onPressUpcoming }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const formatTime = (time: string) => {
@@ -31,7 +30,7 @@ const UpcomingCard: React.FC<{ data: VisitData[]}> = ({ data, onPressUpcoming })
     const d = new Date(date);
     return d.toLocaleDateString("en-GB", {
       day: "2-digit",
-      month: "short",
+      month: "numeric",
       year: "numeric",
       weekday: "long",
     });
@@ -47,38 +46,47 @@ const UpcomingCard: React.FC<{ data: VisitData[]}> = ({ data, onPressUpcoming })
         >
           <Card>
             <View style={styles.cardContent}>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
+              {/* Header */}
+              <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-                <View style={{ marginLeft: 70 }}>
+                <View>
+                  <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
+                <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
+                </View>
+                <View style={{position:'absolute',right:20}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
 
-              <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
-                Visit Date:{' '}
-                <BaseText style={styles.normalBaseText}>
-                  {formatDate(ele.visit_date)}
-                </BaseText>
-              </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
-                Visit Time:{' '}
-                <BaseText style={styles.normalBaseText}>
-                  {formatTime(ele.visit_time)}
-                </BaseText>
-              </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
-                CRM/Handover Person:{' '}
-                <BaseText style={styles.normalBaseText}>
-                  {ele.crm_person}
-                </BaseText>
-              </BaseTextBold>
+              {/* Address */}
 
-              <View style={styles.upcomingButton}>
-                <BaseTextBold style={styles.upcomingButtonBaseText}>
-                  Scheduled
-                </BaseTextBold>
+              {/* Visit Date */}
+              <Text style={styles.label}>
+                Visit Date:{' '}
+                <Text style={styles.value}>
+                  {formatDate(ele.visit_date)}
+                </Text>
+              </Text>
+
+              {/* Visit Time */}
+              <Text style={styles.label}>
+                Visit Time:{' '}
+                <Text style={styles.value}>
+                  {formatTime(ele.visit_time)}
+                </Text>
+              </Text>
+
+              {/* CRM Person */}
+              <Text style={styles.label}>
+                CRM/Handover Person:{' '}
+                <Text style={styles.value}>
+                  {ele.crm_person}
+                </Text>
+              </Text>
+
+              {/* Status Pill */}
+              <View style={styles.statusPill}>
+                <Text style={styles.statusText}>Scheduled</Text>
               </View>
             </View>
           </Card>
@@ -92,37 +100,47 @@ export default UpcomingCard;
 
 const styles = StyleSheet.create({
   cardContent: {
-    gap: 6,
+    gap: 8,
+    // padding: 8,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 2,
   },
   title: {
     fontSize: 16,
-    marginBottom: 4,
-    marginLeft: 15,
+    flex: 1,
+    marginLeft: 8,
+    color: "#000",
   },
   subtitle: {
     fontSize: 13,
     color: GlobalStyles.colors.Cement_Gray,
-    marginBottom: 12,
-    marginLeft: 55,
-    marginTop: -20,
+    marginLeft: 8,
+    marginTop:-8
   },
-  BaseText: {
+  label: {
     fontSize: 14,
-    color: '#333',
+    color: "#000",
+    fontWeight: "bold",
   },
-  normalBaseText: {
-    fontWeight: 'normal',
+  value: {
+    fontWeight: "normal",
   },
-  upcomingButton: {
+  statusPill: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 50,
-    alignSelf: 'flex-start',
-    marginTop: 10,
+    paddingVertical: 5,
+    paddingHorizontal: 16,
+    borderRadius: 30,
+    alignSelf: "flex-start",
+    marginTop: 12,
   },
-  upcomingButtonBaseText: {
-    color: 'white',
-    fontSize: 14,
+  statusText: {
+    color: "#fff",
+    fontSize: 11,
+    fontWeight: "600",
+    lineHeight:16
   },
 });

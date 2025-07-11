@@ -106,6 +106,7 @@ import Event_White_Logo from '../assets/SVGImages/BotttomNavigation/Event_White_
 import Home_Logo from '../assets/SVGImages/BotttomNavigation/Home_Logo.svg';
 import Home_White_Logo from '../assets/SVGImages/BotttomNavigation/Home_White_Logo.svg';
 import Booking_EmptyScreen from '../assets/SVGImages/Bookings/Booking_emptyScreen.svg';
+import Notification from '../assets/SVGImages/Notification/notification.svg';
 
 const Imagepath = {
   HAMICON_SVG: HamIcon,
@@ -221,6 +222,8 @@ const Imagepath = {
   EVENT_LOGO_SVG: Event_Logo,
   EVENT_WHITE_LOGO_SVG: Event_White_Logo,
   BOOKING_EMPTY_SCREEN: Booking_EmptyScreen,
+  NOTIFICATION_ICON_SVG:Notification,
+  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif')
 };
 
 export default Imagepath;

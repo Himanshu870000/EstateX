@@ -100,7 +100,7 @@ const DashboardScreen = () => {
       onPress={() => {
         if (nav) navigation.navigate(nav);
       }}>
-      <BaseText style={styles.progressTitle}>{title}</BaseText>
+      <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
       <Progress.Circle
         size={100}
         progress={percent / 100}
@@ -352,9 +352,7 @@ const DashboardScreen = () => {
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <BaseTextBold style={styles.helpTitle}>
-            We got your back!
-          </BaseTextBold>
+          <BaseTextBold style={styles.helpTitle}>We got your back!</BaseTextBold>
           <View style={styles.helpRow}>
             {[
               {
@@ -362,8 +360,8 @@ const DashboardScreen = () => {
                 label: 'Blogs',
                 screen: 'BlogList',
               },
-              {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
-              {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
+              // {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
+              // {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
               {
                 icon: <Imagepath.SERVICE_HOME_SVG />,
                 label: 'Services',
@@ -408,9 +406,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderBottomWidth: 0.5,
-    borderColor: '#ddd',
   },
   logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
   welcomeBaseText: {fontSize: 20, marginTop: 20, marginLeft: 20},
@@ -425,13 +422,13 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 16,
     marginBottom: 16,
     borderRadius: 16,
     marginHorizontal: 16,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -442,7 +439,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    color: '#000',
     textAlign: 'center',
     marginTop: 6,
   },
@@ -450,7 +446,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 12,
     padding: 30,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -465,7 +461,7 @@ const styles = StyleSheet.create({
   },
   infoSub: {
     fontSize: 14,
-    color: '#777',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
     right: 20,
@@ -483,8 +479,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   progressCard: {
-    width: width / 2.3,
-    backgroundColor: '#fff',
+    width: width / 2.2,
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -499,17 +495,16 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 35,
   },
   progressSubBaseText: {
     fontSize: 10,
-    color: '#666',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   progressTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 20,
   },
   referralCard: {
@@ -529,21 +524,21 @@ const styles = StyleSheet.create({
   },
 
   referralBaseText: {
-    color: 'white',
-    fontSize: 14,
-    marginBottom: 12,
+    color: GlobalStyles.colors.White,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 10,
   },
 
   referralButton: {
-    backgroundColor: 'white',
-    borderRadius: 50,
-    paddingVertical: 6,
+    backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 14,
     alignSelf: 'flex-start',
   },
 
   referralButtonBaseText: {
-    color: '#0051A2',
+    fontSize: 14,
+    color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
     fontSize: 12,
   },
@@ -554,7 +549,7 @@ const styles = StyleSheet.create({
 
   faqCard: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 16,
@@ -566,18 +561,17 @@ const styles = StyleSheet.create({
   faqTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#232323',
     left: 8,
   },
   faqSubtitle: {
     fontSize: 14,
-    color: '#585858',
+    color: GlobalStyles.colors.Dark_Blue,
     marginTop: 4,
     width: '60%',
     left: 8,
   },
   helpCard: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 16,
@@ -599,7 +593,7 @@ const styles = StyleSheet.create({
   },
   helpLabel: {
     fontSize: 11,
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',
   },

@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
 import BaseTextBold from "../components/Common/BaseTextBold";
+import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 
 const SupportScreen: React.FC = () => {
     const [selectedMonth, setSelectedMonth] = useState("This Month");
@@ -33,6 +34,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 16,
-        backgroundColor: "#f7f7f7",
+        backgroundColor: GlobalStyles.colors.Light_Gray,
     },
 });

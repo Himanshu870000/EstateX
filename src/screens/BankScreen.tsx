@@ -190,7 +190,7 @@ const styles = StyleSheet.create<Styles>({
   },
   region: {
     fontSize: 12,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },
   link: {
@@ -205,7 +205,7 @@ const styles = StyleSheet.create<Styles>({
     alignItems: "center",
   },
   modalCard: {
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
     padding: 20,
     borderRadius: 12,
     width: "85%",
@@ -230,13 +230,13 @@ const styles = StyleSheet.create<Styles>({
   },
   modalRegion: {
     fontSize: 12,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 55,
     bottom:20
   },
   detailsBaseText: {
     fontSize: 12,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },
   contactRow: {

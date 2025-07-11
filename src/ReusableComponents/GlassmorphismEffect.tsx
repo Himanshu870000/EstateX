@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import LinearGradient from 'react-native-linear-gradient';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const { height, width } = Dimensions.get('screen');
 
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: 55,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)', // Optional: slight dimming
+    backgroundColor: GlobalStyles.colors.Slight_Dim
   },
   modalContent: {
     width: '85%',
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     padding: 30,
     borderRadius: 18,
     alignItems: 'center',
-    backgroundColor: '#828282AA',
+    backgroundColor: GlobalStyles.colors.Transparent,
   },
 });
 

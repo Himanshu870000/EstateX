@@ -1,5 +1,10 @@
 import React from "react";
-import { View,StyleSheet, ScrollView,Image} from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Image
+} from "react-native";
 import Card from "../../ReusableComponents/Card";
 import BackButton from "../../ReusableComponents/BackButton";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
@@ -8,63 +13,62 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
-
-
-type DetailItem = {
-  label: string;
-  value: string;
-};
-
-const data: DetailItem[] = [
-  { label: "Booking ID", value: "0090" },
-  { label: "Unit Number", value: "7b-203" },
-  { label: "Type", value: "2BHK" },
-  { label: "Customer ID", value: "CUST12345" },
-  { label: "Super Built-up Area", value: "1,750 sq.ft" },
-  { label: "Visit Date", value: "24/3/2025" },
-  { label: "Visit Time", value: "11:00 AM" },
-  { label: "Visit Completed Date", value: "23/03/2025" },
-  { label: "Visit Completed Time", value: "1:00 PM" },
-  { label: "CRM-Handover Person", value: "Manoj Desai" },
-  { label: "Reason for cancellation", value: "Not available" },
-];
+import { useSelector } from "react-redux";
 
 const CancelledDetails: React.FC = () => {
-    const navigation =
-      useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
+  console.log(visit_details);
+  
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  const formatTime = (time: string) => {
+    const date = new Date(`1970-01-01T${time}`);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
   return (
     <View style={styles.container}>
-           <BackButton onPress={()=>navigation.goBack()}/>
+      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-        
         <View style={styles.titleRow}>
-          <BaseTextBold style={styles.title}>Ramky One Karnival</BaseTextBold>
-          <Image source={require('../../assets/SVGImages/Map/Map.png')}
-                    style={{width:90,height:90,bottom:-20}}/>
+          <BaseTextBold style={styles.title}>{visit_details?.property_name}</BaseTextBold>
+          <Image source={require('../../assets/SVGImages/Map/Map.png')} style={{ width: 90, height: 90, bottom: -20 }} />
         </View>
-        <BaseText style={styles.bookingId}>Booking ID: {data[0].value}</BaseText>
+
+        <BaseText style={styles.bookingId}>Booking ID: {visit_details?.booking_id}</BaseText>
 
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[1].label}:</BaseText>
-                <BaseText style={styles.value}>{data[1].value}</BaseText>
+                <BaseText style={styles.label}>Unit Number:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.unit_number}</BaseText>
               </View>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[2].label}:</BaseText>
-                <BaseText style={styles.value}>{data[2].value}</BaseText>
+                <BaseText style={styles.label}>Type:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.type}</BaseText>
               </View>
             </View>
 
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[3].label}:</BaseText>
-                <BaseText style={styles.value}>{data[3].value}</BaseText>
+                <BaseText style={styles.label}>Customer ID:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.customer_id ? visit_details?.unit_details?.customer_id:'-'}</BaseText>
               </View>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[4].label}:</BaseText>
-                <BaseText style={styles.value}>{data[4].value}</BaseText>
+                <BaseText style={styles.label}>Super Built-up Area:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.super_built_up_area}</BaseText>
               </View>
             </View>
           </View>
@@ -80,31 +84,35 @@ const CancelledDetails: React.FC = () => {
             </View>
 
             <View style={styles.centerRow}>
-              {[5, 6].map((index) => (
-                <View key={index} style={styles.fixedInnerCard}>
-                  <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[index].value}</BaseTextBold>
-                  <BaseText style={[styles.label, styles.centeredLabel]}>{data[index].label}</BaseText>
-                </View>
-              ))}
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{formatDate(visit_details?.visit_info?.visit_date)}</BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Date</BaseText>
+              </View>
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{formatTime(visit_details?.visit_info?.visit_time)}</BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Time</BaseText>
+              </View>
             </View>
 
             <View style={styles.centerRow}>
-              {[7, 8].map((index) => (
-                <View key={index} style={styles.fixedInnerCard}>
-                  <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[index].value}</BaseTextBold>
-                  <BaseText style={[styles.label, styles.centeredLabel]}>{data[index].label}</BaseText>
-                </View>
-              ))}
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_date ? formatDate(visit_details?.visit_info?.completed_date) :'-'}</BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Date</BaseText>
+              </View>
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_time ? formatTime(visit_details?.visit_info?.completed_time):'-'}</BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Time</BaseText>
+              </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseTextBold>
-              <BaseText style={[styles.label, styles.centeredLabel]}>{data[9].label}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{ visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person:'-'}</BaseTextBold>
+              <BaseText style={[styles.label, styles.centeredLabel]}>CRM-Handover Person</BaseText>
             </View>
 
             <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseTextBold>
-              <BaseText style={[styles.label, styles.centeredLabel]}>{data[10].label}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.remarks}</BaseTextBold>
+              <BaseText style={[styles.label, styles.centeredLabel]}>Reason for cancellation</BaseText>
             </View>
           </View>
         </Card>
@@ -129,19 +137,19 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: GlobalStyles.colors.Black,
   },
-    titleRow: {
+  titleRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 8,
-    marginRight:1,
-    marginTop:25
+    marginRight: 1,
+    marginTop: 25,
   },
   bookingId: {
     fontSize: 16,
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
-    marginTop:-30
+    marginTop: -30,
   },
   cardContent: {
     padding: 8,
@@ -176,7 +184,7 @@ const styles = StyleSheet.create({
   },
   cancelledBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Red,
-    paddingVertical: 6,
+    paddingVertical: 0,
     paddingHorizontal: 16,
     borderRadius: 50,
   },
@@ -191,7 +199,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   fixedInnerCard: {
-    width: 140,
+    width: '48%',
     backgroundColor: GlobalStyles.colors.Pearl_Grey,
     padding: 16,
     borderRadius: 8,
@@ -210,5 +218,6 @@ const styles = StyleSheet.create({
   centeredLabel: {
     fontWeight: "normal",
     fontSize: 14,
+    textAlign:'center'
   },
 });

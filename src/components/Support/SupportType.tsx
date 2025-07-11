@@ -63,7 +63,7 @@ const SupportType = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 100,marginTop:20}}>
         {data.map((item, index) => (
           <Card key={index}>
             <View style={styles.headerRow}>
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     color: "#555",
   },
   statusBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
     paddingVertical: 4,
     borderRadius: 50,
     alignSelf: "flex-start",
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 8,
     paddingHorizontal: 110,
-    borderRadius: 20,
+    borderRadius: 50,
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     left: 1,
     right: 1,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 14,
+    paddingVertical: 8,
     borderRadius: 50,
     alignItems: "center",
     elevation: 5,

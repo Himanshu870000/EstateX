@@ -19,6 +19,7 @@ import TypeBIcon from '../../assets/SVGImages/handoverTag.svg';
 import TypeCIcon from '../../assets/SVGImages/handoverTag.svg';
 import TypeDIcon from '../../assets/SVGImages/handoverTag.svg';
 import BuildingIcon from '../../assets/SVGImages/hangoverBanner.svg';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const checklistData = [
     {
@@ -102,7 +103,7 @@ const HandoverList = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F77F7',
+        backgroundColor: GlobalStyles.colors.Light_Grey,
     },
     header: {
         marginBottom: 8,
@@ -112,12 +113,12 @@ const styles = StyleSheet.create({
         paddingLeft: 16,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#fff'
+        backgroundColor: GlobalStyles.colors.White
     },
     backBaseText: {
         fontSize: 16,
-        color: '#000',
-        marginLeft: 4,
+        color: GlobalStyles.colors.Black,
+        marginLeft: 4
     },
     pageTitle: {
         fontSize: 20,
@@ -135,7 +136,6 @@ const styles = StyleSheet.create({
         width: 60,
         height: 60,
         borderRadius: 6,
-        backgroundColor: '#ccc',
         marginRight: 12,
     },
     projectInfo: {
@@ -143,19 +143,19 @@ const styles = StyleSheet.create({
     },
     projectName: {
         fontSize: 17,
-        color: '#fff',
+        color: GlobalStyles.colors.White,
         marginBottom: 4,
     },
     projectLocation: {
         fontSize: 15,
-        color: '#E0E0E0',
+        color:GlobalStyles.colors.Light_Grey,
     },
     list: {
         paddingHorizontal: 16,
         paddingBottom: 24,
     },
     card: {
-        backgroundColor: '#fff',
+        backgroundColor: GlobalStyles.colors.White,
         borderRadius: 12,
         padding: 16,
         marginBottom: 12,
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         elevation: 2,
-        shadowColor: '#000',
+        shadowColor: GlobalStyles.colors.Black,
         shadowOpacity: 0.05,
         shadowOffset: { width: 0, height: 2 },
         shadowRadius: 4,
@@ -173,23 +173,23 @@ const styles = StyleSheet.create({
     cardTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#333',
+        color: GlobalStyles.colors.Dark_Grey,
         marginBottom: 4,
     },
     cardSubtitle: {
         fontSize: 13,
-        color: '#666',
+        color: GlobalStyles.colors.Light_Gray,
     },
     completedBadge: {
-        backgroundColor: '#27AE60',
+        backgroundColor: GlobalStyles.colors.Primary_Green,
         paddingHorizontal: 12,
-        paddingVertical: 4,
         borderRadius: 16,
         marginTop: 8,
         alignSelf: 'flex-start',
+        bottom:3
     },
     completedBaseText: {
-        color: '#fff',
+        color: GlobalStyles.colors.White,
         fontSize: 12,
         fontWeight: '600',
     },

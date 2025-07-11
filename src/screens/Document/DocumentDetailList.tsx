@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   tabRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E2E2',
+    borderBottomColor: GlobalStyles.colors.Primary_Grey,
     paddingHorizontal: 20,
     marginHorizontal: 20,
   },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   tabBaseText: {
     fontSize: 14,
-    color: '#888',
+    color: GlobalStyles.colors.Gray,
   },
   activeTabBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: GlobalStyles.colors.Light_Gray,
   },
   itemRow: {
     flexDirection: 'row',
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   itemBaseText: {
     fontSize: 15,
-    color: '#000',
+    color: GlobalStyles.colors.Black
   },
   modalBackground: {
     flex: 1,

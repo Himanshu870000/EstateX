@@ -28,6 +28,10 @@ export interface VisitRequestParams {
   visitId: string;
   userEmail: string;
 }
+export interface VisitCancelParams {
+  visitId: string;
+  reason_Cancellation: string;
+}
 
 export interface UserInfo {
   id: string;
@@ -274,7 +278,24 @@ export const getVisits = createAsyncThunk<
 >(`${USER}/visits`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/visits?userEmail=dhayalan2531@gmail.com&visitId=a1tIn000000DGwJIAW`,
+      `apexrest/visits?userEmail=${params?.userEmail}&visitId=${params?.visitId}`,
+    );
+    return response.data as Visits;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+// Cancel Visit
+export const cancelVisit = createAsyncThunk<
+  Visits, // Returned value
+  VisitCancelParams,
+  {rejectValue: any}
+>(`${USER}/cancelVisit`, async (params, {rejectWithValue}) => {
+  try {
+    console.log("cancelparams==========",params);
+    const response = await SF_APIS.patch(
+      `apexrest/visits`,
+      params
     );
     return response.data as Visits;
   } catch (error: any) {

@@ -23,13 +23,17 @@ export type CancelledVisit = {
 
 type Props = {
   data: CancelledVisit[];
+  onPressUpcoming:any ;
 };
 
-const CancelledCard: React.FC<Props> = ({data}) => {
+const CancelledCard: React.FC<Props> = ({data, onPressUpcoming}) => {
   const navigation =
     useNavigation<
       NativeStackNavigationProp<RootStackParamList, 'CancelledDetails'>
     >();
+
+    console.log(data);
+    
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -51,7 +55,8 @@ const CancelledCard: React.FC<Props> = ({data}) => {
       {data.map((ele, index) => (
         <TouchableOpacity
           key={index}
-          onPress={() => navigation.navigate('CancelledDetails', {visit: ele})}
+          // onPress={() => navigation.navigate('CancelledDetails', {visit: ele})}
+          onPress={() => onPressUpcoming({ visit: ele })}
           activeOpacity={0.85}>
           <Card>
             <View style={styles.cardContent}>
@@ -131,7 +136,6 @@ const styles = StyleSheet.create({
   cancelledButton: {
     marginTop: 12,
     backgroundColor: 'red',
-    paddingVertical: 8,
     paddingHorizontal: 20,
     borderRadius: 50,
     alignSelf: 'flex-start',
