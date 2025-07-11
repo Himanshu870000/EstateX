@@ -6,13 +6,14 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BackButton from '../ReusableComponents/BackButton';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
+import { RootStackParamList } from "../navigation/type";
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const notifications = [
   {
@@ -56,10 +57,10 @@ const Notifications = () => {
           {items.map((item) => (
             <View key={item.id} style={styles.card}>
               <View style={styles.iconCircle}>
-                <Ionicons name="notifications-outline" size={18} color="#fff" />
+              <Imagepath.NOTIFICATION_ICON_SVG/>
               </View>
               <View style={{ flex: 1 }}>
-                <BaseText style={styles.title}>{item.title}</BaseText>
+                <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
                 <BaseText style={styles.message} numberOfLines={2}>
                   {item.message}
                 </BaseText>
@@ -79,7 +80,7 @@ export default Notifications;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F4F4',
+    backgroundColor:GlobalStyles.colors.Light_Grey,
     padding: 16,
   },
   backRow: {
@@ -89,7 +90,6 @@ const styles = StyleSheet.create({
   },
   backBaseText: {
     fontSize: 16,
-    color: '#000',
     marginLeft: 4,
   },
   header: {
@@ -98,19 +98,19 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    color: '#555',
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 8,
     marginTop: 6,
     paddingLeft: 4,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     flexDirection: 'row',
     padding: 12,
     marginBottom: 12,
     elevation: 1,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.04,
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },
@@ -118,7 +118,6 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 34,
     height: 34,
-    backgroundColor: '#003F8F',
     borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
@@ -128,16 +127,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#000',
   },
   message: {
     fontSize: 13,
-    color: '#444',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
   },
   time: {
     fontSize: 12,
-    color: '#888',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
 });

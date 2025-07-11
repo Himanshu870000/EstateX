@@ -290,7 +290,7 @@ export const cancelVisit = createAsyncThunk<
   Visits, // Returned value
   VisitCancelParams,
   {rejectValue: any}
->(`${USER}/visits`, async (params, {rejectWithValue}) => {
+>(`${USER}/cancelVisit`, async (params, {rejectWithValue}) => {
   try {
     console.log("cancelparams==========",params);
     const response = await SF_APIS.patch(

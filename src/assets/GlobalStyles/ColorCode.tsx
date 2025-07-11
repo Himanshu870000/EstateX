@@ -20,6 +20,18 @@ const GlobalStyles = {
         Secondary_Blue:'#0d45cc',
         Dark_Card_Bg:'#5E5E5E',
         Light_Bg:'#F4F4F4',
+        Gray:'#333333',
+        Light_Gray:'F5F5F5',
+        Primary_Grey:'#E2E2E2',
+        Neutral_Grey:'#BDBDBD',
+        Primary_Yellow:'#fcd34d',
+        Primary_Orange:'#f59e0b',
+        Light_blue:'#217AFF',
+        Transparent:'#828282AA',
+        Slight_Dim:'rgba(0, 0, 0, 0.4)',
+        
+
+
 
 
         

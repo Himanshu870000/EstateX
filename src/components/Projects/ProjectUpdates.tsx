@@ -244,11 +244,11 @@ const styles = StyleSheet.create({
   dropdownHeaderActive: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
   },
-  dropdownBaseText: {
+  dropdownText: {
     fontSize: 16,
     color: 'black',
   },
-  dropdownBaseTextActive: {
+  dropdownTextActive: {
     color: 'white',
   },
   dropdownContent: {

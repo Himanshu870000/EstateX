@@ -13,6 +13,7 @@ import { RootStackParamList } from '../../navigation/type';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 type DocumentItem = {
   id: string;
@@ -73,7 +74,7 @@ export default DocumentListScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: GlobalStyles.colors.Half_White,
   },
   header: {
     paddingTop: 16,

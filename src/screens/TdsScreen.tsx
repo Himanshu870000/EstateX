@@ -102,28 +102,27 @@ const styles = StyleSheet.create({
     },
     paragraph: {
         fontSize: 14,
-        color: '#444',
+        color: GlobalStyles.colors.Dark_Grey,
         lineHeight: 20,
         marginBottom: 10,
     },
     linkLabel: {
         fontSize: 14,
-        color: '#222',
+        color: GlobalStyles.colors.Gray,
         marginBottom: 14,
     },
     linkUrl: {
-        fontSize: 14,
-        color: '#217AFF',
+        fontSize: 13,
+        color: GlobalStyles.colors.Light_blue,
         textDecorationLine: 'none',
     },
     boldBaseText: {
         fontSize: 14,
-        color: '#222',
     },
     stepBaseText: {
         fontSize: 14,
-        color: '#444',
         lineHeight: 22,
         flexShrink: 1,
+        color: GlobalStyles.colors.Dark_Grey
     },
 });

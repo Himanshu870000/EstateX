@@ -138,11 +138,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: GlobalStyles.colors.Cement_Gray,
   },
-  BaseText: {
+  text: {
     fontSize: 14,
     color: '#000',
   },
-  normalBaseText: {
+  normalText: {
     fontWeight: 'normal',
   },
   completedButton: {

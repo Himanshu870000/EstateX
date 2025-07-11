@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -9,20 +9,21 @@ import {
   Alert,
   AppState,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import HomeScreen from './HomeScreen';
 import LoginModal from '../components/LoginModal';
 import OTPModal from '../components/OTPModal';
 import FeedbackModal from '../components/FeedbackModal';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../navigation/type';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/type';
 import VerificationSuccessModal from '../components/VerificationSuccessModal';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
-import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
-import type {RootState, AppDispatch} from '../redux/store';
-import {getOtp} from '../redux/Slices/authSlice/thunk';
+import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '../redux/store';
+import { getOtp } from '../redux/Slices/authSlice/thunk';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
@@ -101,7 +102,7 @@ const SplashScreen = () => {
     // setShowOTP(true);
   };
   const onVerifyOtp = (param: any) => {
-    const {otp} = currentUser?.customerData;
+    const { otp } = currentUser?.customerData;
     console.log(param, otp.toString());
     if (param === otp.toString()) {
       setShowLogin(false);
@@ -124,7 +125,7 @@ const SplashScreen = () => {
         style={[
           styles.logoWrapper,
           {
-            transform: [{scale}, {translateY}],
+            transform: [{ scale }, { translateY }],
           },
         ]}>
         <Imagepath.MAIN_LOGO_SVG width={200} height={220} />
@@ -132,7 +133,7 @@ const SplashScreen = () => {
 
       {showLogin && (
         <View style={styles.container1}>
-          <View style={{alignItems: 'center'}}>
+          <View style={{ alignItems: 'center' }}>
             <View style={styles.houseImg}>
               <Imagepath.DECADES_LOGO_SVG />
             </View>
@@ -211,10 +212,10 @@ const styles = StyleSheet.create({
   },
   contact: {
     fontSize: 14,
-    color: '#0f0f0f',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   loginBtn: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderWidth: 1,
     borderRadius: 30,
     height: 48,
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
     marginTop: 30,
     position: 'absolute',
     bottom: 20,
-    borderColor: '#fff',
+    borderColor: GlobalStyles.colors.White,
   },
   loginBaseText: {
     fontSize: 16,

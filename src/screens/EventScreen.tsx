@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 12,
-    marginTop: 30,
+    marginBottom: 25,
+    marginTop: 15,
   },
   modalTitle: {
     fontSize: 20,
@@ -104,11 +104,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
     marginBottom: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   modalText: {
     fontSize: 14,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
   },

@@ -136,7 +136,6 @@ const styles = StyleSheet.create({
   cancelledButton: {
     marginTop: 12,
     backgroundColor: 'red',
-    paddingVertical: 3,
     paddingHorizontal: 20,
     borderRadius: 50,
     alignSelf: 'flex-start',

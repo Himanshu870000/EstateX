@@ -92,6 +92,7 @@ const BookingDetailsScreen = ({route}) => {
 
   const navigation = useNavigation();
 
+
   const paymentData =
     bookingDetails?.booking_data?.payment_plan?.payment_list || [];
 

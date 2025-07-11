@@ -29,6 +29,9 @@ const VisitScreen: React.FC = () => {
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
   const loading = useSelector((state: any) => state.user.loading);
   const navigation = useNavigation<NavigationProp>();
+
+  console.log(visits);
+  
   
   
   useEffect(() => {
@@ -92,17 +95,18 @@ const VisitScreen: React.FC = () => {
         </View>
 
         <View style={styles.cardContainer}>{renderCard()}</View>
+        <View>
+          <TouchableOpacity
+            style={styles.scheduledButton}
+            onPress={() => navigation.navigate('ScheduleForm')}>
+            <BaseTextBold style={styles.scheduleButtonBaseText}>
+              Schedule a visit
+            </BaseTextBold>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
-      <View style={styles.fixedButtonContainer}>
-        <TouchableOpacity
-          style={styles.scheduledButton}
-          onPress={() => navigation.navigate('ScheduleForm')}>
-          <BaseTextBold style={styles.scheduleButtonBaseText}>
-            Schedule a visit
-          </BaseTextBold>
-        </TouchableOpacity>
-      </View>
+
     </View>
   );
 };
@@ -125,6 +129,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     paddingBottom: 4,
+    paddingTop: 15,
     justifyContent:'space-between',
   },
   item: {
@@ -145,16 +150,10 @@ const styles = StyleSheet.create({
   cardContainer: {
     marginTop: 20,
   },
-  fixedButtonContainer: {
-    position: 'absolute',
-    bottom: 100,
-    left: 20,
-    right: 20,
-  },
   scheduledButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',

@@ -38,7 +38,6 @@ const UpcomingDetails: React.FC = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
-  console.log(visit_details);
 
   const formatDate = (date: string) => {
     const d = new Date(date);
@@ -180,8 +179,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 8,
-    marginRight: 1,
-    marginTop: 20
+    marginRight:1,
+    marginTop:50
   },
   title: {
     fontSize: 20,
@@ -250,7 +249,7 @@ const styles = StyleSheet.create({
   rescheduleButton: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 50,
     alignItems: "center",
   },
@@ -261,7 +260,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 50,
     alignItems: "center",
     borderColor: GlobalStyles.colors.Dark_Blue,

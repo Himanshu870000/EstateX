@@ -9,18 +9,25 @@ import {
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import BaseText from "../components/Common/BaseText";
+import BackButton from "../ReusableComponents/BackButton";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/type";
 
 const ProfileScreen: React.FC = () => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
+
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const toggleEdit = () => {
     setIsEditing((prev) => !prev);
   };
 
   return (
+    <View style={{flex:1}}>
+    <BackButton onPress={()=>navigation.goBack()}/>
     <ScrollView contentContainerStyle={styles.scrollContainer}>
       <View>
-        {/* Top Section Centered */}
         <View style={styles.profileTop}>
           <Imagepath.PROFILE_ICON_SVG />
 
@@ -87,18 +94,20 @@ const ProfileScreen: React.FC = () => {
         </View>
       </View>
     </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
-    backgroundColor: "#f0f0f0",
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     padding: 20,
   },
   profileTop: {
     alignItems: "center",
     marginBottom: 30,
+    marginTop:90
   },
   plusIcon: {
     marginTop: -12,
@@ -133,7 +142,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     height: 55,
-    borderColor: "#ccc",
+    borderColor: GlobalStyles.colors.Dark_Grey,
     borderRadius: 15,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -141,13 +150,13 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
   },
   inputEditing: {
-    backgroundColor: "#eaeaea",
+    backgroundColor: GlobalStyles.colors.Dark_Grey,
   },
   inputWithFlag: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: GlobalStyles.colors.Dark_Grey,
     borderRadius: 15,
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 10,

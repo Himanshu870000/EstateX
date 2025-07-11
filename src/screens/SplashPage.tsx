@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Image, StyleSheet, Animated, Dimensions, StatusBar, AppState } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import { useSelector } from 'react-redux';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const { width } = Dimensions.get('window');
 
@@ -53,7 +54,7 @@ export default SplashPage;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     justifyContent: 'center',
     alignItems: 'center',
   },

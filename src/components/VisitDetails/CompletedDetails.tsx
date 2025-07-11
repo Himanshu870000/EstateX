@@ -14,61 +14,61 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
-
-type DetailItem = {
-  label: string;
-  value: string;
-};
-
-const data: DetailItem[] = [
-  { label: "Booking ID", value: "0090" },
-  { label: "Unit Number", value: "7b-203" },
-  { label: "Type", value: "2BHK" },
-  { label: "Customer ID", value: "CUST12345" },
-  { label: "Super Built-up Area", value: "1,750 sq.ft" },
-  { label: "Visit Date", value: "24/3/2025" },
-  { label: "Visit Time", value: "11:00 AM" },
-  { label: "Visit Completed Date", value: "24/03/2025" },
-  { label: "Visit Completed Time", value: "1:00 PM" },
-  { label: "CRM-Handover Person", value: "Manoj Desai" },
-  { label: "Very Good Visit", value: "Comments" },
-];
+import { useSelector } from "react-redux";
 
 const CompletedDetails: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+  const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
+
+  const formatTime = (time: string) => {
+    const date = new Date(`1970-01-01T${time}`);
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-             <BackButton onPress={()=>navigation.goBack()}/>
-          <View style={styles.titleRow}>
-            <BaseTextBold style={styles.title}>Ramky One Karnival</BaseTextBold>
-         <Image source={require('../../assets/SVGImages/Map/Map.png')}
-                   style={{width:90,height:90,bottom:-30}}/>
-          </View>
-        <BaseText style={styles.bookingId}>Booking ID: {data[0].value}</BaseText>
+        <BackButton onPress={() => navigation.goBack()} />
+        <View style={styles.titleRow}>
+          <BaseTextBold style={styles.title}>{visit_details?.property_name}</BaseTextBold>
+          <Image source={require('../../assets/SVGImages/Map/Map.png')} style={{ width: 90, height: 90, bottom: -30 }} />
+        </View>
+        <BaseText style={styles.bookingId}>Booking ID: {visit_details?.booking_id}</BaseText>
 
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[1].label}:</BaseText>
-                <BaseText style={styles.value}>{data[1].value}</BaseText>
+                <BaseText style={styles.label}>Unit Number:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.unit_number}</BaseText>
               </View>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[2].label}:</BaseText>
-                <BaseText style={styles.value}>{data[2].value}</BaseText>
+                <BaseText style={styles.label}>Type:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.type}</BaseText>
               </View>
             </View>
 
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[3].label}:</BaseText>
-                <BaseText style={styles.value}>{data[3].value}</BaseText>
+                <BaseText style={styles.label}>Customer ID:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.customer_id}</BaseText>
               </View>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{data[4].label}:</BaseText>
-                <BaseText style={styles.value}>{data[4].value}</BaseText>
+                <BaseText style={styles.label}>Super Built-up Area:</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.super_built_up_area}</BaseText>
               </View>
             </View>
           </View>
@@ -84,40 +84,51 @@ const CompletedDetails: React.FC = () => {
             </View>
 
             <View style={styles.centerRow}>
-              {[5, 6].map((index) => (
-                <View key={index} style={styles.fixedInnerCard}>
-                  <BaseTextBold style={[styles.value, styles.centeredValue]}>
-                    {data[index].value}
-                  </BaseTextBold>
-                  <BaseText style={[styles.label, styles.centeredLabel]}>
-                    {data[index].label}
-                  </BaseText>
-                </View>
-              ))}
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                  {formatDate(visit_details?.visit_info?.visit_date)}
+                </BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Date</BaseText>
+              </View>
+
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                  {formatTime(visit_details?.visit_info?.visit_time)}
+                </BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Time</BaseText>
+              </View>
             </View>
 
             <View style={styles.centerRow}>
-              {[7, 8].map((index) => (
-                <View key={index} style={styles.fixedInnerCard}>
-                  <BaseTextBold style={[styles.value, styles.centeredValue]}>
-                    {data[index].value}
-                  </BaseTextBold>
-                  <BaseText style={[styles.label, styles.centeredLabel]}>
-                    {data[index].label}
-                  </BaseText>
-                </View>
-              ))}
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                  {formatDate(visit_details?.visit_info?.visit_completed_date)}
+                </BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Date</BaseText>
+              </View>
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                  {formatTime(visit_details?.visit_info?.visit_completed_time)}
+                </BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Time</BaseText>
+              </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[9].value}</BaseTextBold>
-              <BaseText style={[styles.label, styles.centeredLabel]}>{data[9].label}</BaseText>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                {visit_details?.visit_info?.crm_person || '-'}
+              </BaseTextBold>
+              <BaseText style={[styles.label, styles.centeredLabel]}>CRM-Handover Person</BaseText>
             </View>
 
-            <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>{data[10].value}</BaseTextBold>
-              <BaseText style={[styles.label, styles.centeredLabel]}>{data[10].label}</BaseText>
-            </View>
+            {visit_details?.visit_info?.comments ? (
+              <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                  {visit_details?.visit_info?.comments}
+                </BaseTextBold>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Feedback</BaseText>
+              </View>
+            ) : null}
           </View>
         </Card>
       </ScrollView>
@@ -149,7 +160,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginBottom: 15,
     color: GlobalStyles.colors.Black,
-    marginTop:40
+    marginTop: 40,
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -169,19 +180,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
-    marginTop:-25
+    marginTop: -25,
   },
   cardContent: {
     padding: 8,
   },
-    titleRow: {
+  titleRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 15,
-    marginRight:1,
-    marginTop:20,
-  
+    marginRight: 1,
+    marginTop: 20,
   },
   row: {
     flexDirection: "row",
@@ -194,12 +204,11 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     color: GlobalStyles.colors.Black,
-    marginTop: 6,
   },
   value: {
     fontSize: 14,
     color: GlobalStyles.colors.Dark_Grey,
-    marginTop: 6,
+    // marginTop: 6,
   },
   headerRow: {
     flexDirection: "row",
@@ -208,13 +217,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16
+    fontSize: 16,
   },
   completedBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 6,
+    paddingVertical: 0,
     paddingHorizontal: 16,
-    borderRadius: 50,
+    borderRadius: 20,
   },
   completedBaseText: {
     color: "white",
@@ -227,10 +236,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   fixedInnerCard: {
-    width: 140,
+    width: '48%',
     backgroundColor: GlobalStyles.colors.Pearl_Grey,
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: "center",
   },
   centeredInnerCard: {
@@ -246,27 +255,17 @@ const styles = StyleSheet.create({
   centeredLabel: {
     fontWeight: "normal",
     fontSize: 14,
-  },
-  buttonWrapper: {
-    position: "absolute",
-    bottom: 16,
-    left: 16,
-    right: 16,
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    borderRadius: 30,
-    overflow: "hidden",
-    elevation: 5,
+    textAlign:'center'
   },
   feedbackButton: {
     paddingVertical: 14,
     alignItems: "center",
-   backgroundColor:GlobalStyles.colors.Dark_Blue,
-   borderRadius:50,
-   paddingHorizontal:110
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    borderRadius: 50,
+    paddingHorizontal: 110,
   },
   feedbackButtonBaseText: {
     color: "#fff",
     fontSize: 16,
-    
   },
 });

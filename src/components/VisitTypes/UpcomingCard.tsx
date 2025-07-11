@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   statusPill: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 3,
+    paddingVertical: 5,
     paddingHorizontal: 16,
     borderRadius: 30,
     alignSelf: "flex-start",

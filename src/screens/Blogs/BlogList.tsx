@@ -49,7 +49,6 @@ const BlogList = () => {
                     const SvgImage = item.image;
                     return (
                         <View key={index} style={styles.card}>
-                            {/* Wrapper for image + overlay */}
                             <View style={styles.imageWrapper}>
                                 <SvgImage />
 
@@ -136,12 +135,12 @@ const styles = StyleSheet.create({
     },
     date: {
         fontSize: 14,
-        color: "gray",
+        color: GlobalStyles.colors.Gray,
         marginBottom: 40
     },
     readMore: {
         fontSize: 14,
-        color: "#0077BD",
+        color: GlobalStyles.colors.Primary_Blue,
 
     },
 });
