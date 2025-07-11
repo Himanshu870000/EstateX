@@ -1,15 +1,14 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/type';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
 
-// Data type from API
 export type VisitData = {
   visit_time: string;
   visit_date: string;
@@ -17,15 +16,15 @@ export type VisitData = {
   property_name: string;
   crm_person: string;
   address: string;
+  completed_date?: string; // new
 };
 
-const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any }> = ({ data , onPressUpcoming }) => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const formatTime = (time: string) => {
     const date = new Date(`1970-01-01T${time}`);
-    return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   const formatDate = (date: string) => {
@@ -44,29 +43,45 @@ const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
         <TouchableOpacity
           key={index}
           activeOpacity={0.9}
-          onPress={() => navigation.navigate('CompletedDetails', {visit: ele})}>
+          onPress={() => onPressUpcoming({ visit: ele })}
+        >
           <Card>
             <View style={styles.cardContent}>
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              {/* Header Section */}
+              <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-                <View style={{marginLeft: 70}}>
-                  <Imagepath.RIGHT_ARROW_SVG />
+                <View style={styles.titleAddressWrapper}>
+                  <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
+                  <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
                 </View>
+                <Imagepath.RIGHT_ARROW_SVG />
               </View>
-              <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
+
+              {/* Visit Date */}
               <BaseTextBold style={styles.BaseText}>
                 Visit Date:{' '}
                 <BaseText style={styles.normalBaseText}>
                   {formatDate(ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
+
+              {/* Visit Time */}
               <BaseTextBold style={styles.BaseText}>
                 Visit Time:{' '}
                 <BaseText style={styles.normalBaseText}>
                   {formatTime(ele.visit_time)}
                 </BaseText>
               </BaseTextBold>
+
+              {/* Completed Date */}
+              <BaseTextBold style={styles.BaseText}>
+                Completed Date:{' '}
+                <BaseText style={styles.normalBaseText}>
+                  {formatDate(ele.completed_date || ele.visit_date)}
+                </BaseText>
+              </BaseTextBold>
+
+              {/* CRM */}
               <BaseTextBold style={styles.BaseText}>
                 CRM/Handover Person:{' '}
                 <BaseText style={styles.normalBaseText}>
@@ -74,14 +89,18 @@ const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
                 </BaseText>
               </BaseTextBold>
 
-              <View style={styles.upcomingButton}>
-                <BaseTextBold style={styles.upcomingButtonBaseText}>
+              {/* Completed Pill */}
+              <View style={styles.completedButton}>
+                <BaseTextBold style={styles.completedButtonText}>
                   Completed
                 </BaseTextBold>
               </View>
+
+              {/* Feedback Button */}
               <TouchableOpacity
                 onPress={() => navigation.navigate('Feedback')}
-                style={styles.feedbackButton}>
+                style={styles.feedbackButton}
+              >
                 <BaseTextBold style={styles.feedbackButtonBaseText}>
                   Give Feedback
                 </BaseTextBold>
@@ -95,61 +114,66 @@ const CompletedCard: React.FC<{data: VisitData[]}> = ({data}) => {
 };
 
 export default CompletedCard;
+
 const styles = StyleSheet.create({
   cardContent: {
-    gap: 6,
+    gap: 4,
+    // paddingVertical: 8,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  titleAddressWrapper: {
+    flex: 1,
+    marginLeft: 10,
   },
   title: {
-     fontSize: 16,
-    marginBottom: 4,
-    marginLeft: 15,
+    fontSize: 16,
+    color: '#000',
+    marginBottom: 2,
   },
   subtitle: {
     fontSize: 13,
     color: GlobalStyles.colors.Cement_Gray,
-    marginBottom: 12,
-    marginLeft: 55,
-    marginTop: -20,
   },
   BaseText: {
     fontSize: 14,
+    color: '#000',
   },
   normalBaseText: {
     fontWeight: 'normal',
   },
   completedButton: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 10,
+    paddingVertical: 1,
     paddingHorizontal: 20,
-    borderRadius: 50,
+    borderRadius: 30,
     alignSelf: 'flex-start',
     marginTop: 10,
   },
-    upcomingButton: {
-    backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 50,
-    alignSelf: "flex-start",
-    marginTop: 10,
-  },
-  upcomingButtonBaseText: {
-    color: 'white',
+  completedButtonText: {
+    color: '#fff',
     fontSize: 14,
+    fontFamily: 'SF Pro',
+    paddingVertical:3
   },
   feedbackButton: {
-    marginTop: 10,
+    marginTop: 12,
     paddingVertical: 10,
-    paddingHorizontal: 95,
+    paddingHorizontal: 30,
+    width:'100%',
+    alignItems:'center',
     backgroundColor: '#fff',
     borderRadius: 50,
     alignSelf: 'center',
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
   },
-
   feedbackButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
   },
 });
+ 

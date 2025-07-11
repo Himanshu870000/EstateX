@@ -14,6 +14,8 @@ import { RootStackParamList } from "../../navigation/type";
 import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { useSelector } from "react-redux";
+import { wp } from "../../Utils/Responsive";
 
 type DetailItem = {
   label: string;
@@ -31,24 +33,49 @@ const data: DetailItem[] = [
   { label: "CRM-Handover Person", value: "Manoj Desai" },
 ];
 
-const UpcomingDetails: React.FC = ({route}:any) => {
+const UpcomingDetails: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    const {params}=route
-    console.log(params);
-    
+
+  const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
+  console.log(visit_details);
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  };
+
+    const formatTime = (time: string) => {
+    const date = new Date(`1970-01-01T${time}`);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+  const onPressCancel=()=>{
+    const param :any ={
+      visit_id :visit_details?.visit_info?.visit_id, 
+      property_name :visit_details?.property_name,
+      type:visit_details?.unit_details?.type
+    }
+    navigation.navigate("CancelVisit",param)
+  }
+
+
+
 
   return (
     <View style={styles.container}>
+      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
-         <BackButton onPress={()=>navigation.goBack()}/>
         <View>
           <View style={styles.titleRow}>
-            <BaseTextBold style={styles.title}>Ramky One Karnival</BaseTextBold>
-             <Image source={require('../../assets/SVGImages/Map/Map.png')}
-             style={{width:90,height:90,bottom:-20}}/>
+            <BaseTextBold style={styles.title}>{visit_details?.property_name}</BaseTextBold>
+            <Image source={require('../../assets/SVGImages/Map/Map.png')}
+              style={{ width: 90, height: 90, bottom: -20 }} />
           </View>
-          <BaseText style={styles.bookingId}>Booking ID: {data[0].value}</BaseText>
+          <BaseText style={styles.bookingId}>Booking ID: {visit_details?.booking_id}</BaseText>
         </View>
 
         {/* First Card */}
@@ -56,23 +83,23 @@ const UpcomingDetails: React.FC = ({route}:any) => {
           <View>
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseTextBold style={styles.label}>{data[1].label}:</BaseTextBold>
-                <BaseText style={styles.value}>{data[1].value}</BaseText>
+                <BaseTextBold style={styles.label}>{'Unit Number'}:</BaseTextBold>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.unit_number}</BaseText>
               </View>
               <View style={styles.column}>
-                <BaseTextBold style={styles.label}>{data[2].label}:</BaseTextBold>
-                <BaseText style={styles.value}>{data[2].value}</BaseText>
+                <BaseTextBold style={styles.label}>{'Type'}:</BaseTextBold>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.type}</BaseText>
               </View>
             </View>
 
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseTextBold style={styles.label}>{data[3].label}:</BaseTextBold>
-                <BaseText style={styles.value}>{data[3].value}</BaseText>
+                <BaseTextBold style={styles.label}>{'Customer ID'}:</BaseTextBold>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.customer_id}</BaseText>
               </View>
               <View style={styles.column}>
-                <BaseTextBold style={styles.label}>{data[4].label}:</BaseTextBold>
-                <BaseText style={styles.value}>{data[4].value}</BaseText>
+                <BaseTextBold style={styles.label}>{'Super Built-up Area'}:</BaseTextBold>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.super_built_up_area}</BaseText>
               </View>
             </View>
           </View>
@@ -89,46 +116,30 @@ const UpcomingDetails: React.FC = ({route}:any) => {
             </View>
 
             <View style={styles.centerRow}>
-              {[5, 6].map((index) => (
-                <View key={index} style={styles.fixedInnerCard}>
-                  <BaseTextBold
-                    style={[
-                      styles.value,
-                      { color: GlobalStyles.colors.Dark_Blue, fontSize: 20 },
-                    ]}
-                  >
-                    {data[index].value}
-                  </BaseTextBold>
-                  <BaseText
-                    style={[
-                      styles.label,
-                      { fontWeight: "normal", fontSize: 14 },
-                    ]}
-                  >
-                    {data[index].label}
-                  </BaseText>
-                </View>
-              ))}
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={styles.valueText}>
+                  {formatDate(visit_details?.visit_info?.visit_date)}
+                </BaseTextBold>
+                <BaseText style={styles.labelText}>Visit Date</BaseText>
+              </View>
+
+              <View style={styles.fixedInnerCard}>
+                <BaseTextBold style={styles.valueText}>
+                  {formatTime(visit_details?.visit_info?.visit_time)}
+                </BaseTextBold>
+                <BaseText style={styles.labelText}>Visit Time</BaseText>
+              </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold
-                style={[
-                  styles.value,
-                  { color: GlobalStyles.colors.Dark_Blue, fontSize: 20 },
-                ]}
-              >
-                {data[7].value}
+              <BaseTextBold style={styles.valueText}>
+                {visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person :'-'}
               </BaseTextBold>
-              <BaseText
-                style={[
-                  styles.label,
-                  { fontWeight: "normal", fontSize: 14 },
-                ]}
-              >
-                {data[7].label}
+              <BaseText style={styles.labelText}>
+                {'CRM-Handover Person'}
               </BaseText>
             </View>
+
           </View>
         </Card>
       </ScrollView>
@@ -137,7 +148,7 @@ const UpcomingDetails: React.FC = ({route}:any) => {
       <View style={styles.fixedButtonContainer}>
         <TouchableOpacity
           style={styles.cancelButton}
-          onPress={() => navigation.navigate("CancelVisit")}
+          onPress={() => onPressCancel()}
         >
           <BaseTextBold style={styles.cancelButtonBaseText}>Cancel Visit</BaseTextBold>
         </TouchableOpacity>
@@ -161,6 +172,7 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     padding: 16,
+    marginTop: 20,
     paddingBottom: 120,
   },
   titleRow: {
@@ -168,8 +180,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 8,
-    marginRight:1,
-    marginTop:20
+    marginRight: 1,
+    marginTop: 20
   },
   title: {
     fontSize: 20,
@@ -179,7 +191,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 35,
     color: "#333",
-    marginTop:-30
+    marginTop: -30
   },
   row: {
     flexDirection: "row",
@@ -201,25 +213,6 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
-  centeredInnerCard: {
-    backgroundColor: GlobalStyles.colors.Pearl_Grey,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  centerRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 16,
-    marginBottom: 16,
-  },
-  fixedInnerCard: {
-    width: 140,
-    backgroundColor: GlobalStyles.colors.Pearl_Grey,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: "center",
-  },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -232,7 +225,7 @@ const styles = StyleSheet.create({
   },
   upcomingButton: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 6,
+    paddingVertical: 2,
     paddingHorizontal: 16,
     borderRadius: 50,
   },
@@ -277,5 +270,36 @@ const styles = StyleSheet.create({
   cancelButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 16,
+  },
+  centerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 12,
+  },
+  fixedInnerCard: {
+    flex: 1,
+    backgroundColor: '#F2F2F2',
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  centeredInnerCard: {
+    backgroundColor: '#F2F2F2',
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  valueText: {
+    fontSize: 20,
+    fontFamily: 'SF Pro',
+    color: GlobalStyles.colors.Dark_Blue,
+    marginBottom: 4,
+  },
+  labelText: {
+    fontSize: 14,
+    fontFamily: 'SF Pro',
+    color: '#000',
   },
 });
