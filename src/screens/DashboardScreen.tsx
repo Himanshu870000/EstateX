@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   },
   faqSubtitle: {
     fontSize: 14,
-    color: GlobalStyles.colors.Dark_Blue,
+    color: GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
     left: 8,

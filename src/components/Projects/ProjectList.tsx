@@ -20,6 +20,7 @@ import {
   getProjects,
   getProjectUpdates,
 } from '../../redux/Slices/authSlice/thunk';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const data = [
   {
@@ -147,12 +148,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#fff',
+    borderColor: GlobalStyles.colors.White,
     marginLeft: 60,
     zIndex: 1000,
   },
   viewButtonBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   title: {
     fontSize: 16,
@@ -160,7 +161,6 @@ const styles = StyleSheet.create({
   },
   content: {
     fontSize: 16,
-    color: '#444',
     marginTop: 4,
   },
   arrowContainer: {
@@ -176,15 +176,15 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
-    // resizeMode:'contain'
+
   },
   diagonalCut: {
     position: 'absolute',
-    top: -150, // adjust based on cut depth
-    left: '50%', // adjust based on cut depth
+    top: -150, 
+    left: '50%', 
     width: 300,
     height: 300,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     transform: [{rotate: '45deg'}],
   },
 });

@@ -137,10 +137,10 @@ const ProjectUpdates = ({route}: any) => {
                             {/* <Imagepath.VIDEO_ICON /> */}
                             {videoIndex === 1 && remainingCount > 0 && (
                               <View style={styles.overlay}>
-                                <Text
+                                <BaseTextBold
                                   style={
                                     styles.overlayText
-                                  }>{`${remainingCount}+`}</Text>
+                                  }>{`${remainingCount}+`}</BaseTextBold>
                                 <Imagepath.VIDEO_ICON style={{}} />
                               </View>
                             )}
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   dropdownHeader: {
-    backgroundColor: 'white',
+    backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderRadius: 8,
     elevation: 2,
@@ -196,13 +196,13 @@ const styles = StyleSheet.create({
   },
   dropdownText: {
     fontSize: 16,
-    color: 'black',
+    color: GlobalStyles.colors.Black,
   },
   dropdownTextActive: {
-    color: 'white',
+    color: GlobalStyles.colors.White,
   },
   dropdownContent: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     marginTop: 8,
     borderRadius: 8,
@@ -211,7 +211,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     marginBottom: 8,
-    color: '#333',
   },
   modalBackground: {
     flex: 1,
@@ -251,9 +250,9 @@ const styles = StyleSheet.create({
   },
 
   overlayText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: 18,
-    fontWeight: 'bold',
+  
   },
   imageRow: {
     flexDirection: 'row',
@@ -274,9 +273,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 3,
   },
   dotActive: {
-    width: 16, // 👈 Wider width for active dot
+    width: 16, 
     height: 8,
-    borderRadius: 4, // Keep the pill shape
+    borderRadius: 4, 
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     marginHorizontal: 4,
   },

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   queryText: {
     fontSize: 16,
-    color: GlobalStyles.colors.Grey,
+    color: GlobalStyles.colors.Black,
     flex: 1,
   },
   activeText: {
@@ -105,8 +105,9 @@ const styles = StyleSheet.create({
   },
   answerText: {
     fontSize: 15,
-    color: GlobalStyles.colors.Black,
     lineHeight: 20,
+    color:GlobalStyles.colors.Black
+
   },
   icon: {
     width: 20,
