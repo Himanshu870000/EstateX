@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     paddingBottom: 6,
     paddingHorizontal: 8,
-    color: '#999',
+    color:GlobalStyles.colors.Dark_Grey,
   },
   activeItem: {
     fontWeight: 'bold',
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   contentBaseText: {
     fontSize: 16,
-    color: '#333',
+    color: GlobalStyles.colors.Light_Gray,
     lineHeight: 22,
   },
 });

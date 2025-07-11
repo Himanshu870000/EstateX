@@ -25,7 +25,10 @@ const GlobalStyles = {
         Primary_Grey:'#E2E2E2',
         Neutral_Grey:'#BDBDBD',
         Primary_Yellow:'#fcd34d',
-        Primary_Orange:'#f59e0b'
+        Primary_Orange:'#f59e0b',
+        Light_blue:'#217AFF',
+        Transparent:'#828282AA',
+        Slight_Dim:'rgba(0, 0, 0, 0.4)',
         
 
 

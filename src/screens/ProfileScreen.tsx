@@ -101,7 +101,7 @@ const ProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
-    backgroundColor: "#f0f0f0",
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     padding: 20,
   },
   profileTop: {
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     height: 55,
-    borderColor: "#ccc",
+    borderColor: GlobalStyles.colors.Dark_Grey,
     borderRadius: 15,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -150,13 +150,13 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
   },
   inputEditing: {
-    backgroundColor: "#eaeaea",
+    backgroundColor: GlobalStyles.colors.Dark_Grey,
   },
   inputWithFlag: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: GlobalStyles.colors.Dark_Grey,
     borderRadius: 15,
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 10,

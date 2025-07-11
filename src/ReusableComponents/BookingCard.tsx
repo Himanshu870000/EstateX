@@ -4,6 +4,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 type BookingCardProps = {
   id: string;
@@ -42,11 +43,11 @@ const BookingCard: React.FC<BookingCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#ffffff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     marginBottom: 16,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.08,
     shadowRadius: 4,
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
   },
   cardSubtitle: {
     fontSize: 14,
-    color: '#555',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   iconContainer: {
     position: 'absolute',

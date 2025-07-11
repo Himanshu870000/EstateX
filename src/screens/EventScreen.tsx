@@ -108,11 +108,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
     marginBottom: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   modalText: {
     fontSize: 14,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
   },

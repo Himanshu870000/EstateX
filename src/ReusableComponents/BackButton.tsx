@@ -4,6 +4,7 @@ import { View,TouchableOpacity, StyleSheet } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 type BackButtonProps = {
   onPress: () => void;
@@ -28,13 +29,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#fff', 
+    backgroundColor: GlobalStyles.colors.White, 
     zIndex: 10,    
     paddingBottom: 20         
   },
   backBaseText: {
     fontSize: 16,
-    color: '#000',
     marginLeft: 4,
   },
 });

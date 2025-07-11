@@ -73,12 +73,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Silver_Gray,
-    // elevation: 2,
   },
   cardBaseText: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
   },
   dropdownCard: {
@@ -86,12 +85,12 @@ const styles = StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 8,
     marginTop: 6,
     paddingVertical: 4,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -103,6 +102,6 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: 16,
-    color: '#333',
+    color: GlobalStyles.colors.Light_Grey,
   },
 });

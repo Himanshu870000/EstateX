@@ -329,7 +329,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    color: '#000',
     textAlign: 'center',
     marginTop: 6,
   },
@@ -337,7 +336,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 12,
     padding: 30,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -352,7 +351,7 @@ const styles = StyleSheet.create({
   },
   infoSub: {
     fontSize: 14,
-    color: '#777',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
     right: 20,
@@ -385,17 +384,16 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 35,
   },
   progressSubBaseText: {
     fontSize: 10,
-    color: '#666',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   progressTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 20,
   },
   referralCard: {
@@ -423,7 +421,7 @@ const styles = StyleSheet.create({
   },
   referralButtonBaseText: {
     fontSize: 14,
-    color: '#19253D',
+    color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
   referralImage: {
@@ -446,7 +444,6 @@ const styles = StyleSheet.create({
   faqTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#232323',
     left: 8,
   },
   faqSubtitle: {
@@ -479,7 +476,7 @@ const styles = StyleSheet.create({
   },
   helpLabel: {
     fontSize: 11,
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',
   },

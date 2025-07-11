@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   queryContainer: {
-    backgroundColor: "#fff",
+    backgroundColor:GlobalStyles.colors.White,
     paddingVertical: 16,
     paddingHorizontal: 16,
     borderRadius: 12,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activeBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
   },
   answerContainer: {
     backgroundColor: GlobalStyles.colors.Light_Blue,
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   answerBaseText: {
     fontSize: 15,
-    color: "#333",
+    color: GlobalStyles.colors.Grey,
     lineHeight: 20,
   },
   icon: {

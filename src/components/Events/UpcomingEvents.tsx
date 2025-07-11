@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     marginLeft: 80,
     marginTop: -35,
-    color:'#585858'
+    color:GlobalStyles.colors.Dark_Grey
   },
   date: {
     fontSize: 14,
@@ -140,11 +140,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 20,
     marginBottom: 12,
-    color: "#fff",
+    color: GlobalStyles.colors.White,
   },
   modalBaseText: {
     fontSize: 14,
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     textAlign: "center",
     marginBottom: 20
   },
