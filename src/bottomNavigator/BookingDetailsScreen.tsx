@@ -68,7 +68,7 @@ const BookingDetailsScreen = ({route}) => {
   const {userInfo, bookingDetails} = useSelector(
     (state: AppState) => state?.user,
   );
-  const booking_details = bookingDetails?.booking_data;
+  const booking_details = bookingDetails?.booking_data.booking_details;
 
   const booking_id = route?.params?.booking_id;
 
