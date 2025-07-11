@@ -9,6 +9,7 @@ import BackButton from '../ReusableComponents/BackButton';
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('Ramky One Odyssey');
@@ -101,7 +102,7 @@ export default ContactUs;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9F9F9',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     paddingHorizontal: 16,
   },
   heading: {
@@ -114,16 +115,16 @@ const styles = StyleSheet.create({
   },
   subBaseText: {
     fontSize: 14,
-    color: '#555',
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 20,
   },
   dropdownStyle: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     marginBottom: 20,
   },
   dropdownBaseText: {
     fontSize: 16,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
   },
   row: {
     flexDirection: 'row',
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
   },
   cardBaseText: {
     fontSize: 14,
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     marginVertical: 4,
   },
   cardLink: {

@@ -8,10 +8,10 @@ import {
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
-import BaseText from '../../components/Common/BaseText';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const units = [
   {
@@ -58,7 +58,7 @@ const UnitDetailList = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F6F6F6',
+    backgroundColor:GlobalStyles.colors.Light_Grey,
     paddingHorizontal: 16,
     paddingTop: 20,
   },
