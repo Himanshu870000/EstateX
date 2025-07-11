@@ -35,7 +35,7 @@ const CustomDrawerContent = (props: any) => {
       icon: Imagepath.REFERRALS_ICON_SVG,
       screen: 'ReferralList',
     },
-    {label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen'},
+    // {label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen'},
     {label: 'Who we are', icon: Imagepath.LINK_SVG, screen: 'AboutUsScreen'},
     {label: 'FAQ', icon: Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen'},
     {label: 'Let’s Talk', icon: Imagepath.CONTACT_SVG, screen: 'ContactUs'},

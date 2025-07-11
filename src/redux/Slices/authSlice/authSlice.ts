@@ -19,6 +19,8 @@ import {
   ReferralsResponse,
   AddCaseResponse,
   CreateReferralLeadResponse,
+  getInvoices,
+  InvoiceResponse,
 } from './thunk';
 
 export const USER = 'user';
@@ -58,6 +60,7 @@ export interface AuthState {
   referrals?: ReferralsResponse;
   supportCase?: AddCaseResponse;
   referralLead?: CreateReferralLeadResponse;
+  invoices?: InvoiceResponse;
 }
 
 const initialState: AuthState = {
@@ -76,6 +79,7 @@ const initialState: AuthState = {
   referrals: undefined,
   supportCase: undefined,
   referralLead: undefined,
+  invoices: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -184,10 +188,13 @@ export const AuthSlice = createSlice({
       .addCase(getProjectUpdates.pending, state => {
         state.loading = true;
       })
-      .addCase(getProjectUpdates.fulfilled, (state, action: PayloadAction<any>) => {
-        state.projectUpdates = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        getProjectUpdates.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.projectUpdates = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(getProjectUpdates.rejected, state => {
         state.loading = false;
       });
@@ -236,10 +243,13 @@ export const AuthSlice = createSlice({
       .addCase(getReferrals.pending, state => {
         state.loading = true;
       })
-      .addCase(getReferrals.fulfilled, (state, action: PayloadAction<ReferralsResponse>) => {
-        state.referrals = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        getReferrals.fulfilled,
+        (state, action: PayloadAction<ReferralsResponse>) => {
+          state.referrals = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(getReferrals.rejected, state => {
         state.loading = false;
       });
@@ -249,10 +259,13 @@ export const AuthSlice = createSlice({
       .addCase(addCase.pending, state => {
         state.loading = true;
       })
-      .addCase(addCase.fulfilled, (state, action: PayloadAction<AddCaseResponse>) => {
-        state.supportCase = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        addCase.fulfilled,
+        (state, action: PayloadAction<AddCaseResponse>) => {
+          state.supportCase = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(addCase.rejected, state => {
         state.loading = false;
       });
@@ -262,11 +275,29 @@ export const AuthSlice = createSlice({
       .addCase(createReferralLead.pending, state => {
         state.loading = true;
       })
-      .addCase(createReferralLead.fulfilled, (state, action: PayloadAction<CreateReferralLeadResponse>) => {
-        state.referralLead = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        createReferralLead.fulfilled,
+        (state, action: PayloadAction<CreateReferralLeadResponse>) => {
+          state.referralLead = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(createReferralLead.rejected, state => {
+        state.loading = false;
+      });
+
+    builder
+      .addCase(getInvoices.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getInvoices.fulfilled,
+        (state, action: PayloadAction<InvoiceResponse>) => {
+          state.invoices = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getInvoices.rejected, state => {
         state.loading = false;
       });
   },
