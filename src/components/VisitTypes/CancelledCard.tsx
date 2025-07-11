@@ -62,12 +62,14 @@ const CancelledCard: React.FC<Props> = ({data, onPressUpcoming}) => {
             <View style={styles.cardContent}>
               <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-                <View style={{marginLeft: 70}}>
+                <View>
+                  <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
+                <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
+                </View>
+                <View style={{position:'absolute',right:20}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
               </View>
-              <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 Visit Date:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
@@ -109,21 +111,22 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 2,
   },
   title: {
     fontSize: 16,
     marginBottom: 4,
-    marginLeft: 15,
+    marginLeft: 8,
     flex: 1,
   },
   subtitle: {
-    fontSize: 13,
+     fontSize: 13,
     color: GlobalStyles.colors.Cement_Gray,
-    marginBottom: 12,
-    marginLeft: 55,
-    marginTop: -20,
+    marginLeft: 8,
+    marginTop:-8
   },
   BaseText: {
     fontSize: 14,

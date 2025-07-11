@@ -50,11 +50,13 @@ const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any }> = ({ da
               {/* Header Section */}
               <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <View style={styles.titleAddressWrapper}>
+                <View style={{marginLeft:10}}>
                   <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-                  <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
+                <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
                 </View>
-                <Imagepath.RIGHT_ARROW_SVG />
+                <View style={{position:'absolute',right:20}}>
+                  <Imagepath.RIGHT_ARROW_SVG />
+                </View>
               </View>
 
               {/* Visit Date */}
@@ -117,13 +119,14 @@ export default CompletedCard;
 
 const styles = StyleSheet.create({
   cardContent: {
-    gap: 4,
+    gap: 2,
     // paddingVertical: 8,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 2,
   },
   titleAddressWrapper: {
     flex: 1,
@@ -132,7 +135,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     color: '#000',
-    marginBottom: 2,
+    // marginBottom: 2,
   },
   subtitle: {
     fontSize: 13,

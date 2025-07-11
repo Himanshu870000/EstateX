@@ -13,6 +13,7 @@ import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import FilterDropdown from '../../ReusableComponents/FilterDropdown';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const InvoiceDetailsScreen = ({route}) => {
   const navigation = useNavigation();
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
   },
   bookingId: {
     fontSize: 14,
-    color:GlobalStyles.colors.Dark_Grey,
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   dropdown: {
@@ -204,7 +205,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     textAlign: 'center',
     flex: 1,
-    height: 36,
     height: 36,
   },
   paidTag: {
