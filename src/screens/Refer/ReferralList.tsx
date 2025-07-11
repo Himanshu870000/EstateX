@@ -26,19 +26,13 @@ const ReferralList = () => {
   const dispatch = useAppDispatch();
   const referralsData = useSelector((state: any) => state.user.referrals);
   const loading = useSelector((state: any) => state.user.loading);
-  const userInfo = useSelector((state: any) => state.user.userInfo);
-
-  useEffect(() => {
-    if (userInfo?.customerData?.matchedUser?.Email) {
-      dispatch(getReferrals({ userEmail: userInfo.customerData.matchedUser.Email }));
-    }
-  }, [userInfo]);
+ 
 
   const referrals: Referral[] = referralsData?.referrals || [];
 
   return (
     <View style={styles.container}>
-      <BackButton onPress={()=>navigation.goBack()}/>
+      <BackButton onPress={()=>navigation.navigate('DrawerNavigator')}/>
       <BaseTextBold style={styles.heading}>Refer & Earn</BaseTextBold>
 
       <TouchableOpacity style={styles.dropdown}>

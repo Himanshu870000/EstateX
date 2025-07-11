@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import {useNavigation} from '@react-navigation/native';
+import React, {useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -13,26 +13,38 @@ import {
   FlatList,
   Text,
   Pressable,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import BackButton from '../../ReusableComponents/BackButton';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
-import { useSelector } from 'react-redux';
-import { useAppDispatch } from '../SplashScreen';
-import { createReferralLead } from '../../redux/Slices/authSlice/thunk';
+import {useSelector} from 'react-redux';
+import {useAppDispatch} from '../SplashScreen';
+import {
+  createReferralLead,
+  getReferrals,
+} from '../../redux/Slices/authSlice/thunk';
+import {Formik} from 'formik';
+import * as Yup from 'yup';
+
+const validationSchema = Yup.object().shape({
+  property: Yup.string().required('Property name is required'),
+  name: Yup.string().required('Full name is required'),
+  phone: Yup.string()
+    .required('Phone number is required')
+    .matches(/^[0-9]{10}$/, 'Phone number must be 10 digits'),
+  company: Yup.string().required('Company name is required'),
+});
 
 const ReferralForm = () => {
-  const [property, setProperty] = useState('');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [company, setCompany] = useState('');
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const dispatch = useAppDispatch();
@@ -42,147 +54,229 @@ const ReferralForm = () => {
   const referralsData = useSelector((state: any) => state.user.referrals);
   const projectNames: string[] = referralsData?.project_names || [];
 
-  const handleSubmit = () => {
-    if (!property || !name || !phone || !company) return;
+  const handleSubmit = (values: any) => {
     const userEmail = userInfo?.customerData?.matchedUser?.Email;
     if (!userEmail) return;
-    dispatch(createReferralLead({
-      propertyName: property,
-      LeadName: name,
-      phone,
-      userEmail,
-      company,
-    })).unwrap().then(() => {
-      setIsModalVisible(true);
-      setProperty('');
-      setName('');
-      setPhone('');
-      setCompany('');
-    });
+    
+    dispatch(
+      createReferralLead({
+        propertyName: values.property,
+        LeadName: values.name,
+        phone: values.phone,
+        userEmail,
+        company: values.company,
+      }),
+    )
+      .unwrap()
+      .then(() => {
+        setIsModalVisible(true);
+      })
+      .finally(() => {
+        dispatch(getReferrals({ userEmail }));
+      });
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ flex: 1 }}>
+    <KeyboardAvoidingView
+      style={{flex: 1}}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={{flex: 1}}>
         <BackButton onPress={() => navigation.goBack()} />
 
-        <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 120 }}>
-          <BaseTextBold style={styles.title}>Refer & Earn</BaseTextBold>
+        <Formik
+          initialValues={{
+            property: '',
+            name: '',
+            phone: '',
+            company: '',
+          }}
+          validationSchema={validationSchema}
+          onSubmit={handleSubmit}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            touched,
+            setFieldValue,
+          }) => (
+            <>
+              <ScrollView
+                style={styles.container}
+                contentContainerStyle={{paddingBottom: 120}}>
+                <BaseTextBold style={styles.title}>Refer & Earn</BaseTextBold>
 
-          {/* Property Dropdown */}
-          <BaseText style={styles.label}>Property Name</BaseText>
-          <TouchableOpacity style={styles.dropdown} onPress={() => setDropdownVisible(true)}>
-            <BaseText style={styles.dropdownBaseText}>{property || 'Select'}</BaseText>
-            <Icon name="chevron-down-outline" size={18} color="#666" />
-          </TouchableOpacity>
-          <Modal
-            visible={dropdownVisible}
-            transparent
-            animationType="fade"
-            onRequestClose={() => setDropdownVisible(false)}
-          >
-            <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.2)' }} onPress={() => setDropdownVisible(false)}>
-              <View style={{
-                backgroundColor: '#fff',
-                margin: 40,
-                borderRadius: 10,
-                padding: 10,
-                maxHeight: 350,
-                alignSelf: 'center',
-                width: '80%',
-                justifyContent: 'center',
-              }}>
-                <FlatList
-                  data={projectNames}
-                  keyExtractor={(item, idx) => item + idx}
-                  renderItem={({ item }) => (
-                    <TouchableOpacity
-                      style={{ padding: 14, borderBottomWidth: 1, borderBottomColor: '#eee' }}
-                      onPress={() => {
-                        setProperty(item);
-                        setDropdownVisible(false);
-                      }}
-                    >
-                      <Text style={{ fontSize: 16, color: '#222' }}>{item}</Text>
-                    </TouchableOpacity>
-                  )}
+                {/* Property Dropdown */}
+                <BaseText style={styles.label}>Property Name</BaseText>
+                <TouchableOpacity
+                  style={[
+                    styles.dropdown,
+                    errors.property && touched.property && styles.errorInput,
+                  ]}
+                  onPress={() => setDropdownVisible(true)}>
+                  <BaseText style={styles.dropdownBaseText}>
+                    {values.property || 'Select'}
+                  </BaseText>
+                  <Icon name="chevron-down-outline" size={18} color="#666" />
+                </TouchableOpacity>
+                {errors.property && touched.property && (
+                  <BaseText style={styles.errorText}>{errors.property}</BaseText>
+                )}
+
+                <Modal
+                  visible={dropdownVisible}
+                  transparent
+                  animationType="fade"
+                  onRequestClose={() => setDropdownVisible(false)}>
+                  <Pressable
+                    style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.2)'}}
+                    onPress={() => setDropdownVisible(false)}>
+                    <View
+                      style={{
+                        backgroundColor: '#fff',
+                        margin: 40,
+                        borderRadius: 10,
+                        padding: 10,
+                        maxHeight: 350,
+                        alignSelf: 'center',
+                        width: '80%',
+                        justifyContent: 'center',
+                      }}>
+                      <FlatList
+                        data={projectNames}
+                        keyExtractor={(item, idx) => item + idx}
+                        renderItem={({item}) => (
+                          <TouchableOpacity
+                            style={{
+                              padding: 14,
+                              borderBottomWidth: 1,
+                              borderBottomColor: '#eee',
+                            }}
+                            onPress={() => {
+                              setFieldValue('property', item);
+                              setDropdownVisible(false);
+                            }}>
+                            <Text style={{fontSize: 16, color: '#222'}}>{item}</Text>
+                          </TouchableOpacity>
+                        )}
+                      />
+                    </View>
+                  </Pressable>
+                </Modal>
+
+                {/* Full Name */}
+                <BaseText style={styles.label}>Full Name</BaseText>
+                <TextInput
+                  style={[
+                    styles.input,
+                    errors.name && touched.name && styles.errorInput,
+                  ]}
+                  placeholder="Enter full name"
+                  value={values.name}
+                  onChangeText={handleChange('name')}
+                  onBlur={handleBlur('name')}
+                  placeholderTextColor="#aaa"
                 />
+                {errors.name && touched.name && (
+                  <BaseText style={styles.errorText}>{errors.name}</BaseText>
+                )}
+
+                {/* Phone Number */}
+                <BaseText style={styles.label}>Phone Number</BaseText>
+                <View
+                  style={[
+                    styles.phoneInputContainer,
+                    errors.phone && touched.phone && styles.errorInput,
+                  ]}>
+                  <Image
+                    source={{uri: 'https://flagcdn.com/w40/in.png'}}
+                    style={styles.flag}
+                  />
+                  <BaseText style={styles.countryCode}>91</BaseText>
+                  <Icon
+                    name="chevron-down-outline"
+                    size={14}
+                    color="#555"
+                    style={{marginRight: 6}}
+                  />
+                  <TextInput
+                    style={styles.phoneInput}
+                    placeholder="Enter 10 Digit Number"
+                    keyboardType="number-pad"
+                    value={values.phone}
+                    onChangeText={handleChange('phone')}
+                    onBlur={handleBlur('phone')}
+                    maxLength={10}
+                    placeholderTextColor="#aaa"
+                  />
+                </View>
+                {errors.phone && touched.phone && (
+                  <BaseText style={styles.errorText}>{errors.phone}</BaseText>
+                )}
+
+                {/* Company */}
+                <BaseText style={styles.label}>Company</BaseText>
+                <TextInput
+                  style={[
+                    styles.input,
+                    errors.company && touched.company && styles.errorInput,
+                  ]}
+                  placeholder="Enter company name"
+                  value={values.company}
+                  onChangeText={handleChange('company')}
+                  onBlur={handleBlur('company')}
+                  placeholderTextColor="#aaa"
+                />
+                {errors.company && touched.company && (
+                  <BaseText style={styles.errorText}>{errors.company}</BaseText>
+                )}
+              </ScrollView>
+
+              {/* Fixed Submit Button */}
+              <View style={styles.fixedBottom}>
+                <TouchableOpacity
+                  style={styles.submitBtn}
+                  onPress={() => handleSubmit()}
+                  disabled={loading}>
+                  <BaseTextBold style={styles.submitBaseText}>
+                    {loading ? 'Submitting...' : 'Submit Referral'}
+                  </BaseTextBold>
+                </TouchableOpacity>
               </View>
-            </Pressable>
-          </Modal>
-
-          {/* Full Name */}
-          <BaseText style={styles.label}>Full Name</BaseText>
-          <TextInput
-            style={styles.input}
-            placeholder="Enter full name"
-            value={name}
-            onChangeText={setName}
-            placeholderTextColor="#aaa"
-          />
-
-          {/* Phone Number */}
-          <BaseText style={styles.label}>Phone Number</BaseText>
-          <View style={styles.phoneInputContainer}>
-            <Image
-              source={{ uri: 'https://flagcdn.com/w40/in.png' }}
-              style={styles.flag}
-            />
-            <BaseText style={styles.countryCode}>91</BaseText>
-            <Icon name="chevron-down-outline" size={14} color="#555" style={{ marginRight: 6 }} />
-            <TextInput
-              style={styles.phoneInput}
-              placeholder="Enter 10 Digit Number"
-              keyboardType="number-pad"
-              value={phone}
-              onChangeText={setPhone}
-              maxLength={10}
-              placeholderTextColor="#aaa"
-            />
-          </View>
-
-          {/* Company */}
-          <BaseText style={styles.label}>Company</BaseText>
-          <TextInput
-            style={styles.input}
-            placeholder="Enter company name"
-            value={company}
-            onChangeText={setCompany}
-            placeholderTextColor="#aaa"
-          />
-        </ScrollView>
-
-        {/* Fixed Submit Button */}
-        <View style={styles.fixedBottom}>
-          <TouchableOpacity
-            style={styles.submitBtn}
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            <BaseTextBold style={styles.submitBaseText}>{loading ? 'Submitting...' : 'Submit Referral'}</BaseTextBold>
-          </TouchableOpacity>
-        </View>
+            </>
+          )}
+        </Formik>
 
         {/* Glassmorphism Modal */}
         <GlassmorphismEffect
           showModal={isModalVisible && !!referralLead}
           modalHandler={() => setIsModalVisible(false)}
-          onPressBackDrop={() => setIsModalVisible(false)}
-        >
+          onPressBackDrop={() => setIsModalVisible(false)}>
           <FastImage
             source={Imagepath.THUMB_GIF}
-            style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+            style={{
+              width: 80,
+              height: 80,
+              alignSelf: 'center',
+              marginBottom: 20,
+            }}
           />
           <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
           <BaseText style={styles.modalBaseText}>
-            {referralLead?.message || 'Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.'}
+            {referralLead?.message ||
+              'Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.'}
             {referralLead?.leadId ? `\nLead ID: ${referralLead.leadId}` : ''}
           </BaseText>
           <TouchableOpacity
             style={styles.modalButton}
-            onPress={() => setIsModalVisible(false)}
-          >
-            <BaseTextBold style={styles.modalButtonBaseText}>Continue</BaseTextBold>
+            onPress={() => {
+              navigation.navigate('ReferralList');
+              setIsModalVisible(false);
+            }}>
+            <BaseTextBold style={styles.modalButtonBaseText}>
+              Continue
+            </BaseTextBold>
           </TouchableOpacity>
         </GlassmorphismEffect>
       </View>
@@ -260,6 +354,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     paddingVertical: 12,
+  },
+  errorInput: {
+    borderColor: '#ff6b6b',
+  },
+  errorText: {
+    color: '#ff6b6b',
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 4,
   },
   submitBtn: {
     backgroundColor: '#084B88',
