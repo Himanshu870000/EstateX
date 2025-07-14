@@ -119,14 +119,14 @@ const UpcomingDetails: React.FC = () => {
                 <BaseTextBold style={styles.valueText}>
                   {formatDate(visit_details?.visit_info?.visit_date)}
                 </BaseTextBold>
-                <BaseText style={styles.labelText}>Visit Date</BaseText>
+                <BaseTextBold style={styles.labelText}>Visit Date</BaseTextBold>
               </View>
 
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={styles.valueText}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseText style={styles.labelText}>Visit Time</BaseText>
+                <BaseTextBold style={styles.labelText}>Visit Time</BaseTextBold>
               </View>
             </View>
 
@@ -134,9 +134,9 @@ const UpcomingDetails: React.FC = () => {
               <BaseTextBold style={styles.valueText}>
                 {visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person :'-'}
               </BaseTextBold>
-              <BaseText style={styles.labelText}>
+              <BaseTextBold style={styles.labelText}>
                 {'CRM-Handover Person'}
-              </BaseText>
+              </BaseTextBold>
             </View>
 
           </View>
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   bookingId: {
     fontSize: 16,
     marginBottom: 35,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: -30
   },
   row: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   upcomingButtonBaseText: {
-    color: "white",
+    color: GlobalStyles.colors.White,
     fontSize: 14,
   },
   fixedButtonContainer: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   rescheduleButtonBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 16
   },
   cancelButton: {
@@ -278,13 +278,13 @@ const styles = StyleSheet.create({
   },
   fixedInnerCard: {
     flex: 1,
-    backgroundColor: '#F2F2F2',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
   },
   centeredInnerCard: {
-    backgroundColor: '#F2F2F2',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
@@ -298,7 +298,5 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: 14,
-    fontFamily: 'SF Pro',
-    color: '#000',
   },
 });

@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   BaseText: {
     fontSize: 14,
-    color: '#333',
+    color: GlobalStyles.colors.Dark_Grey,
     fontWeight: 'bold',
   },
   normalText: {
@@ -138,12 +138,12 @@ const styles = StyleSheet.create({
   },
   cancelledButton: {
     marginTop: 12,
-    backgroundColor: 'red',
+    backgroundColor: GlobalStyles.colors.Primary_Red,
     paddingHorizontal: 20,
     borderRadius: 50,
     alignSelf: 'flex-start',
   },
   cancelledButtonBaseText: {
-    color: 'white',
+    color: GlobalStyles.colors.White,
   },
 });

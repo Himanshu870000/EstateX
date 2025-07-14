@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderTopWidth: 0.5,
-    borderColor: "#ccc",
+    borderColor: GlobalStyles.colors.Dark_Grey,
     elevation: 10,
   },
   bookingId: {
@@ -208,7 +208,6 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 14,
     color: GlobalStyles.colors.Dark_Grey,
-    // marginTop: 6,
   },
   headerRow: {
     flexDirection: "row",
@@ -226,7 +225,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   completedBaseText: {
-    color: "white",
+    color: GlobalStyles.colors.White,
     fontSize: 14,
   },
   centerRow: {
@@ -265,7 +264,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 110,
   },
   feedbackButtonBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 16,
   },
 });

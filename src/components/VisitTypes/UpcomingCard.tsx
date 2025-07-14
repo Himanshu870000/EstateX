@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View,StyleSheet, TouchableOpacity } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import { useNavigation } from "@react-navigation/native";
@@ -61,32 +61,32 @@ const UpcomingCard: React.FC<{ data: VisitData[]; onPressUpcoming: any }> = ({ d
               {/* Address */}
 
               {/* Visit Date */}
-              <Text style={styles.label}>
+              <BaseTextBold style={styles.label}>
                 Visit Date:{' '}
-                <Text style={styles.value}>
+                <BaseText style={styles.value}>
                   {formatDate(ele.visit_date)}
-                </Text>
-              </Text>
+                </BaseText>
+              </BaseTextBold>
 
               {/* Visit Time */}
-              <Text style={styles.label}>
+              <BaseTextBold style={styles.label}>
                 Visit Time:{' '}
-                <Text style={styles.value}>
+                <BaseText style={styles.value}>
                   {formatTime(ele.visit_time)}
-                </Text>
-              </Text>
+                </BaseText>
+              </BaseTextBold>
 
               {/* CRM Person */}
-              <Text style={styles.label}>
+              <BaseTextBold style={styles.label}>
                 CRM/Handover Person:{' '}
-                <Text style={styles.value}>
+                <BaseText style={styles.value}>
                   {ele.crm_person}
-                </Text>
-              </Text>
+                </BaseText>
+              </BaseTextBold>
 
               {/* Status Pill */}
               <View style={styles.statusPill}>
-                <Text style={styles.statusText}>Scheduled</Text>
+                <BaseTextBold style={styles.statusText}>Scheduled</BaseTextBold>
               </View>
             </View>
           </Card>
@@ -101,7 +101,6 @@ export default UpcomingCard;
 const styles = StyleSheet.create({
   cardContent: {
     gap: 8,
-    // padding: 8,
   },
   headerRow: {
     flexDirection: "row",
@@ -113,7 +112,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     flex: 1,
     marginLeft: 8,
-    color: "#000",
+    color: GlobalStyles.colors.Black,
   },
   subtitle: {
     fontSize: 13,
@@ -123,8 +122,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    color: "#000",
-    fontWeight: "bold",
   },
   value: {
     fontWeight: "normal",
@@ -138,7 +135,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   statusText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 11,
     fontWeight: "600",
     lineHeight:16

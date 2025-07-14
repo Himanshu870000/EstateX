@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   paragraph: {
     fontSize: 14,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   subHeading: {
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   },
   detailBaseTextBold: {
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
 
   },
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   },
   detailBaseText: {
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
   },
   queryBlock: {
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   queryValue: {
     flex: 1,
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
   },
   starRow: {
     flexDirection: "row",
@@ -257,10 +257,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderTopWidth: 1,
-    borderColor: "#eee",
+    borderColor: GlobalStyles.colors.Light_Grey,
     alignItems: "center",
   },
   submitButton: {
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   submitBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 16,
   },
   thankHeading: {

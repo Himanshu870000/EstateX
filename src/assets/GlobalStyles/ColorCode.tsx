@@ -33,7 +33,8 @@ const GlobalStyles = {
         Semi_transparent:'#ffffffcc',
         Dodger_blue:'#2f80ed',
         Blue:'#007AFF',
-        Bright_Grey:'#232323'
+        Bright_Grey:'#232323',
+        Warm_Grey:'#cecbcb'
         
 
 

@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   cancelledBaseText: {
-    color: "white",
+    color: GlobalStyles.colors.White,
     fontSize: 14,
   },
   centerRow: {

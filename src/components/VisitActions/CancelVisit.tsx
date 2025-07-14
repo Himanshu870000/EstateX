@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   },
   paragraph: {
     fontSize: 14,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   subHeading: {
@@ -171,13 +171,13 @@ const styles = StyleSheet.create({
   },
   detailBaseText: {
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
     fontWeight: "400",
   },
   detailBaseTextBold: {
     fontSize: 14,
-    color: "#333",
+    color:GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
 
   },
@@ -226,13 +226,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 10,
     textAlign: "center",
-    color: "#fff",
+    color: GlobalStyles.colors.White,
   },
   modalParagraph: {
     fontSize: 14,
     textAlign: "center",
     marginBottom: 20,
-    color: "#eee",
+    color: GlobalStyles.colors.Grey,
     lineHeight: 20,
   },
   continueButton: {

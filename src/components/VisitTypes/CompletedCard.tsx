@@ -60,33 +60,33 @@ const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any }> = ({ da
               </View>
 
               {/* Visit Date */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Visit Date:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {formatDate(ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
 
               {/* Visit Time */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Visit Time:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {formatTime(ele.visit_time)}
                 </BaseText>
               </BaseTextBold>
 
               {/* Completed Date */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Completed Date:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {formatDate(ele.completed_date || ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
 
               {/* CRM */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 CRM/Handover Person:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {ele.crm_person}
                 </BaseText>
               </BaseTextBold>
@@ -120,7 +120,7 @@ export default CompletedCard;
 const styles = StyleSheet.create({
   cardContent: {
     gap: 2,
-    // paddingVertical: 8,
+  
   },
   headerRow: {
     flexDirection: "row",
@@ -134,8 +134,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    color: '#000',
-    // marginBottom: 2,
   },
   subtitle: {
     fontSize: 13,
@@ -143,7 +141,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 14,
-    color: '#000',
   },
   normalText: {
     fontWeight: 'normal',
@@ -157,9 +154,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   completedButtonText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: 14,
-    fontFamily: 'SF Pro',
     paddingVertical:3
   },
   feedbackButton: {
@@ -168,7 +164,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     width:'100%',
     alignItems:'center',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 50,
     alignSelf: 'center',
     borderWidth: 1,
