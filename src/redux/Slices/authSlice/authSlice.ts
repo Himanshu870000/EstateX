@@ -19,6 +19,15 @@ import {
   ReferralsResponse,
   AddCaseResponse,
   CreateReferralLeadResponse,
+  SupportApiResponse,
+  getSupportDetails,
+  postSupportRating,
+  SupportRatingResponse,
+  registerEvent,
+  getBankPartners,
+  BankPartner,
+  getInvoices,
+  InvoiceProject,
 } from './thunk';
 
 export const USER = 'user';
@@ -55,6 +64,20 @@ export interface AuthState {
   referrals?: ReferralsResponse;
   supportCase?: AddCaseResponse;
   referralLead?: CreateReferralLeadResponse;
+  supportData?: SupportApiResponse;
+  supportLoading: boolean;
+  supportError?: string;
+  supportRating?: SupportRatingResponse;
+  supportRatingLoading: boolean;
+  registerEventLoading?: boolean;
+  registerEventError?: string | null;
+  registerEventSuccess?: any | null;
+  bankPartners?: BankPartner[];
+  bankPartnersLoading?: boolean;
+  bankPartnersError?: string | null;
+  invoices?: InvoiceProject[];
+  invoicesLoading?: boolean;
+  invoicesError?: string | null;
 }
 
 const initialState: AuthState = {
@@ -73,6 +96,20 @@ const initialState: AuthState = {
   referrals: undefined,
   supportCase: undefined,
   referralLead: undefined,
+  supportData: undefined,
+  supportLoading: false,
+  supportError: undefined,
+  supportRating: undefined,
+  supportRatingLoading: false,
+  registerEventLoading: false,
+  registerEventError: null,
+  registerEventSuccess: null,
+  bankPartners: undefined,
+  bankPartnersLoading: false,
+  bankPartnersError: null,
+  invoices: undefined,
+  invoicesLoading: false,
+  invoicesError: null,
 };
 
 export const AuthSlice = createSlice({
@@ -81,6 +118,9 @@ export const AuthSlice = createSlice({
   reducers: {
     updateIsLogin: (state, action: PayloadAction<boolean>) => {
       state.is_login = action.payload;
+    },
+    clearSupportCase: (state) => {
+      state.supportCase = undefined;
     },
   },
   extraReducers: builder => {
@@ -266,9 +306,78 @@ export const AuthSlice = createSlice({
       .addCase(createReferralLead.rejected, state => {
         state.loading = false;
       });
+    // getSupportDetails
+    builder
+      .addCase(getSupportDetails.pending, state => {
+        state.supportLoading = true;
+        state.supportError = undefined;
+      })
+      .addCase(getSupportDetails.fulfilled, (state, action: PayloadAction<SupportApiResponse>) => {
+        state.supportData = action.payload;
+        state.supportLoading = false;
+      })
+      .addCase(getSupportDetails.rejected, (state, action) => {
+        state.supportLoading = false;
+        state.supportError = action.error.message;
+      });
+    // postSupportRating
+    builder
+      .addCase(postSupportRating.pending, state => {
+        state.supportRatingLoading = true;
+      })
+      .addCase(postSupportRating.fulfilled, (state, action: PayloadAction<SupportRatingResponse>) => {
+        state.supportRating = action.payload;
+        state.supportRatingLoading = false;
+      })
+      .addCase(postSupportRating.rejected, state => {
+        state.supportRatingLoading = false;
+      });
+    // registerEvent
+    builder
+      .addCase(registerEvent.pending, (state) => {
+        state.registerEventLoading = true;
+        state.registerEventError = null;
+        state.registerEventSuccess = null;
+      })
+      .addCase(registerEvent.fulfilled, (state, action) => {
+        state.registerEventLoading = false;
+        state.registerEventSuccess = action.payload;
+      })
+      .addCase(registerEvent.rejected, (state, action) => {
+        state.registerEventLoading = false;
+        state.registerEventError = action.error?.message || 'Registration failed';
+      });
+    // getBankPartners
+    builder
+      .addCase(getBankPartners.pending, (state) => {
+        state.bankPartnersLoading = true;
+        state.bankPartnersError = null;
+      })
+      .addCase(getBankPartners.fulfilled, (state, action) => {
+        state.bankPartnersLoading = false;
+        state.bankPartners = action.payload;
+      })
+      .addCase(getBankPartners.rejected, (state, action) => {
+        state.bankPartnersLoading = false;
+        state.bankPartnersError = action.error?.message || 'Failed to fetch bank partners';
+      });
+    // getInvoices
+    builder
+      .addCase(getInvoices.pending, (state) => {
+        state.invoicesLoading = true;
+        state.invoicesError = null;
+      })
+      .addCase(getInvoices.fulfilled, (state, action) => {
+        state.invoicesLoading = false;
+        state.invoices = action.payload;
+      })
+      .addCase(getInvoices.rejected, (state, action) => {
+        state.invoicesLoading = false;
+        state.invoicesError = action.error?.message || 'Failed to fetch invoices';
+      });
   },
 });
 
 // ✅ Export actions and reducer
-export const {updateIsLogin} = AuthSlice.actions;
+export const {updateIsLogin, clearSupportCase} = AuthSlice.actions;
 export default AuthSlice.reducer;

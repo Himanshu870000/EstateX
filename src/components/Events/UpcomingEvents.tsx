@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   TouchableOpacity,
   StyleSheet,
   FlatList,
+  ActivityIndicator,
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
@@ -17,63 +18,123 @@ type Event = {
   id: string;
   title: string;
   description: string;
-  date: string;
+  startDate: string;
   location: string;
+  banner_image: string;
+  start_time: string;
+  end_time: string;
 };
 
-const eventData: Event[] = [
-  {
-    id: "1",
-    title: "Real Estate Summit 2025",
-    description: "Join top industry experts for insights on the latest trends.",
-    date: "March 15, 2025",
-    location: "Hi-Tech City, Hyderabad",
-  },
-];
+interface UpcomingEventsProps {
+  eventList: Event[];
+  onPressRegister: (id: string) => void;
+  registerEventLoading?: boolean;
+  registerEventError?: string | null;
+  registerEventSuccess?: any | null;
+}
 
-const UpcomingEvents: React.FC = () => {
+const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
+  eventList,
+  onPressRegister,
+  registerEventLoading,
+  registerEventError,
+  registerEventSuccess,
+}) => {
   const [modalVisible, setModalVisible] = useState(false);
+
+  useEffect(() => {
+    if (registerEventSuccess) {
+      setModalVisible(true);
+    }
+  }, [registerEventSuccess]);
+
+  if (!eventList || eventList.length === 0) {
+    return (
+      <View style={styles.centered}>
+        <BaseText>No upcoming events found.</BaseText>
+      </View>
+    );
+  }
+
+  // Add date/time formatting helpers
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  };
+  const formatTime = (timeStr: string) => {
+    if (!timeStr) return '';
+    const [h, m] = timeStr.split(':');
+    const date = new Date();
+    date.setHours(Number(h), Number(m));
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  };
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={eventData}
+        data={eventList}
+        showsVerticalScrollIndicator={false}
+        style={{flex: 1, marginBottom: 50}}
+        contentContainerStyle={{flexGrow: 1, paddingBottom: 50}}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <Card>
-            <View style={{ flexDirection: 'row' }}>
-              <Imagepath.EVENT_IMAGE_SVG />
-              <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
-            </View>
-            <BaseText style={styles.description}>{item.description}</BaseText>
-
-            <View style={{ marginTop: 30 }}>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Imagepath.CALENDAR_SVg />
-                <BaseText style={styles.date}>{item.date}</BaseText>
+          <Card style={styles.card}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+              {item.banner_image ? (
+                <FastImage
+                  source={{ uri: item.banner_image }}
+                  style={styles.eventImage}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
+              ) : (
+                <Imagepath.EVENT_IMAGE_SVG />
+              )}
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <BaseTextBold
+                  style={styles.title}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {item.title}
+                </BaseTextBold>
+                <BaseText style={styles.description}>{item.description}</BaseText>
               </View>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
+            </View>
+            <View style={styles.dateBox}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                <Imagepath.CALENDAR_SVg />
+                <BaseText style={styles.date}>
+                  {formatDate(item.startDate)}  {formatTime(item.start_time)} – {formatTime(item.end_time)}
+                </BaseText>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Imagepath.LOCATION_EVENT_SVG />
                 <BaseText style={styles.location}>{item.location}</BaseText>
               </View>
             </View>
-
             <TouchableOpacity
               style={styles.button}
-              onPress={() => setModalVisible(true)}
+              onPress={() => onPressRegister(item.id)}
+              disabled={registerEventLoading}
             >
-              <BaseTextBold style={styles.buttonBaseText}>Register Now</BaseTextBold>
+              {registerEventLoading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <BaseTextBold style={styles.buttonBaseText}>Register Now</BaseTextBold>
+              )}
             </TouchableOpacity>
+            {registerEventError && (
+              <BaseText style={{ color: 'red', textAlign: 'center' }}>{registerEventError}</BaseText>
+            )}
           </Card>
         )}
       />
-
-      {/* Glassmorphism Success Modal */}
+      {/* Registration Success Modal */}
       <GlassmorphismEffect
         showModal={modalVisible}
         modalHandler={() => setModalVisible(false)}
+        onPressBackDrop={() => setModalVisible(false)}
       >
-        {/* ✅ Render GIF properly */}
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
@@ -101,60 +162,92 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
+  centered: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  eventImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 10,
+  },
   title: {
-    fontSize: 17,
+    fontSize: 18,
+    color: GlobalStyles.colors.Secondary_Blue,
+    fontWeight: 'bold',
     marginBottom: 4,
-    marginLeft: 15,
-    color:GlobalStyles.colors.Secondary_Blue
   },
   description: {
     fontSize: 14,
+    color: '#585858',
     marginBottom: 4,
-    marginLeft: 80,
-    marginTop: -35,
-    color:'#585858'
+  },
+  dateBox: {
+    borderColor: '#E0E0E0',
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 16,
+    marginBottom: 16,
+    backgroundColor: '#fff',
   },
   date: {
-    fontSize: 14,
-    marginBottom: 10,
+    fontSize: 15,
+    color: '#222',
+    marginLeft: 8,
   },
   location: {
-    fontSize: 14,
+    fontSize: 15,
+    color: '#222',
+    marginLeft: 8,
     marginBottom: 10,
   },
   button: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 10,
-    paddingHorizontal: 100,
-    borderRadius: 50,
-    alignSelf: "center",
-    marginBottom: 20,
-    marginTop: 30,
+    backgroundColor: '#02468F',
+    height: 40,
+    borderRadius: 90,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    marginBottom: 4,
+    paddingHorizontal: 18,
   },
   buttonBaseText: {
-    color: GlobalStyles.colors.White,
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: 'bold',
   },
   modalTitle: {
     fontSize: 20,
-    textAlign: "center",
-    marginTop: 20,
-    marginBottom: 12,
-    color: "#fff",
+    marginBottom: 10,
+    color: GlobalStyles.colors.Secondary_Blue,
   },
   modalBaseText: {
-    fontSize: 14,
-    color: "#fff",
+    fontSize: 15,
+    marginBottom: 20,
+    color: "#585858",
     textAlign: "center",
-    marginBottom: 20
   },
   modalButton: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     paddingVertical: 10,
     paddingHorizontal: 100,
     borderRadius: 50,
     alignSelf: "center",
   },
   modalButtonBaseText: {
-    color: GlobalStyles.colors.Dark_Blue
+    color: GlobalStyles.colors.White,
   },
 });

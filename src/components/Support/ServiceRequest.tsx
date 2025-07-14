@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   TextInput,
@@ -17,14 +17,53 @@ import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
+import { useDispatch, useSelector } from 'react-redux';
+import { addCase } from '../../redux/Slices/authSlice/thunk';
+import { clearSupportCase } from '../../redux/Slices/authSlice/authSlice';
+import { RootState, AppDispatch } from '../../redux/store';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import { Picker } from '@react-native-picker/picker';
 
 const ServiceRequest: React.FC = () => {
-  const [showSuccess, setShowSuccess] = useState(false);
+  const dispatch: AppDispatch = useDispatch();
+  const { supportCase, loading, supportData, supportLoading } = useSelector((state: RootState) => state.user);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const handleSubmit = () => setShowSuccess(true);
-  const handleClose = () => setShowSuccess(false);
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [showSuccess, setShowSuccess] = React.useState(false);
+
+  const formik = useFormik({
+    initialValues: {
+      supportCategory: '',
+      supportSubject: '',
+      supportDescription: '',
+      userEmail: 'dhayalan2531@gmail.com',
+    },
+    validationSchema: Yup.object({
+      supportCategory: Yup.string().required('Please select an issue.'),
+      supportSubject: Yup.string().required('Please enter the subject.'),
+      supportDescription: Yup.string().required('Please describe your issue.'),
+    }),
+    onSubmit: values => {
+      dispatch(addCase(values));
+    },
+  });
+
+  const caseCategories: string[] = supportData?.caseCategories || [];
+
+  // Show modal only when supportCase changes from undefined to a value
+  const prevSupportCase = React.useRef<import('../../redux/Slices/authSlice/thunk').AddCaseResponse | undefined>(undefined);
+  React.useEffect(() => {
+    if (!prevSupportCase.current && supportCase && supportCase.message) {
+      setShowSuccess(true);
+    }
+    prevSupportCase.current = supportCase;
+  }, [supportCase]);
+
+  const handleClose = () => {
+    setShowSuccess(false);
+    dispatch(clearSupportCase());
+  };
 
   return (
     <KeyboardAvoidingView
@@ -40,24 +79,40 @@ const ServiceRequest: React.FC = () => {
         </BaseText>
 
         <BaseTextBold style={styles.label}>Select an Issue</BaseTextBold>
-        <View style={styles.inputWithIcon}>
-          <TextInput
-            style={styles.inputWithPadding}
-            placeholder="Select an issue you have faced"
-            editable={false}
-          />
-          <View style={styles.iconRight}>
+        <View style={styles.dropdownContainer}>
+          <Picker
+            selectedValue={formik.values.supportCategory}
+            onValueChange={value => formik.setFieldValue('supportCategory', value)}
+            onBlur={() => formik.setFieldTouched('supportCategory', true)}
+            enabled={!supportLoading && caseCategories.length > 0}
+            style={styles.dropdownPicker}
+            dropdownIconColor="#aaa"
+          >
+            <Picker.Item label="Select an issue you have faced" value="" />
+            {caseCategories.map((cat, idx) => (
+              <Picker.Item key={cat + idx} label={cat} value={cat} />
+            ))}
+          </Picker>
+          <View style={styles.dropdownIcon} pointerEvents="none">
             <Imagepath.DOWN_ARROW_GREY_SVG width={20} height={20} />
           </View>
         </View>
+        {formik.touched.supportCategory && formik.errors.supportCategory && (
+          <BaseText style={{ color: 'red', marginBottom: 4 }}>{formik.errors.supportCategory}</BaseText>
+        )}
 
         {/* Others */}
         <BaseText style={styles.label}>Others</BaseText>
         <TextInput
           style={styles.input}
           placeholder="Write an issue"
-          editable={false}
+          value={formik.values.supportSubject}
+          onChangeText={formik.handleChange('supportSubject')}
+          onBlur={formik.handleBlur('supportSubject')}
         />
+        {formik.touched.supportSubject && formik.errors.supportSubject && (
+          <BaseText style={{ color: 'red', marginBottom: 4 }}>{formik.errors.supportSubject}</BaseText>
+        )}
 
         {/* Description */}
         <BaseText style={styles.label}>Description</BaseText>
@@ -66,24 +121,34 @@ const ServiceRequest: React.FC = () => {
           placeholder="Describe your issue"
           multiline
           numberOfLines={5}
+          value={formik.values.supportDescription}
+          onChangeText={formik.handleChange('supportDescription')}
+          onBlur={formik.handleBlur('supportDescription')}
         />
+        {formik.touched.supportDescription && formik.errors.supportDescription && (
+          <BaseText style={{ color: 'red', marginBottom: 4 }}>{formik.errors.supportDescription}</BaseText>
+        )}
       </View>
 
       {/* Fixed Submit Button */}
       <View style={styles.fixedButtonContainer}>
-        <TouchableOpacity style={styles.button} onPress={handleSubmit}>
-          <BaseTextBold style={styles.buttonBaseText}>Submit</BaseTextBold>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={formik.handleSubmit as any}
+          disabled={loading}
+        >
+          <BaseTextBold style={styles.buttonBaseText}>{loading ? 'Submitting...' : 'Submit'}</BaseTextBold>
         </TouchableOpacity>
       </View>
 
       {/* Glassmorphism Success Modal */}
-      <GlassmorphismEffect showModal={showSuccess} modalHandler={handleClose}>
+      <GlassmorphismEffect showModal={showSuccess} modalHandler={handleClose} onPressBackDrop={handleClose}>
          <FastImage
           source={Imagepath.APPROVED_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
         <BaseTextBold style={styles.successBaseText}>
-          Your request has been raised successfully!
+          {supportCase?.message || 'Your request has been raised successfully!'}
         </BaseTextBold>
         <BaseText style={styles.modalDescription}>
           We have received your service request and it is now being reviewed by our team.
@@ -190,5 +255,33 @@ const styles = StyleSheet.create({
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 16
+  },
+  dropdownContainer: {
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.Silver_Gray,
+    borderRadius: 10,
+    backgroundColor: GlobalStyles.colors.Half_White,
+    paddingLeft: 14,
+    paddingRight: 40,
+    justifyContent: 'center',
+    height: 50,
+    marginBottom: 8,
+  },
+  dropdownPicker: {
+    width: '100%',
+    color: '#333',
+    backgroundColor: 'transparent',
+    // Remove border/shadow from Picker itself if possible
+  },
+  dropdownIcon: {
+    position: 'absolute',
+    right: 14,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100%',
+    pointerEvents: 'none',
   },
 });

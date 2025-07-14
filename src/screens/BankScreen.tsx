@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { JSX } from "react";
 import {
   View,
@@ -17,49 +17,38 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
 import BaseTextBold from "../components/Common/BaseTextBold";
+import FastImage from 'react-native-fast-image';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from './SplashScreen';
+import { getBankPartners } from '../redux/Slices/authSlice/thunk';
+import { useFocusEffect } from '@react-navigation/native';
 
 type Bank = {
-  id: string;
-  name: string;
-  region: string;
-  rep: string;
-  contact: string;
-  icon: JSX.Element;
+  bank_type: string;
+  bank_rep_phone_number: string;
+  bank_rep_name: string;
+  bank_name: string;
+  bank_image_url: string;
 };
 
-const bankDetails: Bank[] = [
-  {
-    id: "hdfc",
-    name: "HDFC Bank",
-    region: "Pan India",
-    rep: "Rajeev Khandelwal",
-    contact: "+91 8035383192",
-    icon: <Imagepath.HDFC_BANK_SVG />,
-  },
-  {
-    id: "icic",
-    name: "ICIC Bank",
-    region: "Pan India",
-    rep: "Pooja Mehta",
-    contact: "+91 9876543210",
-    icon: <Imagepath.ICIC_BANK_SVG />,
-  },
-  {
-    id: "union",
-    name: "Union Bank Of India",
-    region: "Pan India",
-    rep: "Ankit Sharma",
-    contact: "+91 9234567890",
-    icon: <Imagepath.UNION_BANK_SVG />,
-  },
-];
+// Remove the hardcoded bankDetails array
 
 const BankScreen: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
+  const dispatch = useAppDispatch();
+  const bankDetails = useSelector((state: any) => state.user.bankPartners);
+  const loading = useSelector((state: any) => state.user.bankPartnersLoading);
+  const error = useSelector((state: any) => state.user.bankPartnersError);
+  const [selectedBank, setSelectedBank] = useState<any | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      dispatch(getBankPartners());
+    }, [dispatch])
+  );
 
   const handleCardPress = (bank: Bank) => {
     setSelectedBank(bank);
@@ -71,29 +60,47 @@ const BankScreen: React.FC = () => {
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.title}>Banking Partners</BaseTextBold>
 
-      <View style={styles.row}>
-        {bankDetails.slice(0, 2).map((bank) => (
-          <Card key={bank.id} style={styles.card as ViewStyle}>
-            {bank.icon}
-            <BaseTextBold style={styles.bankName}>{bank.name}</BaseTextBold>
-            <BaseText style={styles.region}>{bank.region}</BaseText>
-            <TouchableOpacity onPress={() => handleCardPress(bank)}>
-              <BaseTextBold style={styles.link}>View Details</BaseTextBold>
-            </TouchableOpacity>
-          </Card>
-        ))}
-      </View>
+      {loading ? (
+        <BaseText>Loading...</BaseText>
+      ) : error ? (
+        <BaseText style={{ color: 'red' }}>{error}</BaseText>
+      ) : (
+        <>
+          <View style={styles.row}>
+            {bankDetails && bankDetails.slice(0, 2).map((bank: any, idx: number) => (
+              <Card key={bank.bank_name + idx} style={styles.card as ViewStyle}>
+                <FastImage
+                  source={{ uri: bank.bank_image_url }}
+                  style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                  resizeMode={FastImage.resizeMode.contain}
+                />
+                <BaseTextBold style={styles.bankName}>{bank.bank_name}</BaseTextBold>
+                <BaseText style={styles.region}>{bank.bank_type}</BaseText>
+                <TouchableOpacity onPress={() => handleCardPress(bank)}>
+                  <BaseTextBold style={styles.link}>View Details</BaseTextBold>
+                </TouchableOpacity>
+              </Card>
+            ))}
+          </View>
 
-      <View style={styles.centeredRow}>
-        <Card style={styles.card as ViewStyle}>
-          {bankDetails[2].icon}
-          <BaseTextBold style={styles.bankName}>{bankDetails[2].name}</BaseTextBold>
-          <BaseText style={styles.region}>{bankDetails[2].region}</BaseText>
-          <TouchableOpacity onPress={() => handleCardPress(bankDetails[2])}>
-            <BaseTextBold style={styles.link}>View Details</BaseTextBold>
-          </TouchableOpacity>
-        </Card>
-      </View>
+          <View style={styles.centeredRow}>
+            {bankDetails && bankDetails[2] && (
+              <Card style={styles.card as ViewStyle}>
+                <FastImage
+                  source={{ uri: bankDetails[2].bank_image_url }}
+                  style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                  resizeMode={FastImage.resizeMode.contain}
+                />
+                <BaseTextBold style={styles.bankName}>{bankDetails[2].bank_name}</BaseTextBold>
+                <BaseText style={styles.region}>{bankDetails[2].bank_type}</BaseText>
+                <TouchableOpacity onPress={() => handleCardPress(bankDetails[2])}>
+                  <BaseTextBold style={styles.link}>View Details</BaseTextBold>
+                </TouchableOpacity>
+              </Card>
+            )}
+          </View>
+        </>
+      )}
 
       {/* Modal */}
       <Modal visible={modalVisible} transparent animationType="fade">
@@ -110,18 +117,22 @@ const BankScreen: React.FC = () => {
               <View style={styles.modalContent}>
                 <View style={styles.bankHeaderColumn}>
                   <View style={styles.bankHeaderRow}>
-                    {selectedBank.icon}
-                    <BaseTextBold style={styles.modalTitle}>{selectedBank.name}</BaseTextBold>
+                    <FastImage
+                      source={{ uri: selectedBank.bank_image_url }}
+                      style={{ width: 40, height: 40, borderRadius: 8, marginRight: 8 }}
+                      resizeMode={FastImage.resizeMode.contain}
+                    />
+                    <BaseTextBold style={styles.modalTitle}>{selectedBank.bank_name}</BaseTextBold>
                   </View>
-                  <BaseText style={styles.modalRegion}>{selectedBank.region}</BaseText>
+                  <BaseText style={styles.modalRegion}>{selectedBank.bank_type}</BaseText>
                 </View>
 
                 <BaseText style={styles.detailsBaseText}>
-                  Bank Representative: {selectedBank.rep}
+                  Bank Representative: {selectedBank.bank_rep_name}
                 </BaseText>
                 <View style={styles.contactRow}>
                   <BaseText style={styles.detailsBaseText}>
-                    Contact: {selectedBank.contact}
+                    Contact: {selectedBank.bank_rep_phone_number}
                   </BaseText>
                   <Imagepath.CALL_ICON_SVG width={20} height={20} />
                 </View>

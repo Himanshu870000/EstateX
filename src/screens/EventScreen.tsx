@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity, Alert} from 'react-native';
 import UpcomingEvents from '../components/Events/UpcomingEvents';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {useSelector} from 'react-redux';
@@ -8,6 +8,7 @@ import {getEvents, registerEvent} from '../redux/Slices/authSlice/thunk';
 import FastImage from 'react-native-fast-image';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
+import { useFocusEffect } from '@react-navigation/native';
 
 const EventScreen: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -15,22 +16,29 @@ const EventScreen: React.FC = () => {
   const loading = useSelector((state: any) => state.user.loading);
   const [modalVisible, setModalVisible] = useState(false);
 
-  useEffect(() => {
-    if (!events) {
-      dispatch(getEvents());
-    }
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      // if (events.length === 0) {
+        console.log('dispatch')
+        dispatch(getEvents());
+      // }
+    }, [])
+  );
 
   const register_Event = (id: any) => {
     dispatch(
       registerEvent({
-        eventId: 'a1kIn000000M4EcIAK',
+        eventId: id,
         userEmail: 'dhayalan2531@gmail.com',
       }),
     )
       .unwrap()
       .then(response => {
         console.log('response---->', response);
+        if(response === "This customer is already registered for the event.") {
+          Alert.alert("Registration update",`${response}`)
+          return
+        }
         setModalVisible(true);
         // if (response?.customerData?.customerValidate == "Customer Found") {
         //   setShowOTP(true);
@@ -50,7 +58,7 @@ const EventScreen: React.FC = () => {
       <Text style={styles.heading}>Events</Text>
       {events && (
         <UpcomingEvents
-          eventList={events}
+          eventList={events?.events}
           onPressRegister={(id: any) => register_Event(id)}
         />
       )}

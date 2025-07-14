@@ -231,10 +231,12 @@ export const getBookingListDetails = createAsyncThunk<
 // ✅ Get Events List
 export const getEvents = createAsyncThunk<
   EventsResponse, // Returned value
+  void,
   {rejectValue: any}
 >(`${USER}/getEvents`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/events`);
+    console.log('getEvents res',response);
     return response.data as EventsResponse;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -382,3 +384,93 @@ export const createReferralLead = createAsyncThunk<
     return rejectWithValue(error);
   }
 });
+
+// Support API Types
+export interface Complaint {
+  type: string;
+  status: string;
+  rating_option: boolean;
+  id: string;
+  description: string | null;
+  created_date: string;
+}
+
+export interface SupportDetails {
+  complaints: Complaint[];
+}
+
+export interface SupportApiResponse {
+  supportDetails: SupportDetails;
+  caseCategories: string[];
+}
+
+// Fetch Support Details and Categories
+export const getSupportDetails = createAsyncThunk<
+  SupportApiResponse,
+  { userEmail: string },
+  { rejectValue: any }
+>('user/getSupportDetails', async (params, { rejectWithValue }) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/services?userEmail=${params.userEmail}`
+    );
+    return response.data as SupportApiResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// Support Rating API Types
+export interface SupportRatingRequest {
+  CaseId: string;
+  rating: string;
+}
+
+export interface SupportRatingResponse {
+  message: string;
+}
+
+// Thunk for posting support rating
+export const postSupportRating = createAsyncThunk<
+  SupportRatingResponse,
+  SupportRatingRequest,
+  { rejectValue: any }
+>(
+  'user/postSupportRating',
+  async (params, { rejectWithValue }) => {
+    try {
+      const response = await SF_APIS.post('apexrest/services', params);
+      return { message: response.data } as SupportRatingResponse;
+    } catch (error: any) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+// Bank Partners API Types
+export interface BankPartner {
+  bank_type: string;
+  bank_rep_phone_number: string;
+  bank_rep_name: string;
+  bank_name: string;
+  bank_image_url: string;
+}
+
+export interface BankPartnersResponse {
+  Data: BankPartner[];
+}
+
+// ✅ Get Bank Partners
+export const getBankPartners = createAsyncThunk<
+  BankPartner[],
+  void,
+  { rejectValue: any }
+>('user/getBankPartners', async (_, { rejectWithValue }) => {
+  try {
+    const response = await SF_APIS.get('apexrest/bankPartner');
+    return response.data.Data as BankPartner[];
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
