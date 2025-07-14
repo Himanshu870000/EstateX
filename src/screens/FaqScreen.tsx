@@ -20,6 +20,8 @@ import BackButton from '../ReusableComponents/BackButton';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import Imagepath from '../Utils/imagepath';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 if (
   Platform.OS === 'android' &&
@@ -38,9 +40,11 @@ const FaqScreen: React.FC = () => {
   const sortedKeys = Object.keys(faqs).sort();
   const [selectedTab, setSelectedTab] = useState<string>(sortedKeys[0] || '');
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    dispatch(getFaqs());
+    setLoading(true);
+    dispatch(getFaqs()).finally(() => setLoading(false));
   }, [dispatch]);
 
   const handleExpand = (index: number) => {
@@ -60,6 +64,39 @@ const FaqScreen: React.FC = () => {
       </BaseTextBold>
     </TouchableOpacity>
   );
+
+  const renderShimmer = () => (
+    <View>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={{
+            marginHorizontal: 20,
+            marginBottom: 16,
+            height: 200,
+            borderRadius: 8,
+            width: '90%',
+          }}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
+  );
+
+  const renderEmptyComponent = () => {
+    if (loading) return null;
+    return (
+      <View style={styles.emptyContainer}>
+        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <BaseTextBold style={styles.emptyText}>No FAQs Yet</BaseTextBold>
+        <BaseText>
+          No questions found under <BaseTextBold>{selectedTab}</BaseTextBold>{' '}
+          tab.
+        </BaseText>
+      </View>
+    );
+  };
 
   const renderFaqItem = ({item, index}: {item: any; index: number}) => {
     const isExpanded = expandedIndex === index;
@@ -104,7 +141,7 @@ const FaqScreen: React.FC = () => {
 
       <FlatList
         key={selectedTab}
-        data={faqs[selectedTab] || []}
+        data={loading ? [] : faqs[selectedTab] || []}
         renderItem={renderFaqItem}
         keyExtractor={(item, index) => `faq-${index}`}
         ListHeaderComponent={
@@ -121,6 +158,7 @@ const FaqScreen: React.FC = () => {
             <View style={styles.contentContainer} />
           </View>
         }
+        ListEmptyComponent={loading ? renderShimmer : renderEmptyComponent}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       />
@@ -216,6 +254,15 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.Black,
     lineHeight: 20,
     fontSize: 14,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 40,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#999',
   },
 });
 
