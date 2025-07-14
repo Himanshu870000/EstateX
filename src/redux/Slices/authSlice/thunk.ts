@@ -28,6 +28,22 @@ export interface VisitRequestParams {
   visitId: string;
   userEmail: string;
 }
+export interface ScheduleVisitParams {
+  property_id: string,
+  visit_date: string,
+  visit_time: string,
+  visit_type: string,
+  visit_details: string,
+  visitor_Email: string
+}
+export interface RescheduleVisitParams {
+  visitId: string,
+  visit_Date: string,
+  Visit_Time: string,
+  reasonReschedule: string,
+  visit_Detail: string
+}
+
 export interface VisitCancelParams {
   visitId: string;
   reason_Cancellation: string;
@@ -292,7 +308,38 @@ export const cancelVisit = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/cancelVisit`, async (params, {rejectWithValue}) => {
   try {
-    console.log("cancelparams==========",params);
+    const response = await SF_APIS.patch(
+      `apexrest/visits`,
+      params
+    );
+    return response.data as Visits;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+export const scheduleVisit = createAsyncThunk<
+  Visits, // Returned value
+  ScheduleVisitParams,
+  {rejectValue: any}
+>(`${USER}/scheduleVisit`, async (params, {rejectWithValue}) => {
+  try {
+    console.log("scheduleparams==========",params);
+    const response = await SF_APIS.post(
+      `apexrest/visits`,
+      params
+    );
+    return response.data as Visits;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+export const reScheduleVisit = createAsyncThunk<
+  Visits, // Returned value
+  RescheduleVisitParams,
+  {rejectValue: any}
+>(`${USER}/resScheduleVisit`, async (params, {rejectWithValue}) => {
+  try {
     const response = await SF_APIS.patch(
       `apexrest/visits`,
       params

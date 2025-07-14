@@ -6,6 +6,8 @@ import {
   ScrollView,
   TextInput,
   Keyboard,
+  Alert,
+  AppState,
 } from "react-native";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
@@ -19,6 +21,10 @@ import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import LinearGradient from "react-native-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
+import DatePicker from "react-native-date-picker";
+import { useAppDispatch } from "../../screens/SplashScreen";
+import { reScheduleVisit } from "../../redux/Slices/authSlice/thunk";
+import { useSelector } from "react-redux";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -45,23 +51,64 @@ const GradientText = ({ text }: { text: string }) => (
 );
 
 const Reschedule: React.FC = () => {
-  const [date, setDate] = useState<string>("");
+  const [date, setDate] = useState<any>(new Date());
   const [time, setTime] = useState<string>("");
   const [reason, setReason] = useState<string>("");
   const [visitDetails, setVisitDetails] = useState<string>("");
   const [showSuccessMessage, setShowSuccessMessage] = useState<boolean>(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  const dispatch =useAppDispatch()
+  const {  visits } = useSelector((state: AppState) => state?.user);
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const handleConfirm = () => {
-    Keyboard.dismiss();
-    setShowSuccessMessage(true);
-    setDate("");
-    setTime("");
-    setReason("");
-    setVisitDetails("");
+const handleConfirm = () => {
+  Keyboard.dismiss();
+
+  // Validation
+  if (!date) {
+    Alert.alert("Missing Date", "Please select a valid date.");
+    return;
+  }
+
+  if (!reason.trim()) {
+    Alert.alert("Missing Reason", "Please enter the reason for rescheduling.");
+    return;
+  }
+
+  if (!visitDetails.trim()) {
+    Alert.alert("Missing Details", "Please enter the visit details.");
+    return;
+  }
+
+  // Format date and time
+  const visitDate = date.toISOString().split("T")[0]; // yyyy-mm-dd
+  const visitTime = date.toISOString().split("T")[1]; // HH:mm:ss.000Z
+
+  const formData = {
+    visitId: visits?.current_visit?.visit_details?.visit_info?.visit_id,
+    visit_Date: visitDate,
+    Visit_Time: visitTime,
+    reasonReschedule: reason.trim(),
+    visit_Detail: visitDetails.trim(),
   };
+  console.log("📦 Form Data to Submit:", formData);
+  dispatch(reScheduleVisit(formData));
+
+  // Show success modal
+  setShowSuccessMessage(true);
+
+  // Reset form
+  setDate(new Date());
+  setTime("");
+  setReason("");
+  setVisitDetails("");
+};
+
+
+console.log(visits?.current_visit?.visit_details);
 
   return (
     <View style={styles.container}>
@@ -104,30 +151,36 @@ const Reschedule: React.FC = () => {
         </View>
 
         <BaseText style={styles.subHeading}>Date Of Visit</BaseText>
-        <View style={styles.inputContainer}>
+        <TouchableOpacity
+          onPress={() => setShowDatePicker(true)}
+          style={styles.inputContainer}
+        >
           <TextInput
             style={styles.input}
             placeholder="Select Date Of Visit"
-            value={date}
-            onChangeText={setDate}
+            value={date.toDateString('')}
+            editable={false}
           />
           <View style={styles.iconWrapper}>
-            <Imagepath.CALENDAR_SVg />
+            <Imagepath.CALENDAR_SVg width={30} height={30} />
           </View>
-        </View>
+        </TouchableOpacity>
 
         <BaseText style={styles.subHeading}>Time Of Visit</BaseText>
-        <View style={styles.inputContainer}>
+        <TouchableOpacity
+          onPress={() => setShowTimePicker(true)}
+          style={styles.inputContainer}
+        >
           <TextInput
             style={styles.input}
             placeholder="Select Time Of Visit"
-            value={time}
-            onChangeText={setTime}
+            value={date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            editable={false}
           />
           <View style={styles.iconWrapper}>
             <Imagepath.CLOCK_SVG />
           </View>
-        </View>
+        </TouchableOpacity>
 
         <BaseText style={styles.subHeading}>Reason for Reschedule</BaseText>
         <View style={styles.inputContainer}>
@@ -190,6 +243,30 @@ const Reschedule: React.FC = () => {
           <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
+      <DatePicker
+        modal
+        open={showDatePicker}
+        date={date}
+        mode="date"
+        onConfirm={(selectedDate) => {
+          setShowDatePicker(false);
+          setDate(selectedDate);
+        }}
+        onCancel={() => setShowDatePicker(false)}
+      />
+
+      {/* Time Picker Modal */}
+      <DatePicker
+        modal
+        open={showTimePicker}
+        date={date}
+        mode="time"
+        onConfirm={(selectedTime) => {
+          setShowTimePicker(false);
+          setDate(selectedTime);
+        }}
+        onCancel={() => setShowTimePicker(false)}
+      />
     </View>
   );
 };

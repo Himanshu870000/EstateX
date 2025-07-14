@@ -41,10 +41,10 @@ const DropdownModal = ({
       <TouchableOpacity
         style={[styles.dropdownButton, style]}
         onPress={() => setVisible(true)}>
-        <Imagepath.DOWN_ARROW_BLACK_SVG />
         <BaseText style={styles.buttonBaseText}>
           {selected ? selected.label : placeholder}
         </BaseText>
+        <Imagepath.DOWN_ARROW_BLACK_SVG />
       </TouchableOpacity>
 
       <Modal
@@ -91,12 +91,14 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     borderWidth: 0.3,
     borderRadius: 8,
+    justifyContent:'space-between',
   },
   buttonBaseText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#232323',
+    color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 6,
+    textAlignVertical:'center'
   },
   modalOverlay: {
     flex: 1,

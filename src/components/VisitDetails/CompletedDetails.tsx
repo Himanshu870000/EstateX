@@ -15,6 +15,8 @@ import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
+import MaskedView from "@react-native-masked-view/masked-view";
+import LinearGradient from "react-native-linear-gradient";
 
 const CompletedDetails: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -37,6 +39,23 @@ const CompletedDetails: React.FC = () => {
       minute: "2-digit",
     });
   };
+  const GradientText = ({ text }: { text: string }) => (
+  <MaskedView
+    maskElement={
+      <BaseText style={{ fontSize: 18, fontWeight: "bold" }}>{text}</BaseText>
+    }
+  >
+    <LinearGradient
+      colors={["#161324", "#1C144F", "#3426AD"]}
+      start={{ x: 1, y: 2 }}
+      end={{ x: 1, y: 0 }}
+    >
+      <BaseText style={{ fontSize: 20, fontWeight: "400", opacity: 0 }}>
+        {text}
+      </BaseText>
+    </LinearGradient>
+  </MaskedView>
+);
 
   return (
     <View style={styles.container}>
@@ -85,9 +104,7 @@ const CompletedDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>
-                  {formatDate(visit_details?.visit_info?.visit_date)}
-                </BaseTextBold>
+                <GradientText text={formatDate(visit_details?.visit_info?.visit_date)} />
                 <BaseText style={[styles.label, styles.centeredLabel]}>Visit Date</BaseText>
               </View>
 

@@ -24,6 +24,7 @@ import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '../redux/store';
 import { getOtp } from '../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { updateIsLogin } from '../redux/Slices/authSlice/authSlice';
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
@@ -44,7 +45,7 @@ const SplashScreen = () => {
   const [showOTP, setShowOTP] = useState(false);
   const [tempMail, setTempMail] = useState('');
 
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const {userInfo, is_login} = useSelector((state: AppState) => state.user);
 
   useEffect(() => {
     setTimeout(() => setShowLogin(true), 800);
@@ -71,7 +72,7 @@ const SplashScreen = () => {
     };
     dispatch(getOtp(params))
       .unwrap()
-      .then(response => {
+      .then((response:any) => {
         console.log('response---->', response);
         if (response?.customerData?.customerValidate == 'Customer Found') {
           setShowOTP(true);
@@ -86,7 +87,7 @@ const SplashScreen = () => {
   };
 
   useEffect(() => {
-    if (verificationModal) {
+    if (verificationModal && is_login==true) {
       const timeout = setTimeout(() => {
         setVerificationModal(false);
         navigation.navigate('DrawerNavigator');
@@ -102,7 +103,7 @@ const SplashScreen = () => {
     // setShowOTP(true);
   };
   const onVerifyOtp = (param: any) => {
-    const { otp } = currentUser?.customerData;
+    const { otp } = userInfo?.customerData;
     console.log(param, otp.toString());
     if (param === otp.toString()) {
       setShowLogin(false);
@@ -110,6 +111,7 @@ const SplashScreen = () => {
       setShowLoginModal(false);
       setFeedModalVisible(false);
       setVerificationModal(true);
+      dispatch(updateIsLogin(true));
     } else {
       Alert.alert('Please Enter Valid Otp');
     }

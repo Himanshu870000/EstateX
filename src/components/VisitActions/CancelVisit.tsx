@@ -33,9 +33,6 @@ const CancelVisit: React.FC = ({ route }: any) => {
   const visitParam = route?.params
    const dispatch = useAppDispatch();
 
-   console.log(visitParam);
-   
-
   const handleCancel = (): void => {
     const param: any={
       visitId:visitParam?.visit_id,

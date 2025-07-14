@@ -13,6 +13,7 @@ import {getVisits} from '../redux/Slices/authSlice/thunk';
 
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import { wp } from '../Utils/Responsive';
 
 const types = ['Upcoming', 'Completed', 'Cancelled'] as const;
 type VisitType = (typeof types)[number];
@@ -95,16 +96,11 @@ const VisitScreen: React.FC = () => {
         </View>
 
         <View style={styles.cardContainer}>{renderCard()}</View>
-        <View>
-          <TouchableOpacity
-            style={styles.scheduledButton}
-            onPress={() => navigation.navigate('ScheduleForm')}>
-            <BaseTextBold style={styles.scheduleButtonBaseText}>
-              Schedule a visit
-            </BaseTextBold>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
+
+       <TouchableOpacity style={styles.scheduleButton} onPress={() => navigation.navigate('ScheduleForm')}>
+        <BaseTextBold style={styles.scheduleButtonBaseText}>Schedule a visit</BaseTextBold>
+      </TouchableOpacity>
 
 
     </View>
@@ -162,6 +158,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: GlobalStyles.colors.White,
     textAlign: 'center',
+  },
+  scheduleButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    position: 'absolute',
+    bottom: 80,
+    alignSelf: 'center',
+    width: wp('100') - 32,
+    paddingVertical: 10,
+    borderRadius: 24,
+    alignItems: 'center',
   },
 });
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     TextInput,
@@ -7,7 +7,8 @@ import {
     KeyboardAvoidingView,
     Platform,
     ScrollView,
-    Alert
+    Alert,
+    AppState
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
@@ -21,16 +22,35 @@ import BackButton from '../../ReusableComponents/BackButton';
 import BaseTextBold from '../Common/BaseTextBold';
 import FilterDropdown from '../../ReusableComponents/FilterDropdown';
 import DatePicker from 'react-native-date-picker';
+import { useAppDispatch } from '../../screens/SplashScreen';
+import { scheduleVisit } from '../../redux/Slices/authSlice/thunk';
+import { useSelector } from 'react-redux';
+import moment from 'moment';
+import DropdownModal from '../../ReusableComponents/DropdownModal';
 
 const ScheduleForm: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [showButton, setShowButton] = useState(true);
+    const [projects, setProjects] = useState([]);
     const [selectedProject, setSelectedProject] = useState('All');
     const [selectedVisitType, setSelectedVisitType] = useState('Select -');
     const [date, setDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showTimePicker, setShowTimePicker] = useState(false);
     const [visitDetails, setVisitDetails] = useState('');
+    const dispatch = useAppDispatch();
+    const { userInfo, visits } = useSelector((state: AppState) => state?.user);
+
+    useEffect(() => {
+        if (Array.isArray(visits?.projectName)) {
+            const data = visits.projectName.map(item => ({
+                label: item,
+                value: item,
+            }));
+            setProjects(data);
+        }
+    }, [visits]);
+
 
 
     const handleScheduleNow = () => {
@@ -44,20 +64,17 @@ const ScheduleForm: React.FC = () => {
         }
 
         const formData = {
-            project: selectedProject,
-            visitType: selectedVisitType,
-            visitDate: date.toDateString(),
-            visitTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            visitDetails: visitDetails.trim(),
+            property_id: selectedProject.value,
+            visit_type: selectedVisitType,
+            visit_date: moment(date).format('YYYY-MM-DD'),
+            visit_time: moment(date, 'h:mm A').utc().format('HH:mm:ss.SSS[Z]'),
+            visit_details: visitDetails.trim(),
+            visitor_Email: userInfo?.customerData?.matchedUser?.Email,
         };
         setShowSuccess(true);
         setShowButton(false);
 
-        console.log('Submitting Form Data:', formData);
-        
-
-        // Here, call your API or next logic
-        handleScheduleNow();
+        dispatch(scheduleVisit(formData));
     };
 
 
@@ -83,13 +100,13 @@ const ScheduleForm: React.FC = () => {
                         </BaseText>
 
                         <BaseText style={styles.label}>Select Property</BaseText>
-                        <FilterDropdown
+                        <DropdownModal
+                            data={projects}
+                            placeholder="Select Project"
+                            onSelect={(item) => setSelectedProject(item)}
                             style={styles.dropdown}
-                            options={['Select -', 'Ramky ']}
-                            selected={selectedProject}
-                            onSelect={val => setSelectedProject(val)}
-                            isIconRight={true}
                         />
+
 
                         <BaseText style={styles.label}>Date of Visit</BaseText>
                         <TouchableOpacity
