@@ -17,6 +17,8 @@ import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { useAppDispatch } from "../../screens/SplashScreen";
+import { cancelVisit } from "../../redux/Slices/authSlice/thunk";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -24,11 +26,22 @@ const propertyDetails: string[] = [
   "2 BHK",
 ];
 
-const CancelVisit: React.FC = () => {
+const CancelVisit: React.FC = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [cancellationText , setCancellationText] =useState('')
+  const visitParam = route?.params
+   const dispatch = useAppDispatch();
+
+   console.log(visitParam);
+   
 
   const handleCancel = (): void => {
+    const param: any={
+      visitId:visitParam?.visit_id,
+      reason_Cancellation:cancellationText
+    }
+    dispatch(cancelVisit(param));
     setModalVisible(true);
   };
 
@@ -59,7 +72,7 @@ const CancelVisit: React.FC = () => {
                   <Imagepath.BUILDING_01_SVG width={100} height={100} />
                 </View>
                 <View style={styles.detailBaseTextContainer}>
-                  <BaseTextBold style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseTextBold>
+                  <BaseTextBold style={styles.detailBaseTextBold}>{visitParam?.property_name}</BaseTextBold>
 
                   <View style={styles.iconRow}>
                     <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
@@ -68,14 +81,20 @@ const CancelVisit: React.FC = () => {
 
                   <View style={styles.iconRow}>
                     <Imagepath.HOME_SVG style={styles.inlineIcon} />
-                    <BaseText style={styles.detailBaseText}>{propertyDetails[2]}</BaseText>
+                    <BaseText style={styles.detailBaseText}>{visitParam?.type}</BaseText>
                   </View>
                 </View>
               </View>
             </Card>
 
             <BaseTextBold style={styles.subHeading}>Reason for cancellation</BaseTextBold>
-            <TextInput style={styles.input} multiline={true} />
+            <TextInput
+              style={styles.input}
+              multiline={true}
+              value={cancellationText}
+              onChangeText={setCancellationText}
+              placeholder="Enter your message..."
+            />
             <View style={{ height: 80 }} />
           </>
         )}
@@ -91,7 +110,7 @@ const CancelVisit: React.FC = () => {
       <GlassmorphismEffect
         showModal={modalVisible}
         modalHandler={() => setModalVisible(false)}
-        onPressBackDrop={() => setModalVisible(false)} 
+        onPressBackDrop={() => setModalVisible(false)}
       >
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
@@ -160,7 +179,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#333",
     marginBottom: 6,
-    
+
   },
   iconRow: {
     flexDirection: "row",
@@ -182,6 +201,7 @@ const styles = StyleSheet.create({
     height: 120,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Light_Grey,
+    color: GlobalStyles.colors.Black
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -200,7 +220,7 @@ const styles = StyleSheet.create({
   cancelButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
-  
+
   },
   modalTitle: {
     fontSize: 16,
@@ -224,6 +244,6 @@ const styles = StyleSheet.create({
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
-  
+
   },
 });

@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   id: {
     fontSize: 14,
-    color: "#666",
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
   },
   infoRow: {
@@ -243,16 +243,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#444",
+    color: GlobalStyles.colors.Dark_Grey,
   },
   description: {
     fontSize: 14,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     flex: 1,
   },
   date: {
     fontSize: 14,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
   },
   statusBadge: {
     paddingHorizontal: 20,
@@ -261,13 +261,13 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   resolved: {
-    backgroundColor: "#22c55e",
+    backgroundColor: GlobalStyles.colors.Primary_Green,
   },
   pending: {
-    backgroundColor: "#f97316",
+    backgroundColor: GlobalStyles.colors.Dark_Orange,
   },
   statusBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 12,
 
   },
@@ -298,24 +298,24 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   buttonBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 16,
   },
   modalTitle: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 10,
   },
   modalSubtitle: {
-    color: "#ddd",
+    color: GlobalStyles.colors.White,
     fontSize: 14,
     marginBottom: 10,
     textAlign: "center",
   },
   modalNote: {
-    color: "#ccc",
+    color: GlobalStyles.colors.White,
     fontSize: 16,
     marginBottom: 12,
   },
@@ -369,13 +369,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   thankTitle: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 20,
     fontWeight: "600",
     marginBottom: 8,
   },
   thankMessage: {
-    color: "#eee",
+    color: GlobalStyles.colors.White,
     fontSize: 12,
     textAlign: "center",
     marginBottom: 20,

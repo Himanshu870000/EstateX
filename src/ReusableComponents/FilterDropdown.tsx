@@ -16,6 +16,7 @@ type DropdownProps = {
   onSelect: (value: string) => void;
   style?: ViewStyle;
   BaseTextStyle?: BaseTextStyle;
+  isIconRight:boolean
 };
 
 const FilterDropdown: React.FC<DropdownProps> = ({
@@ -24,6 +25,7 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   onSelect,
   style,
   TextStyle,
+  isIconRight=false
 }) => {
   const [visible, setVisible] = useState(false);
 
@@ -37,8 +39,9 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   return (
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
-        <Imagepath.DOWN_ARROW_SVG />
+        {!isIconRight && <Imagepath.DOWN_ARROW_SVG />}
         <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
+        {isIconRight && <Imagepath.DOWN_ARROW_SVG />}
       </TouchableOpacity>
 
       {visible && (
@@ -73,6 +76,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Silver_Gray,
+    // elevation: 2,
   },
   cardBaseText: {
     flex: 1,
@@ -102,6 +106,6 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: 16,
-    color: GlobalStyles.colors.Light_Grey,
+    color: GlobalStyles.colors.Dark_Grey,
   },
 });

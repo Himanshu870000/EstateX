@@ -97,13 +97,13 @@ const FeedbackModal = ({ isVisible, onClose }) => {
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     paddingHorizontal: 20,
     paddingVertical: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     marginBottom: 15,
     width: '100%',
     fontWeight:'bold'
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   label: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     marginBottom: 10,
     fontSize: 12,
     width: '100%',
@@ -142,11 +142,11 @@ const styles = StyleSheet.create({
   },
   backButton: {
     borderWidth: 1,
-    borderColor: '#fff',
+    borderColor: GlobalStyles.colors.White,
     backgroundColor: 'transparent',
   },
   submitButton: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
   },
   backBaseText: {
     color: GlobalStyles.colors.White,

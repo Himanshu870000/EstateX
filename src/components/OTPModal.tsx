@@ -90,12 +90,12 @@ export default OTPModal;
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   subtitle: {
     fontSize: 14,
     marginVertical: 12,
-    color: '#eee',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
   },
   otpContainer: {
@@ -112,12 +112,12 @@ const styles = StyleSheet.create({
     fontSize: 18,
     textAlign: 'center',
     marginHorizontal: 4,
-    backgroundColor: '#ffffffaa', // translucent white for better contrast
-    color: '#000',
+    backgroundColor: GlobalStyles.colors.Translucent_white, 
+    color: GlobalStyles.colors.Black,
   },
   resendBaseText: {
     marginTop: 10,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: 13,
   
   },
@@ -129,13 +129,13 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     flex: 1,
-    backgroundColor: '#ffffffcc',
+    backgroundColor: GlobalStyles.colors.Semi_transparent,
     padding: 12,
     borderRadius: 30,
     marginRight: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Dark_Grey,
   },
   backBtnBaseText: {
     color: GlobalStyles.colors.Dark_Blue ,

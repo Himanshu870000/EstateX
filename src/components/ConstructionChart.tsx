@@ -1,26 +1,19 @@
 import React from 'react';
-import {View,StyleSheet, Dimensions} from 'react-native';
+import {View, StyleSheet, Dimensions} from 'react-native';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
-
-const barData = [
-  {month: 'Nov’25', value: 40, completed: true},
-  {month: 'Dec’25', value: 50, completed: true},
-  {month: 'Jan’25', value: 70, completed: true},
-  {month: 'Feb’25', value: 90, completed: true, current: true},
-  {month: 'Mar’25', value: 90, completed: false},
-  {month: 'Apr’25', value: 100, completed: false},
-];
+import LinearGradient from 'react-native-linear-gradient';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}: any) => {
-  console.log(construction_status);
+  // console.log('constructon chart-->', construction_status);
 
   return (
-    <View style={[styles.card,{bottom:5}]}>
+    <View style={[styles.card, {bottom: 5}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
 
       <View style={styles.chartWrapper}>
@@ -53,15 +46,47 @@ const ConstructionChart = ({construction_status}: any) => {
                 )}
 
                 {/* Bar */}
-                <View
+                <LinearGradient
+                  colors={['#0978ba', '#549ed5']}
+                  start={{x: 0.5, y: 0}}
+                  end={{x: 0.5, y: 1}}
                   style={[
                     styles.bar,
                     {
                       height: barHeight,
-                      backgroundColor: isFuture ? '#ccc' : '#1a73e8',
+                      borderTopLeftRadius: 6,
+                      borderTopRightRadius: 6,
                     },
                   ]}
                 />
+                {bar.flag === true && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -24, // enough room for both dot + line
+                      alignItems: 'center',
+                    }}>
+                    {/* Line */}
+                    <View
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: 'orange',
+                        marginTop: -2, // tight join with the line
+                      }}
+                    />
+                    <View
+                      style={{
+                        width: 1.5,
+                        height: 16,
+                        backgroundColor: 'black',
+                      }}
+                    />
+
+                    {/* Dot */}
+                  </View>
+                )}
 
                 {/* Label */}
                 <BaseText style={styles.barLabel}>{bar.month}</BaseText>
@@ -76,12 +101,12 @@ const ConstructionChart = ({construction_status}: any) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     margin: 16,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.1,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 6,
@@ -101,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: MAX_BAR_HEIGHT + 20,
     paddingHorizontal: 4,
-    marginTop: 20,
+    marginTop: '7%',
   },
   barItem: {
     alignItems: 'center',
@@ -109,13 +134,14 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   bar: {
-    width: 25,
-    borderRadius: 6,
+    width: 30,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
   },
   barLabel: {
     marginTop: 18,
     fontSize: 11,
-    color: '#232323',
+    color: GlobalStyles.colors.Bright_Grey,
     textAlign: 'center',
     fontWeight: '500',
   },
@@ -128,12 +154,12 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'orange',
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
   },
   verticalLine: {
     width: 1,
     height: 20,
-    backgroundColor: 'black',
+    backgroundColor: GlobalStyles.colors.Black,
     marginBottom: 2,
   },
   gridLine: {
@@ -141,7 +167,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     borderBottomWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Grey,
     borderStyle: 'dotted',
   },
 });

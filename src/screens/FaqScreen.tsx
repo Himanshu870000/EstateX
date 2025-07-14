@@ -5,13 +5,15 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  AppState,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BackButton from '../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../navigation/type';
-import {useDispatch} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
+import {useAppDispatch} from './SplashScreen';
 import {getFaqs} from '../redux/Slices/authSlice/thunk';
 import FaqCategory from '../components/FAQType/FaqCategory';
 import BaseText from '../components/Common/BaseText';
@@ -19,6 +21,7 @@ import BaseTextBold from '../components/Common/BaseTextBold';
 import Billing from '../components/FAQType/Billing';
 import Agreement from '../components/FAQType/Agreement';
 import HomeLoan from '../components/FAQType/HomeLoan';
+import {AppDispatch} from '../redux/store';
 
 const types = [
   'Billing',
@@ -31,29 +34,25 @@ type FaqType = (typeof types)[number];
 
 const FaqScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<FaqType>('Billing');
-  const [faqsData, setFaqsData] = useState<{[key: string]: any[]}>({});
+  const faqs = useSelector((state: any) => state.user.faqs);
+  const loading = useSelector((state: any) => state.user.loading);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const dispatch = useDispatch();
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    fetchFaqs();
-  }, []);
-
-  const fetchFaqs = () => {
     dispatch(getFaqs())
-      .unwrap()
       .then(response => {
-        console.log('Fetched FAQs -->', response);
-        if (response?.faqCategories) {
-          setFaqsData(response.faqCategories);
-        }
+        console.log('Invoices fetched successfully:', response);
       })
       .catch(error => {
-        console.error('Error fetching FAQs:', error);
+        console.error('Error fetching invoices:', error);
       });
-  };
+  }, [dispatch, currentUser]);
 
+  // Use faqs in rendering
   const renderContent = () => {
     switch (selectedType) {
       case 'Billing':

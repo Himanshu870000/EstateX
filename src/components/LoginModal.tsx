@@ -106,7 +106,6 @@ export default LoginModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: '#00000060',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -118,13 +117,13 @@ const styles = StyleSheet.create({
   iconWrapper: {},
   title: {
     fontSize: 24,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     marginTop: 30,
   },
 
   subtitle: {
     fontSize: 14,
-    color: '#eee',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
   },
   input: {
@@ -154,13 +153,13 @@ const styles = StyleSheet.create({
   helpText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textDecorationLine: 'underline',
     textAlign: 'center',
     marginTop: 20,
   },
   errorText: {
-    color: 'red',
+    color: GlobalStyles.colors.Primary_Red,
     fontSize: 12,
     marginTop: 4,
     alignSelf: 'flex-start',

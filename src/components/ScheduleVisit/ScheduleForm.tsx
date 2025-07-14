@@ -6,7 +6,8 @@ import {
     TouchableOpacity,
     KeyboardAvoidingView,
     Platform,
-    ScrollView
+    ScrollView,
+    Alert
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
@@ -18,15 +19,47 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseTextBold from '../Common/BaseTextBold';
+import FilterDropdown from '../../ReusableComponents/FilterDropdown';
+import DatePicker from 'react-native-date-picker';
 
 const ScheduleForm: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [showButton, setShowButton] = useState(true);
+    const [selectedProject, setSelectedProject] = useState('All');
+    const [selectedVisitType, setSelectedVisitType] = useState('Select -');
+    const [date, setDate] = useState(new Date());
+    const [showDatePicker, setShowDatePicker] = useState(false);
+    const [showTimePicker, setShowTimePicker] = useState(false);
+    const [visitDetails, setVisitDetails] = useState('');
+
 
     const handleScheduleNow = () => {
+        if (
+            selectedProject === 'Select -' ||
+            selectedVisitType === 'Select -' ||
+            !visitDetails.trim()
+        ) {
+            Alert.alert('Please fill in all the fields before scheduling.');
+            return;
+        }
+
+        const formData = {
+            project: selectedProject,
+            visitType: selectedVisitType,
+            visitDate: date.toDateString(),
+            visitTime: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            visitDetails: visitDetails.trim(),
+        };
         setShowSuccess(true);
         setShowButton(false);
+
+        console.log('Submitting Form Data:', formData);
+        
+
+        // Here, call your API or next logic
+        handleScheduleNow();
     };
+
 
     const handleContinue = () => {
         setShowSuccess(false);
@@ -36,93 +69,135 @@ const ScheduleForm: React.FC = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
     return (
-        <ScrollView>
-        <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
-               <BackButton onPress={()=>navigation.goBack()}/>
-            <View style={styles.container}>
-                <BaseTextBold style={styles.heading}>Schedule a Visit</BaseTextBold>
-                <BaseText style={styles.subHeading}>
-                    Please select an appointment time that works{"\n"}better for you.
-                </BaseText>
-
-                <BaseText style={styles.label}>Select Property</BaseText>
-                <View style={styles.inputContainer}>
-                    <TextInput style={styles.input} placeholder="Select -" />
-                    <View style={styles.iconWrapper}>
-                        <Imagepath.DOWN_ARROW_SVG />
-                    </View>
-                </View>
-
-                <BaseText style={styles.label}>Date of Visit</BaseText>
-                <View style={styles.inputContainer}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Select Date Of Visit"
-                        editable={false}
-                    />
-                    <View style={styles.iconWrapper}>
-                        <Imagepath.CALENDAR_SVg width={30} height={30} />
-                    </View>
-                </View>
-
-                <BaseText style={styles.label}>Time of Visit</BaseText>
-                <View style={styles.inputContainer}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Select Time Of Visit"
-                        editable={false}
-                    />
-                    <View style={styles.iconWrapper}>
-                        <Imagepath.CLOCK_SVG />
-                    </View>
-                </View>
-
-                <BaseText style={styles.label}>Visit Type</BaseText>
-                <View style={styles.inputContainer}>
-                    <TextInput style={styles.input} placeholder="Select -" />
-                    <View style={styles.iconWrapper}>
-                        <Imagepath.DOWN_ARROW_SVG/>
-                    </View>
-                </View>
-
-                <BaseText style={styles.label}>Visit Details</BaseText>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Write the Purpose of your visit"
-                />
-            </View>
-
-            {showButton && (
-                <View>
-                    <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
-                        <BaseTextBold style={styles.buttonBaseText}>Schedule Now</BaseTextBold>
-                    </TouchableOpacity>
-                </View>
-            )}
-
-            <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue}>
-                <FastImage
-                    source={Imagepath.EVENT_CALENDAR_GIF}
-                    style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
-                />
-                <BaseTextBold style={styles.successBaseText}>Your visit has been {"\n"}scheduled!</BaseTextBold>
-                <BaseText style={styles.modalDescription}>
-                    Your site visit to Ramky One North has been
-                    scheduled for 24/07/2024 at 12:00 PM.
-                    We look forward to showing you the property.
-                </BaseText>
-                <TouchableOpacity
-                    onPress={handleContinue}
-                    style={styles.continueButton}
+        <View>
+            <BackButton onPress={() => navigation.goBack()} />
+            <ScrollView>
+                <KeyboardAvoidingView
+                    style={{ flex: 1 }}
+                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 >
-                    <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
-                </TouchableOpacity>
-            </GlassmorphismEffect>
-        </KeyboardAvoidingView>
-      </ScrollView>
+                    <View style={styles.container}>
+                        <BaseTextBold style={styles.heading}>Schedule a Visit</BaseTextBold>
+                        <BaseText style={styles.subHeading}>
+                            Please select an appointment time that works{"\n"}better for you.
+                        </BaseText>
+
+                        <BaseText style={styles.label}>Select Property</BaseText>
+                        <FilterDropdown
+                            style={styles.dropdown}
+                            options={['Select -', 'Ramky ']}
+                            selected={selectedProject}
+                            onSelect={val => setSelectedProject(val)}
+                            isIconRight={true}
+                        />
+
+                        <BaseText style={styles.label}>Date of Visit</BaseText>
+                        <TouchableOpacity
+                            onPress={() => setShowDatePicker(true)}
+                            style={styles.inputContainer}
+                        >
+                            <TextInput
+                                style={styles.input}
+                                placeholder="Select Date Of Visit"
+                                value={date.toDateString()}
+                                editable={false}
+                            />
+                            <View style={styles.iconWrapper}>
+                                <Imagepath.CALENDAR_SVg width={30} height={30} />
+                            </View>
+                        </TouchableOpacity>
+
+                        <BaseText style={styles.label}>Time of Visit</BaseText>
+                        <TouchableOpacity
+                            onPress={() => setShowTimePicker(true)}
+                            style={styles.inputContainer}
+                        >
+                            <TextInput
+                                style={styles.input}
+                                placeholder="Select Time Of Visit"
+                                value={date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                editable={false}
+                            />
+                            <View style={styles.iconWrapper}>
+                                <Imagepath.CLOCK_SVG />
+                            </View>
+                        </TouchableOpacity>
+
+                        <BaseText style={styles.label}>Visit Type</BaseText>
+                        <FilterDropdown
+                            style={styles.dropdown}
+                            options={['Select -', 'Site Office', 'Corporate Office']}
+                            selected={selectedVisitType}
+                            onSelect={val => setSelectedVisitType(val)}
+                            isIconRight={true}
+                        />
+
+                        <BaseText style={styles.label}>Visit Details</BaseText>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Write the Purpose of your visit"
+                            placeholderTextColor={GlobalStyles.colors.Cement_Gray}
+                            value={visitDetails}
+                            onChangeText={setVisitDetails}
+                        />
+
+                    </View>
+
+                    {showButton && (
+                        <View>
+                            <TouchableOpacity style={styles.button} onPress={handleScheduleNow}>
+                                <BaseTextBold style={styles.buttonBaseText}>Schedule Now</BaseTextBold>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+
+                    <GlassmorphismEffect showModal={showSuccess} modalHandler={handleContinue} onPressBackDrop={() => { }}>
+                        <FastImage
+                            source={Imagepath.EVENT_CALENDAR_GIF}
+                            style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+                        />
+                        <BaseTextBold style={styles.successBaseText}>Your visit has been {"\n"}scheduled!</BaseTextBold>
+                        <BaseText style={styles.modalDescription}>
+                            Your site visit to Ramky One North has been
+                            scheduled for {date.toDateString()} at {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.
+                            We look forward to showing you the property.
+                        </BaseText>
+                        <TouchableOpacity
+                            onPress={handleContinue}
+                            style={styles.continueButton}
+                        >
+                            <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
+                        </TouchableOpacity>
+                    </GlassmorphismEffect>
+
+                    {/* Date Picker Modal */}
+                    <DatePicker
+                        modal
+                        open={showDatePicker}
+                        date={date}
+                        mode="date"
+                        onConfirm={(selectedDate) => {
+                            setShowDatePicker(false);
+                            setDate(selectedDate);
+                        }}
+                        onCancel={() => setShowDatePicker(false)}
+                    />
+
+                    {/* Time Picker Modal */}
+                    <DatePicker
+                        modal
+                        open={showTimePicker}
+                        date={date}
+                        mode="time"
+                        onConfirm={(selectedTime) => {
+                            setShowTimePicker(false);
+                            setDate(selectedTime);
+                        }}
+                        onCancel={() => setShowTimePicker(false)}
+                    />
+                </KeyboardAvoidingView>
+            </ScrollView>
+        </View>
     );
 };
 
@@ -174,8 +249,8 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         borderRadius: 50,
         alignItems: 'center',
-        marginLeft:20,
-        marginRight:20
+        marginLeft: 20,
+        marginRight: 20
     },
     buttonBaseText: {
         color: GlobalStyles.colors.White,
@@ -203,5 +278,15 @@ const styles = StyleSheet.create({
     continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
         fontSize: 16
-    }
+    },
+    dropdown: {
+        backgroundColor: '#ffffff',
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: '#D8D8D8',
+        flexDirection: 'row',
+        width: '100%',
+        height: 55,
+        marginTop: '1%',
+    },
 });

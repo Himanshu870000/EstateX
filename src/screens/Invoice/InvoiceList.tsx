@@ -1,65 +1,102 @@
-import React from 'react';
-import { View,StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
-import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
+import React, {useEffect} from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  FlatList,
+  Platform,
+} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {useDispatch, useSelector} from 'react-redux';
+
+import {RootStackParamList} from '../../navigation/type';
+import {getInvoices} from '../../redux/Slices/authSlice/thunk';
+import {AppDispatch, AppState} from '../../redux/store';
+
 import BackButton from '../../ReusableComponents/BackButton';
-import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 
-const invoices = [
-  {
-    id: '1',
-    project: 'Ramky One Odyssey',
-    overdue: 1,
-    unpaid: 2,
-    Icon: InvoiceBlue,
-  },
-  {
-    id: '2',
-    project: 'Ramky One Karnival',
-    overdue: 0,
-    unpaid: 6,
-    Icon: InvoicePurple,
-  },
-];
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import Imagepath from '../../Utils/imagepath';
+
+import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
+import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
 
 const InvoiceList = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const {invoices} = useSelector((state: AppState) => state.user);
+
+  const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    const params = {
+      userEmail: currentUser?.customerData?.matchedUser?.Email,
+    };
+    dispatch(getInvoices(params))
+      .then(response => {
+        console.log('Invoices fetched successfully:', response);
+      })
+      .catch(error => {
+        console.error('Error fetching invoices:', error);
+      });
+  }, [dispatch, currentUser]);
+
+  const renderInvoiceItem = ({item, index}: any) => {
+    const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
+
+    return (
+      <View style={styles.card}>
+        <View style={styles.cardContent}>
+          <View style={styles.BaseTextContainer}>
+            <BaseTextBold style={styles.projectName}>
+              {item.project_name}
+            </BaseTextBold>
+            <BaseText style={styles.invoiceStatus}>
+              {item.overdue_count} Overdue, {item.unpaid_count} Unpaid
+            </BaseText>
+
+            <TouchableOpacity
+              style={styles.detailsRow}
+              onPress={() =>
+                navigation.navigate('InvoiceDetailsScreen', {
+                  item: item,
+                })
+              }>
+              <BaseTextBold style={styles.viewDetails}>
+                View details
+              </BaseTextBold>
+              <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
+            </TouchableOpacity>
+          </View>
+
+          <IconComponent width={82} height={82} style={styles.svgIcon} />
+        </View>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
-          <BackButton onPress={() => navigation.goBack()} />
+      <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.heading}>Invoices</BaseTextBold>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {invoices.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <View style={styles.cardContent}>
-              <View style={styles.BaseTextContainer}>
-                <BaseTextBold style={styles.projectName}>{item.project}</BaseTextBold>
-                <BaseText style={styles.invoiceStatus}>
-                  {item.overdue} Overdue, {item.unpaid} Unpaid
-                </BaseText>
-                <TouchableOpacity
-                  style={styles.detailsRow}
-                  onPress={() => navigation.navigate('InvoiceDetailsScreen')}
-                >
-                  <BaseTextBold style={styles.viewDetails}>View details</BaseTextBold>
-                  <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
-                </TouchableOpacity>
-              </View>
-            </View>
-            <item.Icon width={82} height={82} style={styles.svgIcon} />
-          </View>
-        ))}
-      </ScrollView>
+
+      <FlatList
+        data={invoices?.invoices || []}
+        renderItem={renderInvoiceItem}
+        keyExtractor={(item, index) => index.toString()}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 };
+
+export default InvoiceList;
 
 const styles = StyleSheet.create({
   container: {
@@ -68,34 +105,45 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   heading: {
-    fontSize: 20,
-    marginBottom: 30,
-    lineHeight: 28,
-    marginVertical: 20,
-    marginTop:90
+    fontSize: 22,
+    marginTop: '20%',
+    fontWeight: '700',
+    color: '#000',
+    marginLeft: '5%',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: '5%',
+    marginTop: '5%',
+    marginHorizontal: '5%',
   },
   card: {
-    backgroundColor:GlobalStyles.colors.White,
-    borderRadius: 12,
-    padding: 20,
-    height: 121,
-    marginBottom: 30,
-    
+    backgroundColor: GlobalStyles.colors.White,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
   },
   cardContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
+    position: 'relative',
   },
   BaseTextContainer: {
     flex: 1,
     paddingRight: 8,
   },
   projectName: {
-    fontSize: 16,
+    fontSize: 15,
+    color: '#000',
+    fontWeight: '700',
   },
   invoiceStatus: {
     fontSize: 14,
@@ -105,6 +153,7 @@ const styles = StyleSheet.create({
   detailsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: 4,
   },
   viewDetails: {
     fontSize: 14,
@@ -113,11 +162,8 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   svgIcon: {
-    alignSelf: 'flex-end',
     position: 'absolute',
-    bottom: 0,
     right: 5,
+    bottom: 5,
   },
 });
-
-export default InvoiceList;

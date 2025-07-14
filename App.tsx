@@ -1,17 +1,18 @@
 import 'react-native-gesture-handler';
-import React, {useEffect} from 'react';
-import {NavigationContainer} from '@react-navigation/native';
-import {navigationRef} from './src/navigation/RootNavigation';
-import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+import React, { useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { navigationRef } from './src/navigation/RootNavigation';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import ThemeProvider from './src/theme/ThemeProvider';
-import {StatusBar} from 'react-native';
-import {refreshAccessToken} from './src/Api/api';
+import { StatusBar } from 'react-native';
+import { refreshAccessToken } from './src/Api/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {SFDC_AUTH_TOKEN} from './src/constants/async_constants';
-import {Provider} from 'react-redux';
-import {PersistGate} from 'redux-persist/integration/react';
-import store, {persistor} from './src/redux/store';
+import { SFDC_AUTH_TOKEN } from './src/constants/async_constants';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import store, { persistor } from './src/redux/store';
 import AppNavigator from './src/navigation/AppNavigations';
+import { initNotifications } from './src/Utils/Helper';
 
 export default function App() {
   useEffect(() => {
@@ -36,7 +37,7 @@ export default function App() {
         <ThemeProvider>
           <SafeAreaProvider>
             <NavigationContainer ref={navigationRef}>
-              <SafeAreaView style={{flex: 1, backgroundColor: '#ffffff'}}>
+              <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
                 <StatusBar
                   barStyle={'dark-content'}
                   backgroundColor={'#ffffff'}

@@ -1,4 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
+import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../SplashScreen';
+import { getReferrals, Referral } from '../../redux/Slices/authSlice/thunk';
 import React from 'react';
 import {
   View,
@@ -6,7 +10,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Dimensions,
-  ScrollView,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -17,27 +21,20 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 
-const referrals = [
-  {
-    id: '1',
-    name: 'Mohan Kumar',
-    property: 'Ramky One North',
-    email: 'mohankuamr@gmail.com',
-    phone: '9876543210',
-    status: 'Booked',
-  },
-  {
-    id: '2',
-    name: 'Kavita P',
-    property: 'Ramky One North',
-    email: 'kavitaP@gmail.com',
-    phone: '9862016382',
-    status: 'Not booked',
-  },
-];
-
 const ReferralList = () => {
-const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useAppDispatch();
+  const referralsData = useSelector((state: any) => state.user.referrals);
+  const loading = useSelector((state: any) => state.user.loading);
+  const userInfo = useSelector((state: any) => state.user.userInfo);
+
+  useEffect(() => {
+    if (userInfo?.customerData?.matchedUser?.Email) {
+      dispatch(getReferrals({ userEmail: userInfo.customerData.matchedUser.Email }));
+    }
+  }, [userInfo]);
+
+  const referrals: Referral[] = referralsData?.referrals || [];
 
   return (
     <View style={styles.container}>
@@ -49,33 +46,39 @@ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>(
         <BaseTextBold style={styles.dropdownBaseText}>This month</BaseTextBold>
       </TouchableOpacity>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {referrals.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <View style={styles.cardRow}>
-              <View style={styles.avatarCircle}>
-                <Imagepath.PERSON_SVG />
+      {loading ? (
+        <BaseText>Loading...</BaseText>
+      ) : (
+        <FlatList
+          data={referrals}
+          keyExtractor={(item: Referral, idx: number) => item.referral_id || idx.toString()}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }: { item: Referral }) => (
+            <View style={styles.card}>
+              <View style={styles.cardRow}>
+                <View style={styles.avatarCircle}>
+                  <Imagepath.PERSON_SVG />
+                </View>
+                <View style={styles.details}>
+                  <BaseTextBold style={styles.name}>{item.name}</BaseTextBold>
+                  <BaseText style={styles.property}>Property Name: {item.property_name}</BaseText>
+                </View>
               </View>
-              <View style={styles.details}>
-                <BaseTextBold style={styles.name}>{item.name}</BaseTextBold>
-                <BaseText style={styles.property}>Property Name: {item.property}</BaseText>
+              <BaseText style={styles.info}>Email ID: <BaseText style={styles.infoValue}>{item.email || '-'}</BaseText></BaseText>
+              <BaseText style={styles.info}>Phone Number: <BaseText style={styles.infoValue}>{item.phone}</BaseText></BaseText>
+              <View
+                style={[
+                  styles.statusTag,
+                  item.status === 'Booked' ? styles.booked : styles.notBooked,
+                ]}
+              >
+                <BaseTextBold style={styles.statusBaseText}>{item.status}</BaseTextBold>
               </View>
             </View>
-
-            <BaseText style={styles.info}>Email ID: <BaseText style={styles.infoValue}>{item.email}</BaseText></BaseText>
-            <BaseText style={styles.info}>Phone Number: <BaseText style={styles.infoValue}>{item.phone}</BaseText></BaseText>
-
-            <View
-              style={[
-                styles.statusTag,
-                item.status === 'Booked' ? styles.booked : styles.notBooked,
-              ]}
-            >
-              <BaseTextBold style={styles.statusBaseText}>{item.status}</BaseTextBold>
-            </View>
-          </View>
-        ))}
-      </ScrollView>
+          )}
+        />
+      )}
 
       <TouchableOpacity style={styles.referButton} onPress={() => navigation.navigate('ReferralForm')}>
         <BaseTextBold style={styles.referButtonBaseText}>Refer now</BaseTextBold>

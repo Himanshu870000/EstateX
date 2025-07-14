@@ -2,32 +2,28 @@ import React, {useEffect, useState} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import UpcomingEvents from '../components/Events/UpcomingEvents';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import {useDispatch} from 'react-redux';
+import {useSelector} from 'react-redux';
+import {useAppDispatch} from './SplashScreen';
 import {getEvents, registerEvent} from '../redux/Slices/authSlice/thunk';
 import FastImage from 'react-native-fast-image';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 
 const EventScreen: React.FC = () => {
-  const dispatch = useDispatch();
-  const [eventList, setEventList] = useState([]);
+  const dispatch = useAppDispatch();
+  const events = useSelector((state: any) => state.user.events);
+  const loading = useSelector((state: any) => state.user.loading);
   const [modalVisible, setModalVisible] = useState(false);
 
   useEffect(() => {
-    geEtventList();
-  }, []);
-
-  const geEtventList = () => {
     dispatch(getEvents())
-      .unwrap()
       .then(response => {
-        console.log('response---->', response);
-        setEventList(response?.events);
+        console.log('Events fetched successfully:', response);
       })
       .catch(error => {
-        console.error('Error fetching user info:', error);
+        console.error('Error fetching events:', error);
       });
-  };
+  }, []);
 
   const register_Event = (id: any) => {
     dispatch(
@@ -56,9 +52,9 @@ const EventScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Events</Text>
-      {eventList && (
+      {events && (
         <UpcomingEvents
-          eventList={eventList}
+          eventList={events}
           onPressRegister={(id: any) => register_Event(id)}
         />
       )}

@@ -8,6 +8,8 @@ import {
   Modal,
   Text,
   Image,
+  Dimensions,
+  FlatList,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
@@ -18,6 +20,8 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
 import ImageSliderModal from '../ImageSliderModal';
+import Video from 'react-native-video';
+import SampleVideo from '../../assets/video/SampleVideo.mp4';
 
 const months = [
   'June 2024 Updates',
@@ -36,6 +40,15 @@ const ProjectUpdates = ({route}: any) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [ModalImage, setModalImage] = useState<any | null>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [videoViewerVisible, setVideoViewerVisible] = useState(false);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+  const [videoList, setVideoList] = useState([]);
+  const handleVideoPress = (videos, index) => {
+    console.log('videos the Consoles --->', videos, index);
+    setVideoList(videos);
+    setCurrentVideoIndex(index);
+    setVideoViewerVisible(true);
+  };
 
   const toggleDropdown = (month: string) => {
     setSelected(prev => (prev === month ? null : month));
@@ -128,13 +141,14 @@ const ProjectUpdates = ({route}: any) => {
                         return (
                           <TouchableOpacity
                             key={videoIndex}
-                            // onPress={() => handleImagePress(video.thumbnail_url)}
+                            onPress={() =>
+                              handleVideoPress(month.media.videos, videoIndex)
+                            }
                             style={styles.imageWrapper}>
                             <Image
                               source={{uri: video.thumbnail_url}}
                               style={styles.thumbnail}
                             />
-                            {/* <Imagepath.VIDEO_ICON /> */}
                             {videoIndex === 1 && remainingCount > 0 && (
                               <View style={styles.overlay}>
                                 <BaseTextBold
@@ -161,6 +175,40 @@ const ProjectUpdates = ({route}: any) => {
         startIndex={currentIndex}
         onClose={() => setModalVisible(false)}
       />
+      <Modal
+        visible={videoViewerVisible}
+        transparent={true}
+        onRequestClose={() => setVideoViewerVisible(false)}>
+        <View style={styles.modalContainer}>
+          <FlatList
+            data={videoList}
+            horizontal
+            pagingEnabled
+            initialScrollIndex={currentVideoIndex}
+            getItemLayout={(data, index) => ({
+              length: Dimensions.get('window').width,
+              offset: Dimensions.get('window').width * index,
+              index,
+            })}
+            renderItem={({item}) => (
+              <View style={styles.videoSlide}>
+                <Video
+                  source={SampleVideo}
+                  style={styles.video}
+                  controls
+                  resizeMode="contain"
+                />
+              </View>
+            )}
+            keyExtractor={(item, index) => `video-${index}`}
+          />
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={() => setVideoViewerVisible(false)}>
+            <Text style={styles.closeButtonText}>Close</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -172,17 +220,19 @@ const styles = StyleSheet.create({
     marginTop: 80,
     fontSize: 24,
     paddingBottom: 10,
-    marginLeft: 10,
+    marginLeft: 20,
   },
   subTitle: {
     fontSize: 16,
     paddingBottom: 30,
-    marginLeft: 10,
+    marginLeft: 20,
   },
   cardWrapper: {
     marginHorizontal: 16,
     marginBottom: 12,
   },
+  dropdownText: {fontSize: 16, color: GlobalStyles.colors.Black},
+  dropdownTextActive: {color: GlobalStyles.colors.White},
   dropdownHeader: {
     backgroundColor: GlobalStyles.colors.White,
     padding: 16,
@@ -193,13 +243,6 @@ const styles = StyleSheet.create({
   },
   dropdownHeaderActive: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-  },
-  dropdownText: {
-    fontSize: 16,
-    color: GlobalStyles.colors.Black,
-  },
-  dropdownTextActive: {
-    color: GlobalStyles.colors.White,
   },
   dropdownContent: {
     backgroundColor: GlobalStyles.colors.White,
@@ -224,12 +267,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 110,
-    right: 10,
-    zIndex: 2,
   },
   thumbnail: {
     width: '100%',
@@ -264,25 +301,38 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '48%',
   },
-
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#d3d3d3',
-    marginHorizontal: 3,
-  },
-  dotActive: {
-    width: 16, 
-    height: 8,
-    borderRadius: 4, 
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    marginHorizontal: 4,
-  },
   pagination: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
+  },
+
+  modalContainer: {
+    flex: 1,
+    backgroundColor: GlobalStyles.colors.Black,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  videoSlide: {
+    width: Dimensions.get('window').width,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  video: {
+    width: '100%',
+    height: 300,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 40,
+    right: 20,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    padding: 10,
+    borderRadius: 10,
+  },
+  closeButtonText: {
+    color: GlobalStyles.colors.White,
+    fontWeight: 'bold',
   },
 });

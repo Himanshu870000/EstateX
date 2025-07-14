@@ -47,12 +47,12 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 16,
     marginVertical: 12,
     alignSelf: 'stretch',
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 12,
-    color: '#555',
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 10,
   },
   viewDetails: {
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   arrow: {
     fontSize: 14,
-    color: '#007AFF',
+    color: GlobalStyles.colors.Blue,
     marginLeft: 4,
   },
   image: {

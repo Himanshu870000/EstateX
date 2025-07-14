@@ -9,6 +9,10 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  Modal,
+  FlatList,
+  Text,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -19,14 +23,44 @@ import FastImage from 'react-native-fast-image';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../SplashScreen';
+import { createReferralLead } from '../../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const ReferralForm = () => {
   const [property, setProperty] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [dropdownVisible, setDropdownVisible] = useState(false);
+  const dispatch = useAppDispatch();
+  const loading = useSelector((state: any) => state.user.loading);
+  const referralLead = useSelector((state: any) => state.user.referralLead);
+  const userInfo = useSelector((state: any) => state.user.userInfo);
+  const referralsData = useSelector((state: any) => state.user.referrals);
+  const projectNames: string[] = referralsData?.project_names || [];
+
+  const handleSubmit = () => {
+    if (!property || !name || !phone || !company) return;
+    const userEmail = userInfo?.customerData?.matchedUser?.Email;
+    if (!userEmail) return;
+    dispatch(createReferralLead({
+      propertyName: property,
+      LeadName: name,
+      phone,
+      userEmail,
+      company,
+    })).unwrap().then(() => {
+      setIsModalVisible(true);
+      setProperty('');
+      setName('');
+      setPhone('');
+      setCompany('');
+    });
+  };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -38,10 +72,45 @@ const ReferralForm = () => {
 
           {/* Property Dropdown */}
           <BaseText style={styles.label}>Property Name</BaseText>
-          <TouchableOpacity style={styles.dropdown}>
+          <TouchableOpacity style={styles.dropdown} onPress={() => setDropdownVisible(true)}>
             <BaseText style={styles.dropdownBaseText}>{property || 'Select'}</BaseText>
             <Icon name="chevron-down-outline" size={18} color="#666" />
           </TouchableOpacity>
+          <Modal
+            visible={dropdownVisible}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setDropdownVisible(false)}
+          >
+            <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.2)' }} onPress={() => setDropdownVisible(false)}>
+              <View style={{
+                backgroundColor: '#fff',
+                margin: 40,
+                borderRadius: 10,
+                padding: 10,
+                maxHeight: 350,
+                alignSelf: 'center',
+                width: '80%',
+                justifyContent: 'center',
+              }}>
+                <FlatList
+                  data={projectNames}
+                  keyExtractor={(item, idx) => item + idx}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      style={{ padding: 14, borderBottomWidth: 1, borderBottomColor: '#eee' }}
+                      onPress={() => {
+                        setProperty(item);
+                        setDropdownVisible(false);
+                      }}
+                    >
+                      <Text style={{ fontSize: 16, color: '#222' }}>{item}</Text>
+                    </TouchableOpacity>
+                  )}
+                />
+              </View>
+            </Pressable>
+          </Modal>
 
           {/* Full Name */}
           <BaseText style={styles.label}>Full Name</BaseText>
@@ -72,21 +141,32 @@ const ReferralForm = () => {
               placeholderTextColor="#aaa"
             />
           </View>
+
+          {/* Company */}
+          <BaseText style={styles.label}>Company</BaseText>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter company name"
+            value={company}
+            onChangeText={setCompany}
+            placeholderTextColor="#aaa"
+          />
         </ScrollView>
 
         {/* Fixed Submit Button */}
         <View style={styles.fixedBottom}>
           <TouchableOpacity
             style={styles.submitBtn}
-            onPress={() => setIsModalVisible(true)}
+            onPress={handleSubmit}
+            disabled={loading}
           >
-            <BaseTextBold style={styles.submitBaseText}>Submit Referral</BaseTextBold>
+            <BaseTextBold style={styles.submitBaseText}>{loading ? 'Submitting...' : 'Submit Referral'}</BaseTextBold>
           </TouchableOpacity>
         </View>
 
         {/* Glassmorphism Modal */}
         <GlassmorphismEffect
-          showModal={isModalVisible}
+          showModal={isModalVisible && !!referralLead}
           modalHandler={() => setIsModalVisible(false)}
           onPressBackDrop={() => setIsModalVisible(false)}
         >
@@ -94,9 +174,14 @@ const ReferralForm = () => {
           source={Imagepath.MAIL_DELIVERY_GIF}
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
+          <FastImage
+            source={Imagepath.THUMB_GIF}
+            style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+          />
           <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
           <BaseText style={styles.modalBaseText}>
-            Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
+            {referralLead?.message || 'Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.'}
+            {referralLead?.leadId ? `\nLead ID: ${referralLead.leadId}` : ''}
           </BaseText>
           <TouchableOpacity
             style={styles.modalButton}

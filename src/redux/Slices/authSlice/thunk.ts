@@ -7,7 +7,7 @@ export interface GetUserDetailsParams {
 }
 
 export interface DashboardRequestParams {
-  user_id: string;
+  user_email: string;
 }
 export interface BookingRequestParams {
   userEmail: string;
@@ -28,6 +28,10 @@ export interface VisitRequestParams {
   visitId: string;
   userEmail: string;
 }
+export interface VisitCancelParams {
+  visitId: string;
+  reason_Cancellation: string;
+}
 
 export interface UserInfo {
   id: string;
@@ -44,8 +48,82 @@ export interface Projects {}
 export interface BookingList {}
 export interface BookingDetails {}
 export interface Events {}
-export interface Faqs {}
+// FAQ API Types
+export interface FaqQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface FaqCategory {
+  [category: string]: FaqQuestion[];
+}
+
+export interface Faqs {
+  faqCategories: FaqCategory;
+}
 export interface Visits {}
+
+// Visits API Types
+export interface Visit {
+  visit_time: string;
+  visit_id: string;
+  visit_day: string | null;
+  visit_date: string;
+  status: string;
+  property_name: string;
+  crm_person: string;
+  address: string;
+}
+
+export interface VisitGroup {
+  upcoming: Visit[];
+  completed: Visit[];
+  cancelled: Visit[];
+}
+
+export interface VisitsData {
+  visits: VisitGroup;
+}
+
+export interface CurrentVisitInfo {
+  visit_time: string;
+  visit_id: string;
+  visit_date: string;
+  visit_completed_time: string;
+  visit_completed_date: string;
+  visit_cancelled_time: string;
+  visit_cancelled_date: string;
+  status: string;
+  remarks: string;
+  crm_person: string;
+}
+
+export interface CurrentVisitUnitDetails {
+  unit_number: string;
+  type: string;
+  super_built_up_area: string;
+  customer_id: string | null;
+}
+
+export interface CurrentVisitDetails {
+  visit_info: CurrentVisitInfo;
+  unit_details: CurrentVisitUnitDetails;
+  property_name: string;
+  location: {
+    longitude: string;
+    latitude: string;
+  };
+  booking_id: string;
+}
+
+export interface CurrentVisit {
+  visit_details: CurrentVisitDetails;
+}
+
+export interface VisitsResponse {
+  visits: VisitsData;
+  current_visit: CurrentVisit;
+}
 
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
@@ -85,7 +163,7 @@ export const getDashboardData = createAsyncThunk<
 >(`${USER}/getDashboardData`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/dashBoardDetails?userId=${params.user_id}`,
+      `apexrest/dashBoardDetails?userEmail=${params.user_email}`,
     );
     return response.data as DashboardData;
   } catch (error: any) {
@@ -96,8 +174,9 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
+  void,
   {rejectValue: any}
->(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
+>(`${USER}/getProjects`, async (_, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/projects`);
     return response.data as Projects;
@@ -155,12 +234,12 @@ export const getBookingListDetails = createAsyncThunk<
 
 // ✅ Get Events List
 export const getEvents = createAsyncThunk<
-  Events, // Returned value
+  EventsResponse, // Returned value
   {rejectValue: any}
 >(`${USER}/getEvents`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/events`);
-    return response.data as Events;
+    return response.data as EventsResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }
@@ -186,7 +265,7 @@ export const getFaqs = createAsyncThunk<
 >(`${USER}/Faqs`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/faqDetails?`);
-    return response.data as Events;
+    return response.data as Faqs;
   } catch (error: any) {
     return rejectWithValue(error);
   }
@@ -199,9 +278,146 @@ export const getVisits = createAsyncThunk<
 >(`${USER}/visits`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/visits?userEmail=dhayalan2531@gmail.com&visitId=a1tIn000000DGwJIAW`,
+      `apexrest/visits?userEmail=${params?.userEmail}&visitId=${params?.visitId}`,
     );
     return response.data as Visits;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+// Cancel Visit
+export const cancelVisit = createAsyncThunk<
+  Visits, // Returned value
+  VisitCancelParams,
+  {rejectValue: any}
+>(`${USER}/cancelVisit`, async (params, {rejectWithValue}) => {
+  try {
+    console.log("cancelparams==========",params);
+    const response = await SF_APIS.patch(
+      `apexrest/visits`,
+      params
+    );
+    return response.data as Visits;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// Referrals API Types
+export interface Referral {
+  status: string;
+  referral_id: string;
+  phone: string;
+  email: string | null;
+  property_name: string;
+  name: string;
+}
+
+export interface ReferralsResponse {
+  project_names: string[];
+  referrals: Referral[];
+}
+
+export interface InvoiceResponse {
+  invoices: [];
+}
+
+// ✅ Get Referrals List
+export const getReferrals = createAsyncThunk<
+  ReferralsResponse,
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getReferrals`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/referalDetails?userEmail=${params.userEmail}`,
+    );
+    return response.data as ReferralsResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// Events API Types
+export interface Event {
+  title: string;
+  startDate: string;
+  start_time: string;
+  location: string;
+  id: string;
+  end_time: string;
+  description: string;
+  banner_image: string;
+}
+
+export interface EventsResponse {
+  events: Event[];
+}
+
+// Add Case (Support) API Types
+export interface AddCaseRequest {
+  supportCategory: string;
+  supportSubject: string;
+  supportDescription: string;
+  userEmail: string;
+}
+
+export interface AddCaseResponse {
+  message: string; // e.g., "Case created successfully with Id: ..."
+}
+
+// ✅ Add Case (Support)
+export const addCase = createAsyncThunk<
+  AddCaseResponse,
+  AddCaseRequest,
+  {rejectValue: any}
+>(`${USER}/addCase`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.post('apexrest/services', params);
+    return {message: response.data} as AddCaseResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// Create Referral Lead API Types
+export interface CreateReferralLeadRequest {
+  propertyName: string;
+  LeadName: string;
+  phone: string;
+  userEmail: string;
+  company: string;
+}
+
+export interface CreateReferralLeadResponse {
+  leadId?: string;
+  message: string;
+}
+
+// ✅ Create Referral Lead
+export const createReferralLead = createAsyncThunk<
+  CreateReferralLeadResponse,
+  CreateReferralLeadRequest,
+  {rejectValue: any}
+>(`${USER}/createReferralLead`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.post('apexrest/referalDetails', params);
+    return response.data as CreateReferralLeadResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+export const getInvoices = createAsyncThunk<
+  InvoiceResponse,
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getInvoices`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/invoice?userEmail=${params.userEmail}`,
+    );
+    return response.data as InvoiceResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }

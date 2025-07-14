@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Dimensions,
   AppState,
+  FlatList,
+  Image,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import CarouselCard from '../components/CarouselCard';
@@ -22,6 +24,13 @@ import {useDispatch, useSelector} from 'react-redux';
 import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import LinearGradient from 'react-native-linear-gradient';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+
+const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
 const {width} = Dimensions.get('window');
 const DashboardScreen = () => {
@@ -34,9 +43,39 @@ const DashboardScreen = () => {
   );
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
 
+  const scrollRef = useRef(null);
+  const chartRef = useRef(null);
+
+  const projects = dashboardData?.projects_data || [];
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Auto-scroll every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const nextIndex = (activeIndex + 1) % projects.length;
+      scrollRef.current?.scrollTo({
+        x: nextIndex * SCREEN_WIDTH,
+        animated: true,
+      });
+      setActiveIndex(nextIndex);
+      chartRef.current?.scrollToIndex({index: nextIndex, animated: true});
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [activeIndex, projects.length]);
+
+  const handleScroll = event => {
+    const xOffset = event.nativeEvent.contentOffset.x;
+    const index = Math.round(xOffset / SCREEN_WIDTH);
+    setActiveIndex(index);
+
+    // Sync construction chart scroll
+    chartRef.current?.scrollToIndex({index, animated: true});
+  };
+
   useEffect(() => {
     const params = {
-      user_id: '005J20000023FRWIA2',
+      user_email: currentUser?.customerData?.matchedUser?.Email,
     };
 
     dispatch(getDashboardData(params))
@@ -111,7 +150,7 @@ const DashboardScreen = () => {
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{width: 80, height: 80, marginBottom: 20}}
+              style={{width: 80, height: 80, marginBottom: 0}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -123,9 +162,46 @@ const DashboardScreen = () => {
           </BaseTextBold>
         </View>
 
-        {dashboardData?.banner_images_url && (
-          <CarouselCard banner_images_url={dashboardData?.banner_images_url} />
-        )}
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={handleScroll}
+          scrollEventThrottle={16}>
+          {projects.map((item, index) => (
+            <View
+              key={index}
+              style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
+              <Image
+                source={
+                  item.image_url ? {uri: item.image_url} : {uri: item.image_url}
+                }
+                style={{
+                  width: '100%',
+                  height: 200,
+                  borderRadius: 10,
+                }}
+                resizeMode="cover"
+              />
+              {/* <BaseTextBold
+                style={{fontSize: 16, marginTop: 8, marginLeft: '1%'}}>
+                {item.project_name}
+              </BaseTextBold> */}
+              <BaseTextBold style={styles.carouselBaseText}>
+                {item.project_name}
+              </BaseTextBold>
+            </View>
+          ))}
+        </ScrollView>
+        <View style={styles.pagination}>
+          {projects?.map((_, index) => (
+            <View
+              key={index}
+              style={index === activeIndex ? styles.dotActive : styles.dot}
+            />
+          ))}
+        </View>
 
         <View style={styles.card}>
           {SHORTCUTS.map((item, index) => (
@@ -140,15 +216,39 @@ const DashboardScreen = () => {
             </TouchableOpacity>
           ))}
         </View>
-
-        <ConstructionChart
-          construction_status={dashboardData?.construction_status}
+        {/* Construction Charts - Horizontal Scroll */}
+        <FlatList
+          ref={chartRef}
+          data={projects}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item, index) => `chart-${item.project_id}-${index}`}
+          contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
+          getItemLayout={(_, index) => ({
+            length: wp(100),
+            offset: wp(100) * index,
+            index,
+          })}
+          renderItem={({item}) => (
+            <View style={{width: wp(100)}}>
+              {/* <BaseTextBold style={{fontSize: 16, marginBottom: 8}}>
+                {item.project_name}
+              </BaseTextBold> */}
+              {item.construction_status?.length > 0 ? (
+                <ConstructionChart
+                  construction_status={item.construction_status}
+                />
+              ) : (
+                <BaseText>No construction data available</BaseText>
+              )}
+            </View>
+          )}
         />
 
         <TouchableOpacity
           style={[styles.infoCard, {bottom: 5}]}
           onPress={() => navigation.navigate('DocumentListScreen')}>
-          <View>
+          <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
             <BaseText style={styles.infoSub}>
               My Documents, Project Documents
@@ -162,7 +262,7 @@ const DashboardScreen = () => {
         <TouchableOpacity
           style={styles.infoCard}
           onPress={() => navigation.navigate('TdsScreen')}>
-          <View>
+          <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>
               How to pay TDS?
             </BaseTextBold>
@@ -180,28 +280,28 @@ const DashboardScreen = () => {
             {renderProgressCard(
               'Payments',
               dashboardData?.payment_completion_percentage,
-              '#a855f7',
+              '#b074ff',
               'Complete',
               'InvoiceList',
             )}
             {renderProgressCard(
               'Handover',
               dashboardData?.handover_completion_percentage,
-              '#22c55e',
+              '#279c48',
               'Complete',
               'HandoverList',
             )}
             {renderProgressCard(
               'Support',
               dashboardData?.support_completion_percentage,
-              '#f97316',
+              '#ff7e19',
               'Pending',
               'SupportScreen',
             )}
             {renderProgressCard(
               'Refer & Earn',
               dashboardData?.refer_completion_percentage,
-              '#3b82f6',
+              '#3ba8df',
               'Accepted',
               'ReferralList',
             )}
@@ -209,11 +309,17 @@ const DashboardScreen = () => {
         )}
 
         {/* Refer & Earn */}
-        <View style={styles.referralCard}>
-          <View style={{flex: 1}}>
-            <BaseText style={styles.referralBaseText}>
+        <LinearGradient
+          colors={['#1C2E7C', '#0051A2']} // dark blue to rich blue
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 0}}
+          style={styles.referralCard}>
+          {/* Left side content */}
+          <View style={{flex: 1, paddingRight: 10}}>
+            <BaseTextBold style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
-            </BaseText>
+            </BaseTextBold>
+
             <TouchableOpacity
               style={styles.referralButton}
               onPress={() => navigation.navigate('ReferralList')}>
@@ -222,8 +328,10 @@ const DashboardScreen = () => {
               </BaseText>
             </TouchableOpacity>
           </View>
-          <ReferImage width={100} height={100} style={styles.referralImage} />
-        </View>
+
+          {/* Right side illustration */}
+          <ReferImage width={90} height={90} style={styles.referralImage} />
+        </LinearGradient>
 
         {/* FAQs */}
         <TouchableOpacity
@@ -252,8 +360,8 @@ const DashboardScreen = () => {
                 label: 'Blogs',
                 screen: 'BlogList',
               },
-              {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
-              {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
+              // {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
+              // {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
               {
                 icon: <Imagepath.SERVICE_HOME_SVG />,
                 label: 'Services',
@@ -264,7 +372,9 @@ const DashboardScreen = () => {
               const content = (
                 <>
                   {item.icon}
-                  <BaseText style={styles.helpLabel}>{item.label}</BaseText>
+                  <BaseTextBold style={styles.helpLabel}>
+                    {item.label}
+                  </BaseTextBold>
                 </>
               );
 
@@ -305,8 +415,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 20,
-    marginTop: -40,
-    marginBottom: 30,
+    marginTop: -25,
+    marginBottom: 0,
   },
   iconWrap: {flexDirection: 'row', alignItems: 'center'},
   card: {
@@ -366,6 +476,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-around',
     marginTop: 20,
+    marginHorizontal: 10,
   },
   progressCard: {
     width: width / 2.2,
@@ -398,38 +509,44 @@ const styles = StyleSheet.create({
   },
   referralCard: {
     flexDirection: 'row',
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    borderRadius: 16,
-    marginHorizontal: 16,
-    marginTop: 16,
-    padding: 16,
     alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: 16,
+    padding: 20,
+    marginHorizontal: 16,
+    marginTop: 20,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4,
+    height: 150,
   },
+
   referralBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 10,
   },
+
   referralButton: {
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
     alignSelf: 'flex-start',
-    marginTop: 15,
   },
+
   referralButtonBaseText: {
     fontSize: 14,
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
+    fontSize: 12,
   },
+
   referralImage: {
-    width: 80,
-    height: 80,
-    resizeMode: 'contain',
-    marginLeft: 12,
+    marginLeft: 10,
   },
+
   faqCard: {
     flexDirection: 'row',
     backgroundColor: GlobalStyles.colors.White,
@@ -529,5 +646,36 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     textAlign: 'left',
     marginRight: 20,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#d3d3d3',
+    marginHorizontal: 3,
+  },
+  dotActive: {
+    width: 16, // 👈 Wider width for active dot
+    height: 8,
+    borderRadius: 4, // Keep the pill shape
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    marginHorizontal: 4,
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 8,
+    marginBottom: 15,
+  },
+  carouselBaseText: {
+    position: 'absolute',
+    bottom: 24,
+    left: 40,
+    color: '#fff',
+    fontSize: 20,
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: {width: 1, height: 1},
+    textShadowRadius: 4,
   },
 });
