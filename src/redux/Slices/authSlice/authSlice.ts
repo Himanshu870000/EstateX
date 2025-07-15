@@ -21,6 +21,10 @@ import {
   CreateReferralLeadResponse,
   getInvoices,
   InvoiceResponse,
+  BlogsResponse,
+  getBlogs,
+  getServices,
+  ServicesResponse,
 } from './thunk';
 
 export const USER = 'user';
@@ -61,6 +65,8 @@ export interface AuthState {
   supportCase?: AddCaseResponse;
   referralLead?: CreateReferralLeadResponse;
   invoices?: InvoiceResponse;
+  blogs?: BlogsResponse;
+  services?: ServicesResponse;
 }
 
 const initialState: AuthState = {
@@ -80,6 +86,8 @@ const initialState: AuthState = {
   supportCase: undefined,
   referralLead: undefined,
   invoices: undefined,
+  blogs: undefined,
+  services: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -298,6 +306,36 @@ export const AuthSlice = createSlice({
         },
       )
       .addCase(getInvoices.rejected, state => {
+        state.loading = false;
+      });
+
+    builder
+      .addCase(getBlogs.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getBlogs.fulfilled,
+        (state, action: PayloadAction<BlogsResponse>) => {
+          state.blogs = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getBlogs.rejected, state => {
+        state.loading = false;
+      });
+
+    builder
+      .addCase(getServices.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getServices.fulfilled,
+        (state, action: PayloadAction<ServicesResponse>) => {
+          state.services = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getServices.rejected, state => {
         state.loading = false;
       });
   },

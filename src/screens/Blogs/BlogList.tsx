@@ -1,146 +1,211 @@
-import React from "react";
+import React, {useEffect, useState} from 'react';
 import {
-    View,
-    StyleSheet,
-    ScrollView,
-    TouchableOpacity,
-} from "react-native";
-import BackButton from "../../ReusableComponents/BackButton";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import Imagepath from "../../Utils/imagepath";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import BaseText from "../../components/Common/BaseText";
-import BaseTextBold from "../../components/Common/BaseTextBold";
-
-
-const data = [
-    {
-        image: Imagepath.BLOG_1_SVG,
-        content: "Why Fresh Bookings are a Smart Choice Over Resale Homes",
-        date: "10 December, 2024",
-    },
-    {
-        image: Imagepath.BLOG_2_SVG,
-        content: "Why NRIs Should Choose Hyderabad as Their Investment Destination",
-        date: "4 December, 2024",
-    },
-    {
-        image: Imagepath.BLOG_3_SVG,
-        content: "Buying a Home, The Impact of Market Trends on Your Decision",
-        date: "40 December, 2024",
-    },
-];
-
-const type = ["Real Estate 101", "Gated Communities", "Hyd Real Estate"];
+  View,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
+import BackButton from '../../ReusableComponents/BackButton';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import BaseText from '../../components/Common/BaseText';
+import BaseTextBold from '../../components/Common/BaseTextBold';
+import {useDispatch, useSelector} from 'react-redux';
+import {AppDispatch} from '../../redux/store';
+import {getBlogs} from '../../redux/Slices/authSlice/thunk';
+import Imagepath from '../../Utils/imagepath';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 const BlogList = () => {
-    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useDispatch<AppDispatch>();
+  const {blogs} = useSelector((state: any) => state.user);
+  const [loading, setLoading] = useState(true);
+  console.log('blogs--->', blogs);
 
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  };
 
+  useEffect(() => {
+    dispatch(getBlogs())
+      .then(() => setLoading(false))
+      .catch(() => setLoading(false));
+  }, [dispatch]);
+
+  const handleCardClick = (item: any) => {
+    navigation.navigate('BlogScreen', {blogData: item});
+  };
+
+  const renderItem = ({item}: any) => {
+    const imageUrl = item?.image_url;
+    console.log('image url ---->', imageUrl);
     return (
-        <View>
-            <ScrollView contentContainerStyle={styles.container}>
-                <BackButton onPress={() => navigation.goBack()} />
-                <BaseTextBold style={styles.heading}>Recommended Blogs</BaseTextBold>
-
-                {data.map((item, index) => {
-                    const SvgImage = item.image;
-                    return (
-                        <View key={index} style={styles.card}>
-                            <View style={styles.imageWrapper}>
-                                <SvgImage />
-
-                                <View style={styles.typeRow}>
-                                    <BaseText style={styles.typeBaseText}>{type[index]}</BaseText>
-                                    <Imagepath.BOOKMARK_SVG width={20} height={20} />
-                                </View>
-                            </View>
-
-                            {/* Blog content */}
-                            <BaseTextBold style={styles.content}>{item.content}</BaseTextBold>
-
-                            {/* Date and Read more row */}
-                            <View style={styles.row}>
-                                <BaseTextBold style={styles.date}>{item.date}</BaseTextBold>
-                                <TouchableOpacity
-                                    onPress={() => navigation.navigate("BlogScreen")}
-                                >
-                                    <BaseTextBold style={styles.readMore}>Read more</BaseTextBold>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    );
-                })}
-            </ScrollView>
+      <TouchableOpacity
+        onPress={() => handleCardClick(item)}
+        style={styles.card}>
+        <View style={styles.imageWrapper}>
+          <Image source={{uri: imageUrl}} style={styles.image} />
+          <View style={styles.typeRow}>
+            <BaseText style={styles.typeBaseText}>
+              {item.title || 'Real Estate'}
+            </BaseText>
+          </View>
         </View>
+
+        <BaseTextBold style={styles.content}>{item?.subtitle}</BaseTextBold>
+
+        <View style={styles.row}>
+          <BaseTextBold style={styles.date}>
+            {formatDate(item?.createdDate)}
+          </BaseTextBold>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('BlogScreen', {blogData: item})}>
+            <BaseTextBold style={styles.readMore}>Read more</BaseTextBold>
+          </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
     );
+  };
+
+  const renderShimmer = () => (
+    <View style={styles.shimmerWrapper}>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={styles.shimmer}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
+  );
+
+  const renderEmptyComponent = () => {
+    if (loading) return null;
+    return (
+      <View style={styles.emptyContainer}>
+        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <BaseTextBold style={styles.emptyText}>No Blogs Available</BaseTextBold>
+        <BaseText>We couldn't find any blog posts at the moment.</BaseText>
+      </View>
+    );
+  };
+
+  return (
+    <View style={{flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey}}>
+      <BackButton onPress={() => navigation.goBack()} />
+
+      {loading ? (
+        renderShimmer()
+      ) : (
+        <FlatList
+          data={blogs?.blogs}
+          keyExtractor={(item, index) => index.toString()}
+          ListHeaderComponent={
+            <BaseTextBold style={styles.heading}>
+              Recommended Blogs
+            </BaseTextBold>
+          }
+          renderItem={renderItem}
+          ListEmptyComponent={renderEmptyComponent}
+          contentContainerStyle={styles.container}
+        />
+      )}
+    </View>
+  );
 };
 
 export default BlogList;
 
 const styles = StyleSheet.create({
-    container: {
-        padding: 16,
-        paddingBottom: 40,
-        backgroundColor: GlobalStyles.colors.Light_Grey,
-    },
-    heading: {
-        fontSize: 20,
-        marginBottom: 30,
-        marginTop: 60,
-    },
-    card: {
-        marginBottom: 30,
-    },
-    imageWrapper: {
-        position: "relative",
-        width: "100%",
-        aspectRatio: 1.6,
-        marginBottom: 12,
-    },
-    typeRow: {
-        position: "absolute",
-        top: 15,
-        left: 10,
-        right: 10,
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        paddingHorizontal: 10,
-        paddingVertical: 6,
-        borderRadius: 8,
-    },
-    typeBaseText: {
-        fontSize: 14,
-        fontWeight: "600",
-        color: GlobalStyles.colors.White,
-        backgroundColor: "rgba(0, 0, 0, 0.4)",
-        paddingHorizontal: 8,
-        paddingVertical: 8,
-        borderRadius: 8
-    },
-    content: {
-        fontSize: 16,
-        textAlign: "left",
-        marginTop: -20
-
-    },
-    row: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignSelf: "stretch",
-        marginTop: 8,
-    },
-    date: {
-        fontSize: 14,
-        color: GlobalStyles.colors.Gray,
-        marginBottom: 40
-    },
-    readMore: {
-        fontSize: 14,
-        color: GlobalStyles.colors.Primary_Blue,
-
-    },
+  container: {
+    padding: 16,
+    paddingBottom: 40,
+  },
+  heading: {
+    fontSize: 20,
+    marginBottom: 30,
+    marginTop: 60,
+  },
+  card: {
+    marginBottom: 30,
+  },
+  imageWrapper: {
+    position: 'relative',
+    width: '100%',
+    aspectRatio: 1.6,
+    marginBottom: 12,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 12,
+  },
+  typeRow: {
+    position: 'absolute',
+    top: 15,
+    left: 10,
+    flexDirection: 'row',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  typeBaseText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: GlobalStyles.colors.White,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  content: {
+    fontSize: 16,
+    textAlign: 'left',
+    marginTop: 0,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignSelf: 'stretch',
+    marginTop: 8,
+  },
+  date: {
+    fontSize: 14,
+    color: GlobalStyles.colors.Gray,
+    marginBottom: 40,
+  },
+  readMore: {
+    fontSize: 14,
+    color: GlobalStyles.colors.Primary_Blue,
+  },
+  shimmerWrapper: {
+    padding: 16,
+    paddingTop: 60,
+  },
+  shimmer: {
+    marginBottom: 20,
+    height: 220,
+    borderRadius: 12,
+    width: '100%',
+  },
+  emptyContainer: {
+    marginTop: 80,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 18,
+    marginVertical: 12,
+  },
 });

@@ -1,34 +1,45 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import React, {useState} from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Linking,
+} from 'react-native';
 import Dropdown from '../ReusableComponents/DropDown';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BackButton from '../ReusableComponents/BackButton';
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('Ramky One Odyssey');
 
-   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const projectOptions = [
-    'Ramky One Odyssey',
-    'Ramky One Karnival',
-  ];
+  const projectOptions = ['Ramky One Odyssey', 'Ramky One Karnival'];
+
+  const handlePressonGoogle = () => {
+    const url = 'https://maps.google.com/?q=Ramky+Grandiose+Gachibowli';
+    Linking.openURL(url).catch(err => console.error("Couldn't load map", err));
+  };
 
   return (
     <View style={styles.container}>
-        <BackButton onPress={() => navigation.goBack()} />
+      <BackButton onPress={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.heading}>
           <BaseTextBold style={styles.header}>Let's Talk</BaseTextBold>
-          <BaseText style={styles.subBaseText}>Need to get in touch with us?</BaseText>
+          <BaseText style={styles.subBaseText}>
+            Need to get in touch with us?
+          </BaseText>
         </View>
 
         {/* Dropdown */}
@@ -40,19 +51,22 @@ const ContactUs = () => {
           textStyle={styles.dropdownBaseText}
         />
 
-
         <Card>
           <View style={styles.row}>
             <Imagepath.LOCATION_SVG />
-            <BaseTextBold style={styles.cardTitle}> Property Address</BaseTextBold>
+            <BaseTextBold style={styles.cardTitle}>
+              {' '}
+              Property Address
+            </BaseTextBold>
           </View>
           <BaseText style={styles.cardBaseText}>
-            9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad - 500 032.
+            9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad -
+            500 032.
           </BaseText>
-          <View style={styles.rowEnd}>
+          <TouchableOpacity onPress={handlePressonGoogle} style={styles.rowEnd}>
             <BaseText style={styles.cardLink}>Open Location on Maps</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
-          </View>
+            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
+          </TouchableOpacity>
         </Card>
 
         <Card>
@@ -60,36 +74,44 @@ const ContactUs = () => {
             <Imagepath.EMAIL_SVG width={40} height={40} />
             <BaseTextBold style={styles.cardTitle}> Email</BaseTextBold>
           </View>
-          <BaseText style={styles.cardBaseText}>customer.support@ramky.com</BaseText>
+          <BaseText style={styles.cardBaseText}>
+            customer.support@ramky.com
+          </BaseText>
           <View style={styles.rowEnd}>
             <BaseText style={styles.cardLink}>Email Us</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
+            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
           </View>
         </Card>
 
         <Card>
           <View style={styles.row}>
-            <Imagepath.CALL_SVG width={40} height={40}/>
+            <Imagepath.CALL_SVG width={40} height={40} />
             <BaseTextBold style={styles.cardTitle}> CRM Contact</BaseTextBold>
           </View>
-          <BaseText style={styles.cardBaseText}>Sai Krishna: +91 9100434848</BaseText>
+          <BaseText style={styles.cardBaseText}>
+            Sai Krishna: +91 9100434848
+          </BaseText>
           <View style={styles.rowEnd}>
             <BaseText style={styles.cardLink}>Call Us</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
+            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
           </View>
         </Card>
 
         <Card>
           <View style={styles.row}>
             <Imagepath.LOCATION_SVG />
-            <BaseTextBold style={styles.cardTitle}> Corporate Address</BaseTextBold>
+            <BaseTextBold style={styles.cardTitle}>
+              {' '}
+              Corporate Address
+            </BaseTextBold>
           </View>
           <BaseText style={styles.cardBaseText}>
-            9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad – 500 032.
+            9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad –
+            500 032.
           </BaseText>
           <View style={styles.rowEnd}>
             <BaseText style={styles.cardLink}>Open Location on Maps</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25}/>
+            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
           </View>
         </Card>
       </ScrollView>
@@ -108,7 +130,7 @@ const styles = StyleSheet.create({
   heading: {
     marginBottom: 16,
     paddingHorizontal: 4,
-    marginTop:70
+    marginTop: 70,
   },
   header: {
     fontSize: 20,
@@ -136,10 +158,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 8,
-    gap:10
+    gap: 10,
   },
   cardTitle: {
-    fontSize: 16
+    fontSize: 16,
   },
   cardBaseText: {
     fontSize: 14,
@@ -148,6 +170,6 @@ const styles = StyleSheet.create({
   },
   cardLink: {
     fontSize: 15,
-    fontWeight: '500'
+    fontWeight: '500',
   },
 });
