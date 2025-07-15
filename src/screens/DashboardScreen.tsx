@@ -492,14 +492,15 @@ const styles = StyleSheet.create({
   },
   progressBaseTextWrap: {
     position: 'absolute',
-    top: 50,
+    top: 60,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   progressLabel: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(10),
     fontWeight: 'bold',
     color: GlobalStyles.colors.Dark_Grey,
-    marginTop: 35,
+    marginTop: '35%',
   },
   progressSubBaseText: {
     fontSize: RFValue(10),
