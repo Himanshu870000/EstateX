@@ -12,6 +12,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const units = [
   {
@@ -63,7 +65,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   heading: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     marginBottom: 16,
     marginTop:60
   },

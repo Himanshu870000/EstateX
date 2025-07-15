@@ -4,6 +4,7 @@ import { View, Image, StyleSheet, Animated, Dimensions, StatusBar, AppState } fr
 import Imagepath from '../Utils/imagepath';
 import { useSelector } from 'react-redux';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const { width } = Dimensions.get('window');
 

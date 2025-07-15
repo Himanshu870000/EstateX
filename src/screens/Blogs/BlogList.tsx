@@ -19,6 +19,11 @@ import {getBlogs} from '../../redux/Slices/authSlice/thunk';
 import Imagepath from '../../Utils/imagepath';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const BlogList = () => {
   const navigation =
@@ -132,9 +137,10 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     paddingBottom: 40,
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 30,
     marginTop: 60,
   },
@@ -147,22 +153,20 @@ const styles = StyleSheet.create({
     aspectRatio: 1.6,
     marginBottom: 12,
   },
-  image: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 12,
-  },
   typeRow: {
     position: 'absolute',
     top: 15,
     left: 10,
+    right: 10,
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
   },
   typeBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: '600',
     color: GlobalStyles.colors.White,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
@@ -171,9 +175,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   content: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     textAlign: 'left',
-    marginTop: 0,
+    marginTop: -20,
   },
   row: {
     flexDirection: 'row',
@@ -182,12 +186,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   date: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Gray,
     marginBottom: 40,
   },
   readMore: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Primary_Blue,
   },
   shimmerWrapper: {

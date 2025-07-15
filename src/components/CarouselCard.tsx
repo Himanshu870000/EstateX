@@ -9,8 +9,9 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+
 
 const {width} = Dimensions.get('window');
 
@@ -72,7 +73,6 @@ export default CarouselCard;
 
 const styles = StyleSheet.create({
   carouselWrapper: {
-    // marginHorizontal: 16,
     marginBottom: 20,
   },
   carouselCard: {
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     elevation: 4,
   },
   carouselImage: {
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     left: 25,
-    color: '#fff',
-    fontSize: 20,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,
@@ -109,13 +109,13 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#d3d3d3',
+    backgroundColor: GlobalStyles.colors.Dark_Grey,
     marginHorizontal: 3,
   },
   dotActive: {
-    width: 16, // 👈 Wider width for active dot
+    width: 16,
     height: 8,
-    borderRadius: 4, // Keep the pill shape
+    borderRadius: 4, 
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     marginHorizontal: 4,
   },

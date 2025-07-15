@@ -4,6 +4,8 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 type DocumentCardProps = {
   title: string;
@@ -47,12 +49,12 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 16,
     marginVertical: 12,
     alignSelf: 'stretch',
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -65,12 +67,12 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 12,
-    color: '#555',
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 10,
   },
   viewDetails: {
@@ -78,12 +80,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   viewBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Blue,
   },
   arrow: {
-    fontSize: 14,
-    color: '#007AFF',
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Blue,
     marginLeft: 4,
   },
   image: {

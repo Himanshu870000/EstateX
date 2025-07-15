@@ -8,6 +8,11 @@ import {RootStackParamList} from '../../navigation/type';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const BlogScreen = ({route}) => {
   const navigation =
@@ -67,21 +72,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: '20%',
   },
-  title: {
-    fontSize: 13,
-  },
-  date: {
-    color: GlobalStyles.colors.Gray,
-    marginVertical: 4,
-    fontSize: 13,
-  },
+
   image: {
     width: '100%',
     height: 230,
     borderRadius: 12,
   },
+  title: {
+    fontSize: RFValue(13),
+  },
+  date: {
+    color: GlobalStyles.colors.Gray,
+    marginVertical: 4,
+    fontSize: RFValue(13),
+  },
   subtitle: {
-    fontSize: 24,
+    fontSize: RFValue(24),
     marginBottom: 12,
   },
   logoSection: {
@@ -92,11 +98,11 @@ const styles = StyleSheet.create({
   },
   author: {
     marginHorizontal: 8,
-    fontSize: 15,
+    fontSize: RFValue(15),
     right: 10,
   },
   content: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     lineHeight: 20,
     marginBottom: 20,
   },
@@ -107,7 +113,7 @@ const styles = StyleSheet.create({
   },
   views: {
     marginLeft: 6,
-    fontSize: 15,
+    fontSize: RFValue(15),
     color: GlobalStyles.colors.Gray,
     right: 80,
   },
@@ -120,7 +126,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
-    marginTop: '3%',
   },
 });
 

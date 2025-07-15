@@ -20,6 +20,8 @@ import Imagepath from '../../Utils/imagepath';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const ReferralList = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -98,7 +100,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 30,
     marginTop:60
   },
@@ -115,7 +117,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   dropdownBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#222',
     right:250
   },
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
   },
   referButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 15,
+    fontSize: RFValue(15),
     fontWeight: '600',
   },
   card: {
@@ -165,15 +167,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 15
+    fontSize: RFValue(15)
   },
   property: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: '#888',
     marginTop: 2,
   },
   info: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: '#333',
     marginBottom: 4,
   },
@@ -194,7 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Primary_Orange,
   },
   statusBaseText: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     fontWeight: '600',
   },

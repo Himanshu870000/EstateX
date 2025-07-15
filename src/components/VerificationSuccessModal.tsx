@@ -10,6 +10,9 @@ import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const { width } = Dimensions.get('window');
 
@@ -49,7 +52,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.3,
     shadowRadius: 10,
   },
@@ -61,14 +64,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   title: {
-    fontSize: 18,
-    color: '#fff',
+    fontSize: RFValue(18),
+    color: GlobalStyles.colors.White,
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
-    color: '#eee',
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     lineHeight: 20,
   },

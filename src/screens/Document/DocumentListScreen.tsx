@@ -11,9 +11,10 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/type';
 import BackButton from '../../ReusableComponents/BackButton';
-import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 type DocumentItem = {
   id: string;
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   headerBaseText: {
-    fontSize:20,
+    fontSize:RFValue(20),
     marginTop: 60
   },
   scrollContent: {

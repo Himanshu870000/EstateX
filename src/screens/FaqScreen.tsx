@@ -22,6 +22,11 @@ import BaseTextBold from '../components/Common/BaseTextBold';
 import Imagepath from '../Utils/imagepath';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 if (
   Platform.OS === 'android' &&
@@ -175,7 +180,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   heading: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     fontWeight: 'bold',
     marginBottom: '8%',
     marginTop: '17%',
@@ -186,8 +191,8 @@ const styles = StyleSheet.create({
     borderBottomColor: 'gray',
     borderBottomWidth: 0.2,
   },
-  tabItem: {
-    fontSize: 16,
+  item: {
+    fontSize: RFValue(16),
     paddingBottom: 6,
     paddingHorizontal: 4,
     color: GlobalStyles.colors.Dark_Grey,
@@ -263,6 +268,11 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     color: '#999',
+    // contentBaseText: {
+    //   fontSize: RFValue(16),
+    //   color: GlobalStyles.colors.Light_Gray,
+    //   lineHeight: 22,
+    // },
   },
 });
 

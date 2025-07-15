@@ -15,6 +15,8 @@ import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const data = [
   {
@@ -226,12 +228,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     flex: 1,
   },
   id: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
   },
   infoRow: {
@@ -241,18 +243,18 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "600",
-    color: "#444",
+    color: GlobalStyles.colors.Dark_Grey,
   },
   description: {
-    fontSize: 14,
-    color: "#555",
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Dark_Grey,
     flex: 1,
   },
   date: {
-    fontSize: 14,
-    color: "#555",
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Dark_Grey,
   },
   statusBadge: {
     paddingHorizontal: 20,
@@ -261,14 +263,14 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   resolved: {
-    backgroundColor: "#22c55e",
+    backgroundColor: GlobalStyles.colors.Primary_Green,
   },
   pending: {
-    backgroundColor: "#f97316",
+    backgroundColor: GlobalStyles.colors.Dark_Orange,
   },
   statusBaseText: {
-    color: "#fff",
-    fontSize: 12,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(12),
 
   },
   rateButton: {
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
   },
   rateButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "600",
   },
   button: {
@@ -298,24 +300,24 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   buttonBaseText: {
-    color: "#fff",
-    fontSize: 16,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(16),
   },
   modalTitle: {
-    color: "#fff",
-    fontSize: 20,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(20),
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 10,
   },
   modalSubtitle: {
-    color: "#ddd",
-    fontSize: 14,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14),
     marginBottom: 10,
     textAlign: "center",
   },
   modalNote: {
-    color: "#ccc",
+    color: GlobalStyles.colors.White,
     fontSize: 16,
     marginBottom: 12,
   },
@@ -369,13 +371,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   thankTitle: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 20,
     fontWeight: "600",
     marginBottom: 8,
   },
   thankMessage: {
-    color: "#eee",
+    color: GlobalStyles.colors.White,
     fontSize: 12,
     textAlign: "center",
     marginBottom: 20,

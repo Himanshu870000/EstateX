@@ -11,6 +11,8 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useSelector } from 'react-redux';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
   const currentUser = useSelector((state: AppState) => state?.user);
@@ -89,13 +91,13 @@ export default OTPModal;
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: 24,
-    color: '#fff',
+    fontSize: RFValue(24),
+    color: GlobalStyles.colors.White,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     marginVertical: 12,
-    color: '#eee',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
   },
   otpContainer: {
@@ -109,16 +111,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
-    fontSize: 18,
+    fontSize: RFValue(18),
     textAlign: 'center',
     marginHorizontal: 4,
-    backgroundColor: '#ffffffaa', // translucent white for better contrast
-    color: '#000',
+    backgroundColor: GlobalStyles.colors.Translucent_white, 
+    color: GlobalStyles.colors.Black,
   },
   resendBaseText: {
     marginTop: 10,
-    color: '#fff',
-    fontSize: 13,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(13),
   
   },
   buttonRow: {
@@ -129,13 +131,13 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     flex: 1,
-    backgroundColor: '#ffffffcc',
+    backgroundColor: GlobalStyles.colors.Semi_transparent,
     padding: 12,
     borderRadius: 30,
     marginRight: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Dark_Grey,
   },
   backBtnBaseText: {
     color: GlobalStyles.colors.Dark_Blue ,

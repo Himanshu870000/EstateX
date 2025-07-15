@@ -89,7 +89,7 @@ export default UpcomingProjects;
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 12,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   heading: {
     marginTop: 80,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     padding: 14,
     borderRadius: 10,
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
   },
   title: {
     fontSize: 16,
@@ -122,13 +122,13 @@ const styles = StyleSheet.create({
   },
   location: {
     fontSize: 14,
-    color: "#555",
+    color: GlobalStyles.colors.Gray,
     marginLeft: 6,
   },
   readToggle: {
     color: GlobalStyles.colors.Primary_Blue,
     fontSize: 14,
-    paddingBottom: 1, // fine-tune vertical alignment
+    paddingBottom: 1, 
   },
   readToggleContainer: {
     alignItems: "flex-end",
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: "#444",
+    color: GlobalStyles.colors.Gray,
     lineHeight: 20,
     marginTop: 4,
   },

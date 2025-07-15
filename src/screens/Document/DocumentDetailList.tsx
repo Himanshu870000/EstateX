@@ -15,6 +15,8 @@ import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     paddingHorizontal: 16,
     marginVertical: 12,
     marginTop: 70,
@@ -137,7 +139,7 @@ const styles = StyleSheet.create({
     marginRight: 50
   },
   tabBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Gray,
   },
   activeTabBaseText: {
@@ -166,7 +168,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   itemBaseText: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     color: GlobalStyles.colors.Black
   },
   modalBackground: {

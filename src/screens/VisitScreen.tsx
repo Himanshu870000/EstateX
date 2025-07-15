@@ -1,5 +1,11 @@
 import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ScrollView, AppState} from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  AppState,
+} from 'react-native';
 import UpcomingCard from '../components/VisitTypes/UpcomingCard';
 import CompletedCard from '../components/VisitTypes/CompletedCard';
 import CancelledCard from '../components/VisitTypes/CancelledCard';
@@ -10,10 +16,12 @@ import type {RootStackParamList} from '../navigation/type';
 import {useSelector} from 'react-redux';
 import {useAppDispatch} from './SplashScreen';
 import {getVisits} from '../redux/Slices/authSlice/thunk';
-
-import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
-import { wp } from '../Utils/Responsive';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const types = ['Upcoming', 'Completed', 'Cancelled'] as const;
 type VisitType = (typeof types)[number];
@@ -32,48 +40,58 @@ const VisitScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
 
   console.log(visits);
-  
-  
-  
+
   useEffect(() => {
-    getVisitData("")
+    getVisitData('');
     // if (!visits) {
     // }
   }, []);
-  const getVisitData = (visitId:any, selectType:any=1)=>{
-    const param ={
-        visitId: visitId,
-        userEmail: currentUser?.customerData?.matchedUser?.Email
-      }
-      dispatch(getVisits(param));
-      if(selectType=='Upcoming' && visits)
-      {
-        navigation.navigate("UpcomingDetails")
-      }
-      else if(selectType =='Completed' && visits)
-      {
-         navigation.navigate('CompletedDetails')
-      }
-      else if(selectType =='Cancelled' && visits)
-      {
-         navigation.navigate('CancelledDetails')
-      }
-  }
+  const getVisitData = (visitId: any, selectType: any = 1) => {
+    const param = {
+      visitId: visitId,
+      userEmail: currentUser?.customerData?.matchedUser?.Email,
+    };
+    dispatch(getVisits(param));
+    if (selectType == 'Upcoming' && visits) {
+      navigation.navigate('UpcomingDetails');
+    } else if (selectType == 'Completed' && visits) {
+      navigation.navigate('CompletedDetails');
+    } else if (selectType == 'Cancelled' && visits) {
+      navigation.navigate('CancelledDetails');
+    }
+  };
 
   // Use visits in rendering
 
   const renderCard = () => {
     switch (selectedType) {
       case 'Upcoming':
-        return <UpcomingCard data={visits?.upcoming || []} 
-        onPressUpcoming={(param:any)=>getVisitData(param?.visit?.visit_id,selectedType)}
-         />;
+        return (
+          <UpcomingCard
+            data={visits?.upcoming || []}
+            onPressUpcoming={(param: any) =>
+              getVisitData(param?.visit?.visit_id, selectedType)
+            }
+          />
+        );
       case 'Completed':
-        return <CompletedCard data={visits?.completed || []} 
-        onPressUpcoming={(param:any)=>getVisitData(param?.visit?.visit_id,selectedType)}/>;
+        return (
+          <CompletedCard
+            data={visits?.completed || []}
+            onPressUpcoming={(param: any) =>
+              getVisitData(param?.visit?.visit_id, selectedType)
+            }
+          />
+        );
       case 'Cancelled':
-        return <CancelledCard data={visits?.cancelled || []} 
-                onPressUpcoming={(param:any)=>getVisitData(param?.visit?.visit_id,selectedType)}/>;
+        return (
+          <CancelledCard
+            data={visits?.cancelled || []}
+            onPressUpcoming={(param: any) =>
+              getVisitData(param?.visit?.visit_id, selectedType)
+            }
+          />
+        );
       default:
         return null;
     }
@@ -86,7 +104,13 @@ const VisitScreen: React.FC = () => {
 
         <View style={styles.row}>
           {types.map((ele, index) => (
-            <TouchableOpacity key={index} onPress={() => setSelectedType(ele)} style={[{flex:1,alignItems:'center',},selectedType === ele && styles.selectedTab]}>
+            <TouchableOpacity
+              key={index}
+              onPress={() => setSelectedType(ele)}
+              style={[
+                {flex: 1, alignItems: 'center'},
+                selectedType === ele && styles.selectedTab,
+              ]}>
               <BaseTextBold
                 style={[styles.item, selectedType === ele && styles.active]}>
                 {ele}
@@ -98,11 +122,13 @@ const VisitScreen: React.FC = () => {
         <View style={styles.cardContainer}>{renderCard()}</View>
       </ScrollView>
 
-       <TouchableOpacity style={styles.scheduleButton} onPress={() => navigation.navigate('ScheduleForm')}>
-        <BaseTextBold style={styles.scheduleButtonBaseText}>Schedule a visit</BaseTextBold>
+      <TouchableOpacity
+        style={styles.scheduleButton}
+        onPress={() => navigation.navigate('ScheduleForm')}>
+        <BaseTextBold style={styles.scheduleButtonBaseText}>
+          Schedule a visit
+        </BaseTextBold>
       </TouchableOpacity>
-
-
     </View>
   );
 };
@@ -117,7 +143,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 8,
     marginTop: 20,
   },
@@ -126,20 +152,20 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingBottom: 4,
     paddingTop: 15,
-    justifyContent:'space-between',
+    justifyContent: 'space-between',
   },
   item: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     paddingBottom: 8,
     paddingHorizontal: 8,
     color: GlobalStyles.colors.Grey,
     fontFamily: 'SF Pro',
-    fontWeight:'700'
+    fontWeight: '700',
   },
   active: {
     color: GlobalStyles.colors.Dark_Blue,
   },
-  selectedTab:{
+  selectedTab: {
     borderBottomWidth: 3,
     borderBottomColor: GlobalStyles.colors.Dark_Blue,
   },
@@ -155,7 +181,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scheduleButtonBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
   },

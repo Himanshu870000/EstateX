@@ -15,7 +15,7 @@ import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
-import { wp } from "../../Utils/Responsive";
+import { RFValue } from "react-native-responsive-fontsize";
 
 type DetailItem = {
   label: string;
@@ -119,14 +119,14 @@ const UpcomingDetails: React.FC = () => {
                 <BaseTextBold style={styles.valueText}>
                   {formatDate(visit_details?.visit_info?.visit_date)}
                 </BaseTextBold>
-                <BaseText style={styles.labelText}>Visit Date</BaseText>
+                <BaseTextBold style={styles.labelText}>Visit Date</BaseTextBold>
               </View>
 
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={styles.valueText}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseText style={styles.labelText}>Visit Time</BaseText>
+                <BaseTextBold style={styles.labelText}>Visit Time</BaseTextBold>
               </View>
             </View>
 
@@ -134,9 +134,9 @@ const UpcomingDetails: React.FC = () => {
               <BaseTextBold style={styles.valueText}>
                 {visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person :'-'}
               </BaseTextBold>
-              <BaseText style={styles.labelText}>
+              <BaseTextBold style={styles.labelText}>
                 {'CRM-Handover Person'}
-              </BaseText>
+              </BaseTextBold>
             </View>
 
           </View>
@@ -183,13 +183,13 @@ const styles = StyleSheet.create({
     marginTop:50
   },
   title: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     color: GlobalStyles.colors.Black,
   },
   bookingId: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 35,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: -30
   },
   row: {
@@ -201,13 +201,13 @@ const styles = StyleSheet.create({
     width: "48%",
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "500",
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "600",
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.Black,
   },
   upcomingButton: {
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   upcomingButtonBaseText: {
-    color: "white",
-    fontSize: 14,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14),
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -254,8 +254,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   rescheduleButtonBaseText: {
-    color: "#fff",
-    fontSize: 16
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(16)
   },
   cancelButton: {
     flex: 1,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   cancelButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
   centerRow: {
     flexDirection: 'row',
@@ -278,27 +278,25 @@ const styles = StyleSheet.create({
   },
   fixedInnerCard: {
     flex: 1,
-    backgroundColor: '#F2F2F2',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
   },
   centeredInnerCard: {
-    backgroundColor: '#F2F2F2',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 4,
   },
   valueText: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontFamily: 'SF Pro',
     color: GlobalStyles.colors.Dark_Blue,
     marginBottom: 4,
   },
   labelText: {
-    fontSize: 14,
-    fontFamily: 'SF Pro',
-    color: '#000',
+    fontSize: RFValue(14),
   },
 });

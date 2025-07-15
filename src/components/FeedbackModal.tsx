@@ -6,6 +6,8 @@ import { useAppDispatch } from '../screens/SplashScreen';
 import { postFaceIssue } from '../redux/Slices/authSlice/thunk';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const FeedbackModal = ({ isVisible, onClose }) => {
   const [email, setEmail] = useState('');
@@ -96,14 +98,14 @@ const FeedbackModal = ({ isVisible, onClose }) => {
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: 24,
-    color: '#fff',
+    fontSize: RFValue(24),
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: '#fff',
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -112,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     paddingHorizontal: 20,
     paddingVertical: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     marginBottom: 15,
     width: '100%',
     fontWeight:'bold'
@@ -123,9 +125,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   label: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     marginBottom: 10,
-    fontSize: 12,
+    fontSize: RFValue(12),
     width: '100%',
   },
   buttonContainer: {
@@ -142,11 +144,11 @@ const styles = StyleSheet.create({
   },
   backButton: {
     borderWidth: 1,
-    borderColor: '#fff',
+    borderColor: GlobalStyles.colors.White,
     backgroundColor: 'transparent',
   },
   submitButton: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
   },
   backBaseText: {
     color: GlobalStyles.colors.White,

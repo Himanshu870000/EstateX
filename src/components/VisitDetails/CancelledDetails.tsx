@@ -14,6 +14,7 @@ import { RootStackParamList } from "../../navigation/type";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
+import { RFValue } from "react-native-responsive-fontsize";
 
 const CancelledDetails: React.FC = () => {
   const navigation =
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   title: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 8,
     color: GlobalStyles.colors.Black,
   },
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
   bookingId: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -30,
@@ -163,12 +164,12 @@ const styles = StyleSheet.create({
     width: "48%",
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.Black,
   },
   cancelledBadge: {
@@ -189,8 +190,8 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   cancelledBaseText: {
-    color: "white",
-    fontSize: 14,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14),
   },
   centerRow: {
     flexDirection: "row",
@@ -213,11 +214,11 @@ const styles = StyleSheet.create({
   },
   centeredValue: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 20,
+    fontSize: RFValue(20),
   },
   centeredLabel: {
     fontWeight: "normal",
-    fontSize: 14,
+    fontSize: RFValue(14),
     textAlign:'center'
   },
 });

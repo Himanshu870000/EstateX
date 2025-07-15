@@ -8,6 +8,8 @@ import {getEvents, registerEvent} from '../redux/Slices/authSlice/thunk';
 import FastImage from 'react-native-fast-image';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const EventScreen: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -93,13 +95,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontWeight: 'bold',
     marginBottom: 25,
     marginTop: 15,
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontWeight: 'bold',
     textAlign: 'center',
     marginTop: 20,
@@ -107,7 +109,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
   },
   modalText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,

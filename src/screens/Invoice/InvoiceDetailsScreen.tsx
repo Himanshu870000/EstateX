@@ -14,6 +14,8 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import FilterDropdown from '../../ReusableComponents/FilterDropdown';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const InvoiceDetailsScreen = ({route}) => {
   const navigation = useNavigation();
@@ -167,12 +169,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
-    marginTop: 60,
+    fontSize: RFValue(18),
     marginTop: 60,
   },
   bookingId: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
   },
   filterBaseText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#222',
   },
   statusRow: {
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 90,
     fontWeight: '400',
-    fontSize: 14,
+    fontSize: RFValue(14),
     borderWidth: 1,
     textAlign: 'center',
     flex: 1,
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     textAlign: 'center',
     marginVertical: 12,
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Black,
   },
   card: {
@@ -239,16 +240,16 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 2,
   },
   cardSubTitle: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 12,
   },
   line: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     marginBottom: 6,
     color: GlobalStyles.colors.Dark_Grey,
   },
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
-    fontSize: 12,
+    fontSize: RFValue(12),
     fontWeight: '600',
   },
   tagApproved: {
@@ -276,7 +277,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
-    fontSize: 12,
+    fontSize: RFValue(12),
     fontWeight: '600',
   },
   actionRow: {

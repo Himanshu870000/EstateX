@@ -20,6 +20,7 @@ import {AppDispatch} from '../redux/store';
 import {getServices} from '../redux/Slices/authSlice/thunk';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import {RFValue} from 'react-native-responsive-fontsize';
 
 const ServiceScreen = () => {
   const navigation =
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 30,
     marginTop: 60,
   },
@@ -129,21 +130,21 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginLeft: 8,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     fontWeight: '600',
     marginBottom: 4,
     marginTop: 5,
   },
   address: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     marginBottom: 4,
   },
   phone: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     fontWeight: '500',
     marginTop: 4,
   },
