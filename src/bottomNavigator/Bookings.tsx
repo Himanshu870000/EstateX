@@ -1,12 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  AppState,
-  ListRenderItem,
-} from 'react-native';
+import {View, StyleSheet, FlatList, ListRenderItem} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useDispatch, useSelector} from 'react-redux';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -24,15 +17,21 @@ const Bookings = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useDispatch();
-  const {userInfo, bookingData} = useSelector((state: AppState) => state?.user);
+  const {userInfo, bookingData} = useSelector((state: any) => state?.user);
 
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getBookings({details: false, booking_id: ''});
-  }, []);
+    fetchBookings({details: false});
+  }, [userInfo]);
 
-  const getBookings = ({details, booking_id}: any) => {
+  const fetchBookings = ({
+    details,
+    booking_id = '',
+  }: {
+    details: boolean;
+    booking_id?: string;
+  }) => {
     setLoading(true);
     dispatch(
       getBookingList({
@@ -40,33 +39,32 @@ const Bookings = () => {
       }),
     )
       .unwrap()
-      .then((response: any) => {
-        if (details) {
+      .then(() => {
+        setLoading(false);
+        if (details && booking_id) {
           navigation.navigate('BookingDetailsScreen', {
-            booking_id: booking_id,
+            booking_id,
           });
         }
       })
       .catch((error: any) => {
-        console.error('Error fetching user info:', error);
+        console.error('Error fetching bookings:', error);
+        setLoading(false);
       });
   };
 
   const onPressBooking = (item: any) => {
-    getBookings({details: true, booking_id: item.booking_id});
+    fetchBookings({details: true, booking_id: item.booking_id});
   };
 
   const renderItem: ListRenderItem<any> = ({item, index}) => (
-    <View>
-      <BookingCard
-        key={`bookings${index}`}
-        id={item.id}
-        title={item.banner_Heading}
-        subtitle={item.title}
-        image={item.image_url}
-        onPress={() => onPressBooking(item)}
-      />
-    </View>
+    <BookingCard
+      id={item.id}
+      title={item.banner_Heading}
+      subtitle={item.title}
+      image={item.image_url}
+      onPress={() => onPressBooking(item)}
+    />
   );
 
   const renderShimmer = () => (
@@ -75,13 +73,7 @@ const Bookings = () => {
         <ShimmerPlaceholder
           key={i}
           LinearGradient={LinearGradient}
-          style={{
-            marginHorizontal: 20,
-            marginBottom: 16,
-            height: 200,
-            borderRadius: 8,
-            width: '90%',
-          }}
+          style={styles.shimmer}
           shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
         />
       ))}
@@ -89,7 +81,6 @@ const Bookings = () => {
   );
 
   const renderEmptyComponent = () => {
-    if (loading) return null;
     return (
       <View style={styles.emptyContainer}>
         <Imagepath.BOOKING_EMPTY_SCREEN />
@@ -104,7 +95,7 @@ const Bookings = () => {
   return (
     <View style={styles.container}>
       <FlatList
-        data={loading ? [] : bookingData?.bookings || []}
+        data={bookingData?.bookings || []}
         renderItem={renderItem}
         keyExtractor={(item, index) => `bookings-${item.id}-${index}`}
         contentContainerStyle={{paddingBottom: 80}}
@@ -112,9 +103,7 @@ const Bookings = () => {
         ListHeaderComponent={
           <BaseTextBold style={styles.heading}>Bookings</BaseTextBold>
         }
-        ListEmptyComponent={
-          loading ? () => renderShimmer() : () => renderEmptyComponent()
-        }
+        ListEmptyComponent={loading ? renderShimmer : renderEmptyComponent}
       />
     </View>
   );
@@ -132,6 +121,13 @@ const styles = StyleSheet.create({
     marginLeft: '6%',
     marginBottom: 10,
   },
+  shimmer: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    height: 200,
+    borderRadius: 8,
+    width: '90%',
+  },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -140,6 +136,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     color: '#999',
+    marginBottom: 6,
   },
 });
 
