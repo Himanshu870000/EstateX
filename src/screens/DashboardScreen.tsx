@@ -352,7 +352,9 @@ const DashboardScreen = () => {
 
         {/* Help Section */}
         <View style={styles.helpCard}>
-          <BaseTextBold style={styles.helpTitle}>We got your back!</BaseTextBold>
+          <BaseTextBold style={styles.helpTitle}>
+            We got your back!
+          </BaseTextBold>
           <View style={styles.helpRow}>
             {[
               {
@@ -534,6 +536,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 14,
     alignSelf: 'flex-start',
+    borderRadius: 12,
   },
 
   referralButtonBaseText: {
