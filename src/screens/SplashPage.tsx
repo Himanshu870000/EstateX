@@ -4,6 +4,7 @@ import { View, Image, StyleSheet, Animated, Dimensions, StatusBar, AppState } fr
 import Imagepath from '../Utils/imagepath';
 import { useSelector } from 'react-redux';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const { width } = Dimensions.get('window');
 
@@ -11,7 +12,7 @@ const SplashPage = () => {
   const slideAnim = useRef(new Animated.Value(width)).current;
   const navigation = useNavigation()
 
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+    const {userInfo, is_login} = useSelector((state: AppState) => state.user);
 
   useEffect(() => {
     // Slide from right to center
@@ -30,7 +31,7 @@ const SplashPage = () => {
     }).start(() => {
       // Delay before navigating
       setTimeout(() => {
-        if(currentUser)
+        if(userInfo && is_login)
         navigation.navigate('DrawerNavigator'); // or 'Login'
         else
         navigation.navigate('Splash'); // or 'Login'

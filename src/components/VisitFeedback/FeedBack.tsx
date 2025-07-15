@@ -16,6 +16,8 @@ import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -182,7 +184,7 @@ const styles = StyleSheet.create({
   },
   paragraph: {
     fontSize: 14,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   subHeading: {
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
   },
   detailBaseTextBold: {
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
 
   },
@@ -214,14 +216,14 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inlineIcon: {
-    width: 16,
-    height: 16,
+    width: wp(16),
+    height: hp(16),
     marginRight: 8,
     marginTop: 2,
   },
   detailBaseText: {
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
   },
   queryBlock: {
@@ -240,7 +242,7 @@ const styles = StyleSheet.create({
   queryValue: {
     flex: 1,
     fontSize: 14,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
   },
   starRow: {
     flexDirection: "row",
@@ -248,8 +250,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   starIcon: {
-    width: 32,
-    height: 32,
+    width: wp(32),
+    height: hp(32),
     marginRight: 8,
   },
   buttonContainer: {
@@ -257,10 +259,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderTopWidth: 1,
-    borderColor: "#eee",
+    borderColor: GlobalStyles.colors.Light_Grey,
     alignItems: "center",
   },
   submitButton: {
@@ -272,7 +274,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   submitBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: 16,
   },
   thankHeading: {

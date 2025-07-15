@@ -13,6 +13,9 @@ import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+
 
 type Event = {
   id: string;
@@ -186,13 +189,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   title: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     color: GlobalStyles.colors.Secondary_Blue,
     fontWeight: 'bold',
     marginBottom: 4,
   },
   description: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#585858',
     marginBottom: 4,
   },
@@ -205,12 +208,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   date: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     color: '#222',
     marginLeft: 8,
   },
   location: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     color: '#222',
     marginLeft: 8,
     marginBottom: 10,
@@ -232,12 +235,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 10,
     color: GlobalStyles.colors.Secondary_Blue,
   },
   modalBaseText: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     marginBottom: 20,
     color: "#585858",
     textAlign: "center",

@@ -5,17 +5,19 @@ import {
   TouchableOpacity,
   ScrollView,
   FlatList,
-} from 'react-native';
-import Card from '../../ReusableComponents/Card';
-import Imagepath from '../../Utils/imagepath';
-import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/type';
-import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
-import FastImage from 'react-native-fast-image';
-import BaseText from '../Common/BaseText';
-import BaseTextBold from '../Common/BaseTextBold';
+} from "react-native";
+import Card from "../../ReusableComponents/Card";
+import Imagepath from "../../Utils/imagepath";
+import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/type";
+import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
+import FastImage from "react-native-fast-image";
+import BaseText from "../Common/BaseText";
+import BaseTextBold from "../Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import {useDispatch, useSelector} from 'react-redux';
 import {
   getSupportDetails,
@@ -326,12 +328,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     flex: 1,
   },
   id: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
     marginTop: 4,
   },
   infoRow: {
@@ -342,17 +344,17 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#444',
+    fontWeight: "600",
+    color: "#444",
   },
   description: {
     fontSize: 14,
-    color: '#555',
+    color: "#555",
     flex: 1,
   },
   date: {
     fontSize: 14,
-    color: '#555',
+    color: "#555",
   },
   statusBadge: {
     paddingHorizontal: 20,
@@ -361,14 +363,15 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   resolved: {
-    backgroundColor: '#22c55e',
+    backgroundColor: "#22c55e",
   },
   pending: {
-    backgroundColor: '#f97316',
+    backgroundColor: "#f97316",
   },
   statusBaseText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 12,
+
   },
   rateButton: {
     marginTop: 12,
@@ -383,7 +386,7 @@ const styles = StyleSheet.create({
   rateButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   button: {
     position: 'absolute',
@@ -397,24 +400,24 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   buttonBaseText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 16,
   },
   modalTitle: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 20,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     marginBottom: 10,
   },
   modalSubtitle: {
-    color: '#ddd',
+    color: "#ddd",
     fontSize: 14,
     marginBottom: 10,
     textAlign: 'center',
   },
   modalNote: {
-    color: '#ccc',
+    color: "#ccc",
     fontSize: 16,
     marginBottom: 12,
   },
@@ -468,13 +471,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   thankTitle: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 20,
     fontWeight: '600',
     marginBottom: 8,
   },
   thankMessage: {
-    color: '#eee',
+    color: "#eee",
     fontSize: 12,
     textAlign: 'center',
     marginBottom: 20,

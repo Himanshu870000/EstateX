@@ -29,6 +29,12 @@ const GlobalStyles = {
         Light_blue:'#217AFF',
         Transparent:'#828282AA',
         Slight_Dim:'rgba(0, 0, 0, 0.4)',
+        Translucent_white:'#ffffffaa',
+        Semi_transparent:'#ffffffcc',
+        Dodger_blue:'#2f80ed',
+        Blue:'#007AFF',
+        Bright_Grey:'#232323',
+        Warm_Grey:'#cecbcb'
         
 
 

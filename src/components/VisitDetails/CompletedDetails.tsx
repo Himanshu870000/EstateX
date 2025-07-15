@@ -1,74 +1,112 @@
-import React from "react";
+import React from 'react';
 import {
   View,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image
-} from "react-native";
-import Card from "../../ReusableComponents/Card";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import BackButton from "../../ReusableComponents/BackButton";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
-import { useSelector } from "react-redux";
+  Image,
+} from 'react-native';
+import Card from '../../ReusableComponents/Card';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import BackButton from '../../ReusableComponents/BackButton';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
+import {useSelector} from 'react-redux';
+import MaskedView from '@react-native-masked-view/masked-view';
+import LinearGradient from 'react-native-linear-gradient';
+import {RFValue} from 'react-native-responsive-fontsize';
 
 const CompletedDetails: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
+  const visit_details = useSelector(
+    (state: any) => state.user.visits?.current_visit?.visit_details,
+  );
 
   const formatDate = (date: string) => {
     const d = new Date(date);
-    return d.toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "2-digit",
-      year: "numeric",
+    return d.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: '2-digit',
+      year: 'numeric',
     });
   };
 
   const formatTime = (time: string) => {
     const date = new Date(`1970-01-01T${time}`);
-    return date.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
     });
   };
+  const GradientText = ({text}: {text: string}) => (
+    <MaskedView
+      maskElement={
+        <BaseText style={{fontSize: 18, fontWeight: 'bold'}}>{text}</BaseText>
+      }>
+      <LinearGradient
+        colors={['#161324', '#1C144F', '#3426AD']}
+        start={{x: 1, y: 2}}
+        end={{x: 1, y: 0}}>
+        <BaseText style={{fontSize: 20, fontWeight: '400', opacity: 0}}>
+          {text}
+        </BaseText>
+      </LinearGradient>
+    </MaskedView>
+  );
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}>
         <BackButton onPress={() => navigation.goBack()} />
         <View style={styles.titleRow}>
-          <BaseTextBold style={styles.title}>{visit_details?.property_name}</BaseTextBold>
-          <Image source={require('../../assets/SVGImages/Map/Map.png')} style={{ width: 90, height: 90, bottom: -30 }} />
+          <BaseTextBold style={styles.title}>
+            {visit_details?.property_name}
+          </BaseTextBold>
+          <Image
+            source={require('../../assets/SVGImages/Map/Map.png')}
+            style={{width: 90, height: 90, bottom: -30}}
+          />
         </View>
-        <BaseText style={styles.bookingId}>Booking ID: {visit_details?.booking_id}</BaseText>
+        <BaseText style={styles.bookingId}>
+          Booking ID: {visit_details?.booking_id}
+        </BaseText>
 
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.row}>
               <View style={styles.column}>
                 <BaseText style={styles.label}>Unit Number:</BaseText>
-                <BaseText style={styles.value}>{visit_details?.unit_details?.unit_number}</BaseText>
+                <BaseText style={styles.value}>
+                  {visit_details?.unit_details?.unit_number}
+                </BaseText>
               </View>
               <View style={styles.column}>
                 <BaseText style={styles.label}>Type:</BaseText>
-                <BaseText style={styles.value}>{visit_details?.unit_details?.type}</BaseText>
+                <BaseText style={styles.value}>
+                  {visit_details?.unit_details?.type}
+                </BaseText>
               </View>
             </View>
 
             <View style={styles.row}>
               <View style={styles.column}>
                 <BaseText style={styles.label}>Customer ID:</BaseText>
-                <BaseText style={styles.value}>{visit_details?.unit_details?.customer_id}</BaseText>
+                <BaseText style={styles.value}>
+                  {visit_details?.unit_details?.customer_id}
+                </BaseText>
               </View>
               <View style={styles.column}>
                 <BaseText style={styles.label}>Super Built-up Area:</BaseText>
-                <BaseText style={styles.value}>{visit_details?.unit_details?.super_built_up_area}</BaseText>
+                <BaseText style={styles.value}>
+                  {visit_details?.unit_details?.super_built_up_area}
+                </BaseText>
               </View>
             </View>
           </View>
@@ -77,25 +115,33 @@ const CompletedDetails: React.FC = () => {
         <Card>
           <View style={styles.cardContent}>
             <View style={styles.headerRow}>
-              <BaseTextBold style={styles.sectionTitle}>Visit Details</BaseTextBold>
+              <BaseTextBold style={styles.sectionTitle}>
+                Visit Details
+              </BaseTextBold>
               <View style={styles.completedBadge}>
-                <BaseTextBold style={styles.completedBaseText}>Completed</BaseTextBold>
+                <BaseTextBold style={styles.completedBaseText}>
+                  Completed
+                </BaseTextBold>
               </View>
             </View>
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>
-                  {formatDate(visit_details?.visit_info?.visit_date)}
-                </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Date</BaseText>
+                <GradientText
+                  text={formatDate(visit_details?.visit_info?.visit_date)}
+                />
+                <BaseText style={[styles.label, styles.centeredLabel]}>
+                  Visit Date
+                </BaseText>
               </View>
 
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={[styles.value, styles.centeredValue]}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Time</BaseText>
+                <BaseText style={[styles.label, styles.centeredLabel]}>
+                  Visit Time
+                </BaseText>
               </View>
             </View>
 
@@ -104,13 +150,17 @@ const CompletedDetails: React.FC = () => {
                 <BaseTextBold style={[styles.value, styles.centeredValue]}>
                   {formatDate(visit_details?.visit_info?.visit_completed_date)}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Date</BaseText>
+                <BaseText style={[styles.label, styles.centeredLabel]}>
+                  Visit Completed Date
+                </BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={[styles.value, styles.centeredValue]}>
                   {formatTime(visit_details?.visit_info?.visit_completed_time)}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Time</BaseText>
+                <BaseText style={[styles.label, styles.centeredLabel]}>
+                  Visit Completed Time
+                </BaseText>
               </View>
             </View>
 
@@ -118,15 +168,19 @@ const CompletedDetails: React.FC = () => {
               <BaseTextBold style={[styles.value, styles.centeredValue]}>
                 {visit_details?.visit_info?.crm_person || '-'}
               </BaseTextBold>
-              <BaseText style={[styles.label, styles.centeredLabel]}>CRM-Handover Person</BaseText>
+              <BaseText style={[styles.label, styles.centeredLabel]}>
+                CRM-Handover Person
+              </BaseText>
             </View>
 
             {visit_details?.visit_info?.comments ? (
-              <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
+              <View style={[styles.centeredInnerCard, {marginTop: 20}]}>
                 <BaseTextBold style={[styles.value, styles.centeredValue]}>
                   {visit_details?.visit_info?.comments}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Feedback</BaseText>
+                <BaseText style={[styles.label, styles.centeredLabel]}>
+                  Feedback
+                </BaseText>
               </View>
             ) : null}
           </View>
@@ -135,10 +189,11 @@ const CompletedDetails: React.FC = () => {
 
       <View style={styles.fixedButtonContainer}>
         <TouchableOpacity
-          onPress={() => navigation.navigate("Feedback")}
-          style={styles.feedbackButton}
-        >
-          <BaseTextBold style={styles.feedbackButtonBaseText}>Give Feedback</BaseTextBold>
+          onPress={() => navigation.navigate('Feedback')}
+          style={styles.feedbackButton}>
+          <BaseTextBold style={styles.feedbackButtonText}>
+            Give Feedback
+          </BaseTextBold>
         </TouchableOpacity>
       </View>
     </View>
@@ -157,27 +212,27 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   title: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 15,
     color: GlobalStyles.colors.Black,
     marginTop: 40,
   },
   fixedButtonContainer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 1,
     left: 0,
     right: 0,
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     gap: 12,
     backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderTopWidth: 0.5,
-    borderColor: "#ccc",
+    borderColor: GlobalStyles.colors.Dark_Grey,
     elevation: 10,
   },
   bookingId: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -25,
@@ -186,52 +241,51 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   titleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 15,
     marginRight: 1,
     marginTop: 20,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     marginBottom: 16,
   },
   column: {
-    width: "48%",
+    width: '48%',
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
-    // marginTop: 6,
   },
   headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
   completedBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 0,
+    paddingVertical: 2,
     paddingHorizontal: 16,
-    borderRadius: 20,
+    borderRadius: 50,
   },
   completedBaseText: {
-    color: "white",
-    fontSize: 14,
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14),
   },
   centerRow: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     gap: 16,
     marginBottom: 16,
   },
@@ -240,32 +294,32 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Pearl_Grey,
     padding: 16,
     borderRadius: 12,
-    alignItems: "center",
+    alignItems: 'center',
   },
   centeredInnerCard: {
     backgroundColor: GlobalStyles.colors.Pearl_Grey,
     padding: 16,
     borderRadius: 8,
-    alignItems: "center",
+    alignItems: 'center',
   },
   centeredValue: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 20,
+    fontSize: RFValue(20),
   },
   centeredLabel: {
-    fontWeight: "normal",
-    fontSize: 14,
-    textAlign:'center'
+    fontWeight: 'normal',
+    fontSize: RFValue(14),
+    textAlign: 'center',
   },
   feedbackButton: {
-    paddingVertical: 14,
-    alignItems: "center",
+    paddingVertical: 10,
+    alignItems: 'center',
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
     paddingHorizontal: 110,
   },
-  feedbackButtonBaseText: {
-    color: "#fff",
-    fontSize: 16,
+  feedbackButtonText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(16),
   },
 });

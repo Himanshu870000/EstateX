@@ -8,6 +8,7 @@ import { RootStackParamList } from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
 
 export type VisitData = {
   visit_time: string;
@@ -50,41 +51,43 @@ const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any }> = ({ da
               {/* Header Section */}
               <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <View style={styles.titleAddressWrapper}>
+                <View style={{marginLeft:10}}>
                   <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-                  <BaseTextBold style={styles.subtitle}>{ele.address}</BaseTextBold>
+                <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
                 </View>
-                <Imagepath.RIGHT_ARROW_SVG />
+                <View style={{position:'absolute',right:20}}>
+                  <Imagepath.RIGHT_ARROW_SVG />
+                </View>
               </View>
 
               {/* Visit Date */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Visit Date:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {formatDate(ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
 
               {/* Visit Time */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Visit Time:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {formatTime(ele.visit_time)}
                 </BaseText>
               </BaseTextBold>
 
               {/* Completed Date */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 Completed Date:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {formatDate(ele.completed_date || ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
 
               {/* CRM */}
-              <BaseTextBold style={styles.BaseText}>
+              <BaseTextBold style={styles.text}>
                 CRM/Handover Person:{' '}
-                <BaseText style={styles.normalBaseText}>
+                <BaseText style={styles.normalText}>
                   {ele.crm_person}
                 </BaseText>
               </BaseTextBold>
@@ -117,55 +120,51 @@ export default CompletedCard;
 
 const styles = StyleSheet.create({
   cardContent: {
-    gap: 4,
-    // paddingVertical: 8,
+    gap: 2,
+  
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 2,
   },
   titleAddressWrapper: {
     flex: 1,
     marginLeft: 10,
   },
   title: {
-    fontSize: 16,
-    color: '#000',
-    marginBottom: 2,
+    fontSize: RFValue(16),
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Cement_Gray,
   },
   text: {
-    fontSize: 14,
-    color: '#000',
+    fontSize: RFValue(14),
   },
   normalText: {
     fontWeight: 'normal',
   },
   completedButton: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 1,
     paddingHorizontal: 20,
     borderRadius: 30,
-    alignSelf: 'flex-start',
-    marginTop: 10,
+    alignSelf: "flex-start",
+    marginTop: 12,
   },
   completedButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontFamily: 'SF Pro',
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14),
     paddingVertical:3
   },
   feedbackButton: {
     marginTop: 12,
-    paddingVertical: 10,
+    paddingVertical: 5,
     paddingHorizontal: 30,
     width:'100%',
     alignItems:'center',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 50,
     alignSelf: 'center',
     borderWidth: 1,
@@ -173,7 +172,7 @@ const styles = StyleSheet.create({
   },
   feedbackButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
 });
  

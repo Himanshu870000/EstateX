@@ -3,6 +3,9 @@ import {View, StyleSheet, Dimensions} from 'react-native';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
@@ -100,18 +103,18 @@ const ConstructionChart = ({construction_status}: any) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     margin: 16,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.1,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 6,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
     marginBottom: 12,
   },
@@ -139,8 +142,8 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     marginTop: 18,
-    fontSize: 11,
-    color: '#232323',
+    fontSize: RFValue(11),
+    color: GlobalStyles.colors.Bright_Grey,
     textAlign: 'center',
     fontWeight: '500',
   },
@@ -153,12 +156,12 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'orange',
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
   },
   verticalLine: {
     width: 1,
     height: 20,
-    backgroundColor: 'black',
+    backgroundColor: GlobalStyles.colors.Black,
     marginBottom: 2,
   },
   gridLine: {
@@ -166,7 +169,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     borderBottomWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Grey,
     borderStyle: 'dotted',
   },
 });

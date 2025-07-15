@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -9,21 +9,28 @@ import {
   Alert,
   AppState,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import HomeScreen from './HomeScreen';
 import LoginModal from '../components/LoginModal';
 import OTPModal from '../components/OTPModal';
 import FeedbackModal from '../components/FeedbackModal';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigation/type';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import VerificationSuccessModal from '../components/VerificationSuccessModal';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
-import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
-import type { RootState, AppDispatch } from '../redux/store';
-import { getOtp } from '../redux/Slices/authSlice/thunk';
+import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
+import type {RootState, AppDispatch} from '../redux/store';
+import {getOtp} from '../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import {updateIsLogin} from '../redux/Slices/authSlice/authSlice';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
@@ -44,7 +51,7 @@ const SplashScreen = () => {
   const [showOTP, setShowOTP] = useState(false);
   const [tempMail, setTempMail] = useState('');
 
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const {userInfo, is_login} = useSelector((state: AppState) => state.user);
 
   useEffect(() => {
     setTimeout(() => setShowLogin(true), 800);
@@ -71,7 +78,7 @@ const SplashScreen = () => {
     };
     dispatch(getOtp(params))
       .unwrap()
-      .then(response => {
+      .then((response: any) => {
         console.log('response---->', response);
         if (response?.customerData?.customerValidate == 'Customer Found') {
           setShowOTP(true);
@@ -86,7 +93,7 @@ const SplashScreen = () => {
   };
 
   useEffect(() => {
-    if (verificationModal) {
+    if (verificationModal && is_login == true) {
       const timeout = setTimeout(() => {
         setVerificationModal(false);
         navigation.navigate('DrawerNavigator');
@@ -102,7 +109,7 @@ const SplashScreen = () => {
     // setShowOTP(true);
   };
   const onVerifyOtp = (param: any) => {
-    const { otp } = currentUser?.customerData;
+    const {otp} = userInfo?.customerData;
     console.log(param, otp.toString());
     if (param === otp.toString()) {
       setShowLogin(false);
@@ -110,6 +117,7 @@ const SplashScreen = () => {
       setShowLoginModal(false);
       setFeedModalVisible(false);
       setVerificationModal(true);
+      dispatch(updateIsLogin(true));
     } else {
       Alert.alert('Please Enter Valid Otp');
     }
@@ -125,7 +133,7 @@ const SplashScreen = () => {
         style={[
           styles.logoWrapper,
           {
-            transform: [{ scale }, { translateY }],
+            transform: [{scale}, {translateY}],
           },
         ]}>
         <Imagepath.MAIN_LOGO_SVG width={200} height={220} />
@@ -133,7 +141,7 @@ const SplashScreen = () => {
 
       {showLogin && (
         <View style={styles.container1}>
-          <View style={{ alignItems: 'center' }}>
+          <View style={{alignItems: 'center'}}>
             <View style={styles.houseImg}>
               <Imagepath.DECADES_LOGO_SVG />
             </View>
@@ -211,7 +219,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   contact: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
   },
   loginBtn: {
@@ -228,7 +236,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.White,
   },
   loginBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
   },
 });

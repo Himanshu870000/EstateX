@@ -13,6 +13,8 @@ import BackButton from "../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const ProfileScreen: React.FC = () => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
     marginLeft: 50,
   },
   header: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     fontWeight: "bold",
     marginTop: 10,
     marginBottom: 8,
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   label: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 4,
   },
   input: {
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 15,
+    fontSize: RFValue(15),
     backgroundColor: GlobalStyles.colors.White,
   },
   inputEditing: {
@@ -164,7 +166,7 @@ const styles = StyleSheet.create({
   },
   phoneInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: RFValue(15),
     paddingHorizontal: 10,
   },
 });

@@ -14,6 +14,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const InfoCard = ({ icon, title, children }) => (
   <View style={styles.infoCard}>
@@ -164,11 +166,11 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   heading: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     marginTop: 60,
   },
   subHeading: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#555',
     marginBottom: 20,
     marginTop: 10,
@@ -203,15 +205,15 @@ const styles = StyleSheet.create({
   },
   infoTitle: {
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#000',
   },
   cardContent: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: '#333',
   },
   linkBaseText: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: '#007AFF',
     textDecorationLine: 'underline',
   },
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   accordionTitle: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     fontWeight: '600',
     color: '#000',
   },
@@ -250,7 +252,7 @@ const styles = StyleSheet.create({
   },
   downloadBaseText: {
     color: '#fff',
-    fontSize: 16
+    fontSize: RFValue(16)
   },
   fixedButtonWrapper: {
     position: 'absolute',
@@ -265,13 +267,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#000',
     fontWeight: '500',
     flex: 1,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: '#333',
     flex: 1,
     textAlign: 'right',

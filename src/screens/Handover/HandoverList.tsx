@@ -12,6 +12,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
@@ -116,12 +118,12 @@ const styles = StyleSheet.create({
         backgroundColor: GlobalStyles.colors.White
     },
     backBaseText: {
-        fontSize: 16,
+        fontSize: RFValue(16),
         color: GlobalStyles.colors.Black,
         marginLeft: 4
     },
     pageTitle: {
-        fontSize: 20,
+        fontSize: RFValue(20),
         marginBottom: 25,
         marginTop: 70
     },
@@ -142,12 +144,12 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     projectName: {
-        fontSize: 17,
+        fontSize: RFValue(17),
         color: GlobalStyles.colors.White,
         marginBottom: 4,
     },
     projectLocation: {
-        fontSize: 15,
+        fontSize: RFValue(15),
         color:GlobalStyles.colors.Light_Grey,
     },
     list: {
@@ -171,13 +173,13 @@ const styles = StyleSheet.create({
         marginVertical: 10
     },
     cardTitle: {
-        fontSize: 16,
+        fontSize: RFValue(16),
         fontWeight: '600',
         color: GlobalStyles.colors.Dark_Grey,
         marginBottom: 4,
     },
     cardSubtitle: {
-        fontSize: 13,
+        fontSize: RFValue(13),
         color: GlobalStyles.colors.Light_Gray,
     },
     completedBadge: {
@@ -190,7 +192,7 @@ const styles = StyleSheet.create({
     },
     completedBaseText: {
         color: GlobalStyles.colors.White,
-        fontSize: 12,
+        fontSize: RFValue(12),
         fontWeight: '600',
     },
     projectImage: {

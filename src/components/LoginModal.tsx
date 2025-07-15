@@ -15,6 +15,8 @@ import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseTextBold from './Common/BaseTextBold';
 import BaseText from './Common/BaseText';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const {height, width} = Dimensions.get('window');
 
@@ -106,7 +108,6 @@ export default LoginModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: '#00000060',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -117,14 +118,14 @@ const styles = StyleSheet.create({
 
   iconWrapper: {},
   title: {
-    fontSize: 24,
-    color: '#fff',
+    fontSize: RFValue(24),
+    color: GlobalStyles.colors.White,
     marginTop: 30,
   },
 
   subtitle: {
-    fontSize: 14,
-    color: '#eee',
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
   },
   input: {
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: 'bold',
     marginTop: '15%',
   },
@@ -148,20 +149,20 @@ const styles = StyleSheet.create({
   },
   otpText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: 'bold',
   },
   helpText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textDecorationLine: 'underline',
     textAlign: 'center',
     marginTop: 20,
   },
   errorText: {
-    color: 'red',
-    fontSize: 12,
+    color: GlobalStyles.colors.Primary_Red,
+    fontSize: RFValue(12),
     marginTop: 4,
     alignSelf: 'flex-start',
     marginLeft: width * 0.075,

@@ -9,6 +9,8 @@ import {
   FlatList,
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
+import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const { width } = Dimensions.get("window");
 
@@ -108,10 +110,10 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     marginHorizontal: 4,
-    backgroundColor: "#888",
+    backgroundColor: GlobalStyles.colors.Dark_Grey,
   },
   activeDot: {
-    backgroundColor: "#2f80ed",
+    backgroundColor: GlobalStyles.colors.Dodger_blue,
     width: 10,
     height: 10,
   },

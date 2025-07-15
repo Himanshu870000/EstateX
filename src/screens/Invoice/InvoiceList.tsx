@@ -24,6 +24,8 @@ import Imagepath from '../../Utils/imagepath';
 
 import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
 import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const InvoiceList = () => {
   const navigation =
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   heading: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     marginTop: '20%',
     fontWeight: '700',
     color: '#000',
@@ -141,12 +143,12 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   projectName: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     color: '#000',
     fontWeight: '700',
   },
   invoiceStatus: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginVertical: 4,
   },
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   viewDetails: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
     marginRight: 4,

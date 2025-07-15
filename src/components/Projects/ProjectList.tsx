@@ -23,6 +23,9 @@ import {
 } from '../../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+
 
 const data = [
   {
@@ -93,7 +96,7 @@ const ProjectList = () => {
               source={{uri: projects?.upcoming_projects?.banner_image_url}}
               style={styles.image}
             />
-            <BaseTextBold style={{position:'absolute',top:100, left:20,color:GlobalStyles.colors.White,fontSize:14}}>{'Upcoming Projects'}</BaseTextBold>
+            <BaseTextBold style={{position:'absolute',top:100, left:20,color:GlobalStyles.colors.White,fontSize:RFValue(14)}}>{'Upcoming Projects'}</BaseTextBold>
             <LinearGradient
               colors={['#02468F', '#260CCB', '#0063CD']}
               start={{x: 0, y: 0}}
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginTop: 30,
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 20,
   },
   upcomingCard: {
@@ -165,20 +168,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#fff',
+    borderColor: GlobalStyles.colors.White,
     marginLeft: 60,
     zIndex: 1000,
   },
   viewButtonBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginTop: 8,
   },
   content: {
-    fontSize: 16,
-    color: '#444',
+    fontSize: RFValue(16),
     marginTop: 4,
   },
   arrowContainer: {
@@ -194,15 +196,15 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
-    // resizeMode:'contain'
+
   },
   diagonalCut: {
     position: 'absolute',
-    top: -150, // adjust based on cut depth
-    left: '50%', // adjust based on cut depth
+    top: -150, 
+    left: '50%', 
     width: 300,
     height: 300,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     transform: [{rotate: '45deg'}],
   },
 });

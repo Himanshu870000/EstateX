@@ -11,6 +11,7 @@ import Imagepath from '../Utils/imagepath';
 import { useFocusEffect } from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { RFValue } from "react-native-responsive-fontsize";
 
 const renderShimmer = () => (
   <View>
@@ -30,6 +31,7 @@ const renderShimmer = () => (
     ))}
   </View>
 );
+
 
 const EventScreen: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -120,13 +122,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontWeight: 'bold',
     marginBottom: 12,
     marginTop: 30,
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontWeight: 'bold',
     textAlign: 'center',
     marginTop: 20,
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
   },
   modalText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,

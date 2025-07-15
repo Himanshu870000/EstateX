@@ -1,59 +1,105 @@
-import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import Card from "../ReusableComponents/Card";
-import Imagepath from "../Utils/imagepath";
-import GlobalStyles from "../assets/GlobalStyles/ColorCode";
-import BackButton from "../ReusableComponents/BackButton";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/type";
-import BaseText from "../components/Common/BaseText";
-import BaseTextBold from "../components/Common/BaseTextBold";
-
-const data = [
-  {
-    title: "Interior Services",
-    subtitle: "Livspace",
-    address:
-      "Survey No. 40, Hope Farm Junction, Khatha no - 509, 475/40/2, Whitefield Main Rd, Bengaluru, Karnataka 560066.",
-    phoneNumber: "+91 8035383192",
-  },
-  {
-    title: "Furniture Services",
-    subtitle: "Wooden Street",
-    address: "No 192/6, Sarjapur Main Road, Dommasandra, Bangalore 562125.",
-    phoneNumber: "+91 9314444747",
-  },
-  {
-    title: "For Other Services",
-    phoneNumber: "+91 9876543210",
-  },
-];
+import React, {useEffect, useState} from 'react';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
+import Card from '../ReusableComponents/Card';
+import Imagepath from '../Utils/imagepath';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import BackButton from '../ReusableComponents/BackButton';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
+import BaseText from '../components/Common/BaseText';
+import BaseTextBold from '../components/Common/BaseTextBold';
+import {useDispatch, useSelector} from 'react-redux';
+import {AppDispatch} from '../redux/store';
+import {getServices} from '../redux/Slices/authSlice/thunk';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import {RFValue} from 'react-native-responsive-fontsize';
 
 const ServiceScreen = () => {
-    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  return (
-    <View style={{flex:1}}>
-    <BackButton onPress={()=>navigation.goBack()}/>
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-    <ScrollView style={styles.container}>
-      <BaseTextBold style={styles.header}>Services</BaseTextBold>
+  const dispatch = useDispatch<AppDispatch>();
+  const {services} = useSelector((state: any) => state.user);
+  const [loading, setLoading] = useState(true);
 
-      {data.map((item, index) => (
-        <Card key={index} style={styles.card}>
-          {/* Icon and Title Row */}
-          <View style={styles.iconTitleRow}>
-            <Imagepath.SERVICE_SVG width={30} height={30} />
-            <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
-          </View>
+  useEffect(() => {
+    dispatch(getServices())
+      .then(() => setLoading(false))
+      .catch(() => setLoading(false));
+  }, [dispatch]);
 
-          {/* Remaining BaseText aligned to left */}
-          {item.subtitle && <BaseText style={styles.subtitle}>{item.subtitle}</BaseText>}
-          {item.address && <BaseText style={styles.address}>{item.address}</BaseText>}
-          <BaseText style={styles.phone}>{item.phoneNumber}</BaseText>
-        </Card>
+  console.log('services--->', services);
+
+  const renderShimmer = () => (
+    <View style={styles.shimmerWrapper}>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={styles.shimmer}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
       ))}
-    </ScrollView>
+    </View>
+  );
+
+  const renderEmptyComponent = () => {
+    if (loading) return null;
+    return (
+      <View style={styles.emptyContainer}>
+        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <BaseTextBold style={styles.emptyText}>
+          No Services Available
+        </BaseTextBold>
+        <BaseText>We couldn't find any services at the moment.</BaseText>
+      </View>
+    );
+  };
+
+  const renderItem = ({item}: any) => {
+    return (
+      <Card style={styles.card}>
+        {/* Icon and Title Row */}
+        <View style={styles.iconTitleRow}>
+          <Imagepath.SERVICE_SVG width={30} height={30} />
+          <BaseTextBold style={styles.title}>{item.service_title}</BaseTextBold>
+        </View>
+
+        {item.service_item && (
+          <BaseTextBold style={styles.subtitle}>
+            {item.service_item}
+          </BaseTextBold>
+        )}
+        {item.address && (
+          <BaseText style={styles.address}>{item.address}</BaseText>
+        )}
+        <BaseText style={styles.phone}>{item.phone}</BaseText>
+      </Card>
+    );
+  };
+
+  return (
+    <View style={{flex: 1}}>
+      <BackButton onPress={() => navigation.goBack()} />
+
+      <FlatList
+        data={services?.services}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={renderItem}
+        ListEmptyComponent={loading ? renderShimmer : renderEmptyComponent}
+        ListHeaderComponent={
+          <BaseTextBold style={styles.header}>Services</BaseTextBold>
+        }
+        contentContainerStyle={styles.container}
+      />
     </View>
   );
 };
@@ -62,14 +108,14 @@ export default ServiceScreen;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     padding: 16,
     backgroundColor: GlobalStyles.colors.Light_Grey,
+    flexGrow: 1,
   },
   header: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 30,
-    marginTop:60,
+    marginTop: 60,
   },
   card: {
     padding: 16,
@@ -79,27 +125,44 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   iconTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 8,
   },
   title: {
-    fontSize: 16,
-    marginLeft: 8, 
+    fontSize: RFValue(16),
+    marginLeft: 8,
   },
   subtitle: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: RFValue(12),
+    fontWeight: '600',
     marginBottom: 4,
-    marginTop:15
+    marginTop: 5,
   },
   address: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     marginBottom: 4,
   },
   phone: {
-    fontSize: 12,
-    fontWeight: "500",
+    fontSize: RFValue(12),
+    fontWeight: '500',
     marginTop: 4,
+  },
+  shimmerWrapper: {
+    paddingHorizontal: 16,
+  },
+  shimmer: {
+    height: 100,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    marginTop: 40,
+  },
+  emptyText: {
+    fontSize: 16,
+    marginTop: 12,
+    marginBottom: 6,
   },
 });

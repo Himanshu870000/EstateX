@@ -22,6 +22,9 @@ import BaseTextBold from '../Common/BaseTextBold';
 import ImageSliderModal from '../ImageSliderModal';
 import Video from 'react-native-video';
 import SampleVideo from '../../assets/video/SampleVideo.mp4';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+
 
 const months = [
   'June 2024 Updates',
@@ -151,10 +154,10 @@ const ProjectUpdates = ({route}: any) => {
                             />
                             {videoIndex === 1 && remainingCount > 0 && (
                               <View style={styles.overlay}>
-                                <Text
+                                <BaseTextBold
                                   style={
                                     styles.overlayText
-                                  }>{`${remainingCount}+`}</Text>
+                                  }>{`${remainingCount}+`}</BaseTextBold>
                                 <Imagepath.VIDEO_ICON style={{}} />
                               </View>
                             )}
@@ -218,12 +221,12 @@ export default ProjectUpdates;
 const styles = StyleSheet.create({
   title: {
     marginTop: 80,
-    fontSize: 24,
+    fontSize: RFValue(24),
     paddingBottom: 10,
     marginLeft: 20,
   },
   subTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     paddingBottom: 30,
     marginLeft: 20,
   },
@@ -231,10 +234,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
   },
-  dropdownText: {fontSize: 16, color: 'black'},
-  dropdownTextActive: {color: '#fff'},
+  dropdownText: {fontSize: RFValue(16), color: GlobalStyles.colors.Black},
+  dropdownTextActive: {color: GlobalStyles.colors.White},
   dropdownHeader: {
-    backgroundColor: 'white',
+    backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderRadius: 8,
     elevation: 2,
@@ -244,24 +247,16 @@ const styles = StyleSheet.create({
   dropdownHeaderActive: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
   },
-  dropdownText: {
-    fontSize: 16,
-    color: 'black',
-  },
-  dropdownTextActive: {
-    color: 'white',
-  },
   dropdownContent: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     marginTop: 8,
     borderRadius: 8,
     elevation: 1,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 8,
-    color: '#333',
   },
   modalBackground: {
     flex: 1,
@@ -275,12 +270,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 110,
-    right: 10,
-    zIndex: 2,
   },
   thumbnail: {
     width: '100%',
@@ -301,9 +290,9 @@ const styles = StyleSheet.create({
   },
 
   overlayText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(18),
+  
   },
   imageRow: {
     flexDirection: 'row',
@@ -315,21 +304,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '48%',
   },
-
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#d3d3d3',
-    marginHorizontal: 3,
-  },
-  dotActive: {
-    width: 16, // 👈 Wider width for active dot
-    height: 8,
-    borderRadius: 4, // Keep the pill shape
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    marginHorizontal: 4,
-  },
   pagination: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -339,7 +313,7 @@ const styles = StyleSheet.create({
 
   modalContainer: {
     flex: 1,
-    backgroundColor: 'black',
+    backgroundColor: GlobalStyles.colors.Black,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -361,7 +335,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   closeButtonText: {
-    color: 'white',
+    color: GlobalStyles.colors.White,
     fontWeight: 'bold',
   },
 });

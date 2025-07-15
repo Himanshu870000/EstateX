@@ -24,6 +24,7 @@ import { RootState, AppDispatch } from '../../redux/store';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Picker } from '@react-native-picker/picker';
+import { RFValue } from "react-native-responsive-fontsize";
 
 const ServiceRequest: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -176,12 +177,12 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     marginVertical: 20,
     marginTop: 60
   },
   label: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
     marginBottom:10
   },
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Silver_Gray,
     borderRadius: 10,
     padding: 14,
-    fontSize: 16,
+    fontSize: RFValue(16),
     backgroundColor: GlobalStyles.colors.Half_White,
     marginBottom:10
   },
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Silver_Gray,
     borderRadius: 10,
     padding: 14,
-    fontSize: 16,
+    fontSize: RFValue(16),
     backgroundColor: GlobalStyles.colors.Half_White,
     paddingRight: 40,
     marginBottom:20
@@ -234,17 +235,17 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16,
+    fontSize: RFValue(16),
 
   },
   successBaseText: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     textAlign: 'center',
     marginBottom: 12,
     color: GlobalStyles.colors.White,
   },
   modalDescription: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: '#f0f0f0',
     marginBottom: 20,
     textAlign:'justify'
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16
+    fontSize: RFValue(16)
   },
   dropdownContainer: {
     position: 'relative',
@@ -278,6 +279,34 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     // Remove border/shadow from Picker itself if possible
   },
+  // dropdownIcon: {
+  //   position: 'absolute',
+  //   right: 14,
+  //   top: 0,
+  //   bottom: 0,
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  //   height: '100%',
+  //   pointerEvents: 'none',
+  // },
+  // dropdownContainer: {
+  //   position: 'relative',
+  //   borderWidth: 1,
+  //   borderColor: GlobalStyles.colors.Silver_Gray,
+  //   borderRadius: 10,
+  //   backgroundColor: GlobalStyles.colors.Half_White,
+  //   paddingLeft: 14,
+  //   paddingRight: 40,
+  //   justifyContent: 'center',
+  //   height: 50,
+  //   marginBottom: 8,
+  // },
+  // dropdownPicker: {
+  //   width: '100%',
+  //   color: '#333',
+  //   backgroundColor: 'transparent',
+  //   // Remove border/shadow from Picker itself if possible
+  // },
   dropdownIcon: {
     position: 'absolute',
     right: 14,

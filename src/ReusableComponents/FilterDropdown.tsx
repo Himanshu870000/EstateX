@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Silver_Gray,
+    // elevation: 2,
   },
   cardBaseText: {
     flex: 1,
@@ -105,6 +106,6 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: 16,
-    color: GlobalStyles.colors.Light_Grey,
+    color: GlobalStyles.colors.Dark_Grey,
   },
 });
