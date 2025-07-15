@@ -11,6 +11,8 @@ import FastImage from 'react-native-fast-image';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const { width } = Dimensions.get('window');
 
@@ -62,13 +64,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   title: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     color: GlobalStyles.colors.White,
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     lineHeight: 20,

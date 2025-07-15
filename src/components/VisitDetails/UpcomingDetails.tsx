@@ -15,7 +15,7 @@ import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
-import { wp } from "../../Utils/Responsive";
+import { RFValue } from "react-native-responsive-fontsize";
 
 type DetailItem = {
   label: string;
@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
     marginTop:50
   },
   title: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     color: GlobalStyles.colors.Black,
   },
   bookingId: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -30
@@ -201,13 +201,13 @@ const styles = StyleSheet.create({
     width: "48%",
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "500",
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "600",
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.Black,
   },
   upcomingButton: {
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   },
   upcomingButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   rescheduleButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16
+    fontSize: RFValue(16)
   },
   cancelButton: {
     flex: 1,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   cancelButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
   centerRow: {
     flexDirection: 'row',
@@ -291,12 +291,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   valueText: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontFamily: 'SF Pro',
     color: GlobalStyles.colors.Dark_Blue,
     marginBottom: 4,
   },
   labelText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
 });

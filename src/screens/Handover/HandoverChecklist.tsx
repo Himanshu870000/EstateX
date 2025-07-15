@@ -11,6 +11,8 @@ import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const checklistItems = [
   { id: 1, title: 'Dinning & Kitchen', subtitle: 'Flooring' },
@@ -124,7 +126,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   pageTitle: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     paddingHorizontal: 16,
     marginTop: 60,
     marginBottom: 20,
@@ -159,14 +161,14 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: RFValue(15),
   },
   cardSubtitle: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Dark_Grey,
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     marginTop: 8,
     marginBottom: 6,
     color: GlobalStyles.colors.Dark_Grey,
@@ -215,7 +217,7 @@ const styles = StyleSheet.create({
   submitBaseText: {
     color: GlobalStyles.colors.White,
     textAlign: 'center',
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
   },
 });

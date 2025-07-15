@@ -10,9 +10,9 @@ import type {RootStackParamList} from '../navigation/type';
 import {useSelector} from 'react-redux';
 import {useAppDispatch} from './SplashScreen';
 import {getVisits} from '../redux/Slices/authSlice/thunk';
-
-import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const types = ['Upcoming', 'Completed', 'Cancelled'] as const;
 type VisitType = (typeof types)[number];
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 8,
     marginTop: 20,
   },
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     justifyContent:'space-between',
   },
   item: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     paddingBottom: 8,
     paddingHorizontal: 8,
     color: GlobalStyles.colors.Grey,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scheduleButtonBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
   },

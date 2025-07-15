@@ -8,6 +8,7 @@ import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import BaseTextBold from "../Common/BaseTextBold";
 import BaseText from "../Common/BaseText";
+import { RFValue } from "react-native-responsive-fontsize";
 
 export type VisitData = {
   visit_time: string;
@@ -109,19 +110,19 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     flex: 1,
     marginLeft: 8,
     color: GlobalStyles.colors.Black,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Cement_Gray,
     marginLeft: 8,
     marginTop:-8
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
   value: {
     fontWeight: "normal",
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     color: GlobalStyles.colors.White,
-    fontSize: 11,
+    fontSize: RFValue(11),
     fontWeight: "600",
     lineHeight:16
   },

@@ -16,6 +16,8 @@ import { RootStackParamList } from "../../navigation/type";
 import { useNavigation } from "@react-navigation/native";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -214,8 +216,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inlineIcon: {
-    width: 16,
-    height: 16,
+    width: wp(16),
+    height: hp(16),
     marginRight: 8,
     marginTop: 2,
   },
@@ -248,8 +250,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   starIcon: {
-    width: 32,
-    height: 32,
+    width: wp(32),
+    height: hp(32),
     marginRight: 8,
   },
   buttonContainer: {

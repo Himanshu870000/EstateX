@@ -8,6 +8,8 @@ import { RootStackParamList } from "../../navigation/type";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../../components/Common/BaseText";
 import BaseTextBold from "../../components/Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const BlogScreen = () => {
     const navigation =
@@ -78,15 +80,15 @@ const styles = StyleSheet.create({
         marginTop: 80
     },
     title: {
-        fontSize: 13,
+        fontSize: RFValue(13),
     },
     date: {
         color: GlobalStyles.colors.Gray,
         marginVertical: 4,
-        fontSize: 13
+        fontSize: RFValue(13)
     },
     subtitle: {
-        fontSize: 24,
+        fontSize: RFValue(24),
         marginBottom: 12,
     },
     logoSection: {
@@ -97,11 +99,11 @@ const styles = StyleSheet.create({
     },
     author: {
         marginHorizontal: 8,
-        fontSize: 15,
+        fontSize: RFValue(15),
         right: 10
     },
     content: {
-        fontSize: 16,
+        fontSize: RFValue(16),
         lineHeight: 20,
         marginBottom: 20
     },
@@ -112,7 +114,7 @@ const styles = StyleSheet.create({
     },
     views: {
         marginLeft: 6,
-        fontSize: 15,
+        fontSize: RFValue(15),
         color: GlobalStyles.colors.Gray,
         right: 80
     },

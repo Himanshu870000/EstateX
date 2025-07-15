@@ -8,6 +8,7 @@ import { RootStackParamList } from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
 
 export type VisitData = {
   visit_time: string;
@@ -133,34 +134,33 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Cement_Gray,
   },
   text: {
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
   normalText: {
     fontWeight: 'normal',
   },
   completedButton: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 1,
     paddingHorizontal: 20,
     borderRadius: 30,
-    alignSelf: 'flex-start',
-    marginTop: 10,
+    alignSelf: "flex-start",
+    marginTop: 12,
   },
   completedButtonText: {
     color: GlobalStyles.colors.White,
-    fontSize: 14,
+    fontSize: RFValue(14),
     paddingVertical:3
   },
   feedbackButton: {
     marginTop: 12,
-    paddingVertical: 10,
+    paddingVertical: 5,
     paddingHorizontal: 30,
     width:'100%',
     alignItems:'center',
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   feedbackButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
 });
  

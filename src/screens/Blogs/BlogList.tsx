@@ -13,6 +13,8 @@ import Imagepath from "../../Utils/imagepath";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../../components/Common/BaseText";
 import BaseTextBold from "../../components/Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 
 const data = [
@@ -87,7 +89,7 @@ const styles = StyleSheet.create({
         backgroundColor: GlobalStyles.colors.Light_Grey,
     },
     heading: {
-        fontSize: 20,
+        fontSize: RFValue(20),
         marginBottom: 30,
         marginTop: 60,
     },
@@ -113,7 +115,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     typeBaseText: {
-        fontSize: 14,
+        fontSize: RFValue(14),
         fontWeight: "600",
         color: GlobalStyles.colors.White,
         backgroundColor: "rgba(0, 0, 0, 0.4)",
@@ -122,7 +124,7 @@ const styles = StyleSheet.create({
         borderRadius: 8
     },
     content: {
-        fontSize: 16,
+        fontSize: RFValue(16),
         textAlign: "left",
         marginTop: -20
 
@@ -134,12 +136,12 @@ const styles = StyleSheet.create({
         marginTop: 8,
     },
     date: {
-        fontSize: 14,
+        fontSize: RFValue(14),
         color: GlobalStyles.colors.Gray,
         marginBottom: 40
     },
     readMore: {
-        fontSize: 14,
+        fontSize: RFValue(14),
         color: GlobalStyles.colors.Primary_Blue,
 
     },

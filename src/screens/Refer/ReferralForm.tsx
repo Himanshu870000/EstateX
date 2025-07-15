@@ -27,6 +27,8 @@ import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../SplashScreen';
 import { createReferralLead } from '../../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const ReferralForm = () => {
   const [property, setProperty] = useState('');
@@ -104,7 +106,7 @@ const ReferralForm = () => {
                         setDropdownVisible(false);
                       }}
                     >
-                      <Text style={{ fontSize: 16, color: '#222' }}>{item}</Text>
+                      <Text style={{ fontSize: RFValue(16), color: '#222' }}>{item}</Text>
                     </TouchableOpacity>
                   )}
                 />
@@ -204,12 +206,12 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   title: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginVertical: 10,
     marginTop: 60,
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: '600',
     color: GlobalStyles.colors.Gray,
     marginTop: 16,
@@ -227,7 +229,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dropdownBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Grey,
   },
   input: {
@@ -237,7 +239,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Grey,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
   },
   phoneInputContainer: {
@@ -256,13 +258,13 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   countryCode: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
     marginRight: 4,
   },
   phoneInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
     paddingVertical: 12,
   },
@@ -275,7 +277,7 @@ const styles = StyleSheet.create({
   },
   submitBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 15,
+    fontSize: RFValue(15),
   },
   fixedBottom: {
     position: 'absolute',
@@ -287,12 +289,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     marginBottom: 10,
     color: GlobalStyles.colors.White
   },
   modalBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
@@ -307,6 +309,6 @@ const styles = StyleSheet.create({
   },
   modalButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 15,
+    fontSize: RFValue(15),
   },
 });

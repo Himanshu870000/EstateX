@@ -9,8 +9,9 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+
 
 const {width} = Dimensions.get('window');
 
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
     bottom: 24,
     left: 25,
     color: GlobalStyles.colors.White,
-    fontSize: 20,
+    fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,

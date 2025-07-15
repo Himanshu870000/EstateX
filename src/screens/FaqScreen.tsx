@@ -22,6 +22,8 @@ import Billing from '../components/FAQType/Billing';
 import Agreement from '../components/FAQType/Agreement';
 import HomeLoan from '../components/FAQType/HomeLoan';
 import {AppDispatch} from '../redux/store';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const types = [
   'Billing',
@@ -101,7 +103,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: 22,
+    fontSize: RFValue(22),
     fontWeight: 'bold',
     marginBottom: 30,
     marginTop: 60,
@@ -113,7 +115,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   item: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     paddingBottom: 6,
     paddingHorizontal: 8,
     color:GlobalStyles.colors.Dark_Grey,
@@ -128,7 +130,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   contentBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.Light_Gray,
     lineHeight: 22,
   },

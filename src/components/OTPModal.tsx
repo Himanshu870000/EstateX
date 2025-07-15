@@ -11,6 +11,8 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useSelector } from 'react-redux';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
   const currentUser = useSelector((state: AppState) => state?.user);
@@ -89,11 +91,11 @@ export default OTPModal;
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: 24,
+    fontSize: RFValue(24),
     color: GlobalStyles.colors.White,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     marginVertical: 12,
     color: GlobalStyles.colors.White,
     textAlign: 'center',
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
-    fontSize: 18,
+    fontSize: RFValue(18),
     textAlign: 'center',
     marginHorizontal: 4,
     backgroundColor: GlobalStyles.colors.Translucent_white, 
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
   resendBaseText: {
     marginTop: 10,
     color: GlobalStyles.colors.White,
-    fontSize: 13,
+    fontSize: RFValue(13),
   
   },
   buttonRow: {

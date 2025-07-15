@@ -14,7 +14,10 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from '../components/Common/BaseText';
-import BaseTextBold from '../components/Common/BaseTextBold';
+import BaseTextBold from '../components/Common/BaseTextBold'
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+            
 
 const TdsScreen: React.FC = () => {
     const openWebsite = () => {
@@ -96,31 +99,31 @@ const styles = StyleSheet.create({
         backgroundColor:GlobalStyles.colors.Light_Grey
     },
     heading: {
-        fontSize: 20,
+        fontSize: RFValue(20),
         marginBottom: 12,
         marginTop:70
     },
     paragraph: {
-        fontSize: 14,
+        fontSize: RFValue(14),
         color: GlobalStyles.colors.Dark_Grey,
         lineHeight: 20,
         marginBottom: 10,
     },
     linkLabel: {
-        fontSize: 14,
+        fontSize: RFValue(14),
         color: GlobalStyles.colors.Gray,
         marginBottom: 14,
     },
     linkUrl: {
-        fontSize: 13,
+        fontSize: RFValue(13),
         color: GlobalStyles.colors.Light_blue,
         textDecorationLine: 'none',
     },
     boldBaseText: {
-        fontSize: 14,
+        fontSize: RFValue(14),
     },
     stepBaseText: {
-        fontSize: 14,
+        fontSize: RFValue(14),
         lineHeight: 22,
         flexShrink: 1,
         color: GlobalStyles.colors.Dark_Grey

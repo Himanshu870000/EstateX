@@ -14,6 +14,8 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const notifications = [
   {
@@ -89,15 +91,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginLeft: 4,
   },
   header: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginTop:60
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 8,
     marginTop: 6,
@@ -125,16 +127,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   title: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     fontWeight: '600',
   },
   message: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
   },
   time: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },

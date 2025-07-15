@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const { width } = Dimensions.get("window");
 

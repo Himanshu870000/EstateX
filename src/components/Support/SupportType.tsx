@@ -15,6 +15,8 @@ import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
 import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const data = [
   {
@@ -226,11 +228,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     flex: 1,
   },
   id: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
   },
@@ -241,17 +243,17 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "600",
     color: GlobalStyles.colors.Dark_Grey,
   },
   description: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     flex: 1,
   },
   date: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
   },
   statusBadge: {
@@ -268,7 +270,7 @@ const styles = StyleSheet.create({
   },
   statusBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 12,
+    fontSize: RFValue(12),
 
   },
   rateButton: {
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
   },
   rateButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: "600",
   },
   button: {
@@ -299,18 +301,18 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
   modalTitle: {
     color: GlobalStyles.colors.White,
-    fontSize: 20,
+    fontSize: RFValue(20),
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 10,
   },
   modalSubtitle: {
     color: GlobalStyles.colors.White,
-    fontSize: 14,
+    fontSize: RFValue(14),
     marginBottom: 10,
     textAlign: "center",
   },

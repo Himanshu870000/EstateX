@@ -9,6 +9,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
 import BaseTextBold from "../components/Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const data = [
   {
@@ -67,7 +69,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   header: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 30,
     marginTop:60,
   },
@@ -84,21 +86,21 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginLeft: 8, 
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     fontWeight: "600",
     marginBottom: 4,
     marginTop:15
   },
   address: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     marginBottom: 4,
   },
   phone: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     fontWeight: "500",
     marginTop: 4,
   },

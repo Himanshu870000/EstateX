@@ -8,6 +8,7 @@ import {RootStackParamList} from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
+import { RFValue } from "react-native-responsive-fontsize";
 
 // Data type for each visit
 export type CancelledVisit = {
@@ -117,19 +118,19 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginBottom: 4,
     marginLeft: 8,
     flex: 1,
   },
   subtitle: {
-     fontSize: 13,
+     fontSize: RFValue(13),
     color: GlobalStyles.colors.Cement_Gray,
     marginLeft: 8,
     marginTop:-8
   },
   BaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     fontWeight: 'bold',
   },

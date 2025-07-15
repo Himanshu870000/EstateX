@@ -29,6 +29,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { RFValue } from "react-native-responsive-fontsize";
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -410,9 +411,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
   },
   logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {fontSize: 20, marginTop: 20, marginLeft: 20},
+  welcomeBaseText: {fontSize: RFValue(20), marginTop: 20, marginLeft: 20},
   dateBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 20,
     marginTop: -25,
@@ -438,7 +439,7 @@ const styles = StyleSheet.create({
     width: 80,
   },
   label: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     textAlign: 'center',
     marginTop: 6,
   },
@@ -455,12 +456,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
     right: 20,
   },
   infoSub: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
@@ -493,17 +494,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   progressLabel: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: 'bold',
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 35,
   },
   progressSubBaseText: {
-    fontSize: 10,
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Dark_Grey,
   },
   progressTitle: {
-    fontSize: 13,
+    fontSize: RFValue(13),
     fontWeight: '600',
     marginBottom: 20,
   },
@@ -525,7 +526,7 @@ const styles = StyleSheet.create({
 
   referralBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
     marginBottom: 10,
   },
@@ -534,13 +535,13 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 14,
     alignSelf: 'flex-start',
+    borderRadius:50
   },
 
   referralButtonBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
-    fontSize: 12,
   },
 
   referralImage: {
@@ -559,12 +560,12 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   faqTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '700',
     left: 8,
   },
   faqSubtitle: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
@@ -579,7 +580,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   helpTitle: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 16,
   },
@@ -592,7 +593,7 @@ const styles = StyleSheet.create({
     width: 60,
   },
   helpLabel: {
-    fontSize: 11,
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',
@@ -639,7 +640,7 @@ const styles = StyleSheet.create({
   tdsOverlayBaseText: {
     position: 'absolute',
     bottom: 4,
-    fontSize: 14,
+    fontSize: RFValue(14),
     fontWeight: 'bold',
     color: GlobalStyles.colors.White,
     paddingHorizontal: 4,
@@ -673,7 +674,7 @@ const styles = StyleSheet.create({
     bottom: 24,
     left: 40,
     color: '#fff',
-    fontSize: 20,
+    fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,

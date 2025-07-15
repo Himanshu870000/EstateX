@@ -21,6 +21,8 @@ import BackButton from '../../ReusableComponents/BackButton';
 import BaseTextBold from '../Common/BaseTextBold';
 import FilterDropdown from '../../ReusableComponents/FilterDropdown';
 import DatePicker from 'react-native-date-picker';
+import { RFValue } from "react-native-responsive-fontsize";
+
 
 const ScheduleForm: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
@@ -215,12 +217,12 @@ const styles = StyleSheet.create({
         marginBottom: 8
     },
     subHeading: {
-        fontSize: 16,
+        fontSize: RFValue(16),
         color: GlobalStyles.colors.Dark_Grey,
         marginBottom: 20
     },
     label: {
-        fontSize: 16,
+        fontSize: RFValue(16),
         fontWeight: '600',
         marginTop: 12,
         marginBottom: 6
@@ -234,7 +236,7 @@ const styles = StyleSheet.create({
         borderColor: GlobalStyles.colors.Silver_Gray,
         borderRadius: 10,
         padding: 14,
-        fontSize: 16,
+        fontSize: RFValue(16),
         backgroundColor: GlobalStyles.colors.Half_White,
         paddingRight: 50
     },
@@ -254,16 +256,16 @@ const styles = StyleSheet.create({
     },
     buttonBaseText: {
         color: GlobalStyles.colors.White,
-        fontSize: 16
+        fontSize: RFValue(16)
     },
     successBaseText: {
-        fontSize: 20,
+        fontSize: RFValue(20),
         textAlign: 'center',
         marginBottom: 12,
         color: GlobalStyles.colors.White
     },
     modalDescription: {
-        fontSize: 12,
+        fontSize: RFValue(12),
         color: GlobalStyles.colors.White,
         textAlign: 'center',
         marginBottom: 20
@@ -277,10 +279,10 @@ const styles = StyleSheet.create({
     },
     continueButtonBaseText: {
         color: GlobalStyles.colors.Dark_Blue,
-        fontSize: 16
+        fontSize: RFValue(16)
     },
     dropdown: {
-        backgroundColor: '#ffffff',
+        backgroundColor: GlobalStyles.colors.White,
         borderRadius: 10,
         borderWidth: 1,
         borderColor: '#D8D8D8',

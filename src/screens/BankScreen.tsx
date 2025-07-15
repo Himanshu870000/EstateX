@@ -17,6 +17,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
 import BaseTextBold from "../components/Common/BaseTextBold";
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 type Bank = {
   id: string;
@@ -164,7 +166,7 @@ const styles = StyleSheet.create<Styles>({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   title: {
-    fontSize: 18,
+    fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
   },
@@ -184,12 +186,12 @@ const styles = StyleSheet.create<Styles>({
     padding: 16,
   },
   bankName: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginTop: 8,
     textAlign: "center",
   },
   region: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },
@@ -224,18 +226,18 @@ const styles = StyleSheet.create<Styles>({
   },
   modalTitle: {
     
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginLeft: 8,
     marginBottom:28
   },
   modalRegion: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 55,
     bottom:20
   },
   detailsBaseText: {
-    fontSize: 12,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },

@@ -22,6 +22,9 @@ import BaseTextBold from '../Common/BaseTextBold';
 import ImageSliderModal from '../ImageSliderModal';
 import Video from 'react-native-video';
 import SampleVideo from '../../assets/video/SampleVideo.mp4';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+
 
 const months = [
   'June 2024 Updates',
@@ -218,12 +221,12 @@ export default ProjectUpdates;
 const styles = StyleSheet.create({
   title: {
     marginTop: 80,
-    fontSize: 24,
+    fontSize: RFValue(24),
     paddingBottom: 10,
     marginLeft: 20,
   },
   subTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     paddingBottom: 30,
     marginLeft: 20,
   },
@@ -231,7 +234,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
   },
-  dropdownText: {fontSize: 16, color: GlobalStyles.colors.Black},
+  dropdownText: {fontSize: RFValue(16), color: GlobalStyles.colors.Black},
   dropdownTextActive: {color: GlobalStyles.colors.White},
   dropdownHeader: {
     backgroundColor: GlobalStyles.colors.White,
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 8,
   },
   modalBackground: {
@@ -288,7 +291,7 @@ const styles = StyleSheet.create({
 
   overlayText: {
     color: GlobalStyles.colors.White,
-    fontSize: 18,
+    fontSize: RFValue(18),
   
   },
   imageRow: {

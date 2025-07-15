@@ -8,6 +8,9 @@ import {
 } from "react-native";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
+import { RFValue } from "react-native-responsive-fontsize"
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+
 
 interface FAQ {
   question: string;
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   queryText: {
-    fontSize: 16,
+    fontSize: RFValue(15),
     color: GlobalStyles.colors.Black,
     flex: 1,
   },
@@ -104,14 +107,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   answerText: {
-    fontSize: 15,
+    fontSize: RFValue(15),
     lineHeight: 20,
     color:GlobalStyles.colors.Black
 
   },
   icon: {
-    width: 20,
-    height: 20,
+    width: wp(20),
+    height: hp(20),
     marginLeft: 12,
   },
 });

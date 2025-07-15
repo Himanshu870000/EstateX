@@ -15,6 +15,7 @@ import BackButton from "../../ReusableComponents/BackButton";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
+import { RFValue } from "react-native-responsive-fontsize";
 
 const CompletedDetails: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   title: {
-    fontSize: 20,
+    fontSize: RFValue(20),
     marginBottom: 15,
     color: GlobalStyles.colors.Black,
     marginTop: 40,
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   bookingId: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -25,
@@ -202,11 +203,11 @@ const styles = StyleSheet.create({
     width: "48%",
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
   },
   headerRow: {
@@ -216,17 +217,17 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
   completedBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 0,
+    paddingVertical: 2,
     paddingHorizontal: 16,
-    borderRadius: 20,
+    borderRadius: 50,
   },
   completedBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 14,
+    fontSize: RFValue(14),
   },
   centerRow: {
     flexDirection: "row",
@@ -249,15 +250,15 @@ const styles = StyleSheet.create({
   },
   centeredValue: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 20,
+    fontSize: RFValue(20),
   },
   centeredLabel: {
     fontWeight: "normal",
-    fontSize: 14,
+    fontSize: RFValue(14),
     textAlign:'center'
   },
   feedbackButton: {
-    paddingVertical: 14,
+    paddingVertical:10,
     alignItems: "center",
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
@@ -265,6 +266,6 @@ const styles = StyleSheet.create({
   },
   feedbackButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16,
+    fontSize: RFValue(16),
   },
 });

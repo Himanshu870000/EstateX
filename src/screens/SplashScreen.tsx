@@ -24,6 +24,9 @@ import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '../redux/store';
 import { getOtp } from '../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
@@ -211,7 +214,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   contact: {
-    fontSize: 14,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
   },
   loginBtn: {
@@ -228,7 +231,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.White,
   },
   loginBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
   },
 });

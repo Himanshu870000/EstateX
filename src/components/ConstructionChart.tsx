@@ -4,6 +4,8 @@ import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from "react-native-responsive-fontsize";
+import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
@@ -112,7 +114,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(16),
     fontWeight: '600',
     marginBottom: 12,
   },
@@ -140,7 +142,7 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     marginTop: 18,
-    fontSize: 11,
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Bright_Grey,
     textAlign: 'center',
     fontWeight: '500',
