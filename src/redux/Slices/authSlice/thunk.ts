@@ -368,6 +368,13 @@ export interface ReferralsResponse {
 export interface InvoiceResponse {
   invoices: [];
 }
+export interface BlogsResponse {
+  invoices: [];
+}
+
+export interface ServicesResponse {
+  invoices: [];
+}
 
 // ✅ Get Referrals List
 export const getReferrals = createAsyncThunk<
@@ -465,6 +472,30 @@ export const getInvoices = createAsyncThunk<
       `apexrest/invoice?userEmail=${params.userEmail}`,
     );
     return response.data as InvoiceResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+export const getBlogs = createAsyncThunk<BlogsResponse, {rejectValue: any}>(
+  `${USER}/getBlogs`,
+  async (params, {rejectWithValue}) => {
+    try {
+      const response = await SF_APIS.get(`apexrest/blogs`);
+      return response.data as BlogsResponse;
+    } catch (error: any) {
+      return rejectWithValue(error);
+    }
+  },
+);
+
+export const getServices = createAsyncThunk<
+  ServicesResponse,
+  {rejectValue: any}
+>(`${USER}/getServices`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(`apexrest/service`);
+    return response.data as ServicesResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }

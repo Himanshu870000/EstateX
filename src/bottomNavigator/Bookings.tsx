@@ -49,9 +49,6 @@ const Bookings = () => {
       })
       .catch((error: any) => {
         console.error('Error fetching user info:', error);
-      })
-      .finally(() => {
-        setLoading(false);
       });
   };
 
