@@ -22,6 +22,8 @@ import { useSelector } from 'react-redux';
 import { useAppDispatch } from './SplashScreen';
 import { getBankPartners } from '../redux/Slices/authSlice/thunk';
 import { useFocusEffect } from '@react-navigation/native';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 type Bank = {
   bank_type: string;
@@ -31,7 +33,6 @@ type Bank = {
   bank_image_url: string;
 };
 
-// Remove the hardcoded bankDetails array
 
 const BankScreen: React.FC = () => {
   const navigation =
@@ -55,13 +56,69 @@ const BankScreen: React.FC = () => {
     setModalVisible(true);
   };
 
+  // Shimmer loader for bank cards
+  const renderShimmer = () => (
+    <View>
+      <View style={styles.row}>
+        {[1, 2].map((_, idx) => (
+          <Card key={idx} style={styles.card as ViewStyle}>
+            <ShimmerPlaceholder
+              LinearGradient={LinearGradient}
+              style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+            />
+            <ShimmerPlaceholder
+              LinearGradient={LinearGradient}
+              style={{ width: 80, height: 16, borderRadius: 4, marginTop: 8 }}
+              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+            />
+            <ShimmerPlaceholder
+              LinearGradient={LinearGradient}
+              style={{ width: 60, height: 12, borderRadius: 4, marginTop: 4 }}
+              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+            />
+            <ShimmerPlaceholder
+              LinearGradient={LinearGradient}
+              style={{ width: 70, height: 14, borderRadius: 4, marginTop: 8 }}
+              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+            />
+          </Card>
+        ))}
+      </View>
+      <View style={styles.centeredRow}>
+        <Card style={styles.card as ViewStyle}>
+          <ShimmerPlaceholder
+            LinearGradient={LinearGradient}
+            style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          />
+          <ShimmerPlaceholder
+            LinearGradient={LinearGradient}
+            style={{ width: 80, height: 16, borderRadius: 4, marginTop: 8 }}
+            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          />
+          <ShimmerPlaceholder
+            LinearGradient={LinearGradient}
+            style={{ width: 60, height: 12, borderRadius: 4, marginTop: 4 }}
+            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          />
+          <ShimmerPlaceholder
+            LinearGradient={LinearGradient}
+            style={{ width: 70, height: 14, borderRadius: 4, marginTop: 8 }}
+            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          />
+        </Card>
+      </View>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.title}>Banking Partners</BaseTextBold>
 
       {loading ? (
-        <BaseText>Loading...</BaseText>
+        renderShimmer()
       ) : error ? (
         <BaseText style={{ color: 'red' }}>{error}</BaseText>
       ) : (
@@ -201,7 +258,7 @@ const styles = StyleSheet.create<Styles>({
   },
   region: {
     fontSize: 12,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },
   link: {
@@ -216,7 +273,7 @@ const styles = StyleSheet.create<Styles>({
     alignItems: "center",
   },
   modalCard: {
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
     padding: 20,
     borderRadius: 12,
     width: "85%",
@@ -241,13 +298,13 @@ const styles = StyleSheet.create<Styles>({
   },
   modalRegion: {
     fontSize: 12,
-    color: "#555",
+    color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 55,
     bottom:20
   },
   detailsBaseText: {
     fontSize: 12,
-    color: "#333",
+    color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },
   contactRow: {

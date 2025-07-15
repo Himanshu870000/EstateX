@@ -21,6 +21,8 @@ import {
   getProjects,
   getProjectUpdates,
 } from '../../redux/Slices/authSlice/thunk';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 
 const data = [
   {
@@ -60,8 +62,26 @@ const ProjectList = () => {
       });
   };
 
+ function renderShimmer() {
+     <View>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={{
+            marginHorizontal: 20,
+            marginBottom: 16,
+            height: 200,
+            borderRadius: 8,
+            width: '90%',
+          }}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
+} ;
   return (
-    <SafeAreaView>
+    <View>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{paddingBottom: 120}}
@@ -73,6 +93,7 @@ const ProjectList = () => {
               source={{uri: projects?.upcoming_projects?.banner_image_url}}
               style={styles.image}
             />
+            <BaseTextBold style={{position:'absolute',top:100, left:20,color:GlobalStyles.colors.White,fontSize:14}}>{'Upcoming Projects'}</BaseTextBold>
             <LinearGradient
               colors={['#02468F', '#260CCB', '#0063CD']}
               start={{x: 0, y: 0}}
@@ -89,7 +110,8 @@ const ProjectList = () => {
         </View>
 
         {loading ? (
-          <BaseText>Loading...</BaseText>
+          renderShimmer()
+          // <BaseText>Loading...</BaseText>
         ) : (
           projects?.projects?.map((item: any, index: number) => (
             <Card key={index}>
@@ -111,7 +133,7 @@ const ProjectList = () => {
           ))
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

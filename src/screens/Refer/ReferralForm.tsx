@@ -32,6 +32,7 @@ import {
 } from '../../redux/Slices/authSlice/thunk';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const validationSchema = Yup.object().shape({
   property: Yup.string().required('Property name is required'),
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#f7f7f7',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   title: {
     fontSize: 20,
@@ -300,15 +301,15 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#222',
+    color: GlobalStyles.colors.Gray,
     marginTop: 16,
     marginBottom: 6,
   },
   dropdown: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Grey,
     paddingVertical: 12,
     paddingHorizontal: 16,
     flexDirection: 'row',
@@ -317,25 +318,25 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: 14,
-    color: '#333',
+    color: GlobalStyles.colors.Grey,
   },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Grey,
     paddingVertical: 12,
     paddingHorizontal: 16,
     fontSize: 14,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
   },
   phoneInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Grey,
     paddingHorizontal: 12,
   },
   flag: {
@@ -346,13 +347,13 @@ const styles = StyleSheet.create({
   },
   countryCode: {
     fontSize: 14,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
     marginRight: 4,
   },
   phoneInput: {
     flex: 1,
     fontSize: 14,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
     paddingVertical: 12,
   },
   errorInput: {
@@ -365,14 +366,14 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   submitBtn: {
-    backgroundColor: '#084B88',
-    paddingVertical: 14,
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingVertical: 10,
     borderRadius: 30,
     alignItems: 'center',
     marginTop: 40,
   },
   submitBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: 15,
   },
   fixedBottom: {
@@ -387,24 +388,24 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     marginBottom: 10,
-    color: '#fff',
+    color: GlobalStyles.colors.White
   },
   modalBaseText: {
     fontSize: 14,
-    color: '#eee',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
   },
   modalButton: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 20,
-    paddingHorizontal: 32,
-    paddingVertical: 10,
+    paddingHorizontal: 90,
+    paddingVertical: 5,
     borderWidth: 1,
-    borderColor: '#084B88',
+    borderColor: GlobalStyles.colors.Dark_Blue,
   },
   modalButtonBaseText: {
-    color: '#084B88',
+    color: GlobalStyles.colors.Dark_Blue,
     fontSize: 15,
   },
 });

@@ -9,6 +9,27 @@ import FastImage from 'react-native-fast-image';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 import { useFocusEffect } from '@react-navigation/native';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+
+const renderShimmer = () => (
+  <View>
+    {[...Array(3)].map((_, i) => (
+      <ShimmerPlaceholder
+        key={i}
+        LinearGradient={LinearGradient}
+        style={{
+          marginHorizontal: 20,
+          marginBottom: 16,
+          height: 200,
+          borderRadius: 8,
+          width: '90%',
+        }}
+        shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+      />
+    ))}
+  </View>
+);
 
 const EventScreen: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -56,7 +77,9 @@ const EventScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Events</Text>
-      {events && (
+      {loading ? (
+        renderShimmer()
+      ) : events && (
         <UpcomingEvents
           eventList={events?.events}
           onPressRegister={(id: any) => register_Event(id)}
@@ -108,11 +131,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
     marginBottom: 12,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
   },
   modalText: {
     fontSize: 14,
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
   },

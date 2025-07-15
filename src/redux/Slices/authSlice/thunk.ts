@@ -7,7 +7,7 @@ export interface GetUserDetailsParams {
 }
 
 export interface DashboardRequestParams {
-  user_id: string;
+  user_email: string;
 }
 export interface BookingRequestParams {
   userEmail: string;
@@ -27,6 +27,10 @@ export interface EventRequestParams {
 export interface VisitRequestParams {
   visitId: string;
   userEmail: string;
+}
+export interface VisitCancelParams {
+  visitId: string;
+  reason_Cancellation: string;
 }
 
 export interface UserInfo {
@@ -159,7 +163,7 @@ export const getDashboardData = createAsyncThunk<
 >(`${USER}/getDashboardData`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/dashBoardDetails?userId=${params.user_id}`,
+      `apexrest/dashBoardDetails?userEmail=${params.user_email}`,
     );
     return response.data as DashboardData;
   } catch (error: any) {
@@ -276,7 +280,24 @@ export const getVisits = createAsyncThunk<
 >(`${USER}/visits`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/visits?userEmail=dhayalan2531@gmail.com&visitId=a1tIn000000DGwJIAW`,
+      `apexrest/visits?userEmail=${params?.userEmail}&visitId=${params?.visitId}`,
+    );
+    return response.data as Visits;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+// Cancel Visit
+export const cancelVisit = createAsyncThunk<
+  Visits, // Returned value
+  VisitCancelParams,
+  {rejectValue: any}
+>(`${USER}/cancelVisit`, async (params, {rejectWithValue}) => {
+  try {
+    console.log("cancelparams==========",params);
+    const response = await SF_APIS.patch(
+      `apexrest/visits`,
+      params
     );
     return response.data as Visits;
   } catch (error: any) {
@@ -299,15 +320,19 @@ export interface ReferralsResponse {
   referrals: Referral[];
 }
 
+export interface InvoiceResponse {
+  invoices: [];
+}
+
 // ✅ Get Referrals List
 export const getReferrals = createAsyncThunk<
   ReferralsResponse,
-  { userEmail: string },
-  { rejectValue: any }
->(`${USER}/getReferrals`, async (params, { rejectWithValue }) => {
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getReferrals`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/referalDetails?userEmail=${params.userEmail}`
+      `apexrest/referalDetails?userEmail=${params.userEmail}`,
     );
     return response.data as ReferralsResponse;
   } catch (error: any) {
@@ -347,11 +372,11 @@ export interface AddCaseResponse {
 export const addCase = createAsyncThunk<
   AddCaseResponse,
   AddCaseRequest,
-  { rejectValue: any }
->(`${USER}/addCase`, async (params, { rejectWithValue }) => {
+  {rejectValue: any}
+>(`${USER}/addCase`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.post('apexrest/services', params);
-    return { message: response.data } as AddCaseResponse;
+    return {message: response.data} as AddCaseResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }
@@ -375,8 +400,8 @@ export interface CreateReferralLeadResponse {
 export const createReferralLead = createAsyncThunk<
   CreateReferralLeadResponse,
   CreateReferralLeadRequest,
-  { rejectValue: any }
->(`${USER}/createReferralLead`, async (params, { rejectWithValue }) => {
+  {rejectValue: any}
+>(`${USER}/createReferralLead`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.post('apexrest/referalDetails', params);
     return response.data as CreateReferralLeadResponse;
@@ -474,3 +499,18 @@ export const getBankPartners = createAsyncThunk<
   }
 });
 
+
+export const getInvoices = createAsyncThunk<
+  InvoiceResponse,
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getInvoices`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/invoice?userEmail=${params.userEmail}`,
+    );
+    return response.data as InvoiceResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});

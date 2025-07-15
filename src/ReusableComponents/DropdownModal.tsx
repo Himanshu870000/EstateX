@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const {height: screenHeight} = Dimensions.get('window');
 
@@ -87,7 +88,7 @@ const DropdownModal = ({
 const styles = StyleSheet.create({
   dropdownButton: {
     padding: 12,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderWidth: 0.3,
     borderRadius: 8,
   },
@@ -99,18 +100,18 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: GlobalStyles.colors.Slight_Dim,
   },
   bottomSheet: {
     height: screenHeight * 0.5,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     padding: 12,
   },
   searchInput: {
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: GlobalStyles.colors.Dark_Grey,
     borderRadius: 8,
     padding: 10,
     marginBottom: 10,
@@ -118,7 +119,7 @@ const styles = StyleSheet.create({
   item: {
     padding: 12,
     borderBottomWidth: 1,
-    borderColor: '#ddd',
+    borderColor: GlobalStyles.colors.Dark_Grey
   },
   itemBaseText: {
     fontSize: 16,
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   emptyBaseText: {
     textAlign: 'center',
     marginTop: 20,
-    color: 'gray',
+    color: GlobalStyles.colors.Gray,
   },
 });
 

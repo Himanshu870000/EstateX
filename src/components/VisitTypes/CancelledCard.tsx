@@ -23,13 +23,17 @@ export type CancelledVisit = {
 
 type Props = {
   data: CancelledVisit[];
+  onPressUpcoming:any ;
 };
 
-const CancelledCard: React.FC<Props> = ({data}) => {
+const CancelledCard: React.FC<Props> = ({data, onPressUpcoming}) => {
   const navigation =
     useNavigation<
       NativeStackNavigationProp<RootStackParamList, 'CancelledDetails'>
     >();
+
+    console.log(data);
+    
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -51,13 +55,14 @@ const CancelledCard: React.FC<Props> = ({data}) => {
       {data.map((ele, index) => (
         <TouchableOpacity
           key={index}
-          onPress={() => navigation.navigate('CancelledDetails', {visit: ele})}
+          // onPress={() => navigation.navigate('CancelledDetails', {visit: ele})}
+          onPress={() => onPressUpcoming({ visit: ele })}
           activeOpacity={0.85}>
           <Card>
             <View style={styles.cardContent}>
               <View style={styles.headerRow}>
                 <Imagepath.LOCATION_SVG />
-                <BaseTextBold style={styles.title}>{ele.title}</BaseTextBold>
+                <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
                 <View style={{marginLeft: 70}}>
                   <Imagepath.RIGHT_ARROW_SVG />
                 </View>
@@ -66,23 +71,23 @@ const CancelledCard: React.FC<Props> = ({data}) => {
               <BaseTextBold style={styles.BaseText}>
                 Visit Date:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.visitDate}
+                  {formatDate(ele.visit_date)}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 Visit Time:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.visitTime}
+                  {formatTime(ele.visit_time)}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
                 Cancelled On:{' '}
                 <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.cancelledOn}
+                  {ele.cancelled_on ? formatDate(ele.cancelled_on) : "-"}
                 </BaseText>
               </BaseTextBold>
               <BaseTextBold style={styles.BaseText}>
-                Remarks: {ele.remarks}
+                Remarks: {ele.remarks || "-"}
               </BaseTextBold>
 
               <View style={styles.cancelledButton}>
@@ -131,7 +136,6 @@ const styles = StyleSheet.create({
   cancelledButton: {
     marginTop: 12,
     backgroundColor: 'red',
-    paddingVertical: 8,
     paddingHorizontal: 20,
     borderRadius: 50,
     alignSelf: 'flex-start',

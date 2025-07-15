@@ -4,12 +4,12 @@ import {
   getBookingListDetails,
   getDashboardData,
   getOtp,
+  getVisits,
   postFaceIssue,
   getProjects,
   getProjectUpdates,
   getEvents,
   getFaqs,
-  getVisits,
   getReferrals,
   addCase,
   createReferralLead,
@@ -28,6 +28,7 @@ import {
   BankPartner,
   getInvoices,
   InvoiceProject,
+  InvoiceResponse,
 } from './thunk';
 
 export const USER = 'user';
@@ -48,6 +49,8 @@ export interface BookingData {}
 
 export interface BookingDetails {}
 
+export interface VisitDetails {}
+
 export interface AuthState {
   userInfo?: UserInfo;
   is_login: boolean;
@@ -56,6 +59,7 @@ export interface AuthState {
   dashboardData?: DashboardData;
   bookingData?: BookingData;
   bookingDetails?: BookingDetails;
+  visitDetails?: VisitDetails;
   projects?: any;
   projectUpdates?: any;
   events?: any;
@@ -221,10 +225,13 @@ export const AuthSlice = createSlice({
       .addCase(getProjectUpdates.pending, state => {
         state.loading = true;
       })
-      .addCase(getProjectUpdates.fulfilled, (state, action: PayloadAction<any>) => {
-        state.projectUpdates = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        getProjectUpdates.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.projectUpdates = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(getProjectUpdates.rejected, state => {
         state.loading = false;
       });
@@ -273,10 +280,13 @@ export const AuthSlice = createSlice({
       .addCase(getReferrals.pending, state => {
         state.loading = true;
       })
-      .addCase(getReferrals.fulfilled, (state, action: PayloadAction<ReferralsResponse>) => {
-        state.referrals = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        getReferrals.fulfilled,
+        (state, action: PayloadAction<ReferralsResponse>) => {
+          state.referrals = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(getReferrals.rejected, state => {
         state.loading = false;
       });
@@ -286,10 +296,13 @@ export const AuthSlice = createSlice({
       .addCase(addCase.pending, state => {
         state.loading = true;
       })
-      .addCase(addCase.fulfilled, (state, action: PayloadAction<AddCaseResponse>) => {
-        state.supportCase = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        addCase.fulfilled,
+        (state, action: PayloadAction<AddCaseResponse>) => {
+          state.supportCase = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(addCase.rejected, state => {
         state.loading = false;
       });
@@ -299,10 +312,13 @@ export const AuthSlice = createSlice({
       .addCase(createReferralLead.pending, state => {
         state.loading = true;
       })
-      .addCase(createReferralLead.fulfilled, (state, action: PayloadAction<CreateReferralLeadResponse>) => {
-        state.referralLead = action.payload;
-        state.loading = false;
-      })
+      .addCase(
+        createReferralLead.fulfilled,
+        (state, action: PayloadAction<CreateReferralLeadResponse>) => {
+          state.referralLead = action.payload;
+          state.loading = false;
+        },
+      )
       .addCase(createReferralLead.rejected, state => {
         state.loading = false;
       });
@@ -363,17 +379,18 @@ export const AuthSlice = createSlice({
       });
     // getInvoices
     builder
-      .addCase(getInvoices.pending, (state) => {
-        state.invoicesLoading = true;
-        state.invoicesError = null;
+      .addCase(getInvoices.pending, state => {
+        state.loading = true;
       })
-      .addCase(getInvoices.fulfilled, (state, action) => {
-        state.invoicesLoading = false;
-        state.invoices = action.payload;
-      })
-      .addCase(getInvoices.rejected, (state, action) => {
-        state.invoicesLoading = false;
-        state.invoicesError = action.error?.message || 'Failed to fetch invoices';
+      .addCase(
+        getInvoices.fulfilled,
+        (state, action: PayloadAction<InvoiceResponse>) => {
+          state.invoices = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getInvoices.rejected, state => {
+        state.loading = false;
       });
   },
 });

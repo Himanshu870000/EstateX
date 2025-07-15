@@ -69,13 +69,13 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   queryContainer: {
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 16,
     paddingHorizontal: 16,
     borderRadius: 12,
     marginBottom: 12,
     elevation: 2,
-    shadowColor: "#000",
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
@@ -90,11 +90,11 @@ const styles = StyleSheet.create({
   },
   queryText: {
     fontSize: 16,
-    color: "#333",
+    color: GlobalStyles.colors.Grey,
     flex: 1,
   },
   activeText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
   },
   answerContainer: {
     backgroundColor: GlobalStyles.colors.Light_Blue,
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   answerText: {
     fontSize: 15,
-    color: "#333",
+    color: GlobalStyles.colors.Black,
     lineHeight: 20,
   },
   icon: {

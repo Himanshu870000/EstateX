@@ -23,6 +23,27 @@ import {
 } from '../../redux/Slices/authSlice/thunk';
 import {RootState, AppDispatch} from '../../redux/store';
 import {useFocusEffect} from '@react-navigation/native';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+
+const renderShimmer = () => (
+  <View>
+    {[...Array(3)].map((_, i) => (
+      <ShimmerPlaceholder
+        key={i}
+        LinearGradient={LinearGradient}
+        style={{
+          marginHorizontal: 20,
+          marginBottom: 16,
+          height: 120,
+          borderRadius: 8,
+          width: '90%',
+        }}
+        shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+      />
+    ))}
+  </View>
+);
 
 const SupportType = () => {
   const navigation =
@@ -51,7 +72,7 @@ const SupportType = () => {
     }, [dispatch]),
   );
 
-  if (supportLoading) return <BaseText>Loading...</BaseText>;
+  if (supportLoading) return renderShimmer();
   if (supportError) return <BaseText>Error: {supportError}</BaseText>;
 
   const complaints: import('../../redux/Slices/authSlice/thunk').Complaint[] =
@@ -334,7 +355,7 @@ const styles = StyleSheet.create({
     color: '#555',
   },
   statusBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
     paddingVertical: 4,
     borderRadius: 50,
     alignSelf: 'flex-start',
@@ -355,7 +376,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 8,
     paddingHorizontal: 110,
-    borderRadius: 20,
+    borderRadius: 50,
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
@@ -370,7 +391,7 @@ const styles = StyleSheet.create({
     left: 1,
     right: 1,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 14,
+    paddingVertical: 8,
     borderRadius: 50,
     alignItems: 'center',
     elevation: 5,

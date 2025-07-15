@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   card: {
     padding: 16,
     marginBottom: 12,
-    backgroundColor: "#fff",
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     elevation: 3,
   },

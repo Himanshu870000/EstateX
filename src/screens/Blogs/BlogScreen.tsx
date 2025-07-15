@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
         fontSize: 13,
     },
     date: {
-        color: 'gray',
+        color: GlobalStyles.colors.Gray,
         marginVertical: 4,
         fontSize: 13
     },
@@ -113,8 +113,8 @@ const styles = StyleSheet.create({
     views: {
         marginLeft: 6,
         fontSize: 15,
-        color: 'gray',
-        right: 60
+        color: GlobalStyles.colors.Gray,
+        right: 80
     },
     socialIcons: {
         flexDirection: 'row',

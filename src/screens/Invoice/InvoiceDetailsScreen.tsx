@@ -1,19 +1,26 @@
-import React, { useState } from 'react';
-import { View,StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, {useState} from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import DropdownModal from '../../ReusableComponents/DropdownModal';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import FilterDropdown from '../../ReusableComponents/FilterDropdown';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
-const InvoiceDetailsScreen = () => {
+const InvoiceDetailsScreen = ({route}) => {
   const navigation = useNavigation();
-  const [filterList, setFilterList] = useState<any>([
-    { label: 'This month', value: 0 },
-    { label: 'Option1', value: 1 },
-    { label: 'Option2', value: 2 },
-  ]);
+  const [selectedMonth, setSelectedMonth] = useState('This Month');
+
+  const {item} = route.params;
+  console.log('invoice item data -->', item);
 
   const InvoiceCard = ({
     title,
@@ -27,33 +34,58 @@ const InvoiceDetailsScreen = () => {
     daysOverdue,
     status,
     tdsStatus,
-  }: any) => {
+  }) => {
     return (
       <View style={styles.card}>
         <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
-        <BaseText style={styles.cardSubTitle}>Invoice No.: {invoiceNo}</BaseText>
+        <BaseText style={styles.cardSubTitle}>
+          Invoice No.: {invoiceNo}
+        </BaseText>
 
-        <BaseText style={styles.line}>Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText></BaseText>
-        <BaseText style={styles.line}>Amount: <BaseText style={styles.value}>{amount}</BaseText></BaseText>
-        <BaseText style={styles.line}>Invoice Date: <BaseText style={styles.value}>{invoiceDate}</BaseText></BaseText>
-        <BaseText style={styles.line}>Payment Date: <BaseText style={styles.value}>{paymentDate}</BaseText></BaseText>
-        <BaseText style={styles.line}>Unpaid Amount: <BaseText style={styles.value}>{unpaidAmount}</BaseText></BaseText>
-        <BaseText style={styles.line}>TDS Submission: <BaseText style={styles.value}>{tdsSubmission}</BaseText></BaseText>
-        <BaseText style={styles.line}>Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText></BaseText>
+        <BaseText style={styles.line}>
+          Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Amount: <BaseText style={styles.value}>{amount}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Invoice Date: <BaseText style={styles.value}>{invoiceDate}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Payment Date: <BaseText style={styles.value}>{paymentDate}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Unpaid Amount:{' '}
+          <BaseText style={styles.value}>{unpaidAmount}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          TDS Submission:{' '}
+          <BaseText style={styles.value}>{tdsSubmission || '-'}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText>
+        </BaseText>
 
         <View style={styles.cardTags}>
-          <BaseTextBold style={[
-            styles.tagPaid,
-            status === 'Unpaid' && { backgroundColor: 'red' },
-            status === 'Overdue' && { backgroundColor: '#f59e0b' },
-          ]}>
+          <BaseTextBold
+            style={[
+              styles.tagPaid,
+              status === 'Unpaid' && {backgroundColor: 'red'},
+              status === 'Overdue' && {backgroundColor: '#f59e0b'},
+            ]}>
             {status}
           </BaseTextBold>
           <BaseTextBold style={styles.tagApproved}>{tdsStatus}</BaseTextBold>
         </View>
 
         <View style={styles.actionRow}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between',width:100, marginRight: 10 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              width: 100,
+              marginRight: 10,
+            }}>
             <TouchableOpacity style={styles.iconCircle}>
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
@@ -61,11 +93,11 @@ const InvoiceDetailsScreen = () => {
               <Imagepath.DownloadIconWhite />
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.viewTdsButton}>
+          {/* <TouchableOpacity style={styles.viewTdsButton}>
             <BaseTextBold style={styles.viewTdsBaseText}>
               {tdsSubmission ? 'View TDS' : 'Upload TDS'}
             </BaseTextBold>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </View>
     );
@@ -76,71 +108,53 @@ const InvoiceDetailsScreen = () => {
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView style={styles.container}>
         {/* Project Info */}
-        <BaseTextBold style={styles.projectName}>Ramky One North</BaseTextBold>
-        <BaseText style={styles.bookingId}>Booking ID: 0090</BaseText>
+        <BaseTextBold style={styles.projectName}>
+          {item.details?.project_name || 'N/A'}
+        </BaseTextBold>
+        <BaseText style={styles.bookingId}>
+          Booking ID: {item.details?.booking_id || 'N/A'}
+        </BaseText>
 
         {/* Filter + Status Tags */}
-        <DropdownModal
-          placeholder={'This month'}
-          data={filterList}
-          onSelect={(item) => {
-          }}
+        <FilterDropdown
           style={styles.dropdown}
+          options={['This month', 'This Week', 'This Year']}
+          selected={selectedMonth}
+          onSelect={val => setSelectedMonth(val)}
         />
 
         <View style={styles.statusRow}>
           <BaseText style={[styles.statusTag, styles.paidTag]}>Paid</BaseText>
-          <BaseText style={[styles.statusTag, styles.overdueTag]}>Overdue</BaseText>
-          <BaseText style={[styles.statusTag, styles.unpaidTag]}>Unpaid</BaseText>
+          <BaseText style={[styles.statusTag, styles.overdueTag]}>
+            Overdue
+          </BaseText>
+          <BaseText style={[styles.statusTag, styles.unpaidTag]}>
+            Unpaid
+          </BaseText>
         </View>
 
         <BaseTextBold style={styles.comingSoonBanner}>
-          Payment gateway "COMING SOON"
+          Payment gateway "{item.details?.payment_gateway_note || 'COMING SOON'}
+          "
         </BaseTextBold>
 
-        {/* Invoice Card */}
-        <InvoiceCard
-          title="30 Days from booking"
-          invoiceNo="0090"
-          receiptNo="RM001"
-          amount="₹5,66,255"
-          invoiceDate="25/5/2025"
-          paymentDate="25/5/2025"
-          unpaidAmount="₹0"
-          tdsSubmission="-"
-          daysOverdue="2"
-          status="Overdue"
-          tdsStatus="TDS Not Submitted"
-        />
-
-        <InvoiceCard
-          title="Basement Slab of respective block"
-          invoiceNo="0090"
-          receiptNo="RM001"
-          amount="₹5,66,255"
-          invoiceDate="25/5/2025"
-          paymentDate="25/5/2025"
-          unpaidAmount="₹0"
-          tdsSubmission="-"
-          daysOverdue="0"
-          status="Unpaid"
-          tdsStatus="TDS Not Submitted"
-        />
-
-        <InvoiceCard
-          title="Plinth Beam Completion"
-          invoiceNo="0092"
-          receiptNo="RM002"
-          amount="₹4,32,100"
-          invoiceDate="01/6/2025"
-          paymentDate="05/6/2025"
-          unpaidAmount="₹0"
-          tdsSubmission="Plinth.jpg"
-          daysOverdue="0"
-          status="Paid"
-          tdsStatus="TDS Approved"
-        />
-
+        {/* Render All Invoice Cards */}
+        {item.details?.invoices?.map((invoice, index) => (
+          <InvoiceCard
+            key={index}
+            title={invoice.title}
+            invoiceNo={invoice.invoice_no}
+            receiptNo={invoice.receipt_no}
+            amount={invoice.amount}
+            invoiceDate={invoice.invoice_date}
+            paymentDate={invoice.payment_date}
+            unpaidAmount={invoice.unpaid_amount}
+            tdsSubmission={invoice.tds_submission}
+            daysOverdue={invoice.days_overdue}
+            status={invoice.status?.[0] || 'N/A'}
+            tdsStatus={invoice.status?.[1] || 'TDS Not Submitted'}
+          />
+        ))}
       </ScrollView>
     </>
   );
@@ -148,40 +162,28 @@ const InvoiceDetailsScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     padding: 16,
     flex: 1,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  backBaseText: {
-    fontSize: 16,
-    marginLeft: 8,
-    color: '#000',
-  },
   projectName: {
     fontSize: 18,
-    marginTop:60
+    marginTop: 60,
   },
   bookingId: {
     fontSize: 14,
-    color: '#888',
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
-  filterBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
+  dropdown: {
+    backgroundColor: GlobalStyles.colors.White,
+    padding: 10,
+    borderRadius: 16,
     paddingHorizontal: 16,
-    paddingVertical: 12,
     borderWidth: 1,
     borderColor: '#ddd',
     marginBottom: 12,
-    height: 48
+    height: 48,
   },
   filterBaseText: {
     flex: 1,
@@ -202,35 +204,35 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     textAlign: 'center',
     flex: 1,
-    height: 36
+    height: 36,
   },
   paidTag: {
-    color: '#21B354',
-    borderColor: '#21B354',
+    color: GlobalStyles.colors.Primary_Green,
+    borderColor: GlobalStyles.colors.Primary_Green,
   },
   overdueTag: {
-    color: '#f59e0b',
-    borderColor: '#f59e0b',
+    color: GlobalStyles.colors.Primary_Orange,
+    borderColor: GlobalStyles.colors.Primary_Orange,
   },
   unpaidTag: {
-    color: 'red',
-    borderColor: 'red',
+    color: GlobalStyles.colors.Primary_Red,
+    borderColor: GlobalStyles.colors.Primary_Red,
   },
   comingSoonBanner: {
-    backgroundColor: '#fcd34d',
+    backgroundColor: GlobalStyles.colors.Primary_Yellow,
     padding: 8,
     borderRadius: 6,
     textAlign: 'center',
     marginVertical: 12,
     fontSize: 13,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 2,
@@ -241,13 +243,13 @@ const styles = StyleSheet.create({
   },
   cardSubTitle: {
     fontSize: 13,
-    color: '#666',
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 12,
   },
   line: {
     fontSize: 14,
     marginBottom: 6,
-    color: '#444',
+    color: GlobalStyles.colors.Dark_Grey,
   },
   value: {
     fontWeight: '600',
@@ -261,7 +263,7 @@ const styles = StyleSheet.create({
   tagPaid: {
     backgroundColor: '#21B354',
     color: '#fff',
-    borderRadius: 16,
+    borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
     fontSize: 12,
@@ -270,7 +272,7 @@ const styles = StyleSheet.create({
   tagApproved: {
     backgroundColor: '#21B354',
     color: '#fff',
-    borderRadius: 16,
+    borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
     fontSize: 12,
@@ -282,41 +284,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  iconButton: {
-    backgroundColor: '#02468F',
+  iconCircle: {
     padding: 10,
-    borderRadius: 50,
+    borderRadius: 25,
+    height: 40,
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   viewTdsButton: {
     borderWidth: 1,
-    borderColor: '#002d64',
+    borderColor: GlobalStyles.colors.Dark_Blue,
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 20,
   },
   viewTdsBaseText: {
-    color: '#002d64',
+    color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
-  dropdown: {
-    backgroundColor: '#ffffff',
-    padding: 10,
-    borderRadius: 16,
-    paddingHorizontal: 16,
+  uploadTdsButton: {
     borderWidth: 1,
     borderColor: '#D8D8D8',
     flexDirection: 'row',
     // width: '48%'
   },
-      iconCircle: {
-        backgroundColor: '#0079D0', 
-        padding: 10,
-        borderRadius: 25,
-        height: 40,
-        width: 40,
-        alignItems:'center',
-        justifyContent:'center',
-    },
+  iconCircle: {
+    backgroundColor: '#0079D0',
+    padding: 10,
+    borderRadius: 25,
+    height: 40,
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
 
 export default InvoiceDetailsScreen;

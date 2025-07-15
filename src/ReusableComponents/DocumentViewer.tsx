@@ -12,6 +12,7 @@ import Pdf from 'react-native-pdf';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 type Props = {
   visible: boolean;
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
   modalContent: {
     width: '90%',
     height: '75%',
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     // borderRadius: 12,
     // overflow: 'hidden',
     position: 'relative',
