@@ -139,7 +139,7 @@ const CompletedDetails: React.FC = () => {
           onPress={() => navigation.navigate("Feedback")}
           style={styles.feedbackButton}
         >
-          <BaseTextBold style={styles.feedbackButtonBaseText}>Give Feedback</BaseTextBold>
+          <BaseTextBold style={styles.feedbackButtonText}>Give Feedback</BaseTextBold>
         </TouchableOpacity>
       </View>
     </View>
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     paddingHorizontal: 110,
   },
-  feedbackButtonBaseText: {
+  feedbackButtonText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(16),
   },
