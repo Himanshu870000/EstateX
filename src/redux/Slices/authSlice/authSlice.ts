@@ -1,4 +1,4 @@
-import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   getBookingList,
   getBookingListDetails,
@@ -25,6 +25,8 @@ import {
   getBlogs,
   getServices,
   ServicesResponse,
+  UnitDetailsResponse,
+  getUnitDetails
 } from './thunk';
 
 export const USER = 'user';
@@ -39,13 +41,13 @@ export interface UserFacingIssue {
   message: string;
 }
 
-export interface DashboardData {}
+export interface DashboardData { }
 
-export interface BookingData {}
+export interface BookingData { }
 
-export interface BookingDetails {}
+export interface BookingDetails { }
 
-export interface VisitDetails {}
+export interface VisitDetails { }
 
 export interface AuthState {
   userInfo?: UserInfo;
@@ -67,6 +69,9 @@ export interface AuthState {
   invoices?: InvoiceResponse;
   blogs?: BlogsResponse;
   services?: ServicesResponse;
+  unitDetails?: UnitDetailsResponse;
+  unitDetailsLoading: boolean;
+  unitDetailsError?: string;
 }
 
 const initialState: AuthState = {
@@ -88,6 +93,9 @@ const initialState: AuthState = {
   invoices: undefined,
   blogs: undefined,
   services: undefined,
+  unitDetails: undefined,
+  unitDetailsLoading: false,
+  unitDetailsError: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -337,10 +345,26 @@ export const AuthSlice = createSlice({
       )
       .addCase(getServices.rejected, state => {
         state.loading = false;
+      })
+
+    // get unit details
+    builder
+      .addCase(getUnitDetails.pending, (state) => {
+        state.unitDetailsLoading = true;
+        state.unitDetailsError = undefined;
+      })
+      .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
+        state.unitDetails = action.payload;
+        state.unitDetailsLoading = false;
+      })
+      .addCase(getUnitDetails.rejected, (state, action) => {
+        state.unitDetailsLoading = false;
+        state.unitDetailsError = action.payload || 'Failed to fetch unit details';
       });
+
   },
 });
 
 // ✅ Export actions and reducer
-export const {updateIsLogin} = AuthSlice.actions;
+export const { updateIsLogin } = AuthSlice.actions;
 export default AuthSlice.reducer;
