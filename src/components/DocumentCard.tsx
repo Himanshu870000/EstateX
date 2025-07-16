@@ -1,11 +1,14 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import {View, StyleSheet, TouchableOpacity} from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 type DocumentCardProps = {
   title: string;
@@ -55,7 +58,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     alignSelf: 'stretch',
     shadowColor: GlobalStyles.colors.Black,
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,

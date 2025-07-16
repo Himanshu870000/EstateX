@@ -10,22 +10,21 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useDispatch, useSelector} from 'react-redux';
-
 import {RootStackParamList} from '../../navigation/type';
 import {getInvoices} from '../../redux/Slices/authSlice/thunk';
 import {AppDispatch, AppState} from '../../redux/store';
-
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
-
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
-
 import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
 import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const InvoiceList = () => {
   const navigation =
@@ -102,7 +101,6 @@ export default InvoiceList;
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
     backgroundColor: GlobalStyles.colors.Light_Grey,
     flex: 1,
   },

@@ -25,6 +25,8 @@ import {
   getBlogs,
   getServices,
   ServicesResponse,
+  getDocuments,
+  DocumentResponse,
 } from './thunk';
 
 export const USER = 'user';
@@ -67,6 +69,7 @@ export interface AuthState {
   invoices?: InvoiceResponse;
   blogs?: BlogsResponse;
   services?: ServicesResponse;
+  documents?: DocumentResponse;
 }
 
 const initialState: AuthState = {
@@ -88,6 +91,7 @@ const initialState: AuthState = {
   invoices: undefined,
   blogs: undefined,
   services: undefined,
+  documents: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -336,6 +340,21 @@ export const AuthSlice = createSlice({
         },
       )
       .addCase(getServices.rejected, state => {
+        state.loading = false;
+      });
+
+    builder
+      .addCase(getDocuments.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getDocuments.fulfilled,
+        (state, action: PayloadAction<DocumentResponse>) => {
+          state.documents = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getDocuments.rejected, state => {
         state.loading = false;
       });
   },
