@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,14 +10,14 @@ import UpcomingCard from '../components/VisitTypes/UpcomingCard';
 import CompletedCard from '../components/VisitTypes/CompletedCard';
 import CancelledCard from '../components/VisitTypes/CancelledCard';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {useNavigation} from '@react-navigation/native';
-import type {RootStackParamList} from '../navigation/type';
-import {useSelector} from 'react-redux';
-import {useAppDispatch} from './SplashScreen';
-import {getVisits} from '../redux/Slices/authSlice/thunk';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import type { RootStackParamList } from '../navigation/type';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from './SplashScreen';
+import { getVisits } from '../redux/Slices/authSlice/thunk';
 import BaseTextBold from '../components/Common/BaseTextBold';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -60,18 +60,27 @@ const VisitScreen: React.FC = () => {
   const loading = useSelector((state: any) => state.user.loading);
   const navigation = useNavigation<NavigationProp>();
 
-  console.log(visits);
 
   useEffect(() => {
     getVisitData('');
     // if (!visits) {
     // }
   }, []);
+
+  const onPressfeedback = async (params: any) => {
+    const param = {
+      visitId: params?.visit?.visit_id,
+      userEmail: currentUser?.customerData?.matchedUser?.Email,
+    };
+    navigation.navigate('Feedback');
+    await dispatch(getVisits(param))
+  }
   const getVisitData = (visitId: any, selectType: any = 1) => {
     const param = {
       visitId: visitId,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
+
     dispatch(getVisits(param));
     if (selectType == 'Upcoming' && visits) {
       navigation.navigate('UpcomingDetails');
@@ -102,6 +111,9 @@ const VisitScreen: React.FC = () => {
             onPressUpcoming={(param: any) =>
               getVisitData(param?.visit?.visit_id, selectedType)
             }
+            onPressFeedback={(param: any) => {
+              onPressfeedback(param)
+            }}
           />
         );
       case 'Cancelled':
@@ -125,7 +137,13 @@ const VisitScreen: React.FC = () => {
 
         <View style={styles.row}>
           {types.map((ele, index) => (
-            <TouchableOpacity key={index} onPress={() => setSelectedType(ele)} style={[{flex:1,alignItems:'center'}, selectedType === ele ? styles.selectedTab : null]}>
+            <TouchableOpacity
+              key={index}
+              onPress={() => setSelectedType(ele)}
+              style={[
+                { flex: 1, alignItems: 'center' },
+                selectedType === ele && styles.selectedTab,
+              ]}>
               <BaseTextBold
                 style={[styles.item, selectedType === ele ? styles.active : null] as any}>
                 {ele}

@@ -1,10 +1,11 @@
-import React, {useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Linking,
+  AppState,
 } from 'react-native';
 import Dropdown from '../ReusableComponents/DropDown';
 import Card from '../ReusableComponents/Card';
@@ -12,18 +13,30 @@ import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BackButton from '../ReusableComponents/BackButton';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../navigation/type';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useAppDispatch } from './SplashScreen';
+import { getContact, getVisits } from '../redux/Slices/authSlice/thunk';
+import { useSelector } from 'react-redux';
+import FilterDropdown from '../ReusableComponents/FilterDropdown';
 
 const ContactUs = () => {
-  const [selectedProject, setSelectedProject] = useState('Ramky One Odyssey');
+  const [selectedProject, setSelectedProject] = useState('');
+  const [projects, setProjects] = useState([]);
+  const [contacts, setContacts] = useState([]);
+  const { userInfo, contact } = useSelector(
+    (state: AppState) => state?.user,
+  );
+
+
+  const dispatch = useAppDispatch();
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -34,6 +47,34 @@ const ContactUs = () => {
     const url = 'https://maps.google.com/?q=Ramky+Grandiose+Gachibowli';
     Linking.openURL(url).catch(err => console.error("Couldn't load map", err));
   };
+  useEffect(() => {
+    dispatch(getContact({ userEmail: userInfo?.customerData?.matchedUser?.Email }));
+  }, [])
+
+  useEffect(() => {
+    setProjectsArray()
+  }, [])
+  const setProjectsArray = () => {
+    const dataDropDown = contact?.projects.map((item: any) => {
+      return item?.project_name
+    })
+    setProjects(dataDropDown)
+    dataDropDown && setSelectedProject(dataDropDown[0])
+    const selected = contact?.projects?.find(
+      (item: any) => item.project_name === dataDropDown[0]
+    );
+    setContacts(selected?.property || []);
+  }
+
+  const onSelectProject = (projName: string) => {
+    setSelectedProject(projName);
+    const selected = contact?.projects?.find(
+      (item: any) => item.project_name === projName
+    );
+    setContacts(selected?.property || []);
+  };
+
+
 
   return (
     <View style={styles.container}>
@@ -47,78 +88,38 @@ const ContactUs = () => {
           </BaseText>
         </View>
 
-        {/* Dropdown */}
-        <Dropdown
-          options={projectOptions}
-          selected={selectedProject}
-          onSelect={setSelectedProject}
+        <FilterDropdown
+          isIconRight={false}
           style={styles.dropdownStyle}
-          textStyle={styles.dropdownBaseText}
+          options={projects}
+          selected={selectedProject}
+          onSelect={(projectName) => {
+            onSelectProject(projectName)
+          }}
         />
 
-        <Card>
-          <View style={styles.row}>
-            <Imagepath.LOCATION_SVG />
-            <BaseTextBold style={styles.cardTitle}>
-              {' '}
-              Property Address
-            </BaseTextBold>
-          </View>
-          <BaseText style={styles.cardBaseText}>
-            9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad -
-            500 032.
-          </BaseText>
-          <TouchableOpacity onPress={handlePressonGoogle} style={styles.rowEnd}>
-            <BaseText style={styles.cardLink}>Open Location on Maps</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-          </TouchableOpacity>
-        </Card>
+        { contacts && contacts?.map((item: any, index: number) => (
+          <Card key={index}>
+            <View style={styles.row}>
+              {item?.type === 'Email' && <Imagepath.EMAIL_SVG width={40} height={40} />}
+              {item?.type === 'CRM Contact' && <Imagepath.CALL_SVG width={40} height={40} />}
+              {item?.type.includes('Address') && <Imagepath.LOCATION_SVG width={40} height={40} />}
 
-        <Card>
-          <View style={styles.row}>
-            <Imagepath.EMAIL_SVG width={40} height={40} />
-            <BaseTextBold style={styles.cardTitle}> Email</BaseTextBold>
-          </View>
-          <BaseText style={styles.cardBaseText}>
-            customer.support@ramky.com
-          </BaseText>
-          <View style={styles.rowEnd}>
-            <BaseText style={styles.cardLink}>Email Us</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-          </View>
-        </Card>
+              <BaseTextBold style={styles.cardTitle}> {item?.type}</BaseTextBold>
+            </View>
 
-        <Card>
-          <View style={styles.row}>
-            <Imagepath.CALL_SVG width={40} height={40} />
-            <BaseTextBold style={styles.cardTitle}> CRM Contact</BaseTextBold>
-          </View>
-          <BaseText style={styles.cardBaseText}>
-            Sai Krishna: +91 9100434848
-          </BaseText>
-          <View style={styles.rowEnd}>
-            <BaseText style={styles.cardLink}>Call Us</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-          </View>
-        </Card>
+            <BaseText style={styles.cardBaseText}>{item?.value}</BaseText>
 
-        <Card>
-          <View style={styles.row}>
-            <Imagepath.LOCATION_SVG />
-            <BaseTextBold style={styles.cardTitle}>
-              {' '}
-              Corporate Address
-            </BaseTextBold>
-          </View>
-          <BaseText style={styles.cardBaseText}>
-            9th Floor, Ramky Grandiose, Ramky Towers, Gachibowli, Hyderabad –
-            500 032.
-          </BaseText>
-          <View style={styles.rowEnd}>
-            <BaseText style={styles.cardLink}>Open Location on Maps</BaseText>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-          </View>
-        </Card>
+            <TouchableOpacity
+              onPress={() => Linking.openURL(item?.action_url)}
+              style={styles.rowEnd}
+            >
+              <BaseText style={styles.cardLink}>{item?.action_label}</BaseText>
+              <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
+            </TouchableOpacity>
+          </Card>
+        ))}
+
       </ScrollView>
     </View>
   );
@@ -147,7 +148,8 @@ const styles = StyleSheet.create({
   },
   dropdownStyle: {
     backgroundColor: GlobalStyles.colors.White,
-    marginBottom: 20,
+    // marginBottom: 20,
+    height: 60,
   },
   dropdownBaseText: {
     fontSize: RFValue(16),

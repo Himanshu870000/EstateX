@@ -2,6 +2,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { SvgProps } from 'react-native-svg';
+import { wp } from '../Utils/Responsive';
+import BaseTextBold from '../components/Common/BaseTextBold';
+import BaseText from '../components/Common/BaseText';
 
 interface EmptyListProps {
   title: string;
@@ -12,9 +15,9 @@ interface EmptyListProps {
 const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon }) => {
   return (
     <View style={styles.container}>
-      <SvgIcon width={80} height={80} />
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+      <SvgIcon width={127} height={127} />
+      <BaseTextBold style={styles.title}>{title}</BaseTextBold>
+      <BaseText style={styles.description}>{description}</BaseText>
     </View>
   );
 };
@@ -36,11 +39,14 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 8,
     textAlign: 'center',
+    paddingHorizontal:wp('5')
+
   },
   description: {
     fontSize: 14,
     color: '#666',
     textAlign: 'center',
     lineHeight: 20,
+    paddingHorizontal:wp('5')
   },
 });

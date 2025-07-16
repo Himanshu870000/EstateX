@@ -5,6 +5,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  FlatList,
+  AppState,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -25,6 +27,7 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import EmptyList from '../../ReusableComponents/EmptyList';
 
 
 const data = [
@@ -46,10 +49,13 @@ const ProjectList = () => {
   const dispatch = useAppDispatch();
   const projects = useSelector((state: any) => state.user.projects);
   const loading = useSelector((state: any) => state.user.loading);
+    const {userInfo} = useSelector(
+    (state: AppState) => state?.user,
+  );
 
   useEffect(() => {
+    dispatch(getProjects({userEmail:userInfo?.customerData?.matchedUser?.Email}));
     if (!projects) {
-      dispatch(getProjects());
     }
   }, []);
 
@@ -83,59 +89,87 @@ const ProjectList = () => {
       ))}
     </View>
 } ;
-  return (
-    <View>
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={{paddingBottom: 120}}
-        showsVerticalScrollIndicator={false}>
-        <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
-        <View style={styles.upcomingCard}>
-          <View style={styles.imageContainer}>
-            <Image
-              source={{uri: projects?.upcoming_projects?.banner_image_url}}
-              style={styles.image}
-            />
-            <BaseTextBold style={{position:'absolute',top:100, left:20,color:GlobalStyles.colors.White,fontSize:RFValue(14)}}>{'Upcoming Projects'}</BaseTextBold>
-            <LinearGradient
-              colors={['#02468F', '#260CCB', '#0063CD']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.diagonalCut}></LinearGradient>
-            <TouchableOpacity
-              style={styles.viewButton}
-              onPress={() => navigation.navigate('UpcomingProjects')}>
-              <BaseTextBold style={styles.viewButtonBaseText}>
-                View Projects
-              </BaseTextBold>
-            </TouchableOpacity>
-          </View>
+ const renderProjectItem = ({ item }: { item: any }) => (
+    <Card>
+      <TouchableOpacity onPress={() => geProject_Updates(item.name)}>
+        <Image
+          source={{ uri: item?.image_url }}
+          style={{ height: 125, width: '100%', borderRadius: 12 }}
+        />
+        <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
+        <BaseText style={styles.content} numberOfLines={2}>{item.description}</BaseText>
+        <View style={styles.arrowContainer}>
+          <TouchableOpacity>
+            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
+          </TouchableOpacity>
         </View>
+      </TouchableOpacity>
+    </Card>
+  );
+  const renderUpcomingCard = () => (
+  <View style={styles.upcomingCard}>
+    <View style={styles.imageContainer}>
+      {projects?.upcoming_projects?.banner_image_url ? (
+        <Image
+          source={{ uri: projects?.upcoming_projects?.banner_image_url }}
+          style={styles.image}
+        />
+      ) : (
+        <Imagepath.BUILDING_2_SVG
+          width="100%"
+          height="100%"
+          preserveAspectRatio="xMidYMid meet"
+        />
+      )}
+      <BaseTextBold
+        style={{
+          position: 'absolute',
+          top: 100,
+          left: 20,
+          color: GlobalStyles.colors.White,
+          fontSize: RFValue(14),
+        }}>
+        Upcoming Projects
+      </BaseTextBold>
+      <LinearGradient
+        colors={['#02468F', '#260CCB', '#0063CD']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.diagonalCut}
+      />
+      <TouchableOpacity
+        style={styles.viewButton}
+        onPress={() => navigation.navigate('UpcomingProjects')}>
+        <BaseTextBold style={styles.viewButtonBaseText}>
+          View Projects
+        </BaseTextBold>
+      </TouchableOpacity>
+    </View>
+  </View>
+);
 
-        {loading ? (
-          renderShimmer()
-          // <BaseText>Loading...</BaseText>
-        ) : (
-          projects?.projects?.map((item: any, index: number) => (
-            <Card key={index}>
-              <TouchableOpacity onPress={() => geProject_Updates(item.name)} style={{}}>
-                <Image
-                  source={{uri: item?.image_url}}
-                  style={{height: 125, width: '100%', borderRadius: 12}}
-                />
-                {/* { <Imagepath.BUILDING_2_SVG />} */}
-                <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
-                <BaseText style={styles.content}>{item.description}</BaseText>
-                <View style={styles.arrowContainer}>
-                  <TouchableOpacity>
-                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-                  </TouchableOpacity>
-                </View>
-              </TouchableOpacity>
-            </Card>
-          ))
-        )}
-      </ScrollView>
+
+  return (
+    <View style={{ height:'100%' ,paddingHorizontal:wp('3')}}>
+      
+        
+        <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
+
+        <FlatList
+            data={projects?.projects || []}
+            renderItem={renderProjectItem}
+            ListHeaderComponent={renderUpcomingCard}
+            keyExtractor={(item, index) => index.toString()}
+            contentContainerStyle={{ paddingBottom: 120 }}
+            ListEmptyComponent={
+              <EmptyList
+                title="No Confirmed Projects Yet"
+                description="Once you’ve booked and confirmed a project, it will show up here."
+                SvgIcon={Imagepath.EmptyProject}
+              />
+            }
+          />
+          
     </View>
   );
 };

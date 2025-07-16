@@ -4,6 +4,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  AppState,
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
@@ -18,6 +19,9 @@ import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { useSelector } from "react-redux";
+import { visitFeedback } from "../../redux/Slices/authSlice/thunk";
+import { useAppDispatch } from "../../screens/SplashScreen";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -58,15 +62,26 @@ const query: QueryItem[] = [
 ];
 
 const FeedBack: React.FC = () => {
-  const [ratings, setRatings] = useState<{ [key: number]: number }>({});
+  const [ratings, setRatings] = useState<{ [key: number]: string }>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const handleRating = (label: number, star: number) => {
+   const {userInfo, visits} = useSelector((state: AppState) => state?.user);
+   const dispatch=useAppDispatch()
+  const handleRating = (label: number, star: string) => {
     setRatings((prev) => ({ ...prev, [label]: star }));
   };
 
   const handleSubmit = () => {
-    console.log("Ratings submitted:", ratings);
+    console.log("Ratings submitted:", ratings, ratings[2],visits?.current_visit?.visit_details?.visit_info?.visit_id);
+    const param:any={
+  "Question_1_Rating__c": ratings[1] ? ratings[1] :"0",
+  "Rating_2__c": ratings[2] ? ratings[2] :"0",
+  "Rating_3__c": ratings[3] ? ratings[3] :"0",
+  "Rating_4__c": ratings[4] ? ratings[4] :"0",
+  "Rating_5__c": ratings[5] ? ratings[5] :"0",
+  "visitId": visits?.current_visit?.visit_details?.visit_info?.visit_id
+}
+dispatch(visitFeedback(param))
     setIsSubmitted(true);
   };
 
@@ -90,7 +105,7 @@ const FeedBack: React.FC = () => {
               <Imagepath.BUILDING_01_SVG width={100} height={100} />
             </View>
             <View style={styles.detailBaseTextContainer}>
-              <BaseTextBold style={styles.detailBaseTextBold}>{propertyDetails[0]}</BaseTextBold>
+              <BaseTextBold style={styles.detailBaseTextBold}>{visits?.current_visit?.visit_details?.property_name}</BaseTextBold>
 
               <View style={styles.iconRow}>
                 <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
@@ -99,33 +114,33 @@ const FeedBack: React.FC = () => {
 
               <View style={styles.iconRow}>
                 <Imagepath.HOME_SVG style={styles.inlineIcon} />
-                <BaseText style={styles.detailBaseText}>{propertyDetails[2]}</BaseText>
+                <BaseText style={styles.detailBaseText}>{visits?.current_visit?.visit_details?.unit_details?.type}</BaseText>
               </View>
             </View>
           </View>
         </Card>
 
-        {query.map((q) => (
-          <View key={q.label} style={styles.queryBlock}>
+        {visits?.visitQueries.map((q:string,index:number) => (
+          <View key={`query_${index}`} style={styles.queryBlock}>
             <View style={styles.queryRow}>
-              <BaseTextBold style={styles.queryLabel}>{q.label}.</BaseTextBold>
-              <BaseText style={styles.queryValue}>{q.value}</BaseText>
+              <BaseTextBold style={styles.queryLabel}>{index+1}.</BaseTextBold>
+              <BaseText style={styles.queryValue}>{q}</BaseText>
             </View>
             <View style={styles.starRow}>
-              {[1, 2, 3, 4, 5].map((star) => {
-                const currentRating = ratings[q.label] || 0;
+              {["1", "2", "3", "4", "5"].map((star:string) => {
+                const currentRating = parseInt(ratings[index+1]) || 0;
                 let StarComponent;
 
-                if (star <= currentRating) {
+                if (parseInt(star) <= currentRating) {
                   StarComponent = <Imagepath.FEEDBACK_STAR style={styles.starIcon} />;
-                } else if (currentRating > 0 && star > currentRating) {
+                } else if (currentRating > 0 && parseInt(star) > currentRating) {
                   StarComponent = <Imagepath.GREY_STAR style={styles.starIcon} />;
                 } else {
                   StarComponent = <Imagepath.BLACK_STAR style={styles.starIcon} />;
                 }
 
                 return (
-                  <TouchableOpacity key={star} onPress={() => handleRating(q.label, star)}>
+                  <TouchableOpacity key={star} onPress={() => handleRating(index+1, star)}>
                     {StarComponent}
                   </TouchableOpacity>
                 );

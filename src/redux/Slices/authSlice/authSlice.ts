@@ -35,6 +35,8 @@ import {
   getHandoverData,
   HandoverProject,
   updateHandover,
+  ContactRes,
+  getContact,
 } from './thunk';
 
 export const USER = 'user';
@@ -97,6 +99,7 @@ export interface AuthState {
   updateHandoverError?: string | null;
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
+  contact?:ContactRes;
 }
 
 const initialState: AuthState = {
@@ -134,6 +137,9 @@ const initialState: AuthState = {
   updateHandoverError: null,
   updateHandoverSuccess: false,
   currentProjectId: null,
+  blogs: undefined,
+  services: undefined,
+  contact:undefined
 };
 
 export const AuthSlice = createSlice({
@@ -482,6 +488,21 @@ export const AuthSlice = createSlice({
         }
         state.updateHandoverError = errorMsg;
         state.updateHandoverSuccess = false;
+      });
+   
+      builder
+      .addCase(getContact.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        getContact.fulfilled,
+        (state, action: PayloadAction<ContactRes>) => {
+          state.contact = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(getContact.rejected, state => {
+        state.loading = false;
       });
   },
 });

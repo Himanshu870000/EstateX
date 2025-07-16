@@ -12,6 +12,7 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
+import EmptyList from '../ReusableComponents/EmptyList';
 
 const Bookings = () => {
   const navigation =
@@ -83,11 +84,16 @@ const Bookings = () => {
   const renderEmptyComponent = () => {
     return (
       <View style={styles.emptyContainer}>
-        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <EmptyList
+                title="No Confirmed Projects Yet"
+                description="Once you’ve booked and confirmed a project, it will show up here."
+                SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+              />
+        {/* <Imagepath.BOOKING_EMPTY_SCREEN />
         <BaseTextBold style={styles.emptyText}>No Bookings Yet</BaseTextBold>
         <BaseText>
           All your booked properties will appear here once you confirm a unit.
-        </BaseText>
+        </BaseText> */}
       </View>
     );
   };
@@ -101,7 +107,7 @@ const Bookings = () => {
         </>
       ) : (
         <FlatList
-          data={bookingData?.bookings || []}
+          data={[]}
           renderItem={renderItem}
           keyExtractor={(item, index) => `bookings-${item.id}-${index}`}
           contentContainerStyle={{paddingBottom: 80}}

@@ -58,6 +58,7 @@ export interface UserInfo {
 export interface UserFacingIssue {
   message: string;
 }
+export interface ProjectParams {userEmail:string}
 
 export interface DashboardData {}
 export interface Projects {}
@@ -190,11 +191,11 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
-  void,
+  ProjectParams,
   {rejectValue: any}
->(`${USER}/getProjects`, async (_, {rejectWithValue}) => {
+>(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.get(`apexrest/projects`);
+    const response = await SF_APIS.get(`apexrest/projects?userEmail=${params?.userEmail}`);
     return response.data as Projects;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -669,3 +670,44 @@ export const updateHandover = createAsyncThunk(
     }
   }
 );
+
+export interface VisitFeedbackRes {
+  message: "";
+}
+export interface VisitFeedbackParam {
+  Question_1_Rating__c: string;
+  Rating_2__c: string;
+  Rating_3__c: string;
+  Rating_4__c: string;
+  Rating_5__c: string;
+}
+
+export const visitFeedback = createAsyncThunk<
+  VisitFeedbackRes,
+  VisitFeedbackParam,
+  {rejectValue: any}
+>(`${USER}/visitFeedback`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.put(`/apexrest/visitFeedBack`,params);
+    return response.data as VisitFeedbackRes;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+export interface ContactRes {}
+export interface ContactParam {
+  userEmail: string;
+}
+
+export const getContact = createAsyncThunk<
+  ContactRes,
+  ContactParam,
+  {rejectValue: any}
+>(`${USER}/getContact`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(`apexrest/LetsTalk?userEmail=${params?.userEmail}&`);
+    return response.data as ContactRes;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});

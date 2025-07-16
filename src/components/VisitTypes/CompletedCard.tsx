@@ -20,7 +20,7 @@ export type VisitData = {
   completed_date?: string; // new
 };
 
-const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any }> = ({ data , onPressUpcoming }) => {
+const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any, onPressFeedback:any }> = ({ data , onPressUpcoming, onPressFeedback }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const formatTime = (time: string) => {
@@ -101,7 +101,7 @@ const CompletedCard: React.FC<{ data: VisitData[],onPressUpcoming:any }> = ({ da
 
               {/* Feedback Button */}
               <TouchableOpacity
-                onPress={() => navigation.navigate('Feedback')}
+                onPress={()=>onPressFeedback({ visit: ele })}
                 style={styles.feedbackButton}
               >
                 <BaseTextBold style={styles.feedbackButtonBaseText}>
