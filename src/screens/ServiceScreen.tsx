@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
   },
@@ -130,21 +130,21 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginLeft: 8,
   },
   subtitle: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     fontWeight: '600',
     marginBottom: 4,
     marginTop: 5,
   },
   address: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     marginBottom: 4,
   },
   phone: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     fontWeight: '500',
     marginTop: 4,
   },
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginTop: 12,
     marginBottom: 6,
   },

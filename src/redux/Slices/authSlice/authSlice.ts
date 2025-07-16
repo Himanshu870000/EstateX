@@ -70,8 +70,8 @@ export interface AuthState {
   blogs?: BlogsResponse;
   services?: ServicesResponse;
   unitDetails?: UnitDetailsResponse;
-  unitDetailsLoading: boolean;
-  unitDetailsError?: string;
+  // unitDetailsLoading: boolean;
+  // unitDetailsError?: string;
 }
 
 const initialState: AuthState = {
@@ -94,8 +94,6 @@ const initialState: AuthState = {
   blogs: undefined,
   services: undefined,
   unitDetails: undefined,
-  unitDetailsLoading: false,
-  unitDetailsError: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -350,16 +348,13 @@ export const AuthSlice = createSlice({
     // get unit details
     builder
       .addCase(getUnitDetails.pending, (state) => {
-        state.unitDetailsLoading = true;
-        state.unitDetailsError = undefined;
+        state.loading = true;
       })
       .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
         state.unitDetails = action.payload;
-        state.unitDetailsLoading = false;
       })
       .addCase(getUnitDetails.rejected, (state, action) => {
-        state.unitDetailsLoading = false;
-        state.unitDetailsError = action.payload || 'Failed to fetch unit details';
+         state.loading = false;
       });
 
   },

@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 20,
   },
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   item: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     paddingBottom: 8,
     paddingHorizontal: 8,
     color: GlobalStyles.colors.Grey,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scheduleButtonBaseText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
   },

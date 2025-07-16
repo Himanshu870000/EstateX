@@ -12,6 +12,8 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
+import { RFValue } from 'react-native-responsive-fontsize';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const Bookings = () => {
   const navigation =
@@ -112,11 +114,11 @@ const Bookings = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F6F6F6',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     paddingTop: 10,
   },
   heading: {
-    fontSize: 18,
+    fontSize: RFValue(16),
     color: '#212121',
     marginLeft: '6%',
     marginBottom: 10,
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     color: '#999',
     marginBottom: 6,
   },

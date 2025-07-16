@@ -17,10 +17,6 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {RFValue} from 'react-native-responsive-fontsize';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('Ramky One Odyssey');
@@ -138,10 +134,10 @@ const styles = StyleSheet.create({
     marginTop: 70,
   },
   header: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
   },
   subBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 20,
   },
@@ -150,7 +146,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   dropdownBaseText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
   },
   row: {
@@ -166,15 +162,15 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cardTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
   },
   cardBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginVertical: 4,
   },
   cardLink: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     fontWeight: '500',
   },
 });

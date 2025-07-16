@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   headerTitle: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     paddingHorizontal: 16,
     marginVertical: 12,
     marginTop: 70,
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     marginRight: 50
   },
   tabBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Gray,
   },
   activeTabBaseText: {
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   itemBaseText: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Black
   },
   modalBackground: {

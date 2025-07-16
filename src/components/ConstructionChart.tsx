@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     marginTop: 18,
-    fontSize: RFValue(11),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Bright_Grey,
     textAlign: 'center',
     fontWeight: '500',

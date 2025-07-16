@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   headerBaseText: {
-    fontSize:RFValue(20),
+    fontSize:RFValue(18),
     marginTop: 60
   },
   scrollContent: {

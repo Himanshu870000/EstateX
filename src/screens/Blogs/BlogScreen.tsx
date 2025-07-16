@@ -79,15 +79,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   title: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
   },
   date: {
     color: GlobalStyles.colors.Gray,
     marginVertical: 4,
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
   },
   subtitle: {
-    fontSize: RFValue(24),
+    fontSize: RFValue(22),
     marginBottom: 12,
   },
   logoSection: {
@@ -98,11 +98,11 @@ const styles = StyleSheet.create({
   },
   author: {
     marginHorizontal: 8,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     right: 10,
   },
   content: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     lineHeight: 20,
     marginBottom: 20,
   },
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   views: {
     marginLeft: 6,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Gray,
     right: 80,
   },

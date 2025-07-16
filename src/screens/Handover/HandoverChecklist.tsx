@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   pageTitle: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     paddingHorizontal: 16,
     marginTop: 60,
     marginBottom: 20,
@@ -161,14 +161,14 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   cardTitle: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
   },
   cardSubtitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Dark_Grey,
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginTop: 8,
     marginBottom: 6,
     color: GlobalStyles.colors.Dark_Grey,
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   submitBaseText: {
     color: GlobalStyles.colors.White,
     textAlign: 'center',
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
   },
 });

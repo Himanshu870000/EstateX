@@ -145,7 +145,6 @@ export interface VisitsResponse {
 
 export interface UnitDetailsRequestParams {
   userEmail: string;
-  bookingId: string;
 }
 
 export interface TransactionDetails {
@@ -288,7 +287,7 @@ export const getBookingList = createAsyncThunk<
 >(`${USER}/getBookings`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/bookingDetails?userEmail=${params?.userEmail}`,
+      `apexrest/bookingDetails?userEmail=${params?.userEmail}`
     );
     return response.data as BookingList;
   } catch (error: any) {
@@ -571,12 +570,14 @@ export const getUnitDetails = createAsyncThunk<
   UnitDetailsResponse,
   UnitDetailsRequestParams,
   { rejectValue: string }
->(`${USER}/getUnitDetails`, async (params, { rejectWithValue }) => {
+>(`${USER}/getUnitDetailsList`, async (params, { rejectWithValue }) => {
   try {
-    const response = await SF_APIS.get(
-      `apexrest/unitDetails?userEmail=${params.userEmail}&bookingId=${params.bookingId}`
+    const response:UnitDetailsResponse = await SF_APIS.get(
+      `apexrest/UnitDetails?userEmail=${params.userEmail}`
+
     );
-    return response.data as UnitDetailsResponse;
+    console.log(response)
+    return response as UnitDetailsResponse;
   } catch (error: any) {
     return rejectWithValue(error?.message || 'Something went wrong');
   }

@@ -95,13 +95,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     fontWeight: 'bold',
     marginBottom: 25,
     marginTop: 15,
   },
   modalTitle: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     fontWeight: 'bold',
     textAlign: 'center',
     marginTop: 20,
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
   },
   modalText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,

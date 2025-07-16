@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     marginLeft: 50,
   },
   header: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     fontWeight: "bold",
     marginTop: 10,
     marginBottom: 8,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   label: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 4,
   },
   input: {
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     backgroundColor: GlobalStyles.colors.White,
   },
   inputEditing: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   phoneInput: {
     flex: 1,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     paddingHorizontal: 10,
   },
 });

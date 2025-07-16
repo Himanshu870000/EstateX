@@ -118,12 +118,12 @@ const styles = StyleSheet.create({
         backgroundColor: GlobalStyles.colors.White
     },
     backBaseText: {
-        fontSize: RFValue(16),
+        fontSize: RFValue(14),
         color: GlobalStyles.colors.Black,
         marginLeft: 4
     },
     pageTitle: {
-        fontSize: RFValue(20),
+        fontSize: RFValue(18),
         marginBottom: 25,
         marginTop: 70
     },
@@ -144,12 +144,12 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     projectName: {
-        fontSize: RFValue(17),
+        fontSize: RFValue(15),
         color: GlobalStyles.colors.White,
         marginBottom: 4,
     },
     projectLocation: {
-        fontSize: RFValue(15),
+        fontSize: RFValue(13),
         color:GlobalStyles.colors.Light_Grey,
     },
     list: {
@@ -173,13 +173,13 @@ const styles = StyleSheet.create({
         marginVertical: 10
     },
     cardTitle: {
-        fontSize: RFValue(16),
+        fontSize: RFValue(14),
         fontWeight: '600',
         color: GlobalStyles.colors.Dark_Grey,
         marginBottom: 4,
     },
     cardSubtitle: {
-        fontSize: RFValue(13),
+        fontSize: RFValue(11),
         color: GlobalStyles.colors.Light_Gray,
     },
     completedBadge: {
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     },
     completedBaseText: {
         color: GlobalStyles.colors.White,
-        fontSize: RFValue(12),
+        fontSize: RFValue(10),
         fontWeight: '600',
     },
     projectImage: {

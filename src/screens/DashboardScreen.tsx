@@ -413,9 +413,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
   },
   logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {fontSize: RFValue(20), marginTop: 20, marginLeft: 20},
+  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 20},
   dateBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 20,
     marginTop: -25,
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     width: 80,
   },
   label: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     textAlign: 'center',
     marginTop: 6,
   },
@@ -458,12 +458,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(11),
     fontWeight: '600',
     right: 20,
   },
   infoSub: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
@@ -497,17 +497,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   progressLabel: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(8),
     fontWeight: 'bold',
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: '35%',
   },
   progressSubBaseText: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Dark_Grey,
   },
   progressTitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     fontWeight: '600',
     marginBottom: 20,
   },
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
 
   referralBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
   },
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   },
 
   referralButtonBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
@@ -563,12 +563,12 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   faqTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
   },
   faqSubtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   helpTitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
   },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     width: 60,
   },
   helpLabel: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   tdsOverlayBaseText: {
     position: 'absolute',
     bottom: 4,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     fontWeight: 'bold',
     color: GlobalStyles.colors.White,
     paddingHorizontal: 4,
@@ -676,8 +676,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     left: 40,
-    color: '#fff',
-    fontSize: RFValue(20),
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(18),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,
