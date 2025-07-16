@@ -27,12 +27,14 @@ import {
   getBankPartners,
   BankPartner,
   getInvoices,
-  InvoiceProject,
   InvoiceResponse,
   BlogsResponse,
   getBlogs,
   getServices,
   ServicesResponse,
+  getHandoverData,
+  HandoverProject,
+  updateHandover,
 } from './thunk';
 
 export const USER = 'user';
@@ -83,11 +85,18 @@ export interface AuthState {
   bankPartners?: BankPartner[];
   bankPartnersLoading?: boolean;
   bankPartnersError?: string | null;
-  invoices?: InvoiceProject[];
+  invoices?: InvoiceResponse;
   invoicesLoading?: boolean;
   invoicesError?: string | null;
   blogs?: BlogsResponse;
   services?: ServicesResponse;
+  handoverData?: HandoverProject[];
+  handoverLoading?: boolean;
+  handoverError?: string | null;
+  updateHandoverLoading?: boolean;
+  updateHandoverError?: string | null;
+  updateHandoverSuccess?: boolean;
+  currentProjectId: string | null;
 }
 
 const initialState: AuthState = {
@@ -118,6 +127,13 @@ const initialState: AuthState = {
   bankPartnersLoading: false,
   bankPartnersError: null,
   invoices: undefined,
+  handoverData: undefined,
+  handoverLoading: false,
+  handoverError: null,
+  updateHandoverLoading: false,
+  updateHandoverError: null,
+  updateHandoverSuccess: false,
+  currentProjectId: null,
 };
 
 export const AuthSlice = createSlice({
@@ -129,6 +145,9 @@ export const AuthSlice = createSlice({
     },
     clearSupportCase: (state) => {
       state.supportCase = undefined;
+    },
+    setCurrentProjectId: (state, action: PayloadAction<string | null>) => {
+      state.currentProjectId = action.payload;
     },
   },
   extraReducers: builder => {
@@ -426,9 +445,47 @@ export const AuthSlice = createSlice({
       .addCase(getServices.rejected, state => {
         state.loading = false;
       });
+
+    // getHandoverData
+    builder
+      .addCase(getHandoverData.pending, state => {
+        state.handoverLoading = true;
+        state.handoverError = null;
+      })
+      .addCase(getHandoverData.fulfilled, (state, action) => {
+        state.handoverLoading = false;
+        state.handoverData = action.payload;
+      })
+      .addCase(getHandoverData.rejected, (state, action) => {
+        state.handoverLoading = false;
+        state.handoverError = action.payload || 'Failed to fetch handover data';
+      });
+
+    // updateHandover
+    builder
+      .addCase(updateHandover.pending, (state) => {
+        state.updateHandoverLoading = true;
+        state.updateHandoverError = null;
+        state.updateHandoverSuccess = false;
+      })
+      .addCase(updateHandover.fulfilled, (state, action) => {
+        state.updateHandoverLoading = false;
+        state.updateHandoverSuccess = true;
+      })
+      .addCase(updateHandover.rejected, (state, action) => {
+        state.updateHandoverLoading = false;
+        let errorMsg = 'Failed to update handover';
+        if (typeof action.payload === 'string') {
+          errorMsg = action.payload;
+        } else if (action.payload) {
+          errorMsg = JSON.stringify(action.payload);
+        }
+        state.updateHandoverError = errorMsg;
+        state.updateHandoverSuccess = false;
+      });
   },
 });
 
 // ✅ Export actions and reducer
-export const {updateIsLogin, clearSupportCase} = AuthSlice.actions;
+export const {updateIsLogin, clearSupportCase, setCurrentProjectId} = AuthSlice.actions;
 export default AuthSlice.reducer;

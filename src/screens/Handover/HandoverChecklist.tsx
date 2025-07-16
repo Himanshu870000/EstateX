@@ -13,19 +13,43 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { useAppDispatch, useAppSelector } from '../SplashScreen';
+import { updateHandover } from '../../redux/Slices/authSlice/thunk';
+import { useNavigation, useRoute } from '@react-navigation/native';
+// Types
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RouteProp } from '@react-navigation/native';
+import type { RootStackParamList } from '../../navigation/type';
 
-const checklistItems = [
-  { id: 1, title: 'Dinning & Kitchen', subtitle: 'Flooring' },
-  { id: 2, title: 'Living Room', subtitle: 'Flooring' },
-  { id: 3, title: 'Guest Bed Room', subtitle: 'Flooring' },
-  { id: 4, title: 'Master Bedroom', subtitle: 'Flooring' },
-  { id: 5, title: 'Lounge Area', subtitle: 'Flooring' },
-];
+interface ChecklistResponse {
+  [key: string]: {
+    action?: string;
+    remarks?: string;
+  };
+}
 
-const HandoverChecklist = ({ navigation }) => {
-  const [responses, setResponses] = useState({});
+interface HandoverChecklistProps {
+  navigation?: NativeStackNavigationProp<RootStackParamList>;
+}
 
-  const handleResponse = (id, key, value) => {
+const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
+  const navigation = navProp || useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute<RouteProp<RootStackParamList, 'HandoverChecklist'>>();
+  const dispatch = useAppDispatch();
+  const { userInfo } = useAppSelector((state) => state.user);
+  const updateLoading = useAppSelector((state) => state.user.updateHandoverLoading);
+  const updateError = useAppSelector((state) => state.user.updateHandoverError);
+  const updateSuccess = useAppSelector((state) => state.user.updateHandoverSuccess);
+
+  // Get handover_id and actions_data from route.params
+  const handover_id = (route.params as any)?.handover_id || '';
+  const actionsData = (route.params as any)?.actionsData || [];
+  const action_name = (route.params as any)?.action_name || '';
+  const userEmail = (userInfo as any)?.customerData?.matchedUser?.Email || 'dhayalan2531@gmail.com';
+
+  const [responses, setResponses] = useState<ChecklistResponse>({});
+
+  const handleResponse = (id: string, key: 'action' | 'remarks', value: string) => {
     setResponses((prev) => ({
       ...prev,
       [id]: {
@@ -35,24 +59,42 @@ const HandoverChecklist = ({ navigation }) => {
     }));
   };
 
+  const handleSubmit = () => {
+    // Build line_items array from responses and actionsData
+    const line_items = actionsData.map((item: any) => ({
+      line_item_id: item.line_item_id,
+      action: responses[item.line_item_id]?.action || '',
+      remarks: responses[item.line_item_id]?.remarks || '',
+    }));
+    console.log('handover_id', handover_id);
+    console.log('line_items', line_items);
+    dispatch(updateHandover({ userEmail, handover_id, line_items }))
+      .unwrap()
+      .then(() => {
+        navigation.navigate('HandoverList');
+      });
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <BaseTextBold style={styles.pageTitle}>Type A</BaseTextBold>
-        {checklistItems.map((item) => {
-          const response = responses[item.id] || {};
+        {action_name ? (
+          <BaseTextBold style={styles.pageTitle}>{action_name}</BaseTextBold>
+        ) : null}
+        {actionsData.map((item: any) => {
+          const response = responses[item.line_item_id] || {};
           return (
-            <View key={item.id} style={styles.card}>
+            <View key={item.line_item_id} style={styles.card}>
               <View style={styles.cardHeader}>
                 <View style={styles.iconWrapper}>
                   <Imagepath.HANDOVER_HOME_SVG />
                 </View>
                 <View>
-                  <BaseTextBold style={styles.cardTitle}>{item.title}</BaseTextBold>
-                  <BaseText style={styles.cardSubtitle}>{item.subtitle}</BaseText>
+                  <BaseTextBold style={styles.cardTitle}>{item.action_title}</BaseTextBold>
+                  <BaseText style={styles.cardSubtitle}>{item.action_subtitle}</BaseText>
                 </View>
               </View>
 
@@ -63,7 +105,7 @@ const HandoverChecklist = ({ navigation }) => {
                     styles.actionButton,
                     response.action === 'Yes' && styles.selectedButton,
                   ]}
-                  onPress={() => handleResponse(item.id, 'action', 'Yes')}
+                  onPress={() => handleResponse(item.line_item_id, 'action', 'Yes')}
                 >
                   <BaseText
                     style={[
@@ -79,7 +121,7 @@ const HandoverChecklist = ({ navigation }) => {
                     styles.actionButton,
                     response.action === 'No' && styles.selectedButton,
                   ]}
-                  onPress={() => handleResponse(item.id, 'action', 'No')}
+                  onPress={() => handleResponse(item.line_item_id, 'action', 'No')}
                 >
                   <BaseText
                     style={[
@@ -96,7 +138,7 @@ const HandoverChecklist = ({ navigation }) => {
               <TextInput
                 style={styles.input}
                 value={response.remarks || ''}
-                onChangeText={(Text) => handleResponse(item.id, 'remarks', BaseText)}
+                onChangeText={(text) => handleResponse(item.line_item_id, 'remarks', text)}
                 multiline
               />
             </View>
@@ -105,11 +147,14 @@ const HandoverChecklist = ({ navigation }) => {
 
         {/* Submit Button */}
         <TouchableOpacity
-          onPress={() => navigation.navigate('HandoverList')}
+          onPress={handleSubmit}
           style={styles.submitButton}
+          disabled={updateLoading}
         >
-          <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
+          <BaseTextBold style={styles.submitBaseText}>{updateLoading ? 'Submitting...' : 'Submit'}</BaseTextBold>
         </TouchableOpacity>
+        {updateError ? <BaseText style={{ color: 'red', textAlign: 'center', marginTop: 10 }}>{updateError}</BaseText> : null}
+        {updateSuccess ? <BaseText style={{ color: 'green', textAlign: 'center', marginTop: 10 }}>Submitted successfully!</BaseText> : null}
       </ScrollView>
     </View>
   );

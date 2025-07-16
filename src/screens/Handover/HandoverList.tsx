@@ -4,6 +4,7 @@ import {
     StyleSheet,
     TouchableOpacity,
     ScrollView,
+    FlatList,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -14,92 +15,100 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { useState } from 'react';
+import { Picker } from '@react-native-picker/picker';
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
-import TypeBIcon from '../../assets/SVGImages/handoverTag.svg';
-import TypeCIcon from '../../assets/SVGImages/handoverTag.svg';
-import TypeDIcon from '../../assets/SVGImages/handoverTag.svg';
 import BuildingIcon from '../../assets/SVGImages/hangoverBanner.svg';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import { useAppDispatch } from '../SplashScreen';
+import { useSelector } from 'react-redux';
+import { getHandoverData, HandoverProject, HandoverActionItem } from '../../redux/Slices/authSlice/thunk';
+import { useAppSelector } from '../SplashScreen';
 
-const checklistData = [
-    {
-        type: 'Type A',
-        items: 0,
-        status: 'Completed',
-        color: '#E74C3C',
-        Icon: TypeAIcon,
-    },
-    {
-        type: 'Type B',
-        items: 13,
-        color: '#2980B9',
-        Icon: TypeBIcon,
-    },
-    {
-        type: 'Type C',
-        items: 26,
-        color: '#E67E22',
-        Icon: TypeCIcon,
-    },
-    {
-        type: 'Type D',
-        items: 30,
-        color: '#9B59B6',
-        Icon: TypeDIcon,
-    },
-];
 
 const HandoverList = () => {
-      const navigation =
-        useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    return (
-        <View style={styles.container}>
-            {/* Back + Title */}
-            <View style={styles.header}>
-                <BackButton onPress={() => navigation.goBack()} />
-            </View>
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useAppDispatch();
+  const { handoverData, handoverLoading, handoverError } = useSelector((state: any) => state.user);
+  const currentProjectId = useAppSelector((state: any) => state.user.currentProjectId);
 
+  // Find the current project by ID
+  const selectedProject = handoverData?.find((p: any) => p.project_id === currentProjectId) || handoverData?.[0];
 
+  React.useEffect(() => {
+    dispatch(getHandoverData({
+      userEmail: 'dhayalan2531@gmail.com'
+    }));
+  }, [dispatch]);
 
-            {/* Checklist */}
-            <ScrollView contentContainerStyle={styles.list}>
-
-                <BaseTextBold style={styles.pageTitle}>
-                    Handover (Checklist for final handling over)
-                </BaseTextBold>
-
-                <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
-                    <BuildingIcon width={90} height={90} style={styles.projectImage} />
-                    <View style={styles.projectInfo}>
-                        <BaseTextBold style={styles.projectName}>Ramky Integrated Township LTD.</BaseTextBold>
-                        <BaseText style={styles.projectLocation}>
-                            Project Name: Ramky Gardenia Grove Villas
-                        </BaseText>
-                    </View>
-                </LinearGradient>
-                {checklistData.map(({ type, items, status, color, Icon }, index) => (
-                    <View key={index} style={styles.card}>
-                        <TouchableOpacity onPress={() => navigation.navigate('HandoverChecklist')}>
-                            <BaseTextBold style={styles.cardTitle}>{type}</BaseTextBold>
-                            <BaseText style={styles.cardSubtitle}>
-                                {items === 0
-                                    ? 'No action items required'
-                                    : `${items} action items required`}
-                            </BaseText>
-                            {status === 'Completed' && (
-                                <View style={styles.completedBadge}>
-                                    <BaseText style={styles.completedBaseText}>Completed</BaseText>
-                                </View>
-                            )}
-                        </TouchableOpacity>
-                        <Icon width={80} height={80} fill={color} style={{ position: 'absolute', bottom: 0, right: 10 }} />
-                    </View>
-                ))}
-            </ScrollView>
-        </View>
-    );
+  return (
+    <View style={styles.container}>
+      {/* Back + Title */}
+      <View style={styles.header}>
+        <BackButton onPress={() => navigation.goBack()} />
+      </View>
+      <ScrollView contentContainerStyle={styles.list}>
+        <BaseTextBold style={styles.pageTitle}>
+          Handover (Checklist for final handling over)
+        </BaseTextBold>
+        {/* Project Dropdown */}
+        {/* Remove dropdown, as project is selected from Dashboard */}
+        {handoverLoading ? (
+          <BaseText>Loading...</BaseText>
+        ) : handoverError ? (
+          <BaseText style={{ color: 'red' }}>{handoverError}</BaseText>
+        ) : selectedProject ? (
+          <>
+            <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
+              <BuildingIcon width={90} height={90} style={styles.projectImage} />
+              <View style={styles.projectInfo}>
+                <BaseTextBold style={styles.projectName}>{selectedProject.project_name}</BaseTextBold>
+                <BaseText style={styles.projectLocation}>{selectedProject.address}</BaseText>
+              </View>
+            </LinearGradient>
+            {/* Show all action_items for the current project */}
+            {selectedProject.action_items?.map((actionItem: any, idx: number) => (
+              <FlatList
+                key={idx}
+                data={actionItem.actions_data}
+                keyExtractor={(item: any, i: number) => item.line_item_id || i.toString()}
+                scrollEnabled={false}
+                renderItem={({ item }) => (
+                  <View style={styles.card}>
+                    <TouchableOpacity onPress={() => {
+                      navigation.navigate('HandoverChecklist', {
+                        actionsData: actionItem.actions_data,
+                        handover_id: selectedProject.handover_id || '',
+                        action_name: actionItem.action_name
+                      });
+                    }}>
+                      <BaseTextBold style={styles.cardTitle}>{actionItem.action_name}</BaseTextBold>
+                      <BaseText style={styles.cardSubtitle}>
+                        {actionItem.actions_data?.length === 0
+                          ? 'No action items required'
+                          : `${actionItem.actions_data.length} action items required`}
+                      </BaseText>
+                      {actionItem.status === 'Completed' && (
+                        <View style={styles.completedBadge}>
+                          <BaseText style={styles.completedBaseText}>Completed</BaseText>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                    <TypeAIcon width={80} height={80} style={{ position: 'absolute', bottom: 0, right: 10 }} />
+                  </View>
+                )}
+                contentContainerStyle={{ paddingBottom: 24 }}
+              />
+            ))}
+          </>
+        ) : (
+          <BaseText>No handover data found.</BaseText>
+        )}
+      </ScrollView>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

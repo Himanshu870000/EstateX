@@ -23,7 +23,11 @@ export type RootStackParamList = {
   FaqScreen: undefined;
   ProfileScreen: undefined;
   HandoverList: undefined;
-  HandoverChecklist: undefined;
+  HandoverChecklist: {
+    actionsData: any[];
+    handover_id: string;
+    action_name: string;
+  };
   Notifications: undefined;
   DocumentDetailList: undefined;
   InvoiceList: undefined;

@@ -592,3 +592,80 @@ export const getServices = createAsyncThunk<
     return rejectWithValue(error);
   }
 });
+
+// Handover API Types
+export interface HandoverActionData {
+  remarks: string;
+  action: string;
+  action_subtitle: string;
+  action_title: string;
+}
+
+export interface HandoverActionItem {
+  actions_data: HandoverActionData[];
+  total_action_items: number;
+  status: string;
+  action_name: string;
+}
+
+export interface HandoverProject {
+  action_items: HandoverActionItem[];
+  project_image_url: string;
+  address: string;
+  project_name: string;
+}
+
+export interface HandoverResponse {
+  data: HandoverProject[];
+}
+
+export interface HandoverRequestParams {
+  userEmail: string;
+  // handover_id: string;
+}
+
+export const getHandoverData = createAsyncThunk<
+  HandoverProject[],
+  HandoverRequestParams,
+  { rejectValue: string }
+>(
+  `${USER}/getHandoverData`,
+  async ({ userEmail }, { rejectWithValue }) => {
+    try {
+      console.log('userEmail',userEmail)
+      const response = await SF_APIS.get(
+        `apexrest/handover?userEmail=${userEmail}`
+      );
+      console.log('getHandoverData response',response)
+      return response.data.projects;
+    } catch (error: any) {
+      return rejectWithValue(error.message || 'Failed to fetch handover data');
+    }
+  }
+);
+
+export interface UpdateHandoverPayload {
+  userEmail: string;
+  handover_id: string;
+  line_items: Array<{
+    line_item_id: string;
+    action: string;
+    remarks: string;
+  }>;
+}
+
+export const updateHandover = createAsyncThunk(
+  'handover/updateHandover',
+  async (payload: UpdateHandoverPayload, { rejectWithValue }) => {
+    try {
+      const { userEmail, handover_id, line_items } = payload;
+      // const url = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`;
+      // console.log('url',url)
+      const response = await SF_APIS.put(`services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`, { line_items });
+      console.log('response',response)
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);

@@ -29,6 +29,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {RFValue} from 'react-native-responsive-fontsize';
+import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -38,10 +39,9 @@ const DashboardScreen = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const dispatch = useDispatch();
-  const dashboardData = useSelector(
-    (state: AppState) => state.user.dashboardData,
-  );
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const dashboardData = useSelector((state: any) => state.user.dashboardData);
+  const currentUser = useSelector((state: any) => state.user?.userInfo);
+  const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
 
   const scrollRef = useRef(null);
   const chartRef = useRef(null);
@@ -49,29 +49,42 @@ const DashboardScreen = () => {
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Auto-scroll every 5 seconds
+  // Set initial currentProjectId on mount or when projects change
   useEffect(() => {
-    const interval = setInterval(() => {
-      const nextIndex = (activeIndex + 1) % projects.length;
-      scrollRef.current?.scrollTo({
-        x: nextIndex * SCREEN_WIDTH,
-        animated: true,
-      });
-      setActiveIndex(nextIndex);
-      chartRef.current?.scrollToIndex({index: nextIndex, animated: true});
-    }, 5000);
+    if (projects.length > 0 && !currentProjectId) {
+      dispatch(setCurrentProjectId(projects[0].project_id));
+    }
+  }, [projects, currentProjectId, dispatch]);
 
-    return () => clearInterval(interval);
-  }, [activeIndex, projects.length]);
+  // Auto-scroll every 5 seconds
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     const nextIndex = (activeIndex + 1) % projects.length;
+  //     scrollRef.current?.scrollTo({
+  //       x: nextIndex * SCREEN_WIDTH,
+  //       animated: true,
+  //     });
+  //     setActiveIndex(nextIndex);
+  //     chartRef.current?.scrollToIndex({index: nextIndex, animated: true});
+  //   }, 5000);
 
-  const handleScroll = event => {
+  //   return () => clearInterval(interval);
+  // }, [activeIndex, projects.length]);
+
+  const handleScroll = (event: any) => {
     const xOffset = event.nativeEvent.contentOffset.x;
     const index = Math.round(xOffset / SCREEN_WIDTH);
     setActiveIndex(index);
 
     // Sync construction chart scroll
     chartRef.current?.scrollToIndex({index, animated: true});
+    if (projects[index]?.project_id) {
+      dispatch(setCurrentProjectId(projects[index].project_id));
+    }
   };
+
+  // Find the current project object
+  const currentProject = projects.find((p: any) => p.project_id === currentProjectId) || projects[0];
 
   useEffect(() => {
     const params = {
@@ -80,17 +93,17 @@ const DashboardScreen = () => {
 
     dispatch(getDashboardData(params))
       .unwrap()
-      .then(response => {
+      .then((response: any) => {
         // console.log('Dashboard response:', response);
       })
-      .catch(error => {
+      .catch((error: any) => {
         console.error('Error fetching dashboard data:', error);
       });
   }, [dispatch]);
 
   const renderProgressCard = (
     title: string,
-    percent: number,
+    percent: string | number,
     color: string,
     subBaseText: string,
     nav: keyof RootStackParamList | '',
@@ -98,12 +111,12 @@ const DashboardScreen = () => {
     <TouchableOpacity
       style={styles.progressCard}
       onPress={() => {
-        if (nav) navigation.navigate(nav);
+        if (nav) navigation.navigate(nav as any);
       }}>
       <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
       <Progress.Circle
         size={100}
-        progress={percent / 100}
+        progress={parseFloat(percent as string) / 100}
         showsText={false}
         thickness={18}
         color={color}
@@ -169,7 +182,7 @@ const DashboardScreen = () => {
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleScroll}
           scrollEventThrottle={16}>
-          {projects.map((item, index) => (
+          {projects.map((item: any, index: number) => (
             <View
               key={index}
               style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
@@ -184,10 +197,6 @@ const DashboardScreen = () => {
                 }}
                 resizeMode="cover"
               />
-              {/* <BaseTextBold
-                style={{fontSize: 16, marginTop: 8, marginLeft: '1%'}}>
-                {item.project_name}
-              </BaseTextBold> */}
               <BaseTextBold style={styles.carouselBaseText}>
                 {item.project_name}
               </BaseTextBold>
@@ -195,7 +204,7 @@ const DashboardScreen = () => {
           ))}
         </ScrollView>
         <View style={styles.pagination}>
-          {projects?.map((_, index) => (
+          {projects?.map((_: any, index: number) => (
             <View
               key={index}
               style={index === activeIndex ? styles.dotActive : styles.dot}
@@ -209,7 +218,7 @@ const DashboardScreen = () => {
               key={index}
               style={styles.item}
               onPress={() => {
-                if (item.screen) navigation.navigate(item.screen);
+                if (item.screen) navigation.navigate(item.screen as any);
               }}>
               {item.component && <item.component width={30} height={30} />}
               <BaseText style={styles.label}>{item.label}</BaseText>
@@ -222,21 +231,21 @@ const DashboardScreen = () => {
           data={projects}
           horizontal
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item, index) => `chart-${item.project_id}-${index}`}
+          keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
           contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
           getItemLayout={(_, index) => ({
             length: wp(100),
             offset: wp(100) * index,
             index,
           })}
-          renderItem={({item}) => (
+          renderItem={({item}: {item: any}) => (
             <View style={{width: wp(100)}}>
-              {/* <BaseTextBold style={{fontSize: 16, marginBottom: 8}}>
-                {item.project_name}
-              </BaseTextBold> */}
               {item.construction_status?.length > 0 ? (
                 <ConstructionChart
-                  construction_status={item.construction_status}
+                  construction_status={item.construction_status.map((status: any) => ({
+                    ...status,
+                    value: parseFloat(status.value),
+                  }))}
                 />
               ) : (
                 <BaseText>No construction data available</BaseText>
@@ -279,14 +288,14 @@ const DashboardScreen = () => {
           <View style={styles.progressGrid}>
             {renderProgressCard(
               'Payments',
-              dashboardData?.payment_completion_percentage,
+              currentProject?.payment_completion_percentage || 0,
               '#b074ff',
               'Complete',
               'InvoiceList',
             )}
             {renderProgressCard(
               'Handover',
-              dashboardData?.handover_completion_percentage,
+              currentProject?.handover_completion_percentage || 0,
               '#279c48',
               'Complete',
               'HandoverList',
