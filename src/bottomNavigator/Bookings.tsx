@@ -107,7 +107,7 @@ const Bookings = () => {
         </>
       ) : (
         <FlatList
-          data={[]}
+          data={ bookingData?.bookings || []}
           renderItem={renderItem}
           keyExtractor={(item, index) => `bookings-${item.id}-${index}`}
           contentContainerStyle={{paddingBottom: 80}}

@@ -118,7 +118,7 @@ const ProjectList = () => {
         <Imagepath.BUILDING_2_SVG
           width="100%"
           height="100%"
-          preserveAspectRatio="xMidYMid meet"
+          preserveAspectRatio="xMidYMid slice"
         />
       )}
       <BaseTextBold
