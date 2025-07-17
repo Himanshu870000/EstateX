@@ -15,6 +15,7 @@ import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import EmptyList from "../../ReusableComponents/EmptyList";
 
 
 type Event = {
@@ -75,7 +76,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
   return (
     <View style={styles.container}>
       <FlatList
-        data={eventList}
+        data={eventList || []}
         showsVerticalScrollIndicator={false}
         style={{flex: 1, marginBottom: 50}}
         contentContainerStyle={{flexGrow: 1, paddingBottom: 50}}
@@ -131,6 +132,11 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
             )}
           </Card>
         )}
+        ListEmptyComponent={<EmptyList
+                title="No Upcoming Events"
+                description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
+                SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+              />}
       />
 
 

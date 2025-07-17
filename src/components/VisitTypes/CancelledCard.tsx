@@ -1,5 +1,11 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  RefreshControl,
+} from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import {useNavigation} from '@react-navigation/native';
@@ -8,9 +14,9 @@ import {RootStackParamList} from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
-import { RFValue } from "react-native-responsive-fontsize";
+import {RFValue} from 'react-native-responsive-fontsize';
+import EmptyList from '../../ReusableComponents/EmptyList';
 
-// Data type for each visit
 export type CancelledVisit = {
   visit_time: string;
   visit_date: string;
@@ -24,17 +30,21 @@ export type CancelledVisit = {
 
 type Props = {
   data: CancelledVisit[];
-  onPressUpcoming:any ;
+  onPressUpcoming: any;
+  refreshing: boolean;
+  onRefresh: () => void;
 };
 
-const CancelledCard: React.FC<Props> = ({data, onPressUpcoming}) => {
+const CancelledCard: React.FC<Props> = ({
+  data,
+  onPressUpcoming,
+  refreshing,
+  onRefresh,
+}) => {
   const navigation =
     useNavigation<
       NativeStackNavigationProp<RootStackParamList, 'CancelledDetails'>
     >();
-
-    console.log(data);
-    
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -51,69 +61,90 @@ const CancelledCard: React.FC<Props> = ({data, onPressUpcoming}) => {
     return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
   };
 
-  return (
-    <View>
-      {data.map((ele, index) => (
-        <TouchableOpacity
-          key={index}
-          // onPress={() => navigation.navigate('CancelledDetails', {visit: ele})}
-          onPress={() => onPressUpcoming({ visit: ele })}
-          activeOpacity={0.85}>
-          <Card>
-            <View style={styles.cardContent}>
-              <View style={styles.headerRow}>
-                <Imagepath.LOCATION_SVG />
-                <View>
-                  <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-                <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
-                </View>
-                <View style={{position:'absolute',right:20}}>
-                  <Imagepath.RIGHT_ARROW_SVG />
-                </View>
-              </View>
-              <BaseTextBold style={styles.BaseText}>
-                Visit Date:{' '}
-                <BaseText style={{fontWeight: 'normal'}}>
-                  {formatDate(ele.visit_date)}
-                </BaseText>
+  const renderItem = ({item}: {item: CancelledVisit}) => (
+    <TouchableOpacity
+      onPress={() => onPressUpcoming({visit: item})}
+      activeOpacity={0.85}>
+      <Card>
+        <View style={styles.cardContent}>
+          <View style={styles.headerRow}>
+            <Imagepath.LOCATION_SVG />
+            <View>
+              <BaseTextBold style={styles.title}>
+                {item.property_name}
               </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
-                Visit Time:{' '}
-                <BaseText style={{fontWeight: 'normal'}}>
-                  {formatTime(ele.visit_time)}
-                </BaseText>
+              <BaseTextBold style={styles.subtitle}>
+                {item.address || 'No address provided'}
               </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
-                Cancelled On:{' '}
-                <BaseText style={{fontWeight: 'normal'}}>
-                  {ele.cancelled_on ? formatDate(ele.cancelled_on) : "-"}
-                </BaseText>
-              </BaseTextBold>
-              <BaseTextBold style={styles.BaseText}>
-                Remarks: {ele.remarks || "-"}
-              </BaseTextBold>
-
-              <View style={styles.cancelledButton}>
-                <BaseTextBold style={styles.cancelledButtonBaseText}>
-                  Cancelled
-                </BaseTextBold>
-              </View>
             </View>
-          </Card>
-        </TouchableOpacity>
-      ))}
-    </View>
+            <View style={{position: 'absolute', right: 20}}>
+              <Imagepath.RIGHT_ARROW_SVG />
+            </View>
+          </View>
+          <BaseTextBold style={styles.BaseText}>
+            Visit Date:{' '}
+            <BaseText style={styles.normalText}>
+              {formatDate(item.visit_date)}
+            </BaseText>
+          </BaseTextBold>
+          <BaseTextBold style={styles.BaseText}>
+            Visit Time:{' '}
+            <BaseText style={styles.normalText}>
+              {formatTime(item.visit_time)}
+            </BaseText>
+          </BaseTextBold>
+          <BaseTextBold style={styles.BaseText}>
+            Cancelled On:{' '}
+            <BaseText style={styles.normalText}>
+              {item.cancelled_on ? formatDate(item.cancelled_on) : '-'}
+            </BaseText>
+          </BaseTextBold>
+          <BaseTextBold style={styles.BaseText}>
+            Remarks: {item.remarks || '-'}
+          </BaseTextBold>
+
+          <View style={styles.cancelledButton}>
+            <BaseTextBold style={styles.cancelledButtonBaseText}>
+              Cancelled
+            </BaseTextBold>
+          </View>
+        </View>
+      </Card>
+    </TouchableOpacity>
+  );
+
+  return (
+    <FlatList
+      data={data|| []}
+      renderItem={renderItem}
+      keyExtractor={(_, index) => index.toString()}
+      ListEmptyComponent={
+        <EmptyList
+          title="No Cancelled Visits"
+          description="If a scheduled visit gets cancelled, it will be shown here for your reference."
+          SvgIcon={Imagepath.CancelVisit}
+        />
+      }
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      contentContainerStyle={{
+        paddingBottom: 20,
+        flexGrow: data.length === 0 ? 1 : 0,
+      }}
+    />
   );
 };
 
 export default CancelledCard;
+
 const styles = StyleSheet.create({
   cardContent: {
     gap: 8,
   },
   headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     marginBottom: 2,
   },
@@ -124,10 +155,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   subtitle: {
-     fontSize: RFValue(13),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Cement_Gray,
     marginLeft: 8,
-    marginTop:-8
+    marginTop: -8,
   },
   BaseText: {
     fontSize: RFValue(14),

@@ -85,15 +85,10 @@ const Bookings = () => {
     return (
       <View style={styles.emptyContainer}>
         <EmptyList
-                title="No Confirmed Projects Yet"
-                description="Once you’ve booked and confirmed a project, it will show up here."
+                title="No Bookings Yet"
+                description="All your booked properties will appear here once you confirm a unit."
                 SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
               />
-        {/* <Imagepath.BOOKING_EMPTY_SCREEN />
-        <BaseTextBold style={styles.emptyText}>No Bookings Yet</BaseTextBold>
-        <BaseText>
-          All your booked properties will appear here once you confirm a unit.
-        </BaseText> */}
       </View>
     );
   };

@@ -109,6 +109,14 @@ import Booking_EmptyScreen from '../assets/SVGImages/Bookings/Booking_emptyScree
 import Notification from '../assets/SVGImages/Notification/notification.svg';
 import EmptyProject from '../assets/SVGImages/EmptyScreenImages/EmptyProject.svg';
 import UpcomingVisit from '../assets/SVGImages/EmptyScreenImages/UpcomingVisit.svg';
+import CompletedVisit from '../assets/SVGImages/EmptyScreenImages/CompletedVisit.svg';
+import CancelVisit from '../assets/SVGImages/EmptyScreenImages/CancelVisit.svg';
+import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/invoice.svg';
+import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/unitDetail.svg';
+import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/upcomingProject.svg';
+import ProjectUpdate from '../assets/SVGImages/EmptyScreenImages/updates.svg';
+import PaymentInvoice from '../assets/SVGImages/EmptyScreenImages/PaymentInvoice.svg';
+import DocumentsEmpty from '../assets/SVGImages/EmptyScreenImages/documents.svg';
 
 const Imagepath = {
   HAMICON_SVG: HamIcon,
@@ -227,6 +235,14 @@ const Imagepath = {
   NOTIFICATION_ICON_SVG:Notification,
   EmptyProject:EmptyProject,
   UpcomingVisit:UpcomingVisit,
+  CompletedVisit:CompletedVisit,
+  CancelVisit:CancelVisit,
+  EmptyInvoice:EmptyInvoice,
+  EmptyUnitDetail:EmptyUnitDetail,
+  UpcomingProject:UpcomingProject,
+  ProjectUpdate:ProjectUpdate,
+  PaymentInvoice:PaymentInvoice,
+  DocumentsEmpty:DocumentsEmpty,
   MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif')
 };
 

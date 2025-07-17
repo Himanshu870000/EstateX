@@ -24,6 +24,7 @@ import Video from 'react-native-video';
 import SampleVideo from '../../assets/video/SampleVideo.mp4';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import EmptyList from '../../ReusableComponents/EmptyList';
 
 
 const months = [
@@ -34,7 +35,9 @@ const months = [
 ];
 
 const ProjectUpdates = ({route}: any) => {
-  const {params} = route;
+  const {params} = route || {params:{
+    updates:[]
+  }};
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -72,7 +75,7 @@ const ProjectUpdates = ({route}: any) => {
             styles.subTitle
           }>{`Unit Number: ${params?.unit_details?.Unit}, ${params?.unit_details?.Towers}`}</BaseText>
 
-        {params?.updates &&
+        {params?.updates.length>0 ?
           params?.updates.map((month, index) => (
             <View key={index} style={styles.cardWrapper}>
               <TouchableOpacity
@@ -168,7 +171,14 @@ const ProjectUpdates = ({route}: any) => {
                 </View>
               )}
             </View>
-          ))}
+          ))
+        :
+          <EmptyList
+          title="No Updates Available Yet"
+          description="We’ll share monthly progress updates, photos, and videos once construction begins."
+          SvgIcon={Imagepath.ProjectUpdate}
+        />
+        }
       </ScrollView>
 
       {/* Fullscreen Modal with Close Icon */}
@@ -196,7 +206,7 @@ const ProjectUpdates = ({route}: any) => {
             renderItem={({item}) => (
               <View style={styles.videoSlide}>
                 <Video
-                  source={SampleVideo}
+                   source={{ uri: 'https://www.w3schools.com/html/mov_bbb.mp4' }}
                   style={styles.video}
                   controls
                   resizeMode="contain"

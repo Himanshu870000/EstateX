@@ -26,6 +26,7 @@ import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
 import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import EmptyList from '../../ReusableComponents/EmptyList';
 
 const InvoiceList = () => {
   const navigation =
@@ -93,6 +94,12 @@ const InvoiceList = () => {
         keyExtractor={(item, index) => index.toString()}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={  <EmptyList
+          title="No Invoices Available"
+          description="Your invoices will appear here once you make a booking or a payment is generated."
+          SvgIcon={Imagepath.EmptyInvoice}
+        />
+      }
       />
     </View>
   );

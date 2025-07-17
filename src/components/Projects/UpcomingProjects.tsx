@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import {
   View,
   StyleSheet,
-  ScrollView,
   TouchableOpacity,
+  FlatList,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -14,6 +14,7 @@ import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import EmptyList from "../../ReusableComponents/EmptyList"; // ✅ You should have this already
 
 const data = [
   {
@@ -33,53 +34,66 @@ const data = [
 ];
 
 const UpcomingProjects = () => {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
-  return (
-    <View>
-      <BackButton onPress={() => navigation.goBack()} />
-      <ScrollView style={styles.container}>
-        <BaseTextBold style={styles.heading}>Upcoming Projects</BaseTextBold>
-        {data.map((item, index) => {
-          const isExpanded = expandedIndex === index;
+  const renderItem = ({ item, index }: any) => {
+    const isExpanded = expandedIndex === index;
 
-          return (
-            <Card key={index} style={styles.card}>
-              <View>
-                {item.Image}
-                <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
+    return (
+      <Card key={index} style={styles.card}>
+        <View>
+          {item.Image}
+          <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
 
-                {!isExpanded ? (
-                  <View style={styles.locationAndReadMore}>
-                    <View style={styles.locationRow}>
-                      <Imagepath.LOCATION_EVENT_SVG />
-                      <BaseText style={styles.location}>{item.location}</BaseText>
-                    </View>
-                    <TouchableOpacity onPress={() => setExpandedIndex(index)}>
-                      <BaseTextBold style={styles.readToggle}>Read More</BaseTextBold>
-                    </TouchableOpacity>
-                  </View>
-                ) : (
-                  <View>
-                    <View style={styles.locationRow}>
-                      <Imagepath.LOCATION_EVENT_SVG />
-                      <BaseText style={styles.location}>{item.location}</BaseText>
-                    </View>
-                    <BaseText style={styles.description}>{item.description}</BaseText>
-                    <View style={styles.readToggleContainer}>
-                      <TouchableOpacity onPress={() => setExpandedIndex(null)}>
-                        <BaseTextBold style={styles.readToggle}>Read Less</BaseTextBold>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )}
+          {!isExpanded ? (
+            <View style={styles.locationAndReadMore}>
+              <View style={styles.locationRow}>
+                <Imagepath.LOCATION_EVENT_SVG />
+                <BaseText style={styles.location}>{item.location}</BaseText>
               </View>
-            </Card>
-          );
-        })}
-      </ScrollView>
+              <TouchableOpacity onPress={() => setExpandedIndex(index)}>
+                <BaseTextBold style={styles.readToggle}>Read More</BaseTextBold>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View>
+              <View style={styles.locationRow}>
+                <Imagepath.LOCATION_EVENT_SVG />
+                <BaseText style={styles.location}>{item.location}</BaseText>
+              </View>
+              <BaseText style={styles.description}>{item.description}</BaseText>
+              <View style={styles.readToggleContainer}>
+                <TouchableOpacity onPress={() => setExpandedIndex(null)}>
+                  <BaseTextBold style={styles.readToggle}>Read Less</BaseTextBold>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+        </View>
+      </Card>
+    );
+  };
+
+  return (
+    <View style={styles.fullScreen}>
+      <BackButton onPress={() => navigation.goBack()} />
+      <FlatList
+        data={data || []} // Replace with API response in real case
+        renderItem={renderItem}
+        keyExtractor={(_, index) => index.toString()}
+        contentContainerStyle={styles.container}
+        ListHeaderComponent={
+          <BaseTextBold style={styles.heading}>Upcoming Projects</BaseTextBold>
+        }
+        ListEmptyComponent={
+          <EmptyList
+            title="No Upcoming Projects"
+            description="There are no upcoming projects at the moment. Please check back soon for new launches."
+            SvgIcon={Imagepath.UpcomingProject}
+          />
+        }
+      />
     </View>
   );
 };
@@ -87,9 +101,13 @@ const UpcomingProjects = () => {
 export default UpcomingProjects;
 
 const styles = StyleSheet.create({
+  fullScreen: {
+    flex: 1,
+    backgroundColor: GlobalStyles.colors.Light_Grey,
+  },
   container: {
     paddingHorizontal: 12,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    paddingBottom: 20,
   },
   heading: {
     marginTop: 80,
@@ -110,15 +128,14 @@ const styles = StyleSheet.create({
   locationAndReadMore: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center", 
+    alignItems: "center",
     marginTop: 10,
     marginBottom: 10,
   },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap:5,
-
+    gap: 5,
   },
   location: {
     fontSize: 14,
@@ -128,7 +145,7 @@ const styles = StyleSheet.create({
   readToggle: {
     color: GlobalStyles.colors.Primary_Blue,
     fontSize: 14,
-    paddingBottom: 1, 
+    paddingBottom: 1,
   },
   readToggleContainer: {
     alignItems: "flex-end",

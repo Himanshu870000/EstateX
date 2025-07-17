@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   item: {
     fontSize: RFValue(16),
     paddingBottom: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     color: GlobalStyles.colors.Grey,
     fontFamily: 'SF Pro',
     fontWeight: '700',

@@ -27,6 +27,7 @@ import {
 import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import {downloadFile} from '../Utils/Helper';
+import EmptyList from '../ReusableComponents/EmptyList';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();
@@ -135,6 +136,90 @@ const BookingDetailsScreen = ({route}) => {
       </BaseTextBold>
       {activeTab === label && <View style={styles.tabIndicator} />}
     </TouchableOpacity>
+  );
+
+  const renderItem = ({ item, index }) => (
+    <View style={styles.paymentCard} key={`pay_${index}`}>
+      <BaseTextBold
+        style={styles.paymentTitle}
+        numberOfLines={1}
+        ellipsizeMode="tail">
+        {item?.payment_name || '-'}
+      </BaseTextBold>
+
+      <BaseText style={styles.paymentSub}>
+        Receipt No: {item?.reciept_no || '-'}
+      </BaseText>
+
+      {/* Status Badge */}
+      <View
+        style={[
+          styles.statusBadge,
+          item.status === 'Paid'
+            ? { backgroundColor: '#23A455' }
+            : item.status === 'Partial Paid'
+            ? { backgroundColor: '#0079D0' }
+            : { backgroundColor: '#FFA500' },
+        ]}>
+        <BaseText style={styles.statusBaseText}>
+          {item?.payment_status || '-'}
+        </BaseText>
+      </View>
+
+      <BaseText style={styles.alignment}>
+        Amount: {item?.amount || '-'}
+      </BaseText>
+      <BaseText style={styles.alignment}>
+        Due Date: {item?.due_date || '-'}
+      </BaseText>
+      <BaseText style={styles.alignment}>
+        Unpaid Amount: {item?.unpaid_amount || '-'}
+      </BaseText>
+
+      <View style={styles.paymentActions}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            flex: 1,
+            marginRight: '60%',
+            gap: 15,
+          }}>
+          <TouchableOpacity
+            onPress={() => {
+              setReceiptUri(item.receipt_url);
+              setReceiptViewerVisible(true);
+            }}
+            style={styles.iconCircle}>
+            <Imagepath.EYE_BLUE_SVG />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() =>
+              downloadDoc(item?.receipt_url, `${item.payment_name}.pdf`)
+            }
+            style={styles.iconCircle}>
+            <Imagepath.DOWNLOAD_BLUE_SVG />
+          </TouchableOpacity>
+        </View>
+
+        {/* Optional Pay Now button (disabled logic) */}
+        {/* 
+        <TouchableOpacity
+          style={[styles.payNowButton, styles.payNowDisabled]}
+          disabled={item.status === 'Paid'}>
+          <BaseText
+            style={{
+              color: item.status === 'Paid' ? '#999' : '#000',
+              fontWeight: '500',
+              textAlign: 'center',
+            }}>
+            Pay Now
+          </BaseText>
+        </TouchableOpacity> 
+        */}
+      </View>
+    </View>
   );
 
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
@@ -434,89 +519,22 @@ const BookingDetailsScreen = ({route}) => {
                 </BaseTextBold>
               </View>
 
-              {filteredPayments.map((item, index) => (
-                <View style={styles.paymentCard} key={`pay_${index}`}>
-                  <BaseTextBold
-                    style={styles.paymentTitle}
-                    numberOfLines={1}
-                    ellipsizeMode="tail">
-                    {item?.payment_name ? item?.payment_name : '-'}
-                  </BaseTextBold>
-                  <BaseText style={styles.paymentSub}>
-                    Receipt No: {item?.reciept_no ? item?.reciept_no : '-'}
-                  </BaseText>
-
-                  {/* Status Badge */}
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      item.status === 'Paid'
-                        ? {backgroundColor: '#23A455'}
-                        : item.status === 'Partial Paid'
-                        ? {backgroundColor: '#0079D0'}
-                        : {backgroundColor: '#FFA500'},
-                    ]}>
-                    <BaseText style={styles.statusBaseText}>
-                      {item?.payment_status ? item?.payment_status : '-'}
-                    </BaseText>
-                  </View>
-
-                  <BaseText style={styles.alignment}>
-                    Amount: {item?.amount ? item?.amount : '-'}
-                  </BaseText>
-                  <BaseText style={styles.alignment}>
-                    Due Date: {item?.due_date ? item?.due_date : '-'}
-                  </BaseText>
-                  <BaseText style={styles.alignment}>
-                    Unpaid Amount:{' '}
-                    {item?.unpaid_amount ? item?.unpaid_amount : '-'}
-                  </BaseText>
-
-                  <View style={styles.paymentActions}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        flex: 1,
-                        marginRight: '60%',
-                        gap: 15,
-                      }}>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setReceiptUri(item.receipt_url);
-                          setReceiptViewerVisible(true);
-                        }}
-                        style={styles.iconCircle}>
-                        <Imagepath.EYE_BLUE_SVG />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        onPress={() =>
-                          downloadDoc(
-                            item?.receipt_url,
-                            `${item.payment_name}.pdf`,
-                          )
-                        }
-                        style={styles.iconCircle}>
-                        <Imagepath.DOWNLOAD_BLUE_SVG />
-                      </TouchableOpacity>
-                    </View>
-
-                    {/* <TouchableOpacity
-                      style={[styles.payNowButton, styles.payNowDisabled]}
-                      disabled={item.status === 'Paid'}>
-                      <BaseText
-                        style={{
-                          color: item.status === 'Paid' ? '#999' : '#000',
-                          fontWeight: '500',
-                          textAlign: 'center',
-                        }}>
-                        Pay Now
-                      </BaseText>
-                    </TouchableOpacity> */}
-                  </View>
-                </View>
-              ))}
+              <FlatList
+      data={filteredPayments}
+      renderItem={renderItem}
+      keyExtractor={(item, index) => `pay_${index}`}
+      contentContainerStyle={[
+        styles.listContainer,
+        filteredPayments.length === 0 && styles.emptyListContainer,
+      ]}
+      ListEmptyComponent={
+        <EmptyList
+          title="No Updates Available Yet"
+          description="We’ll share monthly progress updates, photos, and videos once construction begins."
+          SvgIcon={Imagepath.PaymentInvoice}
+        />
+      }
+    />
             </View>
           )}
         </View>
@@ -837,6 +855,14 @@ const styles = StyleSheet.create({
   alignment: {
     marginTop: 7,
     bottom: 10,
+  },
+   listContainer: {
+    paddingBottom: 20,
+  },
+  emptyListContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

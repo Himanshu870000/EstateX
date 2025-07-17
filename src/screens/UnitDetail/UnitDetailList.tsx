@@ -5,6 +5,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  FlatList,
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -14,6 +15,8 @@ import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import EmptyList from '../../ReusableComponents/EmptyList';
+import Imagepath from '../../Utils/imagepath';
 
 const units = [
   {
@@ -35,24 +38,38 @@ const UnitDetailList = () => {
    const navigation =
      useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+       const renderItem = ({ item }) => (
+    <BookingCard
+      id={item.id}
+      title={item.title}
+      subtitle={item.subtitle}
+      image={item.image}
+      onPress={() =>
+        navigation.navigate('UnitDetailScreen', { bookingId: item.id })
+      }
+    />
+  );
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.heading}>Unit Details</BaseTextBold>
-      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
-        {units.map((item) => (
-          <BookingCard
-            key={item.id}
-            id={item.id}
-            title={item.title}
-            subtitle={item.subtitle}
-            image={item.image}
-            onPress={() =>
-              navigation.navigate('UnitDetailScreen', { bookingId: item.id })
-            }
+          <FlatList
+      data={units || []}
+      renderItem={renderItem}
+      keyExtractor={(item) => item.id.toString()}
+      contentContainerStyle={[
+        styles.listContainer,
+        units.length === 0 && styles.emptyListContainer,
+      ]}
+      ListEmptyComponent={
+      <EmptyList  
+        title="No Unit Details Available"
+          description="Once your unit is fully booked and confirmed, all related details about your units will appear here."
+          SvgIcon={Imagepath.EmptyUnitDetail} 
           />
-        ))}
-      </ScrollView>
+        }
+    />
+
     </View>
   );
 };
@@ -68,6 +85,14 @@ const styles = StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 16,
     marginTop:60
+  },
+   listContainer: {
+    paddingBottom: 20,
+  },
+  emptyListContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
