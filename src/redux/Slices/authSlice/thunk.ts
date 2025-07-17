@@ -29,19 +29,19 @@ export interface VisitRequestParams {
   userEmail: string;
 }
 export interface ScheduleVisitParams {
-  property_id: string,
-  visit_date: string,
-  visit_time: string,
-  visit_type: string,
-  visit_details: string,
-  visitor_Email: string
+  property_id: string;
+  visit_date: string;
+  visit_time: string;
+  visit_type: string;
+  visit_details: string;
+  visitor_Email: string;
 }
 export interface RescheduleVisitParams {
-  visitId: string,
-  visit_Date: string,
-  Visit_Time: string,
-  reasonReschedule: string,
-  visit_Detail: string
+  visitId: string;
+  visit_Date: string;
+  Visit_Time: string;
+  reasonReschedule: string;
+  visit_Detail: string;
 }
 
 export interface VisitCancelParams {
@@ -194,7 +194,9 @@ export const getProjects = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/getProjects`, async (_, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.get(`apexrest/projects`);
+    const response = await SF_APIS.get(
+      `apexrest/projects?userEmail=dhayalan2531@gmail.com`,
+    );
     return response.data as Projects;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -256,7 +258,7 @@ export const getEvents = createAsyncThunk<
 >(`${USER}/getEvents`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/events`);
-    console.log('getEvents res',response);
+    console.log('getEvents res', response);
     return response.data as EventsResponse;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -310,10 +312,7 @@ export const cancelVisit = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/cancelVisit`, async (params, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.patch(
-      `apexrest/visits`,
-      params
-    );
+    const response = await SF_APIS.patch(`apexrest/visits`, params);
     return response.data as Visits;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -326,11 +325,8 @@ export const scheduleVisit = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/scheduleVisit`, async (params, {rejectWithValue}) => {
   try {
-    console.log("scheduleparams==========",params);
-    const response = await SF_APIS.post(
-      `apexrest/visits`,
-      params
-    );
+    console.log('scheduleparams==========', params);
+    const response = await SF_APIS.post(`apexrest/visits`, params);
     return response.data as Visits;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -342,10 +338,7 @@ export const reScheduleVisit = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/resScheduleVisit`, async (params, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.patch(
-      `apexrest/visits`,
-      params
-    );
+    const response = await SF_APIS.patch(`apexrest/visits`, params);
     return response.data as Visits;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -486,12 +479,12 @@ export interface SupportApiResponse {
 // Fetch Support Details and Categories
 export const getSupportDetails = createAsyncThunk<
   SupportApiResponse,
-  { userEmail: string },
-  { rejectValue: any }
->('user/getSupportDetails', async (params, { rejectWithValue }) => {
+  {userEmail: string},
+  {rejectValue: any}
+>('user/getSupportDetails', async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/services?userEmail=${params.userEmail}`
+      `apexrest/services?userEmail=${params.userEmail}`,
     );
     return response.data as SupportApiResponse;
   } catch (error: any) {
@@ -513,18 +506,15 @@ export interface SupportRatingResponse {
 export const postSupportRating = createAsyncThunk<
   SupportRatingResponse,
   SupportRatingRequest,
-  { rejectValue: any }
->(
-  'user/postSupportRating',
-  async (params, { rejectWithValue }) => {
-    try {
-      const response = await SF_APIS.post('apexrest/services', params);
-      return { message: response.data } as SupportRatingResponse;
-    } catch (error: any) {
-      return rejectWithValue(error);
-    }
+  {rejectValue: any}
+>('user/postSupportRating', async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.post('apexrest/services', params);
+    return {message: response.data} as SupportRatingResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
   }
-);
+});
 
 // Bank Partners API Types
 export interface BankPartner {
@@ -543,8 +533,8 @@ export interface BankPartnersResponse {
 export const getBankPartners = createAsyncThunk<
   BankPartner[],
   void,
-  { rejectValue: any }
->('user/getBankPartners', async (_, { rejectWithValue }) => {
+  {rejectValue: any}
+>('user/getBankPartners', async (_, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get('apexrest/bankPartner');
     return response.data.Data as BankPartner[];
@@ -552,7 +542,6 @@ export const getBankPartners = createAsyncThunk<
     return rejectWithValue(error);
   }
 });
-
 
 export const getInvoices = createAsyncThunk<
   InvoiceResponse,
@@ -627,22 +616,19 @@ export interface HandoverRequestParams {
 export const getHandoverData = createAsyncThunk<
   HandoverProject[],
   HandoverRequestParams,
-  { rejectValue: string }
->(
-  `${USER}/getHandoverData`,
-  async ({ userEmail }, { rejectWithValue }) => {
-    try {
-      console.log('userEmail',userEmail)
-      const response = await SF_APIS.get(
-        `apexrest/handover?userEmail=${userEmail}`
-      );
-      console.log('getHandoverData response',response)
-      return response.data.projects;
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to fetch handover data');
-    }
+  {rejectValue: string}
+>(`${USER}/getHandoverData`, async ({userEmail}, {rejectWithValue}) => {
+  try {
+    console.log('userEmail', userEmail);
+    const response = await SF_APIS.get(
+      `apexrest/handover?userEmail=${userEmail}`,
+    );
+    console.log('getHandoverData response', response);
+    return response.data.projects;
+  } catch (error: any) {
+    return rejectWithValue(error.message || 'Failed to fetch handover data');
   }
-);
+});
 
 export interface UpdateHandoverPayload {
   userEmail: string;
@@ -656,16 +642,19 @@ export interface UpdateHandoverPayload {
 
 export const updateHandover = createAsyncThunk(
   'handover/updateHandover',
-  async (payload: UpdateHandoverPayload, { rejectWithValue }) => {
+  async (payload: UpdateHandoverPayload, {rejectWithValue}) => {
     try {
-      const { userEmail, handover_id, line_items } = payload;
+      const {userEmail, handover_id, line_items} = payload;
       // const url = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`;
       // console.log('url',url)
-      const response = await SF_APIS.put(`services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`, { line_items });
-      console.log('response',response)
+      const response = await SF_APIS.put(
+        `services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
+        {line_items},
+      );
+      console.log('response', response);
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );

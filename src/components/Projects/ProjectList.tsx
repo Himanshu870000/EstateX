@@ -23,9 +23,11 @@ import {
 } from '../../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
-
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const data = [
   {
@@ -48,13 +50,13 @@ const ProjectList = () => {
   const loading = useSelector((state: any) => state.user.loading);
 
   useEffect(() => {
-    if (!projects) {
-      dispatch(getProjects());
-    }
+    // if (!projects) {
+    dispatch(getProjects());
+    // }
   }, []);
 
   const geProject_Updates = (projectName: string) => {
-    dispatch(getProjectUpdates({ projectName }))
+    dispatch(getProjectUpdates({projectName}))
       .unwrap()
       .then((response: any) => {
         console.log('response---->', response);
@@ -65,8 +67,8 @@ const ProjectList = () => {
       });
   };
 
- function renderShimmer() {
-     <View>
+  function renderShimmer() {
+    <View>
       {[...Array(3)].map((_, i) => (
         <ShimmerPlaceholder
           key={i}
@@ -81,8 +83,8 @@ const ProjectList = () => {
           shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
         />
       ))}
-    </View>
-} ;
+    </View>;
+  }
   return (
     <View>
       <ScrollView
@@ -93,10 +95,19 @@ const ProjectList = () => {
         <View style={styles.upcomingCard}>
           <View style={styles.imageContainer}>
             <Image
-              source={{uri: projects?.upcoming_projects?.banner_image_url}}
+              source={{uri: projects?.upcoming_projects[0]?.banner_image_url}}
               style={styles.image}
             />
-            <BaseTextBold style={{position:'absolute',top:100, left:20,color:GlobalStyles.colors.White,fontSize:RFValue(14)}}>{'Upcoming Projects'}</BaseTextBold>
+            <BaseTextBold
+              style={{
+                position: 'absolute',
+                top: 100,
+                left: 20,
+                color: GlobalStyles.colors.White,
+                fontSize: RFValue(14),
+              }}>
+              {'Upcoming Projects'}
+            </BaseTextBold>
             <LinearGradient
               colors={['#02468F', '#260CCB', '#0063CD']}
               start={{x: 0, y: 0}}
@@ -112,29 +123,38 @@ const ProjectList = () => {
           </View>
         </View>
 
-        {loading ? (
-          renderShimmer()
-          // <BaseText>Loading...</BaseText>
-        ) : (
-          projects?.projects?.map((item: any, index: number) => (
-            <Card key={index}>
-              <TouchableOpacity onPress={() => geProject_Updates(item.name)} style={{}}>
-                <Image
-                  source={{uri: item?.image_url}}
-                  style={{height: 125, width: '100%', borderRadius: 12}}
-                />
-                {/* { <Imagepath.BUILDING_2_SVG />} */}
-                <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
-                <BaseText style={styles.content}>{item.description}</BaseText>
-                <View style={styles.arrowContainer}>
-                  <TouchableOpacity>
-                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-                  </TouchableOpacity>
-                </View>
-              </TouchableOpacity>
-            </Card>
-          ))
-        )}
+        {loading
+          ? renderShimmer()
+          : // <BaseText>Loading...</BaseText>
+            projects?.projects?.map((item: any, index: number) => (
+              <Card key={index}>
+                <TouchableOpacity
+                  onPress={() => geProject_Updates(item.name)}
+                  style={{}}>
+                  <Image
+                    source={{uri: item?.image_url}}
+                    style={{height: 125, width: '100%', borderRadius: 12}}
+                  />
+                  {/* { <Imagepath.BUILDING_2_SVG />} */}
+                  <BaseTextBold style={styles.title}>{item?.name}</BaseTextBold>
+                  <BaseText
+                    style={styles.content}
+                    numberOfLines={2}
+                    ellipsizeMode="tail">
+                    {item?.description}
+                  </BaseText>
+
+                  <View style={styles.arrowContainer}>
+                    <TouchableOpacity>
+                      <Imagepath.RIGHT_ARROW_CIRCLE_SVG
+                        width={25}
+                        height={25}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </TouchableOpacity>
+              </Card>
+            ))}
       </ScrollView>
     </View>
   );
@@ -180,7 +200,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   content: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginTop: 4,
   },
   arrowContainer: {
@@ -196,12 +216,11 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
-
   },
   diagonalCut: {
     position: 'absolute',
-    top: -150, 
-    left: '50%', 
+    top: -150,
+    left: '50%',
     width: 300,
     height: 300,
     backgroundColor: GlobalStyles.colors.White,
