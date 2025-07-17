@@ -42,17 +42,21 @@ const DashboardScreen = () => {
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
   const currentUser = useSelector((state: any) => state.user?.userInfo);
   const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
+  const projects = dashboardData?.projects_data || [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  console.log('currentProjectId',currentProjectId, projects)
 
   const scrollRef = useRef(null);
   const chartRef = useRef(null);
 
-  const projects = dashboardData?.projects_data || [];
-  const [activeIndex, setActiveIndex] = useState(0);
+ 
 
   // Set initial currentProjectId on mount or when projects change
   useEffect(() => {
     if (projects.length > 0 && !currentProjectId) {
-      dispatch(setCurrentProjectId(projects[0].project_id));
+      console.log('Dashborad setting project id',projects[0].propertyId,projects[0] )
+      dispatch(setCurrentProjectId(projects[0].propertyId
+      ));
     }
   }, [projects, currentProjectId, dispatch]);
 
@@ -78,8 +82,9 @@ const DashboardScreen = () => {
 
     // Sync construction chart scroll
     chartRef.current?.scrollToIndex({index, animated: true});
-    if (projects[index]?.project_id) {
-      dispatch(setCurrentProjectId(projects[index].project_id));
+    if (projects[index]?.propertyId) {
+      console.log('projects[index]',projects[index])
+      dispatch(setCurrentProjectId(projects[index].propertyId));
     }
   };
 

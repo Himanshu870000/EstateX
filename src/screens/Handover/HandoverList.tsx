@@ -31,11 +31,25 @@ import { useAppSelector } from '../SplashScreen';
 const HandoverList = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
-  const { handoverData, handoverLoading, handoverError } = useSelector((state: any) => state.user);
+  const dashboardProjects = useSelector((state: any) => state.user.dashboardData?.projects_data || []);
+  const handoverData = useSelector((state: any) => state.user.handoverData);
+  const handoverLoading = useSelector((state: any) => state.user.handoverLoading);
+  const handoverError = useSelector((state: any) => state.user.handoverError);
   const currentProjectId = useAppSelector((state: any) => state.user.currentProjectId);
 
-  // Find the current project by ID
-  const selectedProject = handoverData?.find((p: any) => p.project_id === currentProjectId) || handoverData?.[0];
+  // Build a mapping from propertyId to project_Id using project_name as the bridge
+  const currentDashboardProject = dashboardProjects.find((p: any) => p.propertyId === currentProjectId);
+  console.log('currentDashboardProject',currentDashboardProject)
+  let selectedProject = undefined;
+  if (currentDashboardProject) {
+    selectedProject = handoverData?.find(
+      (p: any) => p.project_Id === currentDashboardProject.propertyId && p.project_name === p.project_name
+    );
+  }
+  // if (!selectedProject) {
+  //   selectedProject = handoverData?.[0];
+  // }
+  console.log('HandoverList selectedProject', selectedProject);
 
   React.useEffect(() => {
     dispatch(getHandoverData({
@@ -59,7 +73,9 @@ const HandoverList = () => {
           <BaseText>Loading...</BaseText>
         ) : handoverError ? (
           <BaseText style={{ color: 'red' }}>{handoverError}</BaseText>
-        ) : selectedProject ? (
+        ) : !selectedProject ? (
+          <BaseText>No handover data found.</BaseText>
+        ) : (
           <>
             <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
               <BuildingIcon width={90} height={90} style={styles.projectImage} />
@@ -103,8 +119,6 @@ const HandoverList = () => {
               />
             ))}
           </>
-        ) : (
-          <BaseText>No handover data found.</BaseText>
         )}
       </ScrollView>
     </View>
