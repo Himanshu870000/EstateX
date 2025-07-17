@@ -15,17 +15,18 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
-import { useState } from 'react';
 import { Picker } from '@react-native-picker/picker';
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
 import BuildingIcon from '../../assets/SVGImages/hangoverBanner.svg';
+import HANDOVER_NO_DATA from '../../assets/SVGImages/handOverNoData.svg';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import { useAppDispatch } from '../SplashScreen';
 import { useSelector } from 'react-redux';
 import { getHandoverData, HandoverProject, HandoverActionItem } from '../../redux/Slices/authSlice/thunk';
 import { useAppSelector } from '../SplashScreen';
+import Imagepath from '../../Utils/imagepath';
 
 
 const HandoverList = () => {
@@ -74,7 +75,13 @@ const HandoverList = () => {
         ) : handoverError ? (
           <BaseText style={{ color: 'red' }}>{handoverError}</BaseText>
         ) : !selectedProject ? (
-          <BaseText>No handover data found.</BaseText>
+          <View style={{ alignItems: 'center', marginTop: 60 }}>
+            <Imagepath.HANDOVER_NO_DATA />
+            <BaseTextBold style={{ fontSize: 20, marginBottom: 8, textAlign: 'center' }}>No Actions to show</BaseTextBold>
+            <BaseText style={{ fontSize: 16, color: '#555', textAlign: 'center', maxWidth: 328 }}>
+              You’ll see updates here once any handover tasks need your attention.
+            </BaseText>
+          </View>
         ) : (
           <>
             <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
@@ -96,7 +103,7 @@ const HandoverList = () => {
                     <TouchableOpacity onPress={() => {
                       navigation.navigate('HandoverChecklist', {
                         actionsData: actionItem.actions_data,
-                        handover_id: selectedProject.handover_id || '',
+                        handover_id: selectedProject.project_Id || '',
                         action_name: actionItem.action_name
                       });
                     }}>

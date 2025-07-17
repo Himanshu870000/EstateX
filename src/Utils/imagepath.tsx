@@ -107,7 +107,11 @@ import Home_Logo from '../assets/SVGImages/BotttomNavigation/Home_Logo.svg';
 import Home_White_Logo from '../assets/SVGImages/BotttomNavigation/Home_White_Logo.svg';
 import Booking_EmptyScreen from '../assets/SVGImages/Bookings/Booking_emptyScreen.svg';
 import Notification from '../assets/SVGImages/Notification/notification.svg';
-
+import HandoverEmptyIcon from '../assets/SVGImages/Handover/HandOver_NoData.svg';
+import SupportEmptyIcon from '../assets/SVGImages/Support/Support_NoData.svg';
+import ReferralEmptyIcon from '../assets/SVGImages/Refer/Refferal_NoData.svg';
+import BankEmptyIcon from '../assets/SVGImages/Bank/bank_NoData.svg';
+import DocumentsEmptyIcon from '../assets/SVGImages/Documents/Document_No_Data.svg'
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   NOTIFICATION_SVG: NotificationIcon,
@@ -223,7 +227,12 @@ const Imagepath = {
   EVENT_WHITE_LOGO_SVG: Event_White_Logo,
   BOOKING_EMPTY_SCREEN: Booking_EmptyScreen,
   NOTIFICATION_ICON_SVG:Notification,
-  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif')
+  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif'),
+  HANDOVER_NO_DATA: HandoverEmptyIcon,
+  SUPPORT_NO_DATA: SupportEmptyIcon,
+  REFERRAL_NO_DATA: ReferralEmptyIcon,
+  BANK_NO_DATA: BankEmptyIcon,
+  DOCUMENTS_NO_DATA: DocumentsEmptyIcon,
 };
 
 export default Imagepath;

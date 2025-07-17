@@ -199,9 +199,13 @@ const SupportType = () => {
           );
         }}
         ListEmptyComponent={
-          <BaseText style={{textAlign: 'center', marginTop: 20}}>
-            No complaints found.
-          </BaseText>
+          <View style={{ alignItems: 'center', marginTop: 60 }}>
+            <Imagepath.SUPPORT_NO_DATA />
+            <BaseTextBold style={{ fontSize: 20, marginBottom: 8, textAlign: 'center' }}>No Support Requests Yet</BaseTextBold>
+            <BaseText style={{ fontSize: 16, color: '#555', textAlign: 'center', maxWidth: 328 }}>
+              Need help with bookings or documents?{"\n"}Raise a request.
+            </BaseText>
+          </View>
         }
       />
 
