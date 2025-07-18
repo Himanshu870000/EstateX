@@ -632,7 +632,7 @@ export const getHandoverData = createAsyncThunk<
 
 export interface UpdateHandoverPayload {
   userEmail: string;
-  handover_id: string;
+  // handover_id: string;
   line_items: Array<{
     line_item_id: string;
     action: string;
@@ -644,9 +644,9 @@ export const updateHandover = createAsyncThunk(
   'handover/updateHandover',
   async (payload: UpdateHandoverPayload, {rejectWithValue}) => {
     try {
-      const {userEmail, handover_id, line_items} = payload;
+      const {userEmail, line_items} = payload;
       const response = await SF_APIS.put(
-        `services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
+        `apexrest/handover?userEmail=${userEmail}`,
         {line_items},
       );
       console.log('response', response);

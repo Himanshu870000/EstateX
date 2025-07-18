@@ -46,9 +46,22 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   const handover_id = (route.params as any)?.handover_id || '';
   const actionsData = (route.params as any)?.actionsData || [];
   const action_name = (route.params as any)?.action_name || '';
+  const status = (route.params as any)?.status || '';
   const userEmail = (userInfo as any)?.customerData?.matchedUser?.Email || 'dhayalan2531@gmail.com';
 
-  const [responses, setResponses] = useState<ChecklistResponse>({});
+  const [responses, setResponses] = useState<ChecklistResponse>(() => {
+    if (status === 'Completed') {
+      const filled: ChecklistResponse = {};
+      actionsData.forEach((item: any) => {
+        filled[item.line_item_id] = {
+          action: item.action,
+          remarks: item.remarks,
+        };
+      });
+      return filled;
+    }
+    return {};
+  });
 
   const handleResponse = (id: string, key: 'action' | 'remarks', value: string) => {
     setResponses((prev) => ({
@@ -67,9 +80,9 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
       action: responses[item.line_item_id]?.action || '',
       remarks: responses[item.line_item_id]?.remarks || '',
     }));
-    console.log('handover_id', handover_id);
+    // console.log('handover_id', handover_id);
     console.log('line_items', line_items);
-    dispatch(updateHandover({ userEmail, handover_id, line_items }))
+    dispatch(updateHandover({ userEmail, line_items }))
       .unwrap()
       .then(() => {
         navigation.navigate('HandoverList');
@@ -105,8 +118,10 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
                   style={[
                     styles.actionButton,
                     response.action === 'Yes' && styles.selectedButton,
+                    status === 'Completed' && { opacity: 0.5 },
                   ]}
-                  onPress={() => handleResponse(item.line_item_id, 'action', 'Yes')}
+                  onPress={() => status !== 'Completed' && handleResponse(item.line_item_id, 'action', 'Yes')}
+                  disabled={status === 'Completed'}
                 >
                   <BaseText
                     style={[
@@ -121,8 +136,10 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
                   style={[
                     styles.actionButton,
                     response.action === 'No' && styles.selectedButton,
+                    status === 'Completed' && { opacity: 0.5 },
                   ]}
-                  onPress={() => handleResponse(item.line_item_id, 'action', 'No')}
+                  onPress={() => status !== 'Completed' && handleResponse(item.line_item_id, 'action', 'No')}
+                  disabled={status === 'Completed'}
                 >
                   <BaseText
                     style={[
@@ -141,6 +158,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
                 value={response.remarks || ''}
                 onChangeText={(text) => handleResponse(item.line_item_id, 'remarks', text)}
                 multiline
+                editable={status !== 'Completed'}
               />
             </View>
           );
@@ -150,12 +168,10 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
         <TouchableOpacity
           onPress={handleSubmit}
           style={styles.submitButton}
-          disabled={updateLoading}
+          disabled={updateLoading || status === 'Completed'}
         >
           <BaseTextBold style={styles.submitBaseText}>{updateLoading ? 'Submitting...' : 'Submit'}</BaseTextBold>
         </TouchableOpacity>
-        {updateError ? <BaseText style={{ color: 'red', textAlign: 'center', marginTop: 10 }}>{updateError}</BaseText> : null}
-        {updateSuccess ? <BaseText style={{ color: 'green', textAlign: 'center', marginTop: 10 }}>Submitted successfully!</BaseText> : null}
       </ScrollView>
     </View>
   );
@@ -253,7 +269,7 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingHorizontal: 160,
+    paddingHorizontal: 100,
     paddingVertical: 8,
     borderRadius: 50,
     alignSelf: 'center',

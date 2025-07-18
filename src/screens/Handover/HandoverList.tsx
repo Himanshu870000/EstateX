@@ -1,4 +1,5 @@
 import React from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
     View,
     StyleSheet,
@@ -52,17 +53,19 @@ const HandoverList = () => {
   // }
   console.log('HandoverList selectedProject', selectedProject);
 
-  React.useEffect(() => {
-    dispatch(getHandoverData({
-      userEmail: 'dhayalan2531@gmail.com'
-    }));
-  }, [dispatch]);
+  useFocusEffect(
+    React.useCallback(() => {
+      dispatch(getHandoverData({
+        userEmail: 'dhayalan2531@gmail.com'
+      }));
+    }, [dispatch])
+  );
 
   return (
     <View style={styles.container}>
       {/* Back + Title */}
       <View style={styles.header}>
-        <BackButton onPress={() => navigation.goBack()} />
+        <BackButton onPress={() => navigation.navigate('DrawerNavigator')} />
       </View>
       <ScrollView contentContainerStyle={styles.list}>
         <BaseTextBold style={styles.pageTitle}>
@@ -93,37 +96,29 @@ const HandoverList = () => {
             </LinearGradient>
             {/* Show all action_items for the current project */}
             {selectedProject.action_items?.map((actionItem: any, idx: number) => (
-              <FlatList
-                key={idx}
-                data={actionItem.actions_data}
-                keyExtractor={(item: any, i: number) => item.line_item_id || i.toString()}
-                scrollEnabled={false}
-                renderItem={({ item }) => (
-                  <View style={styles.card}>
-                    <TouchableOpacity onPress={() => {
-                      navigation.navigate('HandoverChecklist', {
-                        actionsData: actionItem.actions_data,
-                        handover_id: selectedProject.project_Id || '',
-                        action_name: actionItem.action_name
-                      });
-                    }}>
-                      <BaseTextBold style={styles.cardTitle}>{actionItem.action_name}</BaseTextBold>
-                      <BaseText style={styles.cardSubtitle}>
-                        {actionItem.actions_data?.length === 0
-                          ? 'No action items required'
-                          : `${actionItem.actions_data.length} action items required`}
-                      </BaseText>
-                      {actionItem.status === 'Completed' && (
-                        <View style={styles.completedBadge}>
-                          <BaseText style={styles.completedBaseText}>Completed</BaseText>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                    <TypeAIcon width={80} height={80} style={{ position: 'absolute', bottom: 0, right: 10 }} />
-                  </View>
-                )}
-                contentContainerStyle={{ paddingBottom: 24 }}
-              />
+              <View key={idx} style={styles.card}>
+                <TouchableOpacity onPress={() => {
+                  navigation.navigate('HandoverChecklist', {
+                    actionsData: actionItem.actions_data,
+                    handover_id: selectedProject.project_Id || '',
+                    action_name: actionItem.action_name,
+                    status: actionItem.status,
+                  });
+                }}>
+                  <BaseTextBold style={styles.cardTitle}>{actionItem.action_name}</BaseTextBold>
+                  <BaseText style={styles.cardSubtitle}>
+                    {actionItem.actions_data?.length === 0
+                      ? 'No action items required'
+                      : `${actionItem.actions_data.length} action items required`}
+                  </BaseText>
+                  {actionItem.status === 'Completed' && (
+                    <View style={styles.completedBadge}>
+                      <BaseText style={styles.completedBaseText}>Completed</BaseText>
+                    </View>
+                  )}
+                </TouchableOpacity>
+                <TypeAIcon width={80} height={80} style={{ position: 'absolute', bottom: 0, right: 10 }} />
+              </View>
             ))}
           </>
         )}
