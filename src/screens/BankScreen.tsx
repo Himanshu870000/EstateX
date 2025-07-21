@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ViewStyle,
   TextStyle,
+  Linking,
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import Card from "../ReusableComponents/Card";
@@ -202,7 +203,13 @@ const BankScreen: React.FC = () => {
                   <BaseText style={styles.detailsBaseText}>
                     Contact: {selectedBank.bank_rep_phone_number}
                   </BaseText>
-                  <Imagepath.CALL_ICON_SVG width={20} height={20} />
+                  <TouchableOpacity onPress={() => {
+                    if (selectedBank.bank_rep_phone_number) {
+                      Linking.openURL(`tel:${selectedBank.bank_rep_phone_number}`);
+                    }
+                  }}>
+                    <Imagepath.CALL_ICON_SVG width={20} height={20} />
+                  </TouchableOpacity>
                 </View>
               </View>
             )}

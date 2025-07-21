@@ -31,6 +31,7 @@ import {
 import {RFValue} from 'react-native-responsive-fontsize';
 import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
 import { ThemeContext } from '../theme/ThemeProvider';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -51,8 +52,8 @@ const DashboardScreen = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   console.log('currentProjectId',currentProjectId, projects)
 
-  const scrollRef = useRef(null);
-  const chartRef = useRef(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const chartRef = useRef<FlatList<any>>(null);
 
  
 
@@ -64,6 +65,8 @@ const DashboardScreen = () => {
       ));
     }
   }, [projects, currentProjectId, dispatch]);
+
+
 
   // Auto-scroll every 5 seconds
   // useEffect(() => {
@@ -80,6 +83,34 @@ const DashboardScreen = () => {
   //   return () => clearInterval(interval);
   // }, [activeIndex, projects.length]);
 
+  // Restore cached indices on mount
+  useEffect(() => {
+    const restoreIndices = async () => {
+      try {
+        const savedActiveIndex = await AsyncStorage.getItem('dashboard_active_index');
+        if (savedActiveIndex !== null && !isNaN(Number(savedActiveIndex))) {
+          setActiveIndex(Number(savedActiveIndex));
+          // Scroll to the saved index for banner
+          setTimeout(() => {
+            scrollRef.current?.scrollTo({
+              x: Number(savedActiveIndex) * SCREEN_WIDTH,
+              animated: false,
+            });
+            chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
+          }, 100);
+        }
+      } catch (e) {
+        // Ignore errors
+      }
+    };
+    restoreIndices();
+  }, []);
+
+  // Save activeIndex to AsyncStorage whenever it changes
+  useEffect(() => {
+    AsyncStorage.setItem('dashboard_active_index', String(activeIndex));
+  }, [activeIndex]);
+
   const handleScroll = (event: any) => {
     const xOffset = event.nativeEvent.contentOffset.x;
     const index = Math.round(xOffset / SCREEN_WIDTH);
@@ -91,10 +122,12 @@ const DashboardScreen = () => {
       console.log('projects[index]',projects[index])
       dispatch(setCurrentProjectId(projects[index].propertyId));
     }
+    // Save index to AsyncStorage
+    AsyncStorage.setItem('dashboard_active_index', String(index));
   };
 
-  // Find the current project object
-  const currentProject = projects.find((p: any) => p.project_id === currentProjectId) || projects[0];
+  // Find the current project object (sync by propertyId)
+  const currentProject = projects.find((p: any) => p.propertyId === currentProjectId) || projects[0];
 
   useEffect(() => {
     const params = {
@@ -162,7 +195,7 @@ const DashboardScreen = () => {
     },
     {label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank'},
   ];
-
+  console.log('currentProject',currentProject)
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={{paddingBottom: 100}}>

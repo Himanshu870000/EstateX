@@ -532,8 +532,8 @@ export interface BankPartnersResponse {
 export const getBankPartners = createAsyncThunk<
   BankPartner[],
   void,
-  {rejectValue: any}
->('user/getBankPartners', async (_, {rejectWithValue}) => {
+  { rejectValue: any }
+>('user/getBankPartners', async (_, { rejectWithValue }) => {
   try {
     const response = await SF_APIS.get('apexrest/bankPartner');
     return response.data.Data as BankPartner[];
@@ -631,7 +631,7 @@ export const getHandoverData = createAsyncThunk<
 
 export interface UpdateHandoverPayload {
   userEmail: string;
-  handover_id: string;
+  // handover_id: string;
   line_items: Array<{
     line_item_id: string;
     action: string;

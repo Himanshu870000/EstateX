@@ -27,6 +27,7 @@ export type RootStackParamList = {
     actionsData: any[];
     handover_id: string;
     action_name: string;
+    status?: string;
   };
   Notifications: undefined;
   DocumentDetailList: undefined;
