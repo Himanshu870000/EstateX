@@ -58,7 +58,6 @@ export interface UserInfo {
 export interface UserFacingIssue {
   message: string;
 }
-export interface ProjectParams {userEmail:string}
 
 export interface DashboardData {}
 export interface Projects {}
@@ -142,68 +141,6 @@ export interface VisitsResponse {
   current_visit: CurrentVisit;
 }
 
-// Unit Details Types 
-
-export interface UnitDetailsRequestParams {
-  userEmail: string;
-}
-
-export interface TransactionDetails {
-  total_due: number;
-  interest_paid: number;
-  due_payable: number;
-  received_amount: number;
-  transaction_amount: number;
-}
-
-export interface AdditionalCharges {
-  total_charges: number;
-  total_additional_charges: number;
-  transfer_fee: number;
-  interest_payable: number;
-  modification_charges: number;
-  legal_charges: number;
-  advance_maintenance: number;
-  corpus_fund: number;
-}
-
-export interface AccountStatement {
-  total_sale_value: number;
-  gst_value: number;
-  sale_value: number;
-  sale_date: string;
-  total_area_sq_ft: number;
-  unit_number: number;
-  date_of_statement: string;
-  co_applicant: string;
-  customer_name: string;
-}
-
-export interface CurrentProject {
-  transaction_details: TransactionDetails;
-  additional_charges: AdditionalCharges;
-  account_statement: AccountStatement;
-  project_name: string;
-  website: string;
-  phone_number: string;
-  corporate_address: string;
-  booking_id: string;
-}
-
-export interface Unit {
-  booking_id: string;
-  address: string;
-  image_url: string;
-  unit_number: number;
-  name: string;
-}
-
-export interface UnitDetailsResponse {
-  current_project: CurrentProject;
-  data: Unit[];
-}
-
-
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
   UserInfo, // Returned value
@@ -253,11 +190,13 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
-  ProjectParams,
+  void,
   {rejectValue: any}
->(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
+>(`${USER}/getProjects`, async (_, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.get(`apexrest/projects?userEmail=${params?.userEmail}`);
+    const response = await SF_APIS.get(
+      `apexrest/projects?userEmail=dhayalan2531@gmail.com`,
+    );
     return response.data as Projects;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -288,7 +227,7 @@ export const getBookingList = createAsyncThunk<
 >(`${USER}/getBookings`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/bookingDetails?userEmail=${params?.userEmail}`
+      `apexrest/bookingDetails?userEmail=${params?.userEmail}`,
     );
     return response.data as BookingList;
   } catch (error: any) {
@@ -425,11 +364,15 @@ export interface InvoiceResponse {
   invoices: [];
 }
 export interface BlogsResponse {
-  invoices: [];
+  Blogs: [];
 }
 
 export interface ServicesResponse {
-  invoices: [];
+  Services: [];
+}
+
+export interface DocumentResponse {
+  Documents: [];
 }
 
 // ✅ Get Referrals List
@@ -594,8 +537,8 @@ export interface BankPartnersResponse {
 export const getBankPartners = createAsyncThunk<
   BankPartner[],
   void,
-  { rejectValue: any }
->('user/getBankPartners', async (_, { rejectWithValue }) => {
+  {rejectValue: any}
+>('user/getBankPartners', async (_, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get('apexrest/bankPartner');
     return response.data.Data as BankPartner[];
@@ -693,7 +636,7 @@ export const getHandoverData = createAsyncThunk<
 
 export interface UpdateHandoverPayload {
   userEmail: string;
-  // handover_id: string;
+  handover_id: string;
   line_items: Array<{
     line_item_id: string;
     action: string;
@@ -706,6 +649,8 @@ export const updateHandover = createAsyncThunk(
   async (payload: UpdateHandoverPayload, {rejectWithValue}) => {
     try {
       const {userEmail, handover_id, line_items} = payload;
+      // const url = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`;
+      // console.log('url',url)
       const response = await SF_APIS.put(
         `services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
         {line_items},
@@ -717,66 +662,17 @@ export const updateHandover = createAsyncThunk(
     }
   },
 );
-
-export interface VisitFeedbackRes {
-  message: "";
-}
-export interface VisitFeedbackParam {
-  Question_1_Rating__c: string;
-  Rating_2__c: string;
-  Rating_3__c: string;
-  Rating_4__c: string;
-  Rating_5__c: string;
-}
-
-export const visitFeedback = createAsyncThunk<
-  VisitFeedbackRes,
-  VisitFeedbackParam,
+export const getDocuments = createAsyncThunk<
+  DocumentResponse,
+  {userEmail: string},
   {rejectValue: any}
->(`${USER}/visitFeedback`, async (params, {rejectWithValue}) => {
+>(`${USER}/getDocuments`, async (params, {rejectWithValue}) => {
   try {
-    const response = await SF_APIS.put(`/apexrest/visitFeedBack`,params);
-    return response.data as VisitFeedbackRes;
-  } catch (error: any) {
-    return rejectWithValue(error);
-  }
-});
-export interface ContactRes {}
-export interface ContactParam {
-  userEmail: string;
-}
-
-export const getContact = createAsyncThunk<
-  ContactRes,
-  ContactParam,
-  {rejectValue: any}
->(`${USER}/getContact`, async (params, {rejectWithValue}) => {
-  try {
-    const response = await SF_APIS.get(`apexrest/LetsTalk?userEmail=${params?.userEmail}&`);
-    return response.data as ContactRes;
-  } catch (error: any) {
-    return rejectWithValue(error);
-  }
-});
-
-
-//Get unit details
-
-export const getUnitDetails = createAsyncThunk<
-  UnitDetailsResponse,
-  UnitDetailsRequestParams,
-  { rejectValue: string }
->(`${USER}/getUnitDetailsList`, async (params, { rejectWithValue }) => {
-  try {
-    const response:UnitDetailsResponse = await SF_APIS.get(
-      `apexrest/UnitDetails?userEmail=${params.userEmail}`
-
+    const response = await SF_APIS.get(
+      `apexrest/documents?email=${params.userEmail}`,
     );
-    console.log(response)
-    return response as UnitDetailsResponse;
+    return response.data as DocumentResponse;
   } catch (error: any) {
-    return rejectWithValue(error?.message || 'Something went wrong');
+    return rejectWithValue(error);
   }
 });
-
-

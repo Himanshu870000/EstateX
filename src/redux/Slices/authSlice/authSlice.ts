@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {
   getBookingList,
   getBookingListDetails,
@@ -35,10 +35,8 @@ import {
   getHandoverData,
   HandoverProject,
   updateHandover,
-  ContactRes,
-  getContact,
-  UnitDetailsResponse,
-  getUnitDetails
+  getDocuments,
+  DocumentResponse,
 } from './thunk';
 
 export const USER = 'user';
@@ -53,13 +51,13 @@ export interface UserFacingIssue {
   message: string;
 }
 
-export interface DashboardData { }
+export interface DashboardData {}
 
-export interface BookingData { }
+export interface BookingData {}
 
-export interface BookingDetails { }
+export interface BookingDetails {}
 
-export interface VisitDetails { }
+export interface VisitDetails {}
 
 export interface AuthState {
   userInfo?: UserInfo;
@@ -101,8 +99,7 @@ export interface AuthState {
   updateHandoverError?: string | null;
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
-  contact?:ContactRes;
-  unitDetails?: UnitDetailsResponse;
+  documents?: DocumentResponse;
 }
 
 const initialState: AuthState = {
@@ -142,8 +139,7 @@ const initialState: AuthState = {
   currentProjectId: null,
   blogs: undefined,
   services: undefined,
-  unitDetails: undefined,
-  contact:undefined
+  documents: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -153,7 +149,7 @@ export const AuthSlice = createSlice({
     updateIsLogin: (state, action: PayloadAction<boolean>) => {
       state.is_login = action.payload;
     },
-    clearSupportCase: (state) => {
+    clearSupportCase: state => {
       state.supportCase = undefined;
     },
     setCurrentProjectId: (state, action: PayloadAction<string | null>) => {
@@ -361,10 +357,13 @@ export const AuthSlice = createSlice({
         state.supportLoading = true;
         state.supportError = undefined;
       })
-      .addCase(getSupportDetails.fulfilled, (state, action: PayloadAction<SupportApiResponse>) => {
-        state.supportData = action.payload;
-        state.supportLoading = false;
-      })
+      .addCase(
+        getSupportDetails.fulfilled,
+        (state, action: PayloadAction<SupportApiResponse>) => {
+          state.supportData = action.payload;
+          state.supportLoading = false;
+        },
+      )
       .addCase(getSupportDetails.rejected, (state, action) => {
         state.supportLoading = false;
         state.supportError = action.error.message;
@@ -374,16 +373,19 @@ export const AuthSlice = createSlice({
       .addCase(postSupportRating.pending, state => {
         state.supportRatingLoading = true;
       })
-      .addCase(postSupportRating.fulfilled, (state, action: PayloadAction<SupportRatingResponse>) => {
-        state.supportRating = action.payload;
-        state.supportRatingLoading = false;
-      })
+      .addCase(
+        postSupportRating.fulfilled,
+        (state, action: PayloadAction<SupportRatingResponse>) => {
+          state.supportRating = action.payload;
+          state.supportRatingLoading = false;
+        },
+      )
       .addCase(postSupportRating.rejected, state => {
         state.supportRatingLoading = false;
       });
     // registerEvent
     builder
-      .addCase(registerEvent.pending, (state) => {
+      .addCase(registerEvent.pending, state => {
         state.registerEventLoading = true;
         state.registerEventError = null;
         state.registerEventSuccess = null;
@@ -394,11 +396,12 @@ export const AuthSlice = createSlice({
       })
       .addCase(registerEvent.rejected, (state, action) => {
         state.registerEventLoading = false;
-        state.registerEventError = action.error?.message || 'Registration failed';
+        state.registerEventError =
+          action.error?.message || 'Registration failed';
       });
     // getBankPartners
     builder
-      .addCase(getBankPartners.pending, (state) => {
+      .addCase(getBankPartners.pending, state => {
         state.bankPartnersLoading = true;
         state.bankPartnersError = null;
       })
@@ -408,7 +411,8 @@ export const AuthSlice = createSlice({
       })
       .addCase(getBankPartners.rejected, (state, action) => {
         state.bankPartnersLoading = false;
-        state.bankPartnersError = action.error?.message || 'Failed to fetch bank partners';
+        state.bankPartnersError =
+          action.error?.message || 'Failed to fetch bank partners';
       });
     // getInvoices
     builder
@@ -454,18 +458,6 @@ export const AuthSlice = createSlice({
       )
       .addCase(getServices.rejected, state => {
         state.loading = false;
-      })
-
-    // get unit details
-    builder
-      .addCase(getUnitDetails.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
-        state.unitDetails = action.payload;
-      })
-      .addCase(getUnitDetails.rejected, (state, action) => {
-         state.loading = false;
       });
 
     // getHandoverData
@@ -485,7 +477,7 @@ export const AuthSlice = createSlice({
 
     // updateHandover
     builder
-      .addCase(updateHandover.pending, (state) => {
+      .addCase(updateHandover.pending, state => {
         state.updateHandoverLoading = true;
         state.updateHandoverError = null;
         state.updateHandoverSuccess = false;
@@ -505,24 +497,25 @@ export const AuthSlice = createSlice({
         state.updateHandoverError = errorMsg;
         state.updateHandoverSuccess = false;
       });
-   
-      builder
-      .addCase(getContact.pending, state => {
+
+    builder
+      .addCase(getDocuments.pending, state => {
         state.loading = true;
       })
       .addCase(
-        getContact.fulfilled,
-        (state, action: PayloadAction<ContactRes>) => {
-          state.contact = action.payload;
+        getDocuments.fulfilled,
+        (state, action: PayloadAction<DocumentResponse>) => {
+          state.documents = action.payload;
           state.loading = false;
         },
       )
-      .addCase(getContact.rejected, state => {
+      .addCase(getDocuments.rejected, state => {
         state.loading = false;
       });
   },
 });
 
 // ✅ Export actions and reducer
-export const {updateIsLogin, clearSupportCase, setCurrentProjectId} = AuthSlice.actions;
+export const {updateIsLogin, clearSupportCase, setCurrentProjectId} =
+  AuthSlice.actions;
 export default AuthSlice.reducer;

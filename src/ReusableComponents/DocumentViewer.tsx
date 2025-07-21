@@ -18,12 +18,13 @@ type Props = {
   visible: boolean;
   onClose: () => void;
   uri: string;
+  fileType?: 'pdf' | 'image' | 'other';
 };
 
-const DocumentViewer = ({visible, onClose, uri}: Props) => {
+const DocumentViewer = ({visible, onClose, uri, fileType}: Props) => {
   const getFileExtension = (url: string) => {
     try {
-      const cleanUrl = url.split('?')[0]; // remove query params
+      const cleanUrl = url.split('?')[0];
       return cleanUrl.split('.').pop()?.toLowerCase();
     } catch (e) {
       return '';
@@ -31,23 +32,23 @@ const DocumentViewer = ({visible, onClose, uri}: Props) => {
   };
 
   const extension = getFileExtension(uri);
+  const resolvedType = fileType || extension;
 
   return (
-    <Modal visible={visible} transparent={true} animationType="fade">
+    <Modal visible={visible} transparent animationType="fade">
       <View style={styles.modalOverlay}>
         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
           <Imagepath.CLOSE_SVG height={28} width={28} />
         </TouchableOpacity>
         <View style={styles.modalContent}>
-          {/* File Viewer */}
-          {extension === 'pdf' ? (
+          {resolvedType === 'pdf' ? (
             <Pdf
               source={{uri}}
               style={styles.pdf}
               onError={error => console.log('PDF error:', error)}
               trustAllCerts={false}
             />
-          ) : ['png', 'jpg', 'jpeg'].includes(extension || '') ? (
+          ) : ['png', 'jpg', 'jpeg'].includes(resolvedType || '') ? (
             <Image source={{uri}} style={styles.image} resizeMode="contain" />
           ) : (
             <View style={styles.unsupported}>

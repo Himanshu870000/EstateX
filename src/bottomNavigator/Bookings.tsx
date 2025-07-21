@@ -13,7 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import EmptyList from '../ReusableComponents/EmptyList';
-import { RFValue } from 'react-native-responsive-fontsize';
+import {RFValue} from 'react-native-responsive-fontsize';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const Bookings = () => {
@@ -87,10 +87,10 @@ const Bookings = () => {
     return (
       <View style={styles.emptyContainer}>
         <EmptyList
-                title="No Bookings Yet"
-                description="All your booked properties will appear here once you confirm a unit."
-                SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
-              />
+          title="No Bookings Yet"
+          description="All your booked properties will appear here once you confirm a unit."
+          SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+        />
       </View>
     );
   };
@@ -104,7 +104,7 @@ const Bookings = () => {
         </>
       ) : (
         <FlatList
-          data={ bookingData?.bookings || []}
+          data={bookingData?.bookings || []}
           renderItem={renderItem}
           keyExtractor={(item, index) => `bookings-${item.id}-${index}`}
           contentContainerStyle={{paddingBottom: 80}}

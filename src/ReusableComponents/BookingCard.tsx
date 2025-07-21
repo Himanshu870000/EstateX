@@ -21,12 +21,16 @@ const BookingCard: React.FC<BookingCardProps> = ({
   image,
   onPress,
 }) => {
-  const navigation = useNavigation();
-
+  console.log('image ---> ', image);
   return (
     <TouchableOpacity onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
-        <Image source={image} style={styles.cardImage} />
+        <Image
+          source={{uri: image}}
+          style={styles.cardImage}
+          onError={e => console.log('Image load error:', e.nativeEvent)}
+          resizeMode="cover"
+        />
       </View>
       <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
         <View style={styles.cardContent}>
