@@ -454,7 +454,7 @@ const DashboardScreen = () => {
 
 export default DashboardScreen;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
   header: {
     flexDirection: 'row',
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
   },
   logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 20},
+  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 10},
   dateBaseText: {
     fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
