@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   contact: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
   },
   loginBtn: {
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.White,
   },
   loginBaseText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
   },
 });

@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
   },
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   typeBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     fontWeight: '600',
     color: GlobalStyles.colors.White,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   content: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     textAlign: 'left',
     marginTop: -20,
   },
@@ -186,12 +186,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   date: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Gray,
     marginBottom: 40,
   },
   readMore: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Primary_Blue,
   },
   shimmerWrapper: {
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: RFValue(16),
     marginVertical: 12,
   },
 });

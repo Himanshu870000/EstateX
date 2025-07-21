@@ -169,11 +169,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   projectName: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     marginTop: 60,
   },
   bookingId: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   filterBaseText: {
     flex: 1,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#222',
   },
   statusRow: {
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 90,
     fontWeight: '400',
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     borderWidth: 1,
     textAlign: 'center',
     flex: 1,
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     textAlign: 'center',
     marginVertical: 12,
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Black,
   },
   card: {
@@ -240,16 +240,16 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 2,
   },
   cardSubTitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 12,
   },
   line: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginBottom: 6,
     color: GlobalStyles.colors.Dark_Grey,
   },
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     fontWeight: '600',
   },
   tagApproved: {
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     fontWeight: '600',
   },
   actionRow: {
@@ -310,15 +310,6 @@ const styles = StyleSheet.create({
     borderColor: '#D8D8D8',
     flexDirection: 'row',
     // width: '48%'
-  },
-  iconCircle: {
-    backgroundColor: '#0079D0',
-    padding: 10,
-    borderRadius: 25,
-    height: 40,
-    width: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

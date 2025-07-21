@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   heading: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     fontWeight: 'bold',
     marginBottom: '8%',
     marginTop: '17%',
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.2,
   },
   item: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     paddingBottom: 6,
     paddingHorizontal: 4,
     color: GlobalStyles.colors.Dark_Grey,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
 
   questionText: {
-    fontSize: 15,
+    fontSize: RFValue(13),
     color: '#000',
     flex: 1, // Ensures text doesn't push icon out
   },
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   },
 
   activeQuestion: {
-    color: '#ffffff',
+    color: GlobalStyles.colors.White,
   },
   answerBox: {
     backgroundColor: GlobalStyles.colors.Light_Blue,
@@ -255,10 +255,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
   },
   answerText: {
-    fontSize: 15,
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Black,
-    lineHeight: 20,
-    fontSize: 14,
+    lineHeight: 20
   },
   emptyContainer: {
     alignItems: 'center',
@@ -266,13 +265,8 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: RFValue(13),
     color: '#999',
-    // contentBaseText: {
-    //   fontSize: RFValue(16),
-    //   color: GlobalStyles.colors.Light_Gray,
-    //   lineHeight: 22,
-    // },
   },
 });
 

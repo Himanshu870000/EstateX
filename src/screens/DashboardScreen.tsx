@@ -454,11 +454,19 @@ const DashboardScreen = () => {
 
 export default DashboardScreen;
 
-const style = (colors: any) => StyleSheet.create({
-  container: {flex: 1, backgroundColor: colors.Light_Grey},
-  welcomeBaseText: {fontSize: RFValue(20), marginTop: 20, marginLeft: 10,color:colors?.text},
+const styles = StyleSheet.create({
+  container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: GlobalStyles.colors.White,
+    borderBottomWidth: 0.5,
+  },
+  logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
+  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 20},
   dateBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
     marginTop: -25,
@@ -483,7 +491,7 @@ const style = (colors: any) => StyleSheet.create({
     width: 80,
   },
   label: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     textAlign: 'center',
     marginTop: 6,
   },
@@ -500,12 +508,12 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(11),
     fontWeight: '600',
     right: 20,
   },
   infoSub: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
@@ -534,17 +542,17 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'center',
   },
   progressLabel: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(8),
     fontWeight: 'bold',
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: '35%',
   },
   progressSubBaseText: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Dark_Grey,
   },
   progressTitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     fontWeight: '600',
     marginBottom: 20,
   },
@@ -566,7 +574,7 @@ const style = (colors: any) => StyleSheet.create({
 
   referralBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
   },
@@ -579,7 +587,7 @@ const style = (colors: any) => StyleSheet.create({
   },
 
   referralButtonBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
@@ -600,12 +608,12 @@ const style = (colors: any) => StyleSheet.create({
     elevation: 2,
   },
   faqTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
   },
   faqSubtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
@@ -620,7 +628,7 @@ const style = (colors: any) => StyleSheet.create({
     elevation: 2,
   },
   helpTitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
   },
@@ -633,7 +641,7 @@ const style = (colors: any) => StyleSheet.create({
     width: 60,
   },
   helpLabel: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',

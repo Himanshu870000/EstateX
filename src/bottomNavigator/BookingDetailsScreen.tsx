@@ -28,6 +28,7 @@ import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import {downloadFile} from '../Utils/Helper';
 import EmptyList from '../ReusableComponents/EmptyList';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();
@@ -84,7 +85,7 @@ const BookingDetailsScreen = ({route}) => {
     dispatch(getBookingListDetails(params))
       .unwrap()
       .then(response => {
-        console.log('boking details inside data', response);
+        console.log('booking details inside data', response);
       })
       .catch(error => {
         console.error('Error fetching booking data:', error);
@@ -551,7 +552,7 @@ const BookingDetailsScreen = ({route}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F6F9',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     paddingHorizontal: 16,
     paddingTop: 12,
   },
@@ -561,22 +562,22 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginLeft: 6,
-    color: '#000',
+    color: GlobalStyles.colors.Black,
   },
   projectTitle: {
-    fontSize: 18,
+    fontSize: RFValue(16),
     marginTop: 70,
     marginBottom: 10,
   },
   bookingId: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#777',
     marginBottom: 25,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     flexDirection: 'row',
@@ -605,7 +606,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   detailsLink: {
-    fontSize: 13,
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Dark_Blue,
     marginRight: 4,
   },
@@ -621,8 +622,7 @@ const styles = StyleSheet.create({
   },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
-    // borderRadius: 16,
+    backgroundColor: GlobalStyles.colors.White,
     overflow: 'hidden',
     marginBottom: 16,
   },
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     borderColor: '#eee',
   },
   tabBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#282828',
     fontWeight: '400',
   },
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#eee',
   },
   docTitle: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     color: '#232323',
     fontWeight: '400',
     flex: 1,
@@ -687,19 +687,19 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   summaryAmount: {
-    fontSize: 16,
-    color: '#fff',
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.White,
     left: 7,
   },
   summarySubBaseText: {
-    fontSize: 12,
-    color: '#fff',
+    fontSize: RFValue(10),
+    color: GlobalStyles.colors.White,
     left: 7,
     top: 4,
   },
   summaryLabel: {
-    fontSize: 10,
-    color: '#fff',
+    fontSize: RFValue(8),
+    color: GlobalStyles.colors.White,
     marginTop: 4,
     top: 8,
     marginBottom: 10,
@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   dropdown: {
-    backgroundColor: '#ffffff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 30,
     borderWidth: 1,
     borderColor: '#D8D8D8',
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   paymentCard: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -750,11 +750,11 @@ const styles = StyleSheet.create({
     borderColor: '#EBEAEA',
   },
   paymentTitle: {
-    fontSize: 15,
+    fontSize: RFValue(13),
     marginBottom: 4,
   },
   paymentSub: {
-    fontSize: 13,
+    fontSize: RFValue(11),
     color: '#666',
     marginBottom: 6,
     top: 5,
@@ -778,8 +778,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statusBaseText: {
-    fontSize: 12,
-    color: '#fff',
+    fontSize: RFValue(10),
+    color: GlobalStyles.colors.White,
   },
   paymentActions: {
     flexDirection: 'row',
@@ -829,19 +829,19 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#232323',
     fontWeight: '500',
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     fontWeight: '400',
     color: '#585858',
     marginTop: 2,
     fontFamily: 'SF Pro',
   },
   infoCard: {
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 16,

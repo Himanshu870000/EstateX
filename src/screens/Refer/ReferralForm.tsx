@@ -295,12 +295,12 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   title: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginVertical: 10,
     marginTop: 60,
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     fontWeight: '600',
     color: GlobalStyles.colors.Gray,
     marginTop: 16,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dropdownBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Grey,
   },
   input: {
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Grey,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Black,
   },
   phoneInputContainer: {
@@ -347,13 +347,13 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   countryCode: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Black,
     marginRight: 4,
   },
   phoneInput: {
     flex: 1,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Black,
     paddingVertical: 12,
   },
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   submitBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
   },
   fixedBottom: {
     position: 'absolute',
@@ -387,12 +387,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalTitle: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     marginBottom: 10,
     color: GlobalStyles.colors.White
   },
   modalBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
@@ -407,6 +407,6 @@ const styles = StyleSheet.create({
   },
   modalButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
   },
 });

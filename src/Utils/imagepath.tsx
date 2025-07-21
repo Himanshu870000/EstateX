@@ -113,9 +113,9 @@ import EmptyProject from '../assets/SVGImages/EmptyScreenImages/EmptyProject.svg
 import UpcomingVisit from '../assets/SVGImages/EmptyScreenImages/UpcomingVisit.svg';
 import CompletedVisit from '../assets/SVGImages/EmptyScreenImages/CompletedVisit.svg';
 import CancelVisit from '../assets/SVGImages/EmptyScreenImages/CancelVisit.svg';
-import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/invoice.svg';
-import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/unitDetail.svg';
-import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/upcomingProject.svg';
+import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/Invoice.svg';
+import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/UnitDetail.svg';
+import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/UpcomingProject.svg';
 import ProjectUpdate from '../assets/SVGImages/EmptyScreenImages/updates.svg';
 import PaymentInvoice from '../assets/SVGImages/EmptyScreenImages/PaymentInvoice.svg';
 import DocumentsEmpty from '../assets/SVGImages/EmptyScreenImages/documents.svg';

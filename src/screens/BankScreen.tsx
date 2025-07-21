@@ -253,7 +253,7 @@ const styles = StyleSheet.create<Styles>({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   title: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     marginBottom: 30,
     marginTop: 60,
   },
@@ -273,12 +273,12 @@ const styles = StyleSheet.create<Styles>({
     padding: 16,
   },
   bankName: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginTop: 8,
     textAlign: "center",
   },
   region: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },
@@ -313,18 +313,18 @@ const styles = StyleSheet.create<Styles>({
   },
   modalTitle: {
     
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginLeft: 8,
     marginBottom:28
   },
   modalRegion: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 55,
     bottom:20
   },
   detailsBaseText: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Dark_Grey,
     textAlign: "left",
   },

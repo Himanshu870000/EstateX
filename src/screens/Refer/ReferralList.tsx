@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 30,
     marginTop:60
   },
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   dropdownBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#222',
     paddingHorizontal: 15
   },
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   referButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     fontWeight: '600',
   },
   card: {
@@ -198,15 +198,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: RFValue(15)
+    fontSize: RFValue(13)
   },
   property: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: '#888',
     marginTop: 2,
   },
   info: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: '#333',
     marginBottom: 4,
   },
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Primary_Orange,
   },
   statusBaseText: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.White,
     fontWeight: '600',
   },

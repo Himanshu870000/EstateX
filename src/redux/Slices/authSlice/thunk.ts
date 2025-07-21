@@ -142,6 +142,68 @@ export interface VisitsResponse {
   current_visit: CurrentVisit;
 }
 
+// Unit Details Types 
+
+export interface UnitDetailsRequestParams {
+  userEmail: string;
+}
+
+export interface TransactionDetails {
+  total_due: number;
+  interest_paid: number;
+  due_payable: number;
+  received_amount: number;
+  transaction_amount: number;
+}
+
+export interface AdditionalCharges {
+  total_charges: number;
+  total_additional_charges: number;
+  transfer_fee: number;
+  interest_payable: number;
+  modification_charges: number;
+  legal_charges: number;
+  advance_maintenance: number;
+  corpus_fund: number;
+}
+
+export interface AccountStatement {
+  total_sale_value: number;
+  gst_value: number;
+  sale_value: number;
+  sale_date: string;
+  total_area_sq_ft: number;
+  unit_number: number;
+  date_of_statement: string;
+  co_applicant: string;
+  customer_name: string;
+}
+
+export interface CurrentProject {
+  transaction_details: TransactionDetails;
+  additional_charges: AdditionalCharges;
+  account_statement: AccountStatement;
+  project_name: string;
+  website: string;
+  phone_number: string;
+  corporate_address: string;
+  booking_id: string;
+}
+
+export interface Unit {
+  booking_id: string;
+  address: string;
+  image_url: string;
+  unit_number: number;
+  name: string;
+}
+
+export interface UnitDetailsResponse {
+  current_project: CurrentProject;
+  data: Unit[];
+}
+
+
 // ✅ Get OTP (User Login)
 export const getOtp = createAsyncThunk<
   UserInfo, // Returned value
@@ -226,7 +288,7 @@ export const getBookingList = createAsyncThunk<
 >(`${USER}/getBookings`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/bookingDetails?userEmail=${params?.userEmail}`,
+      `apexrest/bookingDetails?userEmail=${params?.userEmail}`
     );
     return response.data as BookingList;
   } catch (error: any) {
@@ -696,3 +758,25 @@ export const getContact = createAsyncThunk<
     return rejectWithValue(error);
   }
 });
+
+
+//Get unit details
+
+export const getUnitDetails = createAsyncThunk<
+  UnitDetailsResponse,
+  UnitDetailsRequestParams,
+  { rejectValue: string }
+>(`${USER}/getUnitDetailsList`, async (params, { rejectWithValue }) => {
+  try {
+    const response:UnitDetailsResponse = await SF_APIS.get(
+      `apexrest/UnitDetails?userEmail=${params.userEmail}`
+
+    );
+    console.log(response)
+    return response as UnitDetailsResponse;
+  } catch (error: any) {
+    return rejectWithValue(error?.message || 'Something went wrong');
+  }
+});
+
+

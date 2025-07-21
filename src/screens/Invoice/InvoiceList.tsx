@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   heading: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     marginTop: '20%',
     fontWeight: '700',
     color: '#000',
@@ -150,12 +150,12 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   projectName: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     color: '#000',
     fontWeight: '700',
   },
   invoiceStatus: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginVertical: 4,
   },
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   viewDetails: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
     marginRight: 4,

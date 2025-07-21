@@ -16,6 +16,7 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 const InfoCard = ({ icon, title, children }) => (
   <View style={styles.infoCard}>
@@ -162,15 +163,15 @@ export default UnitDetailScreen;
 const styles = StyleSheet.create({
   container: {
     padding: 20,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: GlobalStyles.colors.Light_Grey,
     paddingBottom: 80,
   },
   heading: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     marginTop: 60,
   },
   subHeading: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#555',
     marginBottom: 20,
     marginTop: 10,
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 14,
     padding: 14,
     minWidth: '45%',
@@ -205,15 +206,15 @@ const styles = StyleSheet.create({
   },
   infoTitle: {
     fontWeight: '600',
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#000',
   },
   cardContent: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: '#333',
   },
   linkBaseText: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: '#007AFF',
     textDecorationLine: 'underline',
   },
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   accordionTitle: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     fontWeight: '600',
     color: '#000',
   },
@@ -251,8 +252,8 @@ const styles = StyleSheet.create({
     marginTop: 30,
   },
   downloadBaseText: {
-    color: '#fff',
-    fontSize: RFValue(16)
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14)
   },
   fixedButtonWrapper: {
     position: 'absolute',
@@ -267,13 +268,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    fontSize: RFValue(14),
-    color: '#000',
+    fontSize: RFValue(12),
     fontWeight: '500',
     flex: 1,
   },
   value: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#333',
     flex: 1,
     textAlign: 'right',

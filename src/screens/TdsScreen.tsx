@@ -105,31 +105,31 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Light_Grey,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 12,
     marginTop: 70,
   },
   paragraph: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     lineHeight: 20,
     marginBottom: 10,
   },
   linkLabel: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Gray,
     marginBottom: 14,
   },
   linkUrl: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Light_blue,
     textDecorationLine: 'none',
   },
   boldBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
   stepBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     lineHeight: 22,
     flexShrink: 1,
     color: GlobalStyles.colors.Dark_Grey,

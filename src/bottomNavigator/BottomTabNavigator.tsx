@@ -16,6 +16,7 @@ import ProjectScreen from '../screens/Project/ProjectScreen';
 import Bookings from './Bookings';
 import Header from '../ReusableComponents/Header';
 import Imagepath from '../Utils/imagepath';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const Tab = createBottomTabNavigator();
 const {width} = Dimensions.get('window');
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     bottom: 7,
   },
   tabLabel: {
-    fontSize: 11,
+    fontSize: RFValue(9),
     color: '#888',
     marginTop: 6,
   },

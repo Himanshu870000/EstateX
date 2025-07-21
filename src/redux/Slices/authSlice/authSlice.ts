@@ -1,4 +1,4 @@
-import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   getBookingList,
   getBookingListDetails,
@@ -37,6 +37,8 @@ import {
   updateHandover,
   ContactRes,
   getContact,
+  UnitDetailsResponse,
+  getUnitDetails
 } from './thunk';
 
 export const USER = 'user';
@@ -51,13 +53,13 @@ export interface UserFacingIssue {
   message: string;
 }
 
-export interface DashboardData {}
+export interface DashboardData { }
 
-export interface BookingData {}
+export interface BookingData { }
 
-export interface BookingDetails {}
+export interface BookingDetails { }
 
-export interface VisitDetails {}
+export interface VisitDetails { }
 
 export interface AuthState {
   userInfo?: UserInfo;
@@ -100,6 +102,7 @@ export interface AuthState {
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
   contact?:ContactRes;
+  unitDetails?: UnitDetailsResponse;
 }
 
 const initialState: AuthState = {
@@ -139,6 +142,7 @@ const initialState: AuthState = {
   currentProjectId: null,
   blogs: undefined,
   services: undefined,
+  unitDetails: undefined,
   contact:undefined
 };
 
@@ -450,6 +454,18 @@ export const AuthSlice = createSlice({
       )
       .addCase(getServices.rejected, state => {
         state.loading = false;
+      })
+
+    // get unit details
+    builder
+      .addCase(getUnitDetails.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
+        state.unitDetails = action.payload;
+      })
+      .addCase(getUnitDetails.rejected, (state, action) => {
+         state.loading = false;
       });
 
     // getHandoverData

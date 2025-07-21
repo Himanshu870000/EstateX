@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React from 'react';
 import {
   View,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   FlatList,
+  AppState,
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -17,6 +18,9 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import EmptyList from '../../ReusableComponents/EmptyList';
 import Imagepath from '../../Utils/imagepath';
+import { useAppDispatch } from '../SplashScreen';
+import { useSelector } from 'react-redux';
+import { getUnitDetails } from '../../redux/Slices/authSlice/thunk';
 
 const units = [
   {
@@ -38,15 +42,27 @@ const UnitDetailList = () => {
    const navigation =
      useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+       const dispatch = useAppDispatch();
+
+  const { userInfo } = useSelector((state: AppState) => state?.user);
+  const unitDetails = useSelector((state: AppState) => state?.user?.unitDetails?.data);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      dispatch(getUnitDetails({
+        userEmail: userInfo?.customerData?.matchedUser?.Email 
+      }));
+    }, [dispatch])
+  );
        const renderItem = ({ item }) => (
     <BookingCard
-      id={item.id}
-      title={item.title}
-      subtitle={item.subtitle}
-      image={item.image}
-      onPress={() =>
-        navigation.navigate('UnitDetailScreen', { bookingId: item.id })
-      }
+      id={item.booking_id}
+              title={item.name}
+              subtitle={`Unit Number:\n${item.unit_number}`}
+              image={{ uri: item.image_url }}
+              onPress={() =>
+                navigation.navigate('UnitDetailScreen')
+              }
     />
   );
   return (
@@ -54,7 +70,7 @@ const UnitDetailList = () => {
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.heading}>Unit Details</BaseTextBold>
           <FlatList
-      data={units || []}
+      data={unitDetails.data || []}
       renderItem={renderItem}
       keyExtractor={(item) => item.id.toString()}
       contentContainerStyle={[

@@ -91,15 +91,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backBaseText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginLeft: 4,
   },
   header: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginTop:60
   },
   sectionTitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 8,
     marginTop: 6,
@@ -127,16 +127,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   title: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     fontWeight: '600',
   },
   message: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
   },
   time: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
