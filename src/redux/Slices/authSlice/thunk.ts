@@ -364,11 +364,15 @@ export interface InvoiceResponse {
   invoices: [];
 }
 export interface BlogsResponse {
-  invoices: [];
+  Blogs: [];
 }
 
 export interface ServicesResponse {
-  invoices: [];
+  Services: [];
+}
+
+export interface DocumentResponse {
+  Documents: [];
 }
 
 // ✅ Get Referrals List
@@ -658,3 +662,17 @@ export const updateHandover = createAsyncThunk(
     }
   },
 );
+export const getDocuments = createAsyncThunk<
+  DocumentResponse,
+  {userEmail: string},
+  {rejectValue: any}
+>(`${USER}/getDocuments`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(
+      `apexrest/documents?email=${params.userEmail}`,
+    );
+    return response.data as DocumentResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});

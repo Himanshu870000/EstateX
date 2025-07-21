@@ -1,52 +1,72 @@
-import React, {useEffect} from 'react';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  FlatList,
-  Platform,
-} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {View, StyleSheet, TouchableOpacity, FlatList} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useDispatch, useSelector} from 'react-redux';
-
 import {RootStackParamList} from '../../navigation/type';
 import {getInvoices} from '../../redux/Slices/authSlice/thunk';
 import {AppDispatch, AppState} from '../../redux/store';
-
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
-
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
-
 import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
 import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 const InvoiceList = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
   const {invoices} = useSelector((state: AppState) => state.user);
-
   const dispatch = useDispatch<AppDispatch>();
+
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const params = {
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
     dispatch(getInvoices(params))
-      .then(response => {
-        console.log('Invoices fetched successfully:', response);
+      .then(() => {
+        setLoading(false);
       })
       .catch(error => {
         console.error('Error fetching invoices:', error);
+        setLoading(false);
       });
   }, [dispatch, currentUser]);
+
+  const renderShimmer = () => (
+    <View>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={{
+            marginHorizontal: 20,
+            marginBottom: 16,
+            height: 200,
+            borderRadius: 8,
+            width: '90%',
+          }}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
+  );
+
+  const renderEmptyComponent = () => {
+    return (
+      <View style={styles.emptyContainer}>
+        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <BaseTextBold style={styles.emptyText}>No Invoices Yet</BaseTextBold>
+      </View>
+    );
+  };
 
   const renderInvoiceItem = ({item, index}: any) => {
     const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
@@ -87,13 +107,19 @@ const InvoiceList = () => {
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.heading}>Invoices</BaseTextBold>
 
-      <FlatList
-        data={invoices?.invoices || []}
-        renderItem={renderInvoiceItem}
-        keyExtractor={(item, index) => index.toString()}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      />
+      {loading ? (
+        renderShimmer()
+      ) : invoices?.invoices?.length === 0 ? (
+        renderEmptyComponent()
+      ) : (
+        <FlatList
+          data={invoices?.invoices || []}
+          renderItem={renderInvoiceItem}
+          keyExtractor={(item, index) => index.toString()}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </View>
   );
 };
@@ -102,7 +128,6 @@ export default InvoiceList;
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
     backgroundColor: GlobalStyles.colors.Light_Grey,
     flex: 1,
   },

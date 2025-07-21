@@ -1,20 +1,27 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
   SafeAreaView,
   StatusBar,
-  ScrollView,
+  FlatList,
+  AppState,
 } from 'react-native';
 import DocumentCard from '../../components/DocumentCard';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/type';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {useDispatch, useSelector} from 'react-redux';
+import {AppDispatch} from '../../redux/store';
+import {getDocuments} from '../../redux/Slices/authSlice/thunk';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import Imagepath from '../../Utils/imagepath';
+import BaseText from '../../components/Common/BaseText';
+import {RFValue} from 'react-native-responsive-fontsize';
 
 type DocumentItem = {
   id: string;
@@ -25,23 +32,59 @@ type DocumentItem = {
 const DocumentListScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useDispatch<AppDispatch>();
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
 
-  const documentsData: DocumentItem[] = [
-    {
-      id: '1',
-      title: 'Ramky One Odyssey',
-      subtitle: 'My Documents, Project Documents',
-    },
-    {
-      id: '2',
-      title: 'Ramky One Karnival',
-      subtitle: 'My Documents, Project Documents',
-    },
-  ];
+  const {documents} = useSelector((state: any) => state.user);
+  const [loading, setLoading] = useState(true);
 
-  const handleCardPress = (item: DocumentItem) => {
-    console.log('Pressed:', item.title);
-    navigation.navigate('DocumentDetailList');
+  useEffect(() => {
+    setLoading(true);
+    const params = {
+      userEmail: currentUser?.customerData?.matchedUser?.Email,
+    };
+    dispatch(getDocuments(params)).finally(() => setLoading(false));
+  }, [dispatch]);
+
+  const renderShimmer = () => (
+    <View style={styles.shimmerWrapper}>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={styles.shimmer}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
+  );
+
+  console.log('documents ---->', documents);
+
+  const renderEmptyComponent = () => {
+    if (loading) return null;
+    return (
+      <View style={styles.emptyContainer}>
+        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <BaseTextBold style={styles.emptyText}>No Documents Yet</BaseTextBold>
+        <BaseText>Your documents will appear here once available.</BaseText>
+      </View>
+    );
+  };
+
+  const renderItem = ({item, index}: {item: DocumentItem; index: number}) => {
+    return (
+      <View style={styles.cardWrapper}>
+        <DocumentCard
+          title={item?.project_name}
+          subtitle={documents?.document_types?.join(', ')}
+          onPress={() =>
+            navigation.navigate('DocumentDetailList', {item: item})
+          }
+          imageType={index % 2 === 0 ? 'doc1' : 'doc2'}
+        />
+      </View>
+    );
   };
 
   return (
@@ -53,19 +96,17 @@ const DocumentListScreen = () => {
         <BaseTextBold style={styles.headerBaseText}>Documents</BaseTextBold>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {documentsData.map((item) => (
-          <View key={item.id} style={styles.cardWrapper}>
-            <DocumentCard
-              title={item.title}
-              subtitle={item.subtitle}
-              onPress={() => navigation.navigate('DocumentDetailList')}
-              imageType={item.id === '1' ? 'doc1' : 'doc2'}
-            />
-          </View>
-        ))}
-      </ScrollView>
-
+      {loading ? (
+        renderShimmer()
+      ) : (
+        <FlatList
+          data={documents?.projects}
+          keyExtractor={(item: DocumentItem) => item.project_id}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={renderEmptyComponent}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -83,8 +124,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   headerBaseText: {
-    fontSize:RFValue(20),
-    marginTop: 60
+    fontSize: RFValue(20),
+    marginTop: 60,
   },
   scrollContent: {
     paddingHorizontal: 0,
@@ -92,7 +133,31 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   cardWrapper: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 5,
   },
-
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 40,
+  },
+  shimmerWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 24,
+  },
+  shimmer: {
+    height: 120,
+    borderRadius: 12,
+    marginBottom: 20,
+    width: '100%',
+  },
+  emptyContainer: {
+    marginTop: 80,
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  emptyText: {
+    fontSize: 18,
+    marginTop: 16,
+    marginBottom: 8,
+    color: GlobalStyles.colors.Black,
+  },
 });

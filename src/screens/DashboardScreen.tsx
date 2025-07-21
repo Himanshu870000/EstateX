@@ -29,7 +29,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {RFValue} from 'react-native-responsive-fontsize';
-import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
+import {setCurrentProjectId} from '../redux/Slices/authSlice/authSlice';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -41,7 +41,9 @@ const DashboardScreen = () => {
   const dispatch = useDispatch();
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
   const currentUser = useSelector((state: any) => state.user?.userInfo);
-  const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
+  const currentProjectId = useSelector(
+    (state: any) => state.user.currentProjectId,
+  );
 
   const scrollRef = useRef(null);
   const chartRef = useRef(null);
@@ -84,7 +86,8 @@ const DashboardScreen = () => {
   };
 
   // Find the current project object
-  const currentProject = projects.find((p: any) => p.project_id === currentProjectId) || projects[0];
+  const currentProject =
+    projects.find((p: any) => p.project_id === currentProjectId) || projects[0];
 
   useEffect(() => {
     const params = {
@@ -225,13 +228,15 @@ const DashboardScreen = () => {
             </TouchableOpacity>
           ))}
         </View>
-        {/* Construction Charts - Horizontal Scroll */}
+
         <FlatList
           ref={chartRef}
           data={projects}
           horizontal
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
+          keyExtractor={(item: any, index: number) =>
+            `chart-${item.project_id}-${index}`
+          }
           contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
           getItemLayout={(_, index) => ({
             length: wp(100),
@@ -242,10 +247,12 @@ const DashboardScreen = () => {
             <View style={{width: wp(100)}}>
               {item.construction_status?.length > 0 ? (
                 <ConstructionChart
-                  construction_status={item.construction_status.map((status: any) => ({
-                    ...status,
-                    value: parseFloat(status.value),
-                  }))}
+                  construction_status={item.construction_status.map(
+                    (status: any) => ({
+                      ...status,
+                      value: parseFloat(status.value),
+                    }),
+                  )}
                 />
               ) : (
                 <BaseText>No construction data available</BaseText>

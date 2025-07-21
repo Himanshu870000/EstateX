@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -8,23 +8,25 @@ import {
   Modal,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import { useNavigation } from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import {useNavigation} from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
 
 const TABS = ['My Documents', 'Property Documents'];
 
-const DocumentDetailList = () => {
+const DocumentDetailList = ({route}) => {
   const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const documentsData = route.params;
+  console.log('documents data ---->', documentsData);
 
   const myDocuments = [
     'Booking Form',
@@ -40,7 +42,8 @@ const DocumentDetailList = () => {
 
   const propertyDocuments = ['Approved Building Plan', 'Floor Plan'];
 
-  const documents = activeTab === 'My Documents' ? myDocuments : propertyDocuments;
+  const documents =
+    activeTab === 'My Documents' ? myDocuments : propertyDocuments;
 
   const handleToggle = (index: number) => {
     setOpenIndex(index);
@@ -51,19 +54,23 @@ const DocumentDetailList = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <BackButton onPress={() => navigation.goBack()} />
-        <BaseTextBold style={styles.headerTitle}>Ramky One Odyssey</BaseTextBold>
-
+        <BaseTextBold style={styles.headerTitle}>
+          Ramky One Odyssey
+        </BaseTextBold>
         <View style={styles.tabRow}>
-          {TABS.map((tab) => (
+          {TABS.map(tab => (
             <TouchableOpacity
               key={tab}
               onPress={() => {
                 setActiveTab(tab);
                 setOpenIndex(null);
               }}
-              style={styles.tabItem}
-            >
-              <BaseTextBold style={[styles.tabBaseText, activeTab === tab && styles.activeTabBaseText]}>
+              style={styles.tabItem}>
+              <BaseTextBold
+                style={[
+                  styles.tabBaseText,
+                  activeTab === tab && styles.activeTabBaseText,
+                ]}>
                 {tab}
               </BaseTextBold>
               {activeTab === tab && <View style={styles.underline} />}
@@ -86,7 +93,6 @@ const DocumentDetailList = () => {
         </View>
       </ScrollView>
 
-    
       <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.modalBackground}>
           <View style={styles.modalInner}>
@@ -95,8 +101,7 @@ const DocumentDetailList = () => {
               onPress={() => {
                 setModalVisible(false);
                 setOpenIndex(null);
-              }}
-            >
+              }}>
               <Imagepath.CLOSE_SVG width={30} height={30} />
             </TouchableOpacity>
 
@@ -136,7 +141,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   tabItem: {
-    marginRight: 50
+    marginRight: 50,
   },
   tabBaseText: {
     fontSize: RFValue(14),
@@ -169,7 +174,7 @@ const styles = StyleSheet.create({
   },
   itemBaseText: {
     fontSize: RFValue(15),
-    color: GlobalStyles.colors.Black
+    color: GlobalStyles.colors.Black,
   },
   modalBackground: {
     flex: 1,
