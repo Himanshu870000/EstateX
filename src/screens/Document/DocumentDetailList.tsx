@@ -6,6 +6,7 @@ import {
   ScrollView,
   SafeAreaView,
   Modal,
+  Image,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
+import DocumentViewer from '../../ReusableComponents/DocumentViewer';
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -28,19 +30,22 @@ const DocumentDetailList = ({route}) => {
   const documentsData = route.params;
   console.log('documents data ---->', documentsData);
 
-  const myDocuments = [
-    'Booking Form',
-    'Invoice Copy',
-    'Receipts',
-    'Agreement of Sale',
-    'Sale Deed',
-    'Handover & Possession Letter',
-    'Sale Deed Acknowledgement',
-    'Tripartite Agreement',
-    'Builder NOC',
-  ];
+  const myDocuments = documentsData?.item?.documents?.my_documents;
+  const propertyDocuments = documentsData?.item?.documents?.property_documents;
 
-  const propertyDocuments = ['Approved Building Plan', 'Floor Plan'];
+  // const myDocuments = [
+  //   'Booking Form',
+  //   'Invoice Copy',
+  //   'Receipts',
+  //   'Agreement of Sale',
+  //   'Sale Deed',
+  //   'Handover & Possession Letter',
+  //   'Sale Deed Acknowledgement',
+  //   'Tripartite Agreement',
+  //   'Builder NOC',
+  // ];
+
+  // const propertyDocuments = ['Approved Building Plan', 'Floor Plan'];
 
   const documents =
     activeTab === 'My Documents' ? myDocuments : propertyDocuments;
@@ -80,9 +85,9 @@ const DocumentDetailList = ({route}) => {
 
         <View style={styles.list}>
           {documents.map((item, index) => (
-            <View key={index} style={styles.itemContainer}>
+            <View key={item.id} style={styles.itemContainer}>
               <View style={styles.itemRow}>
-                <BaseText style={styles.itemBaseText}>{item}</BaseText>
+                <BaseText style={styles.itemBaseText}>{item.name}</BaseText>
 
                 <TouchableOpacity onPress={() => handleToggle(index)}>
                   <Imagepath.ATTACHMENT_SVG />
@@ -92,8 +97,17 @@ const DocumentDetailList = ({route}) => {
           ))}
         </View>
       </ScrollView>
+      <DocumentViewer
+        visible={modalVisible}
+        onClose={() => {
+          setModalVisible(false);
+          setOpenIndex(null);
+        }}
+        uri={documents[openIndex]?.view_url}
+        fileType={documents[openIndex]?.file_type}
+      />
 
-      <Modal visible={modalVisible} transparent animationType="fade">
+      {/* <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.modalBackground}>
           <View style={styles.modalInner}>
             <TouchableOpacity
@@ -106,11 +120,17 @@ const DocumentDetailList = ({route}) => {
             </TouchableOpacity>
 
             <View style={styles.imageWrapper}>
-              <Imagepath.MASTER_PLAN_SVG width="100%" height="100%" />
+              {openIndex !== null && (
+                <Image
+                  source={{uri: documents[openIndex]?.view_url}}
+                  style={styles.documentImage}
+                  resizeMode="contain"
+                />
+              )}
             </View>
           </View>
         </View>
-      </Modal>
+      </Modal> */}
     </SafeAreaView>
   );
 };
@@ -195,6 +215,12 @@ const styles = StyleSheet.create({
     right: 5,
     zIndex: 2,
   },
+  documentImage: {
+    width: '100%',
+    height: 300,
+    borderRadius: 10,
+  },
+
   imageWrapper: {
     width: '100%',
     height: '100%',

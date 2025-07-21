@@ -77,7 +77,7 @@ const DocumentListScreen = () => {
       <View style={styles.cardWrapper}>
         <DocumentCard
           title={item?.project_name}
-          subtitle={documents?.document_types?.join(', ')}
+          subtitle={item?.document_types?.join(', ')}
           onPress={() =>
             navigation.navigate('DocumentDetailList', {item: item})
           }
