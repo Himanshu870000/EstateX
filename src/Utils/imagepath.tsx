@@ -113,9 +113,9 @@ import EmptyProject from '../assets/SVGImages/EmptyScreenImages/EmptyProject.svg
 import UpcomingVisit from '../assets/SVGImages/EmptyScreenImages/UpcomingVisit.svg';
 import CompletedVisit from '../assets/SVGImages/EmptyScreenImages/CompletedVisit.svg';
 import CancelVisit from '../assets/SVGImages/EmptyScreenImages/CancelVisit.svg';
-import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/Invoice.svg';
-import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/UnitDetail_E.svg';
-import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/UpcomingProject_E.svg';
+// import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/Invoice.svg';
+// import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/UnitDetail_E.svg';
+// import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/UpcomingProject_E.svg';
 import ProjectUpdate from '../assets/SVGImages/EmptyScreenImages/Updates_E.svg';
 import PaymentInvoice from '../assets/SVGImages/EmptyScreenImages/PaymentInvoice_E.svg';
 import DocumentsEmpty from '../assets/SVGImages/EmptyScreenImages/documents.svg';
@@ -123,9 +123,9 @@ import HandoverEmptyIcon from '../assets/SVGImages/Handover/HandOver_NoData.svg'
 import SupportEmptyIcon from '../assets/SVGImages/Support/Support_NoData.svg';
 import ReferralEmptyIcon from '../assets/SVGImages/Refer/Refferal_NoData.svg';
 import BankEmptyIcon from '../assets/SVGImages/Bank/bank_NoData.svg';
-import DocumentsEmptyIcon from '../assets/SVGImages/Documents/Document_No_Data.svg'
-import Logo from '../assets/Logo.svg'
-import Logo_Dark from '../assets/Logo_Dark.svg'
+import DocumentsEmptyIcon from '../assets/SVGImages/Documents/Document_No_Data.svg';
+import Logo from '../assets/Logo.svg';
+import Logo_Dark from '../assets/Logo_Dark.svg';
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -242,24 +242,24 @@ const Imagepath = {
   EVENT_LOGO_SVG: Event_Logo,
   EVENT_WHITE_LOGO_SVG: Event_White_Logo,
   BOOKING_EMPTY_SCREEN: Booking_EmptyScreen,
-  NOTIFICATION_ICON_SVG:Notification,
-  EmptyProject:EmptyProject,
-  UpcomingVisit:UpcomingVisit,
-  CompletedVisit:CompletedVisit,
-  CancelVisit:CancelVisit,
-  EmptyInvoice:EmptyInvoice,
-  EmptyUnitDetail:EmptyUnitDetail,
-  UpcomingProject:UpcomingProject,
-  ProjectUpdate:ProjectUpdate,
-  PaymentInvoice:PaymentInvoice,
-  DocumentsEmpty:DocumentsEmptyIcon,
-  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif'),
+  NOTIFICATION_ICON_SVG: Notification,
+  EmptyProject: EmptyProject,
+  UpcomingVisit: UpcomingVisit,
+  CompletedVisit: CompletedVisit,
+  CancelVisit: CancelVisit,
+  // EmptyInvoice: EmptyInvoice,
+  // EmptyUnitDetail: EmptyUnitDetail,
+  // UpcomingProject: UpcomingProject,
+  ProjectUpdate: ProjectUpdate,
+  PaymentInvoice: PaymentInvoice,
+  DocumentsEmpty: DocumentsEmptyIcon,
+  MAIL_DELIVERY_GIF: require('../assets/SVGImages/Refer/Mail-delivery.gif'),
   HANDOVER_NO_DATA: HandoverEmptyIcon,
   SUPPORT_NO_DATA: SupportEmptyIcon,
   REFERRAL_NO_DATA: ReferralEmptyIcon,
   BANK_NO_DATA: BankEmptyIcon,
   Logo_Dark: Logo_Dark,
-  Logo:Logo,
+  Logo: Logo,
   DOCUMENTS_NO_DATA: DocumentsEmptyIcon,
 };
 
