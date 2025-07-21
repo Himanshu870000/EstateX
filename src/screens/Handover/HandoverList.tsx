@@ -15,27 +15,42 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
-import { useState } from 'react';
 import { Picker } from '@react-native-picker/picker';
 
 // SVG Imports
 import TypeAIcon from '../../assets/SVGImages/handoverTag.svg';
 import BuildingIcon from '../../assets/SVGImages/hangoverBanner.svg';
+import HANDOVER_NO_DATA from '../../assets/SVGImages/handOverNoData.svg';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import { useAppDispatch } from '../SplashScreen';
 import { useSelector } from 'react-redux';
 import { getHandoverData, HandoverProject, HandoverActionItem } from '../../redux/Slices/authSlice/thunk';
 import { useAppSelector } from '../SplashScreen';
+import Imagepath from '../../Utils/imagepath';
 
 
 const HandoverList = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
-  const { handoverData, handoverLoading, handoverError } = useSelector((state: any) => state.user);
+  const dashboardProjects = useSelector((state: any) => state.user.dashboardData?.projects_data || []);
+  const handoverData = useSelector((state: any) => state.user.handoverData);
+  const handoverLoading = useSelector((state: any) => state.user.handoverLoading);
+  const handoverError = useSelector((state: any) => state.user.handoverError);
   const currentProjectId = useAppSelector((state: any) => state.user.currentProjectId);
 
-  // Find the current project by ID
-  const selectedProject = handoverData?.find((p: any) => p.project_id === currentProjectId) || handoverData?.[0];
+  // Build a mapping from propertyId to project_Id using project_name as the bridge
+  const currentDashboardProject = dashboardProjects.find((p: any) => p.propertyId === currentProjectId);
+  console.log('currentDashboardProject',currentDashboardProject)
+  let selectedProject = undefined;
+  if (currentDashboardProject) {
+    selectedProject = handoverData?.find(
+      (p: any) => p.project_Id === currentDashboardProject.propertyId && p.project_name === p.project_name
+    );
+  }
+  // if (!selectedProject) {
+  //   selectedProject = handoverData?.[0];
+  // }
+  console.log('HandoverList selectedProject', selectedProject);
 
   React.useEffect(() => {
     dispatch(getHandoverData({
@@ -59,7 +74,15 @@ const HandoverList = () => {
           <BaseText>Loading...</BaseText>
         ) : handoverError ? (
           <BaseText style={{ color: 'red' }}>{handoverError}</BaseText>
-        ) : selectedProject ? (
+        ) : !selectedProject ? (
+          <View style={{ alignItems: 'center', marginTop: 60 }}>
+            <Imagepath.HANDOVER_NO_DATA />
+            <BaseTextBold style={{ fontSize: 20, marginBottom: 8, textAlign: 'center' }}>No Actions to show</BaseTextBold>
+            <BaseText style={{ fontSize: 16, color: '#555', textAlign: 'center', maxWidth: 328 }}>
+              You’ll see updates here once any handover tasks need your attention.
+            </BaseText>
+          </View>
+        ) : (
           <>
             <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
               <BuildingIcon width={90} height={90} style={styles.projectImage} />
@@ -80,7 +103,7 @@ const HandoverList = () => {
                     <TouchableOpacity onPress={() => {
                       navigation.navigate('HandoverChecklist', {
                         actionsData: actionItem.actions_data,
-                        handover_id: selectedProject.handover_id || '',
+                        handover_id: selectedProject.project_Id || '',
                         action_name: actionItem.action_name
                       });
                     }}>
@@ -103,8 +126,6 @@ const HandoverList = () => {
               />
             ))}
           </>
-        ) : (
-          <BaseText>No handover data found.</BaseText>
         )}
       </ScrollView>
     </View>

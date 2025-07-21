@@ -1,5 +1,7 @@
 import HamIcon from '../assets/SVGImages/HamIcon/HamIcon.svg';
+import HamIcon_w from '../assets/SVGImages/HamIcon/HamIcon_W.svg';
 import NotificationIcon from '../assets/SVGImages/Notification/notificationIcon.svg';
+import Notification_white from '../assets/SVGImages/Notification/notification_white.svg';
 import SearchIcon from '../assets/SVGImages/Search/searchIcon.svg';
 import Step1 from '../assets/SVGImages/TDS/Step1.svg';
 import Step2 from '../assets/SVGImages/TDS/Step2.svg';
@@ -117,10 +119,18 @@ import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/upcomingProje
 import ProjectUpdate from '../assets/SVGImages/EmptyScreenImages/updates.svg';
 import PaymentInvoice from '../assets/SVGImages/EmptyScreenImages/PaymentInvoice.svg';
 import DocumentsEmpty from '../assets/SVGImages/EmptyScreenImages/documents.svg';
-
+import HandoverEmptyIcon from '../assets/SVGImages/Handover/HandOver_NoData.svg';
+import SupportEmptyIcon from '../assets/SVGImages/Support/Support_NoData.svg';
+import ReferralEmptyIcon from '../assets/SVGImages/Refer/Refferal_NoData.svg';
+import BankEmptyIcon from '../assets/SVGImages/Bank/bank_NoData.svg';
+import DocumentsEmptyIcon from '../assets/SVGImages/Documents/Document_No_Data.svg'
+import Logo from '../assets/Logo.svg'
+import Logo_Dark from '../assets/Logo_Dark.svg'
 const Imagepath = {
   HAMICON_SVG: HamIcon,
+  HAMICON_SVG_w: HamIcon_w,
   NOTIFICATION_SVG: NotificationIcon,
+  NOTIFICATION_White: Notification_white,
   SEARCH_SVG: SearchIcon,
   STEP1_SVG: Step1,
   STEP2_SVG: Step2,
@@ -242,8 +252,15 @@ const Imagepath = {
   UpcomingProject:UpcomingProject,
   ProjectUpdate:ProjectUpdate,
   PaymentInvoice:PaymentInvoice,
-  DocumentsEmpty:DocumentsEmpty,
-  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif')
+  DocumentsEmpty:DocumentsEmptyIcon,
+  MAIL_DELIVERY_GIF:require('../assets/SVGImages/Refer/Mail-delivery.gif'),
+  HANDOVER_NO_DATA: HandoverEmptyIcon,
+  SUPPORT_NO_DATA: SupportEmptyIcon,
+  REFERRAL_NO_DATA: ReferralEmptyIcon,
+  BANK_NO_DATA: BankEmptyIcon,
+  Logo_Dark: Logo_Dark,
+  Logo:Logo,
+  DOCUMENTS_NO_DATA: DocumentsEmptyIcon,
 };
 
 export default Imagepath;

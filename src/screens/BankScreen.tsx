@@ -123,41 +123,51 @@ const BankScreen: React.FC = () => {
       ) : error ? (
         <BaseText style={{ color: 'red' }}>{error}</BaseText>
       ) : (
-        <>
-          <View style={styles.row}>
-            {bankDetails && bankDetails.slice(0, 2).map((bank: any, idx: number) => (
-              <Card key={bank.bank_name + idx} style={styles.card as ViewStyle}>
-                <FastImage
-                  source={{ uri: bank.bank_image_url }}
-                  style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
-                  resizeMode={FastImage.resizeMode.contain}
-                />
-                <BaseTextBold style={styles.bankName}>{bank.bank_name}</BaseTextBold>
-                <BaseText style={styles.region}>{bank.bank_type}</BaseText>
-                <TouchableOpacity onPress={() => handleCardPress(bank)}>
-                  <BaseTextBold style={styles.link}>View Details</BaseTextBold>
-                </TouchableOpacity>
-              </Card>
-            ))}
+        bankDetails && bankDetails.length === 0 ? (
+          <View style={styles.noDataContainer}>
+            <Imagepath.BANK_NO_DATA width={100} height={100} style={{ alignSelf: 'center', marginBottom: 16 }} />
+            <BaseTextBold style={styles.noDataTitle}>No Banking Partners Available</BaseTextBold>
+            <BaseText style={styles.noDataSubtitle}>
+              We’ll display partner banks once financing options are available for your project.
+            </BaseText>
           </View>
+        ) : (
+          <>
+            <View style={styles.row}>
+              {bankDetails && bankDetails.slice(0, 2).map((bank: any, idx: number) => (
+                <Card key={bank.bank_name + idx} style={styles.card as ViewStyle}>
+                  <FastImage
+                    source={{ uri: bank.bank_image_url }}
+                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                    resizeMode={FastImage.resizeMode.contain}
+                  />
+                  <BaseTextBold style={styles.bankName}>{bank.bank_name}</BaseTextBold>
+                  <BaseText style={styles.region}>{bank.bank_type}</BaseText>
+                  <TouchableOpacity onPress={() => handleCardPress(bank)}>
+                    <BaseTextBold style={styles.link}>View Details</BaseTextBold>
+                  </TouchableOpacity>
+                </Card>
+              ))}
+            </View>
 
-          <View style={styles.centeredRow}>
-            {bankDetails && bankDetails[2] && (
-              <Card style={styles.card as ViewStyle}>
-                <FastImage
-                  source={{ uri: bankDetails[2].bank_image_url }}
-                  style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
-                  resizeMode={FastImage.resizeMode.contain}
-                />
-                <BaseTextBold style={styles.bankName}>{bankDetails[2].bank_name}</BaseTextBold>
-                <BaseText style={styles.region}>{bankDetails[2].bank_type}</BaseText>
-                <TouchableOpacity onPress={() => handleCardPress(bankDetails[2])}>
-                  <BaseTextBold style={styles.link}>View Details</BaseTextBold>
-                </TouchableOpacity>
-              </Card>
-            )}
-          </View>
-        </>
+            <View style={styles.centeredRow}>
+              {bankDetails && bankDetails[2] && (
+                <Card style={styles.card as ViewStyle}>
+                  <FastImage
+                    source={{ uri: bankDetails[2].bank_image_url }}
+                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                    resizeMode={FastImage.resizeMode.contain}
+                  />
+                  <BaseTextBold style={styles.bankName}>{bankDetails[2].bank_name}</BaseTextBold>
+                  <BaseText style={styles.region}>{bankDetails[2].bank_type}</BaseText>
+                  <TouchableOpacity onPress={() => handleCardPress(bankDetails[2])}>
+                    <BaseTextBold style={styles.link}>View Details</BaseTextBold>
+                  </TouchableOpacity>
+                </Card>
+              )}
+            </View>
+          </>
+        )
       )}
 
       {/* Modal */}
@@ -224,6 +234,9 @@ interface Styles {
   contactRow: ViewStyle;
   bankHeaderRow: ViewStyle;
   bankHeaderColumn: ViewStyle;
+  noDataContainer: ViewStyle;
+  noDataTitle: TextStyle;
+  noDataSubtitle: TextStyle;
 }
 
 const styles = StyleSheet.create<Styles>({
@@ -322,5 +335,25 @@ const styles = StyleSheet.create<Styles>({
   bankHeaderColumn: {
     alignItems: "flex-start",
     marginBottom: 6,
+  },
+  noDataContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 60,
+    marginHorizontal: 16,
+    padding: 24,
+  },
+  noDataTitle: {
+    fontSize: RFValue(18),
+    fontWeight: '700',
+    marginTop: 12,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  noDataSubtitle: {
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Dark_Grey,
+    textAlign: 'center',
+    marginHorizontal: 8,
   },
 });

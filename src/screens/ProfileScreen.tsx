@@ -15,11 +15,13 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { useSelector } from "react-redux";
 
 const ProfileScreen: React.FC = () => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const {userInfo} = useSelector((state: any) => state.user);
 
   const toggleEdit = () => {
     setIsEditing((prev) => !prev);
@@ -39,7 +41,7 @@ const ProfileScreen: React.FC = () => {
             </View>
           )}
 
-          <BaseText style={styles.header}>Aman Gupta</BaseText>
+          <BaseText style={styles.header}>{userInfo?.customerData?.matchedUser?.Name}</BaseText>
 
           <TouchableOpacity style={styles.editButton} onPress={toggleEdit}>
             <BaseText style={styles.editBaseText}>

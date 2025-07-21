@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -30,6 +30,7 @@ import {
 } from 'react-native-responsive-screen';
 import {RFValue} from 'react-native-responsive-fontsize';
 import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -38,21 +39,29 @@ const DashboardScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+    const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
+    
+
   const dispatch = useDispatch();
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
   const currentUser = useSelector((state: any) => state.user?.userInfo);
   const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
+  const projects = dashboardData?.projects_data || [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  console.log('currentProjectId',currentProjectId, projects)
 
   const scrollRef = useRef(null);
   const chartRef = useRef(null);
 
-  const projects = dashboardData?.projects_data || [];
-  const [activeIndex, setActiveIndex] = useState(0);
+ 
 
   // Set initial currentProjectId on mount or when projects change
   useEffect(() => {
     if (projects.length > 0 && !currentProjectId) {
-      dispatch(setCurrentProjectId(projects[0].project_id));
+      console.log('Dashborad setting project id',projects[0].propertyId,projects[0] )
+      dispatch(setCurrentProjectId(projects[0].propertyId
+      ));
     }
   }, [projects, currentProjectId, dispatch]);
 
@@ -78,8 +87,9 @@ const DashboardScreen = () => {
 
     // Sync construction chart scroll
     chartRef.current?.scrollToIndex({index, animated: true});
-    if (projects[index]?.project_id) {
-      dispatch(setCurrentProjectId(projects[index].project_id));
+    if (projects[index]?.propertyId) {
+      console.log('projects[index]',projects[index])
+      dispatch(setCurrentProjectId(projects[index].propertyId));
     }
   };
 
@@ -411,29 +421,20 @@ const DashboardScreen = () => {
 
 export default DashboardScreen;
 
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: GlobalStyles.colors.White,
-    borderBottomWidth: 0.5,
-  },
-  logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {fontSize: RFValue(20), marginTop: 20, marginLeft: 20},
+const style = (colors: any) => StyleSheet.create({
+  container: {flex: 1, backgroundColor: colors.Light_Grey},
+  welcomeBaseText: {fontSize: RFValue(20), marginTop: 20, marginLeft: 10,color:colors?.text},
   dateBaseText: {
     fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
-    marginLeft: 20,
+    marginLeft: 10,
     marginTop: -25,
     marginBottom: 0,
   },
-  iconWrap: {flexDirection: 'row', alignItems: 'center'},
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     paddingVertical: 16,
     marginBottom: 16,
     borderRadius: 16,
@@ -476,11 +477,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
     width: width * 0.55,
     right: 20,
-  },
-  infoImage: {
-    width: 60,
-    height: 60,
-    resizeMode: 'contain',
   },
   progressGrid: {
     flexDirection: 'row',
@@ -609,55 +605,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: 'center',
   },
-  headingContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
   hiEmoji: {
     width: 36,
     height: 36,
     resizeMode: 'contain',
-  },
-
-  headerWrapper: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 12,
-  },
-  BaseTextContainer: {
-    flexDirection: 'column',
-  },
-  gifIcon: {
-    width: 60,
-    height: 60,
-    resizeMode: 'contain',
-  },
-  tdsImageContainer: {
-    position: 'relative',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    width: 60,
-    height: 60,
-  },
-  tdsImage: {
-    width: 60,
-    height: 60,
-    resizeMode: 'contain',
-  },
-  tdsOverlayBaseText: {
-    position: 'absolute',
-    bottom: 4,
-    fontSize: RFValue(14),
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.White,
-    paddingHorizontal: 4,
-    borderRadius: 4,
-    textAlign: 'left',
-    marginRight: 20,
   },
   dot: {
     width: 8,
@@ -684,7 +635,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     left: 40,
-    color: '#fff',
+    color: colors.white,
     fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},

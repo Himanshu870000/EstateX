@@ -10,9 +10,12 @@ import {
 import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
 import {BlurView} from '@react-native-community/blur';
+import { useSelector } from 'react-redux';
 
 const CustomDrawerContent = (props: any) => {
   const [showDrawerModal, setShowDrawerModal] = useState(true);
+    const {userInfo} = useSelector((state: any) => state.user);
+    
 
   const menuItems = [
     {
@@ -85,7 +88,7 @@ const CustomDrawerContent = (props: any) => {
       <View style={styles.header}>
         <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
         <View>
-          <Text style={styles.username}>Aman Gupta</Text>
+          <Text style={styles.username}>{userInfo?.customerData?.matchedUser?.Name}</Text>
           <TouchableOpacity
             onPress={() => props.navigation.navigate('ProfileScreen')}>
             <Text style={styles.viewProfile}>View Profile</Text>

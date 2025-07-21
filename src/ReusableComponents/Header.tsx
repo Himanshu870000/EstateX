@@ -21,19 +21,17 @@ const Header: React.FC<HeaderProps> = ({
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {colors} = useContext(ThemeContext);
+  const styles = style(colors);
   return (
     <View style={[styles.container]}>
-      <Image
-        source={require('../assets/logo.png')}
-        style={styles.logo}
-        resizeMode="contain"
-      />
+      {colors?.currentTheme=='light' ?<Imagepath.Logo style={styles.logo}/> : <Imagepath.Logo_Dark style={styles.logo}/>}
 
       <View style={styles.rightIcons}>
         <TouchableOpacity
           onPress={() => navigation.navigate('Notifications')}
           style={styles.iconSpacing}>
-          <Imagepath.NOTIFICATION_SVG width={35} height={35} fill={'#fff'} />
+          {colors?.currentTheme=='light' ? 
+          <Imagepath.NOTIFICATION_SVG width={35} height={35}/> :<Imagepath.NOTIFICATION_White width={25} height={25}  />}
         </TouchableOpacity>
         {/* 
         <TouchableOpacity onPress={onSearchPress} style={styles.iconSpacing}>
@@ -43,7 +41,7 @@ const Header: React.FC<HeaderProps> = ({
         <TouchableOpacity
           onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
           style={styles.iconSpacing}>
-          <Imagepath.HAMICON_SVG width={30} height={30} />
+         { colors?.currentTheme=='light' ?<Imagepath.HAMICON_SVG width={30} height={30}/>:<Imagepath.HAMICON_SVG_w width={30} height={30}/> }
         </TouchableOpacity>
       </View>
     </View>
@@ -52,13 +50,14 @@ const Header: React.FC<HeaderProps> = ({
 
 export default Header;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     paddingVertical: 10,
+    paddingHorizontal:10
   },
   logo: {
     width: 100,
@@ -67,7 +66,7 @@ const styles = StyleSheet.create({
   rightIcons: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: '3%',
+    marginRight: '1%',
   },
   iconSpacing: {
     marginLeft: 6,

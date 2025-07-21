@@ -101,6 +101,15 @@ const ReferralList = () => {
               </View>
             </View>
           )}
+          ListEmptyComponent={
+            <View style={{ alignItems: 'center', marginTop: 60 }}>
+              <Imagepath.REFERRAL_NO_DATA />
+              <BaseTextBold style={{ fontSize: 20, marginBottom: 8, textAlign: 'center' }}>No Referrals Yet</BaseTextBold>
+              <BaseText style={{ fontSize: 16, color: '#555', textAlign: 'center', maxWidth: 328 }}>
+                Refer your friends and earn exciting rewards when they book a property.
+              </BaseText>
+            </View>
+          }
         />
       )}
 

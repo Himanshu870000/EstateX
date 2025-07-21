@@ -60,7 +60,7 @@ const ProjectList = () => {
   }, []);
 
   const geProject_Updates = (projectName: string) => {
-    dispatch(getProjectUpdates({ projectName }))
+    dispatch(getProjectUpdates({projectName}))
       .unwrap()
       .then((response: any) => {
         console.log('response---->', response);
@@ -71,8 +71,8 @@ const ProjectList = () => {
       });
   };
 
- function renderShimmer() {
-     <View>
+  const RenderShimmer=()=> {
+    return(<View>
       {[...Array(3)].map((_, i) => (
         <ShimmerPlaceholder
           key={i}
@@ -87,7 +87,7 @@ const ProjectList = () => {
           shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
         />
       ))}
-    </View>
+    </View>)
 } ;
  const renderProjectItem = ({ item }: { item: any }) => (
     <Card>
@@ -155,6 +155,9 @@ const ProjectList = () => {
         
         <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
 
+        {loading
+          ? <RenderShimmer/>
+          :
         <FlatList
             data={projects?.projects || []}
             renderItem={renderProjectItem}
@@ -169,6 +172,7 @@ const ProjectList = () => {
               />
             }
           />
+        }
           
     </View>
   );
@@ -214,7 +218,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   content: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginTop: 4,
   },
   arrowContainer: {
@@ -230,12 +234,11 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
-
   },
   diagonalCut: {
     position: 'absolute',
-    top: -150, 
-    left: '50%', 
+    top: -150,
+    left: '50%',
     width: 300,
     height: 300,
     backgroundColor: GlobalStyles.colors.White,
