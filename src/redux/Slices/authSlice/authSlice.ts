@@ -37,6 +37,8 @@ import {
   updateHandover,
   getDocuments,
   DocumentResponse,
+  getUnitDetails,
+  UnitDetailsResponse
 } from './thunk';
 
 export const USER = 'user';
@@ -100,6 +102,7 @@ export interface AuthState {
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
   documents?: DocumentResponse;
+  unitDetails?: UnitDetailsResponse;
 }
 
 const initialState: AuthState = {
@@ -140,6 +143,7 @@ const initialState: AuthState = {
   blogs: undefined,
   services: undefined,
   documents: undefined,
+  unitDetails: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -511,7 +515,20 @@ export const AuthSlice = createSlice({
       )
       .addCase(getDocuments.rejected, state => {
         state.loading = false;
+      })
+
+      // get unit details
+    builder
+      .addCase(getUnitDetails.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
+        state.unitDetails = action.payload;
+      })
+      .addCase(getUnitDetails.rejected, (state, action) => {
+         state.loading = false;
       });
+
   },
 });
 

@@ -6,7 +6,8 @@ import {
   ScrollView,
   SafeAreaView,
   Modal,
-  Image,
+  Text,
+  ActivityIndicator,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -17,7 +18,7 @@ import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
-import DocumentViewer from '../../ReusableComponents/DocumentViewer';
+import {WebView} from 'react-native-webview';
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -25,27 +26,14 @@ const DocumentDetailList = ({route}) => {
   const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
   const documentsData = route.params;
-  console.log('documents data ---->', documentsData);
-
-  const myDocuments = documentsData?.item?.documents?.my_documents;
-  const propertyDocuments = documentsData?.item?.documents?.property_documents;
-
-  // const myDocuments = [
-  //   'Booking Form',
-  //   'Invoice Copy',
-  //   'Receipts',
-  //   'Agreement of Sale',
-  //   'Sale Deed',
-  //   'Handover & Possession Letter',
-  //   'Sale Deed Acknowledgement',
-  //   'Tripartite Agreement',
-  //   'Builder NOC',
-  // ];
-
-  // const propertyDocuments = ['Approved Building Plan', 'Floor Plan'];
+  const myDocuments = documentsData?.item?.documents?.my_documents || [];
+  const propertyDocuments =
+    documentsData?.item?.documents?.property_documents || [];
 
   const documents =
     activeTab === 'My Documents' ? myDocuments : propertyDocuments;
@@ -55,6 +43,11 @@ const DocumentDetailList = ({route}) => {
     setModalVisible(true);
   };
 
+  const selectedDocumentUrl =
+    openIndex !== null && documents?.[openIndex]?.view_url
+      ? documents[openIndex].view_url
+      : null;
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -62,6 +55,7 @@ const DocumentDetailList = ({route}) => {
         <BaseTextBold style={styles.headerTitle}>
           Ramky One Odyssey
         </BaseTextBold>
+
         <View style={styles.tabRow}>
           {TABS.map(tab => (
             <TouchableOpacity
@@ -85,10 +79,9 @@ const DocumentDetailList = ({route}) => {
 
         <View style={styles.list}>
           {documents.map((item, index) => (
-            <View key={item.id} style={styles.itemContainer}>
+            <View key={item.id ?? index} style={styles.itemContainer}>
               <View style={styles.itemRow}>
                 <BaseText style={styles.itemBaseText}>{item.name}</BaseText>
-
                 <TouchableOpacity onPress={() => handleToggle(index)}>
                   <Imagepath.ATTACHMENT_SVG />
                 </TouchableOpacity>
@@ -97,17 +90,8 @@ const DocumentDetailList = ({route}) => {
           ))}
         </View>
       </ScrollView>
-      <DocumentViewer
-        visible={modalVisible}
-        onClose={() => {
-          setModalVisible(false);
-          setOpenIndex(null);
-        }}
-        uri={documents[openIndex]?.view_url}
-        fileType={documents[openIndex]?.file_type}
-      />
 
-      {/* <Modal visible={modalVisible} transparent animationType="fade">
+      <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.modalBackground}>
           <View style={styles.modalInner}>
             <TouchableOpacity
@@ -119,23 +103,42 @@ const DocumentDetailList = ({route}) => {
               <Imagepath.CLOSE_SVG width={30} height={30} />
             </TouchableOpacity>
 
-            <View style={styles.imageWrapper}>
-              {openIndex !== null && (
-                <Image
-                  source={{uri: documents[openIndex]?.view_url}}
-                  style={styles.documentImage}
-                  resizeMode="contain"
+            <View style={styles.webviewWrapper}>
+              {selectedDocumentUrl ? (
+                <WebView
+                  source={{uri: selectedDocumentUrl}}
+                  style={{flex: 1}}
+                  originWhitelist={['*']}
+                  startInLoadingState={true}
+                  renderLoading={() => (
+                    <ActivityIndicator
+                      size="large"
+                      color={GlobalStyles.primaryColor}
+                      style={{marginTop: 20}}
+                    />
+                  )}
+                  renderError={errorName => (
+                    <View style={styles.errorContainer}>
+                      <Text style={styles.errorText}>
+                        Failed to load document: {errorName}
+                      </Text>
+                    </View>
+                  )}
                 />
+              ) : (
+                <View style={styles.errorContainer}>
+                  <Text style={styles.errorText}>
+                    No document selected or URL missing
+                  </Text>
+                </View>
               )}
             </View>
           </View>
         </View>
-      </Modal> */}
+      </Modal>
     </SafeAreaView>
   );
 };
-
-export default DocumentDetailList;
 
 const styles = StyleSheet.create({
   container: {
@@ -198,33 +201,33 @@ const styles = StyleSheet.create({
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'center',
-    alignItems: 'center',
+    padding: RFValue(16),
   },
   modalInner: {
-    width: '90%',
-    height: '80%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
+    backgroundColor: GlobalStyles.white,
+    borderRadius: RFValue(10),
+    overflow: 'hidden',
+    flex: 0.85,
   },
   closeButton: {
-    position: 'absolute',
-    top: 160,
-    right: 5,
-    zIndex: 2,
+    alignSelf: 'flex-end',
+    padding: RFValue(10),
   },
-  documentImage: {
-    width: '100%',
-    height: 300,
-    borderRadius: 10,
+  webviewWrapper: {
+    flex: 1,
+    paddingBottom: RFValue(10),
   },
-
-  imageWrapper: {
-    width: '100%',
-    height: '100%',
+  errorContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  errorText: {
+    color: 'red',
+    fontSize: RFValue(14),
+  },
 });
+
+export default DocumentDetailList;
