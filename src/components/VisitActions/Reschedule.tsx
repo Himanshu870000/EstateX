@@ -25,6 +25,8 @@ import DatePicker from "react-native-date-picker";
 import { useAppDispatch } from "../../screens/SplashScreen";
 import { reScheduleVisit } from "../../redux/Slices/authSlice/thunk";
 import { useSelector } from "react-redux";
+import { RFValue } from "react-native-responsive-fontsize";
+import { RFC_2822 } from "moment";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -35,7 +37,7 @@ const propertyDetails: string[] = [
 const GradientText = ({ text }: { text: string }) => (
   <MaskedView
     maskElement={
-      <BaseText style={{ fontSize: 13, fontWeight: "bold" }}>{text}</BaseText>
+      <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
     }
   >
     <LinearGradient
@@ -43,7 +45,7 @@ const GradientText = ({ text }: { text: string }) => (
       start={{ x: 1, y: 2 }}
       end={{ x: 1, y: 0 }}
     >
-      <BaseText style={{ fontSize: 14, fontWeight: "400", opacity: 0 }}>
+      <BaseText style={{ fontSize: RFValue(12), fontWeight: "400", opacity: 0 }}>
         {text}
       </BaseText>
     </LinearGradient>
@@ -283,17 +285,17 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 70,
   },
   paragraph: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: "#555",
     marginBottom: 16,
   },
   subHeading: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginTop: 16,
     marginBottom: 8,
   },
@@ -315,7 +317,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailBaseTextBold: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     marginBottom: 6,
   },
   inputContainer: {
@@ -328,7 +330,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Grey,
-    fontSize: 14,
+    fontSize: RFValue(12),
     paddingVertical: 15,
     paddingRight: 40,
   },
@@ -361,16 +363,16 @@ const styles = StyleSheet.create({
   },
   confirmButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 14,
+    fontSize: RFValue(12),
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: RFValue(18),
     marginBottom: 12,
     textAlign: "center",
     color: GlobalStyles.colors.White,
   },
   modalBaseText: {
-    fontSize: 12,
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Grey,
     marginBottom: 20,
   },
@@ -382,7 +384,7 @@ const styles = StyleSheet.create({
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 14,
+    fontSize: RFValue(12),
   },
   iconRow: {
     flexDirection: "row",

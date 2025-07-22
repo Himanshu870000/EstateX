@@ -23,6 +23,7 @@ import { useSelector } from "react-redux";
 import { visitFeedback } from "../../redux/Slices/authSlice/thunk";
 import { useAppDispatch } from "../../screens/SplashScreen";
 
+
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
   "2nd Phase, 4th cross, 16th Main Rd, KSRTC Layout, Karnataka 560009",
@@ -193,17 +194,17 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   heading: {
-    fontSize: 20,
+    fontSize: RFValue(18),
     marginBottom: 8,
     marginTop:50
   },
   paragraph: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   subHeading: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginTop: 16,
     marginBottom: 8,
   },
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailBaseTextBold: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
 
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   detailBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
   },
@@ -250,13 +251,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   queryLabel: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     marginRight: 6,
     width: 20,
   },
   queryValue: {
     flex: 1,
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
   },
   starRow: {
@@ -290,15 +291,15 @@ const styles = StyleSheet.create({
   },
   submitBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16,
+    fontSize: RFValue(14),
   },
   thankHeading: {
-    fontSize:19,
+    fontSize: RFValue(17),
     marginBottom: 12,
     color: GlobalStyles.colors.White,
   },
   thankSubBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     textAlign: "center",
     color: GlobalStyles.colors.White,
     marginBottom: 20,
@@ -313,6 +314,6 @@ const styles = StyleSheet.create({
   },
   continueBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16
+    fontSize: RFValue(14),
   },
 });

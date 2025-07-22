@@ -231,12 +231,12 @@ export default ProjectUpdates;
 const styles = StyleSheet.create({
   title: {
     marginTop: 80,
-    fontSize: RFValue(24),
+    fontSize: RFValue(22),
     paddingBottom: 10,
     marginLeft: 20,
   },
   subTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     paddingBottom: 30,
     marginLeft: 20,
   },
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
   },
-  dropdownText: {fontSize: RFValue(16), color: GlobalStyles.colors.Black},
+  dropdownText: {fontSize: RFValue(14), color: GlobalStyles.colors.Black},
   dropdownTextActive: {color: GlobalStyles.colors.White},
   dropdownHeader: {
     backgroundColor: GlobalStyles.colors.White,
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   sectionTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 8,
   },
   modalBackground: {
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
 
   overlayText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
   
   },
   imageRow: {

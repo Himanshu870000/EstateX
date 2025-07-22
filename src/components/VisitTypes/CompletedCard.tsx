@@ -202,6 +202,6 @@ const styles = StyleSheet.create({
   },
   feedbackButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
 });

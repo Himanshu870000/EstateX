@@ -12,6 +12,7 @@ import {RootStackParamList} from '../navigation/type';
 import BackButton from '../ReusableComponents/BackButton';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const ApplicantDetailsScreen = ({route}) => {
   const navigation =
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginLeft: 6,
     color: '#000',
   },
@@ -99,10 +100,10 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   profileName: {
-    fontSize: 16,
+    fontSize: RFValue(14),
   },
   profileRole: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#666',
     marginTop: 2,
   },
@@ -120,11 +121,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     marginBottom: 2,
   },
   value: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#444',
   },
 });

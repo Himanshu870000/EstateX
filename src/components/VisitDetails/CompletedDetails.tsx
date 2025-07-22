@@ -46,13 +46,13 @@ const CompletedDetails: React.FC = () => {
   const GradientText = ({text}: {text: string}) => (
     <MaskedView
       maskElement={
-        <BaseText style={{fontSize: 18, fontWeight: 'bold'}}>{text}</BaseText>
+        <BaseText style={{fontSize: RFValue(16), fontWeight: 'bold'}}>{text}</BaseText>
       }>
       <LinearGradient
         colors={['#161324', '#1C144F', '#3426AD']}
         start={{x: 1, y: 2}}
         end={{x: 1, y: 0}}>
-        <BaseText style={{fontSize: 20, fontWeight: '400', opacity: 0}}>
+        <BaseText style={{fontSize: RFValue(18), fontWeight: '400', opacity: 0}}>
           {text}
         </BaseText>
       </LinearGradient>
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   title: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 15,
     color: GlobalStyles.colors.Black,
     marginTop: 40,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   bookingId: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -25,
@@ -257,11 +257,11 @@ const styles = StyleSheet.create({
     width: '48%',
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Black,
   },
   value: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
   },
   headerRow: {
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
   },
   completedBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   completedBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
   centerRow: {
     flexDirection: 'row',
@@ -304,11 +304,11 @@ const styles = StyleSheet.create({
   },
   centeredValue: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
   },
   centeredLabel: {
     fontWeight: 'normal',
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     textAlign: 'center',
   },
   feedbackButton: {
@@ -320,6 +320,6 @@ const styles = StyleSheet.create({
   },
   feedbackButtonText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
   },
 });

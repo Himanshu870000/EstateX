@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   title: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 8,
     color: GlobalStyles.colors.Black,
   },
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
   bookingId: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -30,
@@ -164,12 +164,12 @@ const styles = StyleSheet.create({
     width: "48%",
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
   },
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
   },
   cancelledBadge: {
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   },
   cancelledBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
   centerRow: {
     flexDirection: "row",
@@ -214,11 +214,11 @@ const styles = StyleSheet.create({
   },
   centeredValue: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
   },
   centeredLabel: {
     fontWeight: "normal",
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     textAlign:'center'
   },
 });

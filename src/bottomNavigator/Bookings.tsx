@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   heading: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     color: '#212121',
     marginLeft: '6%',
     marginBottom: 10,
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   emptyText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#999',
     marginBottom: 6,
   },

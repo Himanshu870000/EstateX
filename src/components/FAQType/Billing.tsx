@@ -9,7 +9,6 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
 import BaseText from "../Common/BaseText";
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const billingQueries = [
   "I paid a token amount. Do I still pay 10% as first installment?",
@@ -99,7 +98,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   queryBaseText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     flex: 1,
   },
   activeBaseText: {
@@ -113,7 +112,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   answerBaseText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
 
     color: GlobalStyles.colors.Grey,
     lineHeight: 20,
