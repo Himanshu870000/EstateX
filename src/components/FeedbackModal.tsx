@@ -98,13 +98,13 @@ const FeedbackModal = ({ isVisible, onClose }) => {
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: RFValue(24),
+    fontSize: RFValue(22),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   label: {
     color: GlobalStyles.colors.White,
     marginBottom: 10,
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     width: '100%',
   },
   buttonContainer: {

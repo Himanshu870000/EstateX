@@ -12,6 +12,7 @@ import {
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const {height: screenHeight} = Dimensions.get('window');
 
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     justifyContent:'space-between',
   },
   buttonBaseText: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     fontWeight: '700',
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 6,
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Dark_Grey
   },
   itemBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
   },
   emptyBaseText: {
     textAlign: 'center',

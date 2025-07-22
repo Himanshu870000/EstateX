@@ -5,6 +5,7 @@ import { SvgProps } from 'react-native-svg';
 import { wp } from '../Utils/Responsive';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BaseText from '../components/Common/BaseText';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 interface EmptyListProps {
   title: string;
@@ -33,7 +34,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     fontWeight: '600',
     color: '#000',
     marginTop: 20,
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
 
   },
   description: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#666',
     textAlign: 'center',
     lineHeight: 20,

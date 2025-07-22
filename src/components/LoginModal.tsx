@@ -118,13 +118,13 @@ const styles = StyleSheet.create({
 
   iconWrapper: {},
   title: {
-    fontSize: RFValue(24),
+    fontSize: RFValue(22),
     color: GlobalStyles.colors.White,
     marginTop: 30,
   },
 
   subtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     fontWeight: 'bold',
     marginTop: '15%',
   },
@@ -149,11 +149,11 @@ const styles = StyleSheet.create({
   },
   otpText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: 'bold',
   },
   helpText: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
     color: GlobalStyles.colors.White,
     textDecorationLine: 'underline',
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: GlobalStyles.colors.Primary_Red,
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     marginTop: 4,
     alignSelf: 'flex-start',
     marginLeft: width * 0.075,

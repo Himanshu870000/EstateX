@@ -120,19 +120,19 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     flex: 1,
     marginLeft: 8,
     color: GlobalStyles.colors.Black,
   },
   subtitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Cement_Gray,
     marginLeft: 8,
     marginTop: -8,
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
   value: {
     fontWeight: "normal",
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(11),
+    fontSize: RFValue(9),
     fontWeight: "600",
     lineHeight: 16,
   },

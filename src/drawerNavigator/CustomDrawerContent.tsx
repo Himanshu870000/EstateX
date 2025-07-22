@@ -11,6 +11,7 @@ import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
 import {BlurView} from '@react-native-community/blur';
 import { useSelector } from 'react-redux';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const CustomDrawerContent = (props: any) => {
   const [showDrawerModal, setShowDrawerModal] = useState(true);
@@ -142,12 +143,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   username: {
-    fontSize: 16,
+    fontSize: RFValue(12),
     fontWeight: 'bold',
     color: '#000',
   },
   viewProfile: {
-    fontSize: 12,
+    fontSize: RFValue(10),
     marginTop: 2,
   },
   menuContainer: {
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   menuLabel: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#333',
   },
   blurView: {

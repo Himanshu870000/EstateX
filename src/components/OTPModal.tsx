@@ -91,11 +91,11 @@ export default OTPModal;
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: RFValue(24),
+    fontSize: RFValue(22),
     color: GlobalStyles.colors.White,
   },
   subtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginVertical: 12,
     color: GlobalStyles.colors.White,
     textAlign: 'center',
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     textAlign: 'center',
     marginHorizontal: 4,
     backgroundColor: GlobalStyles.colors.Translucent_white, 
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   resendBaseText: {
     marginTop: 10,
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
   
   },
   buttonRow: {

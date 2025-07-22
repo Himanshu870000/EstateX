@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 12,
   },

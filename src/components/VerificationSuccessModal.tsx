@@ -64,13 +64,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   title: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.White,
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     lineHeight: 20,

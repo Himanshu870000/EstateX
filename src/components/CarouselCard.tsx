@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     bottom: 24,
     left: 25,
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,
