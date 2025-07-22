@@ -14,6 +14,7 @@ import {
   Text,
   Pressable,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -83,6 +84,21 @@ const ReferralForm = () => {
       style={{flex: 1}}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{flex: 1}}>
+        {loading && (
+          <View style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 100,
+          }}>
+            <ActivityIndicator size="large" color={GlobalStyles.colors.Dark_Blue} />
+          </View>
+        )}
         <BackButton onPress={() => navigation.goBack()} />
 
         <Formik
@@ -117,9 +133,15 @@ const ReferralForm = () => {
                     errors.property && touched.property && styles.errorInput,
                   ]}
                   onPress={() => setDropdownVisible(true)}>
-                  <BaseText style={styles.dropdownBaseText}>
-                    {values.property || 'Select'}
-                  </BaseText>
+                  {values.property ? (
+                    <BaseText style={styles.dropdownBoldBaseText}>
+                      {values.property}
+                    </BaseText>
+                  ) : (
+                    <BaseText style={styles.dropdownBaseText}>
+                      Select
+                    </BaseText>
+                  )}
                   <Icon name="chevron-down-outline" size={18} color="#666" />
                 </TouchableOpacity>
                 {errors.property && touched.property && (
@@ -132,7 +154,7 @@ const ReferralForm = () => {
                   animationType="fade"
                   onRequestClose={() => setDropdownVisible(false)}>
                   <Pressable
-                    style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.2)'}}
+                    style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.2)', justifyContent: 'center', alignItems: 'center', paddingVertical: 50}}
                     onPress={() => setDropdownVisible(false)}>
                     <View
                       style={{
@@ -143,7 +165,8 @@ const ReferralForm = () => {
                         maxHeight: 350,
                         alignSelf: 'center',
                         width: '80%',
-                        justifyContent: 'center',
+                        justifyContent: 'flex-end',
+                        // top: 50
                       }}>
                       <FlatList
                         data={projectNames}
@@ -242,7 +265,7 @@ const ReferralForm = () => {
                   onPress={() => handleSubmit()}
                   disabled={loading}>
                   <BaseTextBold style={styles.submitBaseText}>
-                    {loading ? 'Submitting...' : 'Submit Referral'}
+                    Submit Referral
                   </BaseTextBold>
                 </TouchableOpacity>
               </View>
@@ -273,9 +296,11 @@ const ReferralForm = () => {
           <TouchableOpacity
             style={styles.modalButton}
             onPress={() => {
-              navigation.navigate('ReferralList');
               setIsModalVisible(false);
-            }}>
+              navigation.navigate('ReferralList');
+            }}
+            disabled={loading}
+          >
             <BaseTextBold style={styles.modalButtonBaseText}>
               Continue
             </BaseTextBold>
@@ -320,6 +345,11 @@ const styles = StyleSheet.create({
   dropdownBaseText: {
     fontSize: RFValue(12),
     color: GlobalStyles.colors.Grey,
+  },
+  dropdownBoldBaseText: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Black,
+    fontFamily: 'SF-Pro-Display-Medium',
   },
   input: {
     backgroundColor: GlobalStyles.colors.White,

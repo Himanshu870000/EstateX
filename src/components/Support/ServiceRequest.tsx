@@ -6,6 +6,11 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  Modal,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
@@ -32,6 +37,7 @@ const ServiceRequest: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [showSuccess, setShowSuccess] = React.useState(false);
+  const [dropdownVisible, setDropdownVisible] = React.useState(false);
 
   const formik = useFormik({
     initialValues: {
@@ -63,14 +69,33 @@ const ServiceRequest: React.FC = () => {
 
   const handleClose = () => {
     setShowSuccess(false);
+    navigation.goBack();
     dispatch(clearSupportCase());
   };
+
+  const screenWidth = Dimensions.get('window').width;
+  const modalWidth = screenWidth * 0.9;
 
   return (
     <KeyboardAvoidingView
       style={styles.wrapper}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      {loading && (
+        <View style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.2)',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 100,
+        }}>
+          <ActivityIndicator size="large" color={GlobalStyles.colors.Dark_Blue} />
+        </View>
+      )}
       <BackButton onPress={() => navigation.goBack()} />
 
       <View style={styles.container}>
@@ -80,24 +105,71 @@ const ServiceRequest: React.FC = () => {
         </BaseText>
 
         <BaseTextBold style={styles.label}>Select an Issue</BaseTextBold>
-        <View style={styles.dropdownContainer}>
-          <Picker
-            selectedValue={formik.values.supportCategory}
-            onValueChange={value => formik.setFieldValue('supportCategory', value)}
-            onBlur={() => formik.setFieldTouched('supportCategory', true)}
-            enabled={!supportLoading && caseCategories.length > 0}
-            style={styles.dropdownPicker}
-            dropdownIconColor="#aaa"
+        <TouchableOpacity
+          style={[
+            styles.dropdown,
+            formik.errors.supportCategory && formik.touched.supportCategory && styles.errorInput,
+          ]}
+          onPress={() => setDropdownVisible(true)}
+          disabled={supportLoading || caseCategories.length === 0}
+        >
+          {formik.values.supportCategory ? (
+            <BaseText style={styles.dropdownBoldBaseText}>
+              {formik.values.supportCategory}
+            </BaseText>
+          ) : (
+            <BaseText style={styles.dropdownBaseText}>
+              Select an issue you have faced
+            </BaseText>
+          )}
+          <Imagepath.DOWN_ARROW_GREY_SVG width={20} height={20} />
+        </TouchableOpacity>
+        <Modal
+          visible={dropdownVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setDropdownVisible(false)}
+        >
+          <Pressable
+            style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.2)', justifyContent: 'center', alignItems: 'center', paddingVertical: 175 }}
+            onPress={() => setDropdownVisible(false)}
           >
-            <Picker.Item label="Select an issue you have faced" value="" />
-            {caseCategories.map((cat, idx) => (
-              <Picker.Item key={cat + idx} label={cat} value={cat} />
-            ))}
-          </Picker>
-          <View style={styles.dropdownIcon} pointerEvents="none">
-            <Imagepath.DOWN_ARROW_GREY_SVG width={20} height={20} />
-          </View>
-        </View>
+            <View
+              style={{
+                backgroundColor: '#fff',
+                borderRadius: 10,
+                padding: 10,
+                maxHeight: 350,
+                alignSelf: 'center',
+                width: '80%',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <FlatList
+                data={caseCategories}
+                keyExtractor={(item, idx) => item + idx}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={{
+                      padding: 14,
+                      borderBottomWidth: 1,
+                      borderBottomColor: '#eee',
+                    }}
+                    onPress={() => {
+                      formik.setFieldValue('supportCategory', item);
+                      setDropdownVisible(false);
+                    }}
+                  >
+                    <BaseText style={{ fontSize: RFValue(16), color: '#222' }}>{item}</BaseText>
+                  </TouchableOpacity>
+                )}
+                ListEmptyComponent={
+                  <BaseText style={{ textAlign: 'center', padding: 20 }}>No issues available</BaseText>
+                }
+              />
+            </View>
+          </Pressable>
+        </Modal>
         {formik.touched.supportCategory && formik.errors.supportCategory && (
           <BaseText style={{ color: 'red', marginBottom: 4 }}>{formik.errors.supportCategory}</BaseText>
         )}
@@ -261,60 +333,28 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: RFValue(16)
   },
-  dropdownContainer: {
-    position: 'relative',
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.Silver_Gray,
+  dropdown: {
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 10,
-    backgroundColor: GlobalStyles.colors.Half_White,
-    paddingLeft: 14,
-    paddingRight: 40,
-    justifyContent: 'center',
-    height: 50,
-    marginBottom: 8,
-  },
-  dropdownPicker: {
-    width: '100%',
-    color: '#333',
-    backgroundColor: 'transparent',
-    // Remove border/shadow from Picker itself if possible
-  },
-  // dropdownIcon: {
-  //   position: 'absolute',
-  //   right: 14,
-  //   top: 0,
-  //   bottom: 0,
-  //   justifyContent: 'center',
-  //   alignItems: 'center',
-  //   height: '100%',
-  //   pointerEvents: 'none',
-  // },
-  // dropdownContainer: {
-  //   position: 'relative',
-  //   borderWidth: 1,
-  //   borderColor: GlobalStyles.colors.Silver_Gray,
-  //   borderRadius: 10,
-  //   backgroundColor: GlobalStyles.colors.Half_White,
-  //   paddingLeft: 14,
-  //   paddingRight: 40,
-  //   justifyContent: 'center',
-  //   height: 50,
-  //   marginBottom: 8,
-  // },
-  // dropdownPicker: {
-  //   width: '100%',
-  //   color: '#333',
-  //   backgroundColor: 'transparent',
-  //   // Remove border/shadow from Picker itself if possible
-  // },
-  dropdownIcon: {
-    position: 'absolute',
-    right: 14,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.Grey,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    height: '100%',
-    pointerEvents: 'none',
+    marginBottom: 10,
+  },
+  dropdownBaseText: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Grey,
+  },
+  dropdownBoldBaseText: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Black,
+    fontFamily: 'SF-Pro-Display-Medium',
+  },
+  errorInput: {
+    borderColor: GlobalStyles.colors.Primary_Red,
   },
 });

@@ -52,8 +52,9 @@ const DashboardScreen = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   console.log('currentProjectId',currentProjectId, projects)
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
+  const isProgrammaticScroll = useRef(false);
 
  
 
@@ -68,20 +69,7 @@ const DashboardScreen = () => {
 
 
 
-  // Auto-scroll every 5 seconds
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     const nextIndex = (activeIndex + 1) % projects.length;
-  //     scrollRef.current?.scrollTo({
-  //       x: nextIndex * SCREEN_WIDTH,
-  //       animated: true,
-  //     });
-  //     setActiveIndex(nextIndex);
-  //     chartRef.current?.scrollToIndex({index: nextIndex, animated: true});
-  //   }, 5000);
 
-  //   return () => clearInterval(interval);
-  // }, [activeIndex, projects.length]);
 
   // Restore cached indices on mount
   useEffect(() => {
@@ -92,8 +80,8 @@ const DashboardScreen = () => {
           setActiveIndex(Number(savedActiveIndex));
           // Scroll to the saved index for banner
           setTimeout(() => {
-            scrollRef.current?.scrollTo({
-              x: Number(savedActiveIndex) * SCREEN_WIDTH,
+            scrollRef.current?.scrollToOffset({
+              offset: Number(savedActiveIndex) * SCREEN_WIDTH,
               animated: false,
             });
             chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
@@ -111,18 +99,23 @@ const DashboardScreen = () => {
     AsyncStorage.setItem('dashboard_active_index', String(activeIndex));
   }, [activeIndex]);
 
+  // Existing handleScroll for banner FlatList
   const handleScroll = (event: any) => {
+    if (isProgrammaticScroll.current) {
+      isProgrammaticScroll.current = false;
+      return;
+    }
     const xOffset = event.nativeEvent.contentOffset.x;
     const index = Math.round(xOffset / SCREEN_WIDTH);
     setActiveIndex(index);
-
     // Sync construction chart scroll
+    isProgrammaticScroll.current = true;
     chartRef.current?.scrollToIndex({index, animated: true});
+    isProgrammaticScroll.current = true;
+    scrollRef.current?.scrollToOffset({ offset: index * SCREEN_WIDTH, animated: true });
     if (projects[index]?.propertyId) {
-      console.log('projects[index]',projects[index])
       dispatch(setCurrentProjectId(projects[index].propertyId));
     }
-    // Save index to AsyncStorage
     AsyncStorage.setItem('dashboard_active_index', String(index));
   };
 
@@ -198,7 +191,7 @@ const DashboardScreen = () => {
   console.log('currentProject',currentProject)
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{paddingBottom: 100}}>
+      <ScrollView contentContainerStyle={{paddingBottom: 100}} nestedScrollEnabled>
         <View style={{padding: 12}}>
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <BaseTextBold style={styles.welcomeBaseText}>
@@ -218,14 +211,18 @@ const DashboardScreen = () => {
           </BaseTextBold>
         </View>
 
-        <ScrollView
+        {/* Project Banner - Horizontal FlatList instead of ScrollView */}
+        <FlatList
           ref={scrollRef}
+          data={projects}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleScroll}
-          scrollEventThrottle={16}>
-          {projects.map((item: any, index: number) => (
+          scrollEventThrottle={16}
+          nestedScrollEnabled
+          keyExtractor={(_, index) => `banner-${index}`}
+          renderItem={({item, index}) => (
             <View
               key={index}
               style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
@@ -244,8 +241,8 @@ const DashboardScreen = () => {
                 {item.project_name}
               </BaseTextBold>
             </View>
-          ))}
-        </ScrollView>
+          )}
+        />
         <View style={styles.pagination}>
           {projects?.map((_: any, index: number) => (
             <View
@@ -274,6 +271,7 @@ const DashboardScreen = () => {
           data={projects}
           horizontal
           showsHorizontalScrollIndicator={false}
+          nestedScrollEnabled
           keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
           contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
           getItemLayout={(_, index) => ({
@@ -295,6 +293,7 @@ const DashboardScreen = () => {
               )}
             </View>
           )}
+          onMomentumScrollEnd={handleScroll}
         />
 
         <TouchableOpacity
@@ -436,7 +435,7 @@ const DashboardScreen = () => {
                 <TouchableOpacity
                   key={index}
                   style={styles.helpItem}
-                  onPress={() => navigation.navigate(item.screen!)}>
+                  onPress={() => navigation.navigate(item.screen as any)}>
                   {content}
                 </TouchableOpacity>
               ) : (
