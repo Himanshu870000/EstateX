@@ -74,7 +74,7 @@ const UnitDetailList = () => {
       <FlatList
         data={unitDetails || []}
         renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.id?.toString()}
         contentContainerStyle={[
           styles.listContainer,
           // units.length === 0 && styles.emptyListContainer,

@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, Alert} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator} from 'react-native';
 import UpcomingEvents from '../components/Events/UpcomingEvents';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {useSelector} from 'react-redux';
@@ -12,6 +12,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { RFValue } from "react-native-responsive-fontsize";
+import CustomLoader from '../components/Common/CustomLoader';
 
 const renderShimmer = () => (
   <View>
@@ -38,6 +39,7 @@ const EventScreen: React.FC = () => {
   const events = useSelector((state: any) => state.user.events);
   const loading = useSelector((state: any) => state.user.loading);
   const [modalVisible, setModalVisible] = useState(false);
+  const registering = useSelector((state: any) => state.user.registerEventLoading);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -63,13 +65,6 @@ const EventScreen: React.FC = () => {
           return
         }
         setModalVisible(true);
-        // if (response?.customerData?.customerValidate == "Customer Found") {
-        //   setShowOTP(true);
-        //   setShowLoginModal(false);
-        // }
-        // else {
-        //   Alert.alert(response?.customerData?.customerValidate)
-        // }
       })
       .catch(error => {
         console.error('Error fetching user info:', error);
@@ -78,6 +73,7 @@ const EventScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <CustomLoader visible={registering} />
       <Text style={styles.heading}>Events</Text>
       {loading ? (
         renderShimmer()

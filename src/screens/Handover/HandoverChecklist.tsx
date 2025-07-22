@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
@@ -20,6 +22,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../navigation/type';
+import CustomLoader from '../../components/Common/CustomLoader';
 
 interface ChecklistResponse {
   [key: string]: {
@@ -82,15 +85,32 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
     }));
     // console.log('handover_id', handover_id);
     console.log('line_items', line_items);
-    dispatch(updateHandover({ userEmail, line_items }))
+    dispatch(updateHandover({ userEmail, handover_id, line_items }))
       .unwrap()
       .then(() => {
-        navigation.navigate('HandoverList');
+        Alert.alert(
+          'Success',
+          'Handover checklist updated successfully!',
+          [
+            {
+              text: 'OK',
+              onPress: () => navigation.navigate('HandoverList'),
+            },
+          ],
+          { cancelable: false }
+        );
+      })
+      .catch((error) => {
+        let message = 'Something went wrong.';
+        if (typeof error === 'string') message = error;
+        else if (error?.message) message = error.message;
+        Alert.alert('Error', message);
       });
   };
 
   return (
     <View style={styles.container}>
+      <CustomLoader visible={updateLoading} />
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
       </View>
