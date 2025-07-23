@@ -96,7 +96,7 @@ const UnitDetailList = () => {
           <EmptyList
             title="No Unit Details Available"
             description="Once your unit is fully booked and confirmed, all related details about your units will appear here."
-            SvgIcon={Imagepath.EmptyUnitDetail}
+            SvgIcon={Imagepath.UNIT_DETAILS_EMPTY_SCREEN}
           />
         }
       />

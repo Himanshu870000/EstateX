@@ -1,6 +1,6 @@
 // components/EmptyList.tsx
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Image, Text, StyleSheet } from 'react-native';
 import { SvgProps } from 'react-native-svg';
 import { wp } from '../Utils/Responsive';
 import BaseTextBold from '../components/Common/BaseTextBold';
@@ -10,13 +10,19 @@ import { RFValue } from 'react-native-responsive-fontsize';
 interface EmptyListProps {
   title: string;
   description: string;
-  SvgIcon: React.FC<SvgProps>; // Pass SVG component directly
+  SvgIcon: React.FC<SvgProps> | any; // Can be SVG component or PNG require
 }
 
 const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon }) => {
+  const isSvgComponent = typeof SvgIcon === 'function';
+
   return (
     <View style={styles.container}>
-      <SvgIcon width={127} height={127} />
+      {isSvgComponent ? (
+        <SvgIcon width={127} height={127} />
+      ) : (
+        <Image source={SvgIcon} style={{ width: 127, height: 127, resizeMode: 'contain' }} />
+      )}
       <BaseTextBold style={styles.title}>{title}</BaseTextBold>
       <BaseText style={styles.description}>{description}</BaseText>
     </View>
@@ -24,6 +30,7 @@ const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon }) =>
 };
 
 export default EmptyList;
+
 
 const styles = StyleSheet.create({
   container: {

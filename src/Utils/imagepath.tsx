@@ -113,9 +113,9 @@ import EmptyProject from '../assets/SVGImages/EmptyScreenImages/EmptyProject.svg
 import UpcomingVisit from '../assets/SVGImages/EmptyScreenImages/UpcomingVisit.svg';
 import CompletedVisit from '../assets/SVGImages/EmptyScreenImages/CompletedVisit.svg';
 import CancelVisit from '../assets/SVGImages/EmptyScreenImages/CancelVisit.svg';
-// import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/Invoice.svg';
- import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/UnitDetail_E.svg';
-// import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/UpcomingProject_E.svg';
+import EmptyInvoice from '../assets/SVGImages/EmptyScreenImages/invoice.svg';
+import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/UnitDetail_E.svg';
+import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/UpcomingProject_E.svg';
 import ProjectUpdate from '../assets/SVGImages/EmptyScreenImages/Updates_E.svg';
 import PaymentInvoice from '../assets/SVGImages/EmptyScreenImages/PaymentInvoice_E.svg';
 import DocumentsEmpty from '../assets/SVGImages/EmptyScreenImages/documents.svg';
@@ -247,9 +247,9 @@ const Imagepath = {
   UpcomingVisit: UpcomingVisit,
   CompletedVisit: CompletedVisit,
   CancelVisit: CancelVisit,
-  // EmptyInvoice: EmptyInvoice,
-   EmptyUnitDetail: EmptyUnitDetail,
-  // UpcomingProject: UpcomingProject,
+  EmptyInvoice: EmptyInvoice,
+  EmptyUnitDetail: EmptyUnitDetail,
+  UpcomingProject: UpcomingProject,
   ProjectUpdate: ProjectUpdate,
   PaymentInvoice: PaymentInvoice,
   DocumentsEmpty: DocumentsEmptyIcon,
@@ -261,6 +261,22 @@ const Imagepath = {
   Logo_Dark: Logo_Dark,
   Logo: Logo,
   DOCUMENTS_NO_DATA: DocumentsEmptyIcon,
+  BANK_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/bank.png'),
+  UNIT_DETAILS_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/Unit_Details.png'),
+  BOOKINGS_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/Bookings.png'),
+  CANCEL_VISIT_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/Cancel_Visit.png'),
+  COMPLETE_VISIT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Completed_Visit.png'),
+  DOCUMENT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Document.png'),
+  EVENT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Events.png'),
+  HANDOVER_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Handover.png'),
+  INVOICE_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Invoices.png'),
+  NO_INVOICE_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/No_Invoice.png'),
+  PROJECT_UPDATES_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Project_Updates.png'),
+  PROJECT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Project.png'),
+  REFER_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Refer.png'),
+  SUPPORT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Support.png'),
+  UPCOMING_VISIT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Upcoming_Visit.png'),
+  UPCOMIMNG_PROJECT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Upcoming_Projects.png'),
 };
 
 export default Imagepath;
