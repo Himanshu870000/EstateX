@@ -102,6 +102,8 @@ const VisitScreen: React.FC = () => {
             onPressUpcoming={(param: any) =>
               getVisitData(param?.visit?.visit_id, selectedType)
             }
+            refreshing={loading}
+            onRefresh={()=>getVisitData('')}
           />
         );
       case 'Completed':
@@ -114,6 +116,8 @@ const VisitScreen: React.FC = () => {
             onPressFeedback={(param: any) => {
               onPressfeedback(param)
             }}
+            refreshing={loading}
+            onRefresh={()=>getVisitData('')}
           />
         );
       case 'Cancelled':
@@ -123,6 +127,8 @@ const VisitScreen: React.FC = () => {
             onPressUpcoming={(param: any) =>
               getVisitData(param?.visit?.visit_id, selectedType)
             }
+            refreshing={loading}
+            onRefresh={()=>getVisitData('')}
           />
         );
       default:
@@ -132,7 +138,8 @@ const VisitScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      {/* <ScrollView contentContainerStyle={styles.scrollContent}> */}
+      <View style={styles.scrollContent}>
         <BaseTextBold style={styles.heading}>Visits</BaseTextBold>
 
         <View style={styles.row}>
@@ -164,7 +171,8 @@ const VisitScreen: React.FC = () => {
             </BaseTextBold>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+        </View>
+      {/* </ScrollView> */}
 
 
     </View>
@@ -178,7 +186,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 100,
+    marginBottom: 450,
   },
   heading: {
     fontSize: RFValue(18),
@@ -232,6 +240,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 24,
     alignItems: 'center',
+    zIndex:1000
   },
 });
 

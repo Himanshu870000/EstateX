@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  RefreshControl,
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
@@ -28,7 +29,9 @@ export type VisitData = {
 const UpcomingCard: React.FC<{
   data: VisitData[];
   onPressUpcoming: (arg: { visit: VisitData }) => void;
-}> = ({ data, onPressUpcoming }) => {
+   refreshing: boolean;
+  onRefresh: () => void;
+}> = ({ data, onPressUpcoming,refreshing,onRefresh }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -101,6 +104,12 @@ const UpcomingCard: React.FC<{
           title="No Site Visits Scheduled"
           description="Schedule a visit to explore your preferred project locations in person."
           SvgIcon={Imagepath.UpcomingVisit}
+        />
+      }
+       refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
         />
       }
     />

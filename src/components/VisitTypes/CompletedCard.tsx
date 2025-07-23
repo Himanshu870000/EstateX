@@ -31,9 +31,10 @@ const CompletedCard: React.FC<{
   data: VisitData[];
   onPressUpcoming: any;
   onPressFeedback: any;
-}> = ({ data, onPressUpcoming, onPressFeedback }) => {
+  refreshing: boolean;
+  onRefresh: () => void;
+}> = ({ data, onPressUpcoming, onPressFeedback,refreshing,onRefresh }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [refreshing, setRefreshing] = useState(false);
 
   const formatTime = (time: string) => {
     const date = new Date(`1970-01-01T${time}`);
@@ -50,13 +51,6 @@ const CompletedCard: React.FC<{
     });
   };
 
-  const handleRefresh = () => {
-    setRefreshing(true);
-    // simulate refresh delay (replace this with API call if needed)
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 1500);
-  };
 
   const renderItem = ({ item: ele }: { item: VisitData }) => (
     <TouchableOpacity
@@ -142,7 +136,7 @@ const CompletedCard: React.FC<{
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={handleRefresh}
+          onRefresh={onRefresh}
           colors={[GlobalStyles.colors.Dark_Blue]}
           tintColor={GlobalStyles.colors.Dark_Blue}
         />

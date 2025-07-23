@@ -797,3 +797,43 @@ export const getLetsTalk = createAsyncThunk<
     }
   }
 );
+
+export interface VisitFeedbackRes {
+  message: "";
+}
+export interface VisitFeedbackParam {
+  Question_1_Rating__c: string;
+  Rating_2__c: string;
+  Rating_3__c: string;
+  Rating_4__c: string;
+  Rating_5__c: string;
+}
+export const visitFeedback = createAsyncThunk<
+  VisitFeedbackRes,
+  VisitFeedbackParam,
+  {rejectValue: any}
+>(`${USER}/visitFeedback`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.put(`/apexrest/visitFeedBack`,params);
+    return response.data as VisitFeedbackRes;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+export interface ContactRes {}
+export interface ContactParam {
+  userEmail: string;
+}
+
+export const getContact = createAsyncThunk<
+  ContactRes,
+  ContactParam,
+  {rejectValue: any}
+>(`${USER}/getContact`, async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.get(`apexrest/LetsTalk?userEmail=${params?.userEmail}&`);
+    return response.data as ContactRes;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});

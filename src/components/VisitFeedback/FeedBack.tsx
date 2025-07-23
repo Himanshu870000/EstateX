@@ -22,6 +22,7 @@ import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-nati
 import { useSelector } from "react-redux";
 import { visitFeedback } from "../../redux/Slices/authSlice/thunk";
 import { useAppDispatch } from "../../screens/SplashScreen";
+import CustomLoader from "../Common/CustomLoader";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -65,7 +66,7 @@ const FeedBack: React.FC = () => {
   const [ratings, setRatings] = useState<{ [key: number]: string }>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-   const {userInfo, visits} = useSelector((state: AppState) => state?.user);
+   const {userInfo, visits, loading} = useSelector((state: AppState) => state?.user);
    const dispatch=useAppDispatch()
   const handleRating = (label: number, star: string) => {
     setRatings((prev) => ({ ...prev, [label]: star }));
@@ -87,12 +88,13 @@ dispatch(visitFeedback(param))
 
   const handleContinue = () => {
     setIsSubmitted(false);
-    console.log("Continue pressed");
+    navigation.goBack();
   };
 
   return (
     <View style={styles.mainContainer}>
       <BackButton onPress={() => navigation.goBack()} />
+        <CustomLoader visible={loading}/>
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <BaseTextBold style={styles.heading}>Feedback Form</BaseTextBold>
         <BaseText style={styles.paragraph}>

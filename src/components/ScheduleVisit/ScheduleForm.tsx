@@ -180,30 +180,42 @@ const ScheduleForm: React.FC = () => {
                 </TouchableOpacity>
 
                 {/* Date Picker Modal */}
-                <DatePicker
-                  modal
-                  open={showDatePicker}
-                  date={date}
-                  mode="date"
-                  onConfirm={selectedDate => {
-                    setShowDatePicker(false);
-                    setDate(selectedDate);
-                  }}
-                  onCancel={() => setShowDatePicker(false)}
-                />
+                  <DatePicker
+              modal
+              minimumDate={new Date()}
+              open={showDatePicker}
+              date={date}
+              mode="date"
+              onConfirm={selectedDate => {
+                setShowDatePicker(false);
+                setDate(selectedDate);
+              }}
+              onCancel={() => setShowDatePicker(false)}
+            />
 
-                {/* Time Picker Modal */}
-                <DatePicker
-                  modal
-                  open={showTimePicker}
-                  date={date}
-                  mode="time"
-                  onConfirm={selectedTime => {
-                    setShowTimePicker(false);
-                    setDate(selectedTime);
-                  }}
-                  onCancel={() => setShowTimePicker(false)}
-                />
+            {/* Time Picker Modal */}
+            <DatePicker
+              modal
+              open={showTimePicker}
+              date={date}
+              mode="time"
+              onConfirm={selectedTime => {
+                const now = new Date();
+                const selectedDateTime = new Date(date);
+                selectedDateTime.setHours(selectedTime.getHours());
+                selectedDateTime.setMinutes(selectedTime.getMinutes());
+
+                if (selectedDateTime < now) {
+                  Alert.alert('Please select a valid future time.');
+                  setShowTimePicker(false);
+                  return;
+                }
+
+                setShowTimePicker(false);
+                setDate(selectedDateTime);
+              }}
+              onCancel={() => setShowTimePicker(false)}
+            />
                 <GlassmorphismEffect
                   showModal={showSuccess}
                   modalHandler={() => {

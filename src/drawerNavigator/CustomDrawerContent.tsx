@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -11,11 +11,21 @@ import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
 import {BlurView} from '@react-native-community/blur';
 import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../screens/SplashScreen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logout } from '../redux/Slices/authSlice/authSlice';
+import { navigate } from '../navigation/RootNavigation';
 
 const CustomDrawerContent = (props: any) => {
   const [showDrawerModal, setShowDrawerModal] = useState(true);
     const {userInfo} = useSelector((state: any) => state.user);
     
+    useEffect(()=>{
+      if(!userInfo)
+      {
+        navigate('Splash', {});
+      }
+    },[userInfo])
 
   const menuItems = [
     {
@@ -59,11 +69,18 @@ const CustomDrawerContent = (props: any) => {
     } else if (screenOrUrl === 'Logout') {
       console.log('Logout');
       // Add logout logic here
+      handleLogout()
     } else {
       props.navigation.navigate(screenOrUrl);
     }
     props.navigation.closeDrawer();
     setShowDrawerModal(false);
+  };
+  const dispatch = useAppDispatch();
+
+  const handleLogout = async () => {
+    await AsyncStorage.clear(); // Optional: Clear tokens
+    dispatch(logout());         // Clear Redux state
   };
 
   return (

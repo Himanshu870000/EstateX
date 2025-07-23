@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     justifyContent:'space-between',
   },
   buttonBaseText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 6,

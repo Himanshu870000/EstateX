@@ -40,7 +40,10 @@ import {
   getUnitDetails,
   UnitDetailsResponse,
   getLetsTalk,
-  LetsTalkResponse
+  LetsTalkResponse,
+  scheduleVisit,
+  visitFeedback,
+  reScheduleVisit
 } from './thunk';
 
 export const USER = 'user';
@@ -167,6 +170,7 @@ export const AuthSlice = createSlice({
     setCurrentProjectId: (state, action: PayloadAction<string | null>) => {
       state.currentProjectId = action.payload;
     },
+    logout: () => initialState,
   },
   extraReducers: builder => {
     // get Otp and User info
@@ -313,6 +317,17 @@ export const AuthSlice = createSlice({
         state.loading = false;
       })
       .addCase(getVisits.rejected, state => {
+        state.loading = false;
+      });
+    // scheduleVisit
+    builder
+      .addCase(scheduleVisit.pending, state => {
+        state.loading = true;
+      })
+      .addCase(scheduleVisit.fulfilled, (state, action: PayloadAction<any>) => {
+        state.loading = false;
+      })
+      .addCase(scheduleVisit.rejected, state => {
         state.loading = false;
       });
 
@@ -525,6 +540,33 @@ export const AuthSlice = createSlice({
         state.loading = false;
       })
 
+      builder
+      .addCase(visitFeedback.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        visitFeedback.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.loading = false;
+        },
+      )
+      .addCase(visitFeedback.rejected, state => {
+        state.loading = false;
+      });
+      builder
+      .addCase(reScheduleVisit.pending, state => {
+        state.loading = true;
+      })
+      .addCase(
+        reScheduleVisit.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.loading = false;
+        },
+      )
+      .addCase(reScheduleVisit.rejected, state => {
+        state.loading = false;
+      })
+
       // get unit details
     builder
       .addCase(getUnitDetails.pending, (state) => {
@@ -555,6 +597,6 @@ export const AuthSlice = createSlice({
 });
 
 // ✅ Export actions and reducer
-export const {updateIsLogin, clearSupportCase, setCurrentProjectId} =
+export const {updateIsLogin, clearSupportCase, setCurrentProjectId,logout} =
   AuthSlice.actions;
 export default AuthSlice.reducer;

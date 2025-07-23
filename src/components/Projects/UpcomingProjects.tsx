@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  Image,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -15,6 +16,7 @@ import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import EmptyList from "../../ReusableComponents/EmptyList"; // ✅ You should have this already
+import { useSelector } from "react-redux";
 
 const data = [
   {
@@ -37,20 +39,28 @@ const UpcomingProjects = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
+  const {projects} = useSelector((state: any) => state.user);
+
+  console.log(projects);
+  
+
   const renderItem = ({ item, index }: any) => {
     const isExpanded = expandedIndex === index;
 
     return (
       <Card key={index} style={styles.card}>
         <View>
-          {item.Image}
-          <BaseTextBold style={styles.title}>{item.title}</BaseTextBold>
+          <Image
+          source={{uri:item?.banner_image_url}}
+          style={{width:'100%', height:125,borderRadius:12}}
+          />
+          <BaseTextBold style={styles.title}>{item?.project_Name}</BaseTextBold>
 
           {!isExpanded ? (
             <View style={styles.locationAndReadMore}>
               <View style={styles.locationRow}>
                 <Imagepath.LOCATION_EVENT_SVG />
-                <BaseText style={styles.location}>{item.location}</BaseText>
+                <BaseText style={styles.location}>{item?.city}</BaseText>
               </View>
               <TouchableOpacity onPress={() => setExpandedIndex(index)}>
                 <BaseTextBold style={styles.readToggle}>Read More</BaseTextBold>
@@ -60,7 +70,7 @@ const UpcomingProjects = () => {
             <View>
               <View style={styles.locationRow}>
                 <Imagepath.LOCATION_EVENT_SVG />
-                <BaseText style={styles.location}>{item.location}</BaseText>
+                <BaseText style={styles.location}>{item.city}</BaseText>
               </View>
               <BaseText style={styles.description}>{item.description}</BaseText>
               <View style={styles.readToggleContainer}>
@@ -72,14 +82,14 @@ const UpcomingProjects = () => {
           )}
         </View>
       </Card>
-    );
+    ); 
   };
 
   return (
     <View style={styles.fullScreen}>
       <BackButton onPress={() => navigation.goBack()} />
       <FlatList
-        data={data || []} // Replace with API response in real case
+        data={projects?.upcoming_projects || []} // Replace with API response in real case
         renderItem={renderItem}
         keyExtractor={(_, index) => index.toString()}
         contentContainerStyle={styles.container}

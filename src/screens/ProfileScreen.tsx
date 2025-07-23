@@ -57,7 +57,7 @@ const ProfileScreen: React.FC = () => {
             editable={isEditing}
             style={[styles.input, isEditing && styles.inputEditing]}
             placeholder="Enter First Name"
-            value="Aman"
+            value={userInfo?.customerData?.matchedUser?.Name?.split(" ")[0]}
           />
         </View>
 
@@ -67,7 +67,7 @@ const ProfileScreen: React.FC = () => {
             editable={isEditing}
             style={[styles.input, isEditing && styles.inputEditing]}
             placeholder="Enter Last Name"
-            value="Gupta"
+            value={userInfo?.customerData?.matchedUser?.Name?.split(" ")[1]}
           />
         </View>
 
@@ -78,7 +78,7 @@ const ProfileScreen: React.FC = () => {
             style={[styles.input, isEditing && styles.inputEditing]}
             placeholder="Enter Email ID"
             keyboardType="email-address"
-            value="john@gmail.com"
+            value={userInfo?.customerData?.matchedUser?.Email}
           />
         </View>
 

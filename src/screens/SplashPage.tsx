@@ -4,6 +4,7 @@ import { View, Image, StyleSheet, Animated, Dimensions, StatusBar, AppState } fr
 import Imagepath from '../Utils/imagepath';
 import { useSelector } from 'react-redux';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { navigate } from '../navigation/RootNavigation';
 
 const { width } = Dimensions.get('window');
 
@@ -31,9 +32,9 @@ const SplashPage = () => {
       // Delay before navigating
       setTimeout(() => {
         if(userInfo && is_login)
-        navigation.navigate('DrawerNavigator'); // or 'Login'
+        navigate('DrawerNavigator',{}); // or 'Login'
         else
-        navigation.navigate('Splash'); // or 'Login'
+        navigate('Splash',{}); // or 'Login'
       }, 1000);
     });
   }, []);
