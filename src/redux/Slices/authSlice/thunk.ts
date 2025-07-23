@@ -759,3 +759,41 @@ export const getUnitDetails = createAsyncThunk<
     return rejectWithValue(error?.message || 'Something went wrong');
   }
 });
+
+// --- Let's Talk API Types ---
+export interface LetsTalkProperty {
+  action_url: string;
+  action_type: string;
+  action_label: string;
+  value: string;
+  type: string;
+}
+
+export interface LetsTalkProject {
+  project_name: string;
+  property: LetsTalkProperty[];
+}
+
+export interface LetsTalkResponse {
+  projects: LetsTalkProject[];
+}
+
+// --- Let's Talk Thunk ---
+
+export const getLetsTalk = createAsyncThunk<
+  LetsTalkResponse,
+  { userEmail: string },
+  { rejectValue: string }
+>(
+  `${USER}/getLetsTalk`,
+  async ({ userEmail }, { rejectWithValue }) => {
+    try {
+      const response = await SF_APIS.get(
+        `/apexrest/LetsTalk?userEmail=${userEmail}`
+      );
+      return response.data as LetsTalkResponse;
+    } catch (error: any) {
+      return rejectWithValue(error?.message || 'Failed to fetch LetsTalk data');
+    }
+  }
+);

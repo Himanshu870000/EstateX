@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,7 +7,6 @@ import {
   Linking,
   AppState,
 } from 'react-native';
-import Dropdown from '../ReusableComponents/DropDown';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
@@ -18,66 +17,61 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { RFValue } from 'react-native-responsive-fontsize';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { useAppDispatch } from './SplashScreen';
-import { getContact, getVisits } from '../redux/Slices/authSlice/thunk';
+import { getLetsTalk } from '../redux/Slices/authSlice/thunk';
 import { useSelector } from 'react-redux';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
+import CustomLoader from '../components/Common/CustomLoader';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('');
-  const [projects, setProjects] = useState([]);
   const [contacts, setContacts] = useState([]);
-  const { userInfo, contact } = useSelector(
-    (state: AppState) => state?.user,
-  );
-
+  const { userInfo, letsTalkData, letsTalkLoading, letsTalkError } = useSelector((state: AppState) => state?.user);
 
   const dispatch = useAppDispatch();
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const projectOptions = ['Ramky One Odyssey', 'Ramky One Karnival'];
-
   const handlePressonGoogle = () => {
     const url = 'https://maps.google.com/?q=Ramky+Grandiose+Gachibowli';
     Linking.openURL(url).catch(err => console.error("Couldn't load map", err));
   };
   useEffect(() => {
-    dispatch(getContact({ userEmail: userInfo?.customerData?.matchedUser?.Email }));
-  }, [])
+    if (userInfo?.customerData?.matchedUser?.Email) {
+      dispatch(getLetsTalk({ userEmail: userInfo.customerData.matchedUser.Email }));
+    }
+  }, [dispatch, userInfo]);
+
+  const projectNames = useMemo(() => {
+    return letsTalkData?.projects?.map((p: any) => p.project_name) || [];
+  }, [letsTalkData]);
 
   useEffect(() => {
-    setProjectsArray()
-  }, [])
-  const setProjectsArray = () => {
-    const dataDropDown = contact?.projects.map((item: any) => {
-      return item?.project_name
-    })
-    setProjects(dataDropDown)
-    dataDropDown && setSelectedProject(dataDropDown[0])
-    const selected = contact?.projects?.find(
-      (item: any) => item.project_name === dataDropDown[0]
-    );
-    setContacts(selected?.property || []);
-  }
+    if (projectNames.length) {
+      if (!selectedProject) {
+        setSelectedProject(projectNames[0]);
+      }
+      const selected = letsTalkData.projects.find((p: any) => p.project_name === (selectedProject || projectNames[0]));
+      setContacts(selected?.property || []);
+    }
+  }, [letsTalkData, selectedProject, projectNames]);
 
   const onSelectProject = (projName: string) => {
     setSelectedProject(projName);
-    const selected = contact?.projects?.find(
-      (item: any) => item.project_name === projName
-    );
-    setContacts(selected?.property || []);
+    if (letsTalkData?.projects) {
+      const selected = letsTalkData.projects.find((p: any) => p.project_name === projName);
+      setContacts(selected?.property || []);
+    }
   };
-
-
+  console.log('projectNames', projectNames);
 
   return (
     <View style={styles.container}>
+      <CustomLoader visible={letsTalkLoading} />
+      {letsTalkError && (
+        <BaseText style={{ color: 'red', textAlign: 'center', marginVertical: 10 }}>{letsTalkError}</BaseText>
+      )}
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
@@ -91,11 +85,9 @@ const ContactUs = () => {
         <FilterDropdown
           isIconRight={false}
           style={styles.dropdownStyle}
-          options={projects}
+          options={projectNames}
           selected={selectedProject}
-          onSelect={(projectName) => {
-            onSelectProject(projectName)
-          }}
+          onSelect={onSelectProject}
         />
 
         { contacts && contacts?.map((item: any, index: number) => (
@@ -103,7 +95,7 @@ const ContactUs = () => {
             <View style={styles.row}>
               {item?.type === 'Email' && <Imagepath.EMAIL_SVG width={40} height={40} />}
               {item?.type === 'CRM Contact' && <Imagepath.CALL_SVG width={40} height={40} />}
-              {item?.type.includes('Address') && <Imagepath.LOCATION_SVG width={40} height={40} />}
+              {item?.type?.toLowerCase().includes('address') && <Imagepath.LOCATION_SVG width={40} height={40} />}
 
               <BaseTextBold style={styles.cardTitle}> {item?.type}</BaseTextBold>
             </View>

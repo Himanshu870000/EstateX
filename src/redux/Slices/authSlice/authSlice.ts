@@ -38,7 +38,9 @@ import {
   getDocuments,
   DocumentResponse,
   getUnitDetails,
-  UnitDetailsResponse
+  UnitDetailsResponse,
+  getLetsTalk,
+  LetsTalkResponse
 } from './thunk';
 
 export const USER = 'user';
@@ -103,6 +105,9 @@ export interface AuthState {
   currentProjectId: string | null;
   documents?: DocumentResponse;
   unitDetails?: UnitDetailsResponse;
+  letsTalkData?: LetsTalkResponse;
+  letsTalkLoading?: boolean;
+  letsTalkError?: string | null;
 }
 
 const initialState: AuthState = {
@@ -144,6 +149,9 @@ const initialState: AuthState = {
   services: undefined,
   documents: undefined,
   unitDetails: undefined,
+  letsTalkData: undefined,
+  letsTalkLoading: false,
+  letsTalkError: null,
 };
 
 export const AuthSlice = createSlice({
@@ -529,6 +537,20 @@ export const AuthSlice = createSlice({
          state.loading = false;
       });
 
+    // getLetsTalk
+    builder
+      .addCase(getLetsTalk.pending, state => {
+        state.letsTalkLoading = true;
+        state.letsTalkError = null;
+      })
+      .addCase(getLetsTalk.fulfilled, (state, action) => {
+        state.letsTalkLoading = false;
+        state.letsTalkData = action.payload;
+      })
+      .addCase(getLetsTalk.rejected, (state, action) => {
+        state.letsTalkLoading = false;
+        state.letsTalkError = action.payload || 'Failed to fetch LetsTalk data';
+      });
   },
 });
 
