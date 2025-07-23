@@ -80,7 +80,7 @@ const UpcomingProjects = () => {
     <View style={styles.fullScreen}>
       <BackButton onPress={() => navigation.goBack()} />
       <FlatList
-        data={data || []} // Replace with API response in real case
+        data={[]} // Replace with API response in real case
         renderItem={renderItem}
         keyExtractor={(_, index) => index.toString()}
         contentContainerStyle={styles.container}
@@ -91,7 +91,7 @@ const UpcomingProjects = () => {
           <EmptyList
             title="No Upcoming Projects"
             description="There are no upcoming projects at the moment. Please check back soon for new launches."
-            SvgIcon={Imagepath.UpcomingProject}
+            SvgIcon={Imagepath.UPCOMIMNG_PROJECT_EMPTY_SCREEN}
           />
         }
       />

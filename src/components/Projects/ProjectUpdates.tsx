@@ -22,8 +22,7 @@ import BaseTextBold from '../Common/BaseTextBold';
 import ImageSliderModal from '../ImageSliderModal';
 import Video from 'react-native-video';
 import SampleVideo from '../../assets/video/SampleVideo.mp4';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { RFValue } from "react-native-responsive-fontsize"
 import EmptyList from '../../ReusableComponents/EmptyList';
 
 
@@ -176,7 +175,7 @@ const ProjectUpdates = ({route}: any) => {
           <EmptyList
           title="No Updates Available Yet"
           description="We’ll share monthly progress updates, photos, and videos once construction begins."
-          SvgIcon={Imagepath.ProjectUpdate}
+          SvgIcon={Imagepath.UPCOMIMNG_PROJECT_EMPTY_SCREEN}
         />
         }
       </ScrollView>

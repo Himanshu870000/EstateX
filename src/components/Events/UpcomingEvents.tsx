@@ -134,7 +134,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
         ListEmptyComponent={<EmptyList
                 title="No Upcoming Events"
                 description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
-                SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+                SvgIcon={Imagepath.EVENT_EMPTY_SCREEN}
               />}
       />
 
