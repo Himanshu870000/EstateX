@@ -1,4 +1,4 @@
-import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   getBookingList,
   getBookingListDetails,
@@ -37,8 +37,10 @@ import {
   updateHandover,
   getDocuments,
   DocumentResponse,
+  getUnitList,
   getUnitDetails,
-  UnitDetailsResponse
+  UnitDetailsResponse,
+  UnitDetailsResponse1
 } from './thunk';
 
 export const USER = 'user';
@@ -53,13 +55,13 @@ export interface UserFacingIssue {
   message: string;
 }
 
-export interface DashboardData {}
+export interface DashboardData { }
 
-export interface BookingData {}
+export interface BookingData { }
 
-export interface BookingDetails {}
+export interface BookingDetails { }
 
-export interface VisitDetails {}
+export interface VisitDetails { }
 
 export interface AuthState {
   userInfo?: UserInfo;
@@ -102,7 +104,12 @@ export interface AuthState {
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
   documents?: DocumentResponse;
-  unitDetails?: UnitDetailsResponse;
+  unitDetails?: UnitDetailsResponse1;
+  unitList?: UnitDetailsResponse;
+  unitDetailsLoading: boolean;
+  unitListLoading: boolean;
+  unitDetailsError?: string | null;
+  unitListError?: string | null;
 }
 
 const initialState: AuthState = {
@@ -144,6 +151,11 @@ const initialState: AuthState = {
   services: undefined,
   documents: undefined,
   unitDetails: undefined,
+  unitList: undefined,
+  unitDetailsLoading: false,
+  unitListLoading: false,
+  unitDetailsError: null,
+  unitListError: null,
 };
 
 export const AuthSlice = createSlice({
@@ -517,22 +529,39 @@ export const AuthSlice = createSlice({
         state.loading = false;
       })
 
-      // get unit details
+    // Get Unit List
     builder
-      .addCase(getUnitDetails.pending, (state) => {
-        state.loading = true;
+      .addCase(getUnitList.pending, (state) => {
+        state.unitListLoading = true;
+        state.unitListError = null;
       })
-      .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
-        state.unitDetails = action.payload;
+      .addCase(getUnitList.fulfilled, (state, action: PayloadAction<UnitDetailsResponse>) => {
+        state.unitList = action.payload;
+        state.unitListLoading = false;
       })
-      .addCase(getUnitDetails.rejected, (state, action) => {
-         state.loading = false;
+      .addCase(getUnitList.rejected, (state, action) => {
+        state.unitListLoading = false;
+        state.unitListError = action.payload as string || 'Failed to load unit list';
       });
 
+    // Get Unit Details
+    builder
+      .addCase(getUnitDetails.pending, (state) => {
+        state.unitDetailsLoading = true;
+        state.unitDetailsError = null;
+      })
+      .addCase(getUnitDetails.fulfilled, (state, action: PayloadAction<UnitDetailsResponse1>) => {
+        state.unitDetails = action.payload;
+        state.unitDetailsLoading = false;
+      })
+      .addCase(getUnitDetails.rejected, (state, action) => {
+        state.unitDetailsLoading = false;
+        state.unitDetailsError = action.payload as string || 'Failed to load unit details';
+      });
   },
 });
 
 // ✅ Export actions and reducer
-export const {updateIsLogin, clearSupportCase, setCurrentProjectId} =
+export const { updateIsLogin, clearSupportCase, setCurrentProjectId } =
   AuthSlice.actions;
 export default AuthSlice.reducer;

@@ -4,9 +4,8 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   FlatList,
-  AppState,
+  ActivityIndicator
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -15,70 +14,84 @@ import { RootStackParamList } from "../../navigation/type";
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp, widthPercentageToDP as wp } from "react-native-responsive-screen";
 import EmptyList from '../../ReusableComponents/EmptyList';
 import Imagepath from '../../Utils/imagepath';
 import { useAppDispatch } from '../SplashScreen';
 import { useSelector } from 'react-redux';
-import { getUnitDetails } from '../../redux/Slices/authSlice/thunk';
+import { getUnitList } from '../../redux/Slices/authSlice/thunk';
 
-// const units = [
-//   {
-//     id: '1',
-//     title: 'Ramky One Odyssey',
-//     subtitle: 'Unit Number: \n801, Block A',
-//     image: require('../../assets/building.png'), 
-//   },
-//   {
-//     id: '2',
-//     title: 'Ramky One Orion',
-//     subtitle: 'Unit Number: \n201, Block A',
-//     image: require('../../assets/building.png'),
-//   },
-// ];
-
+// Add type for navigation params
+type UnitDetailScreenParams = {
+  bookingId: string;
+  userEmail: string;
+};
 
 const UnitDetailList = () => {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
 
-  const { userInfo } = useSelector((state: AppState) => state?.user);
-  const unitDetails = useSelector((state: AppState) => state?.user.unitDetails?.data);
+  // Updated selector with proper typing
+  const { unitList, unitListLoading, unitListError } = useSelector((state) => ({
+    unitList: state?.user.unitList?.data,
+    unitListLoading: state?.user.unitListLoading,
+    unitListError: state?.user.unitListError
+  }));
+
+  const { userInfo } = useSelector((state) => state.user);
 
   useFocusEffect(
     React.useCallback(() => {
-      dispatch(getUnitDetails({
-        userEmail: userInfo?.customerData?.matchedUser?.Email
-      }));
-    }, [dispatch])
-  );
-  const renderItem = ({ item }) => (
-    <BookingCard
-      id={item.booking_id}
-      title={item.name}
-      subtitle={`Unit Number:\n${item.unit_number}`}
-      image={{ uri: item.image_url }}
-      onPress={() =>
-        navigation.navigate('UnitDetailScreen')
+      const email = userInfo?.customerData?.matchedUser?.Email;
+      if (email) {
+        dispatch(getUnitList({ userEmail: email }));
       }
-    />
-
+    }, [dispatch, userInfo])
   );
-  console.log('unit', unitDetails);
+
+  const renderItem = ({ item }: { item: { booking_id: string; name: string; unit_number: string; image_url: string } }) => {
+    const userEmail = userInfo?.customerData?.matchedUser?.Email;
+    if (!userEmail) return null;
+
+    return (
+      <BookingCard
+        id={item.booking_id}
+        title={item.name}
+        subtitle={`Unit Number:\n${item.unit_number}`}
+        image={{ uri: item.image_url }}
+        onPress={() => navigation.navigate('UnitDetailScreen', {
+          bookingId: item.booking_id,
+          userEmail: userEmail
+        } as UnitDetailScreenParams)} // Explicit type casting
+      />
+    );
+  };
+
+  if (unitListLoading) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color={GlobalStyles.colors.Black} />
+      </View>
+    );
+  }
+
+  if (unitListError) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Text style={styles.errorText}>{unitListError}</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.heading}>Unit Details</BaseTextBold>
+
       <FlatList
-        data={unitDetails || []}
+        data={unitList || []}
         renderItem={renderItem}
         keyExtractor={(item) => item.booking_id}
-        contentContainerStyle={[
-          styles.listContainer,
-          // units.length === 0 && styles.emptyListContainer,
-        ]}
+        contentContainerStyle={styles.listContainer}
         ListEmptyComponent={
           <EmptyList
             title="No Unit Details Available"
@@ -87,10 +100,10 @@ const UnitDetailList = () => {
           />
         }
       />
-
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {
@@ -107,11 +120,15 @@ const styles = StyleSheet.create({
   listContainer: {
     paddingBottom: 20,
   },
-  emptyListContainer: {
-    flex: 1,
+  center: {
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'center'
   },
+  errorText: {
+    color: 'red',
+    fontSize: RFValue(16),
+    textAlign: 'center'
+  }
 });
 
 export default UnitDetailList;
