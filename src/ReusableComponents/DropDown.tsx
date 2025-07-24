@@ -9,6 +9,7 @@ import {
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from '../components/Common/BaseText';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 type DropdownProps = {
   options: string[];
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
   },
   cardBaseText: {
     flex: 1,
-    fontSize: 16,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
   },
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   dropdownBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Dark_Grey,
   },
 });

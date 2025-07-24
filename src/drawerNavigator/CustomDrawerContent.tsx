@@ -15,6 +15,7 @@ import { useAppDispatch } from '../screens/SplashScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logout } from '../redux/Slices/authSlice/authSlice';
 import { navigate } from '../navigation/RootNavigation';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const CustomDrawerContent = (props: any) => {
   const [showDrawerModal, setShowDrawerModal] = useState(true);
@@ -159,12 +160,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   username: {
-    fontSize: 16,
+    fontSize: RFValue(12),
     fontWeight: 'bold',
     color: '#000',
   },
   viewProfile: {
-    fontSize: 12,
+    fontSize: RFValue(10),
     marginTop: 2,
   },
   menuContainer: {
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   menuLabel: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#333',
   },
   blurView: {

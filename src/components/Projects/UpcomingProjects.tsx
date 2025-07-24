@@ -15,7 +15,8 @@ import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
-import EmptyList from "../../ReusableComponents/EmptyList"; // ✅ You should have this already
+import EmptyList from "../../ReusableComponents/EmptyList"; 
+import { RFValue } from "react-native-responsive-fontsize";
 import { useSelector } from "react-redux";
 
 const data = [
@@ -100,7 +101,7 @@ const UpcomingProjects = () => {
           <EmptyList
             title="No Upcoming Projects"
             description="There are no upcoming projects at the moment. Please check back soon for new launches."
-            SvgIcon={Imagepath.UpcomingProject}
+            SvgIcon={Imagepath.UPCOMIMNG_PROJECT_EMPTY_SCREEN}
           />
         }
       />
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
     marginTop: 80,
     marginBottom: 20,
     marginLeft: 4,
-    fontSize: 20,
+    fontSize: RFValue(18),
   },
   card: {
     marginBottom: 8,
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
   },
   title: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginTop: 12,
   },
   locationAndReadMore: {
@@ -148,13 +149,13 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   location: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Gray,
     marginLeft: 6,
   },
   readToggle: {
     color: GlobalStyles.colors.Primary_Blue,
-    fontSize: 14,
+    fontSize: RFValue(12),
     paddingBottom: 1,
   },
   readToggleContainer: {
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   description: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Gray,
     lineHeight: 20,
     marginTop: 4,

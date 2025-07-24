@@ -249,12 +249,12 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     marginVertical: 20,
     marginTop: 60
   },
   label: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom:10
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Silver_Gray,
     borderRadius: 10,
     padding: 14,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     backgroundColor: GlobalStyles.colors.Half_White,
     marginBottom:10
   },
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     borderColor: GlobalStyles.colors.Silver_Gray,
     borderRadius: 10,
     padding: 14,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     backgroundColor: GlobalStyles.colors.Half_White,
     paddingRight: 40,
     marginBottom:20
@@ -307,17 +307,17 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
 
   },
   successBaseText: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     textAlign: 'center',
     marginBottom: 12,
     color: GlobalStyles.colors.White,
   },
   modalDescription: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(14),
     color: '#f0f0f0',
     marginBottom: 20,
     textAlign:'justify'
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(16)
+    fontSize: RFValue(14)
   },
   dropdown: {
     backgroundColor: GlobalStyles.colors.White,

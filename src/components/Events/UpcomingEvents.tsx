@@ -14,7 +14,6 @@ import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import EmptyList from "../../ReusableComponents/EmptyList";
 
 
@@ -135,7 +134,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
         ListEmptyComponent={<EmptyList
                 title="No Upcoming Events"
                 description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
-                SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+                SvgIcon={Imagepath.EVENT_EMPTY_SCREEN}
               />}
       />
 
@@ -195,13 +194,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   title: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     color: GlobalStyles.colors.Secondary_Blue,
     fontWeight: 'bold',
     marginBottom: 4,
   },
   description: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#585858',
     marginBottom: 4,
   },
@@ -214,12 +213,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   date: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     color: '#222',
     marginLeft: 8,
   },
   location: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     color: '#222',
     marginLeft: 8,
     marginBottom: 10,
@@ -237,16 +236,16 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     color: '#fff',
-    fontSize: 17,
+    fontSize: RFValue(15),
     fontWeight: 'bold',
   },
   modalTitle: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 10,
     color: GlobalStyles.colors.Secondary_Blue,
   },
   modalBaseText: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     marginBottom: 20,
     color: "#585858",
     textAlign: "center",

@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   queryText: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Black,
     flex: 1,
   },
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   answerText: {
-    fontSize: RFValue(15),
+    fontSize: RFValue(13),
     lineHeight: 20,
     color:GlobalStyles.colors.Black
 

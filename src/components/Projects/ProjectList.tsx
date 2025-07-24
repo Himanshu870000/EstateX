@@ -127,7 +127,7 @@ const ProjectList = () => {
           top: 100,
           left: 20,
           color: GlobalStyles.colors.White,
-          fontSize: RFValue(14),
+          fontSize: RFValue(12),
         }}>
         Upcoming Projects
       </BaseTextBold>
@@ -168,7 +168,7 @@ const ProjectList = () => {
               <EmptyList
                 title="No Confirmed Projects Yet"
                 description="Once you’ve booked and confirmed a project, it will show up here."
-                SvgIcon={Imagepath.EmptyProject}
+                SvgIcon={Imagepath.PROJECT_EMPTY_SCREEN}
               />
             }
           />
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginTop: 30,
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 20,
   },
   upcomingCard: {
@@ -214,11 +214,11 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginTop: 8,
   },
   content: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginTop: 4,
   },
   arrowContainer: {

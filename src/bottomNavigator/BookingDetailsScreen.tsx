@@ -562,17 +562,17 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginLeft: 6,
     color: GlobalStyles.colors.Black,
   },
   projectTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginTop: 70,
     marginBottom: 10,
   },
   bookingId: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: '#777',
     marginBottom: 25,
   },
@@ -591,13 +591,13 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 2},
   },
   cardLabel: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     fontWeight: '600',
     marginBottom: 4,
     color: '#222',
   },
   cardName: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: '#444',
     marginBottom: 8,
   },
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   detailsLink: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.Dark_Blue,
     marginRight: 4,
   },
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     borderColor: '#eee',
   },
   tabBaseText: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: '#282828',
     fontWeight: '400',
   },
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#eee',
   },
   docTitle: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: '#232323',
     fontWeight: '400',
     flex: 1,
@@ -687,12 +687,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   summaryAmount: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     left: 7,
   },
   summarySubBaseText: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(8),
     color: GlobalStyles.colors.White,
     left: 7,
     top: 4,
@@ -750,11 +750,11 @@ const styles = StyleSheet.create({
     borderColor: '#EBEAEA',
   },
   paymentTitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     marginBottom: 4,
   },
   paymentSub: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(9),
     color: '#666',
     marginBottom: 6,
     top: 5,
@@ -778,7 +778,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statusBaseText: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(8),
     color: GlobalStyles.colors.White,
   },
   paymentActions: {
@@ -829,12 +829,12 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   label: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: '#232323',
     fontWeight: '500',
   },
   value: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     fontWeight: '400',
     color: '#585858',
     marginTop: 2,

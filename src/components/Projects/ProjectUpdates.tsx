@@ -22,8 +22,7 @@ import BaseTextBold from '../Common/BaseTextBold';
 import ImageSliderModal from '../ImageSliderModal';
 import Video from 'react-native-video';
 import SampleVideo from '../../assets/video/SampleVideo.mp4';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { RFValue } from "react-native-responsive-fontsize"
 import EmptyList from '../../ReusableComponents/EmptyList';
 
 
@@ -176,7 +175,7 @@ const ProjectUpdates = ({route}: any) => {
           <EmptyList
           title="No Updates Available Yet"
           description="We’ll share monthly progress updates, photos, and videos once construction begins."
-          SvgIcon={Imagepath.ProjectUpdate}
+          SvgIcon={Imagepath.UPCOMIMNG_PROJECT_EMPTY_SCREEN}
         />
         }
       </ScrollView>
@@ -231,12 +230,12 @@ export default ProjectUpdates;
 const styles = StyleSheet.create({
   title: {
     marginTop: 80,
-    fontSize: RFValue(24),
+    fontSize: RFValue(22),
     paddingBottom: 10,
     marginLeft: 20,
   },
   subTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     paddingBottom: 30,
     marginLeft: 20,
   },
@@ -244,7 +243,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
   },
-  dropdownText: {fontSize: RFValue(16), color: GlobalStyles.colors.Black},
+  dropdownText: {fontSize: RFValue(14), color: GlobalStyles.colors.Black},
   dropdownTextActive: {color: GlobalStyles.colors.White},
   dropdownHeader: {
     backgroundColor: GlobalStyles.colors.White,
@@ -265,7 +264,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   sectionTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 8,
   },
   modalBackground: {
@@ -301,7 +300,7 @@ const styles = StyleSheet.create({
 
   overlayText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
   
   },
   imageRow: {

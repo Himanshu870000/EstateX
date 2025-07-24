@@ -149,19 +149,19 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginBottom: 4,
     marginLeft: 8,
     flex: 1,
   },
   subtitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Cement_Gray,
     marginLeft: 8,
     marginTop: -8,
   },
   BaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     fontWeight: 'bold',
   },

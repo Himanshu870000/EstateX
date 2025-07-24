@@ -5,6 +5,7 @@ import {useNavigation} from '@react-navigation/native';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 type BookingCardProps = {
   id: string;
@@ -21,12 +22,12 @@ const BookingCard: React.FC<BookingCardProps> = ({
   image,
   onPress,
 }) => {
-  console.log('image ---> ', image);
+  console.log('image ---> ', image.uri);
   return (
     <TouchableOpacity onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
         <Image
-          source={{uri: image}}
+          source={{uri: image.uri}}
           style={styles.cardImage}
           onError={e => console.log('Image load error:', e.nativeEvent)}
           resizeMode="cover"
@@ -75,11 +76,11 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: RFValue(12),
     marginBottom: 4,
   },
   cardSubtitle: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
   },
   iconContainer: {

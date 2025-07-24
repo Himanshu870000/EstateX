@@ -2,9 +2,9 @@
 import React from 'react';
 import { View,TouchableOpacity, StyleSheet } from 'react-native';
 import Imagepath from '../Utils/imagepath';
-import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 type BackButtonProps = {
   onPress: () => void;
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20         
   },
   backBaseText: {
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginLeft: 4,
   },
 });

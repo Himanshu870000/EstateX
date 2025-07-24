@@ -20,7 +20,6 @@ import BaseTextBold from "../Common/BaseTextBold";
 import { useAppDispatch } from "../../screens/SplashScreen";
 import { cancelVisit } from "../../redux/Slices/authSlice/thunk";
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -142,17 +141,17 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   heading: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 60
   },
   paragraph: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 16,
   },
   subHeading: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginTop: 16,
     marginBottom: 8,
   },
@@ -169,13 +168,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
     fontWeight: "400",
   },
   detailBaseTextBold: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color:GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
 
@@ -218,17 +217,17 @@ const styles = StyleSheet.create({
   },
   cancelButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
 
   },
   modalTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 10,
     textAlign: "center",
     color: GlobalStyles.colors.White,
   },
   modalParagraph: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     textAlign: "center",
     marginBottom: 20,
     color: GlobalStyles.colors.Grey,
@@ -242,7 +241,7 @@ const styles = StyleSheet.create({
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
 
   },
 });

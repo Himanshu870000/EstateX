@@ -5,7 +5,6 @@ import Imagepath from '../Utils/imagepath';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 type DocumentCardProps = {
   title: string;
@@ -67,11 +66,11 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(10),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 10,
   },
@@ -80,11 +79,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   viewBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Blue,
   },
   arrow: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.Blue,
     marginLeft: 4,
   },

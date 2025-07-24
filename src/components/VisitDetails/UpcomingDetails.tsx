@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
     marginTop:50
   },
   title: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     color: GlobalStyles.colors.Black,
   },
   bookingId: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     marginBottom: 35,
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: -30
@@ -201,13 +201,13 @@ const styles = StyleSheet.create({
     width: "48%",
   },
   label: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     fontWeight: "500",
     color: GlobalStyles.colors.Black,
     marginTop: 6,
   },
   value: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     fontWeight: "600",
     color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     color: GlobalStyles.colors.Black,
   },
   upcomingButton: {
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   },
   upcomingButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   rescheduleButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16)
+    fontSize: RFValue(14)
   },
   cancelButton: {
     flex: 1,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   cancelButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
   },
   centerRow: {
     flexDirection: 'row',
@@ -291,12 +291,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   valueText: {
-    fontSize: RFValue(20),
+    fontSize: RFValue(18),
     fontFamily: 'SF Pro',
     color: GlobalStyles.colors.Dark_Blue,
     marginBottom: 4,
   },
   labelText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
 });

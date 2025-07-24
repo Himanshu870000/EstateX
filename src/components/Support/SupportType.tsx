@@ -201,8 +201,8 @@ const SupportType = () => {
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 60 }}>
             <Imagepath.SUPPORT_NO_DATA />
-            <BaseTextBold style={{ fontSize: 20, marginBottom: 8, textAlign: 'center' }}>No Support Requests Yet</BaseTextBold>
-            <BaseText style={{ fontSize: 16, color: '#555', textAlign: 'center', maxWidth: 328 }}>
+            <BaseTextBold style={{ fontSize: RFValue(18), marginBottom: 8, textAlign: 'center' }}>No Support Requests Yet</BaseTextBold>
+            <BaseText style={{ fontSize: RFValue(14), color: '#555', textAlign: 'center', maxWidth: 328 }}>
               Need help with bookings or documents?{"\n"}Raise a request.
             </BaseText>
           </View>
@@ -332,11 +332,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     flex: 1,
   },
   id: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: "#666",
     marginTop: 4,
   },
@@ -347,17 +347,17 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   label: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     fontWeight: "600",
     color: "#444",
   },
   description: {
-    fontSize: 14,
+    fontSize:RFValue(12),
     color: "#555",
     flex: 1,
   },
   date: {
-    fontSize: 14,
+    fontSize: RFValue(12),
     color: "#555",
   },
   statusBadge: {
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   },
   statusBaseText: {
     color: "#fff",
-    fontSize: 12,
+    fontSize: RFValue(10),
 
   },
   rateButton: {
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   rateButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 14,
+    fontSize: RFValue(12),
     fontWeight: "600",
   },
   button: {
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   },
   buttonBaseText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: RFValue(14),
   },
   modalTitle: {
     color: "#fff",
@@ -416,13 +416,13 @@ const styles = StyleSheet.create({
   },
   modalSubtitle: {
     color: "#ddd",
-    fontSize: 14,
+    fontSize: RFValue(12),
     marginBottom: 10,
     textAlign: 'center',
   },
   modalNote: {
     color: "#ccc",
-    fontSize: 16,
+    fontSize: RFValue(14),
     marginBottom: 12,
   },
   actionRow: {
@@ -453,12 +453,12 @@ const styles = StyleSheet.create({
   },
   blueBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: 16,
+    fontSize: RFValue(14),
     fontWeight: '600',
   },
   whiteBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: 16,
+    fontSize: RFValue(10),
     fontWeight: '600',
   },
   starsRow: {
@@ -476,13 +476,13 @@ const styles = StyleSheet.create({
   },
   thankTitle: {
     color: "#fff",
-    fontSize: 20,
+    fontSize: RFValue(18),
     fontWeight: '600',
     marginBottom: 8,
   },
   thankMessage: {
     color: "#eee",
-    fontSize: 12,
+    fontSize: RFValue(12),
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   },
   rateUsButtonText: {
     color: '#02468F',
-    fontSize: 14,
+    fontSize: RFValue(12),
     fontWeight: '700',
     textAlign: 'center',
     fontFamily: 'SF Pro', // If available in your project

@@ -158,14 +158,14 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
   },
   subtitle: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Cement_Gray,
   },
   text: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
   normalText: {
     fontWeight: 'normal',
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   },
   completedButtonText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     paddingVertical: 3,
   },
   feedbackButton: {
@@ -196,6 +196,6 @@ const styles = StyleSheet.create({
   },
   feedbackButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
   },
 });
