@@ -137,7 +137,7 @@ const SupportType = () => {
       <FlatList
         data={complaints}
         showsVerticalScrollIndicator={false}
-        keyExtractor={item => item.id}
+        keyExtractor={item => item.id.toString()}
         contentContainerStyle={{paddingBottom: 100}}
         renderItem={({item}) => {
           const rating = Number((item as any).rating_given);

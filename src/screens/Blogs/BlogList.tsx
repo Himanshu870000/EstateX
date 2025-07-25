@@ -54,13 +54,15 @@ const BlogList = () => {
 
   const renderItem = ({item}: any) => {
     const imageUrl = item?.image_url;
-    console.log('image url ---->', imageUrl);
     return (
       <TouchableOpacity
         onPress={() => handleCardClick(item)}
         style={styles.card}>
         <View style={styles.imageWrapper}>
-          <Image source={{uri: imageUrl}} style={styles.image} />
+          <Image
+            source={item?.image_url && {uri: item.image_url} }
+            style={styles.image}
+          />
           <View style={styles.typeRow}>
             <BaseText style={styles.typeBaseText}>
               {item.title || 'Real Estate'}
@@ -152,6 +154,13 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1.6,
     marginBottom: 12,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 12,
+    resizeMode: 'cover',
+    backgroundColor: '#e0e0e0', // fallback background
   },
   typeRow: {
     position: 'absolute',

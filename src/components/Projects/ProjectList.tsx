@@ -25,10 +25,12 @@ import {
 } from '../../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import EmptyList from '../../ReusableComponents/EmptyList';
-
 
 const data = [
   {
@@ -49,12 +51,12 @@ const ProjectList = () => {
   const dispatch = useAppDispatch();
   const projects = useSelector((state: any) => state.user.projects);
   const loading = useSelector((state: any) => state.user.loading);
-    const {userInfo} = useSelector(
-    (state: AppState) => state?.user,
-  );
+  const {userInfo} = useSelector((state: AppState) => state?.user);
 
   useEffect(() => {
-    dispatch(getProjects({userEmail:userInfo?.customerData?.matchedUser?.Email}));
+    dispatch(
+      getProjects({userEmail: userInfo?.customerData?.matchedUser?.Email}),
+    );
     if (!projects) {
     }
   }, []);
@@ -71,109 +73,119 @@ const ProjectList = () => {
       });
   };
 
-  const RenderShimmer=()=> {
-    return(<View>
-      {[...Array(3)].map((_, i) => (
-        <ShimmerPlaceholder
-          key={i}
-          LinearGradient={LinearGradient}
-          style={{
-            marginHorizontal: 20,
-            marginBottom: 16,
-            height: 200,
-            borderRadius: 8,
-            width: '90%',
-          }}
-          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-        />
-      ))}
-    </View>)
-} ;
- const renderProjectItem = ({ item }: { item: any }) => (
-    <Card>
-      <TouchableOpacity onPress={() => geProject_Updates(item.name)}>
-        <Image
-          source={{ uri: item?.image_url }}
-          style={{ height: 125, width: '100%', borderRadius: 12 }}
-        />
-        <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
-        <BaseText style={styles.content} numberOfLines={2}>{item.description}</BaseText>
-        <View style={styles.arrowContainer}>
-          <TouchableOpacity>
-            <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-          </TouchableOpacity>
+  const RenderShimmer = () => {
+    return (
+      <View>
+        {[...Array(3)].map((_, i) => (
+          <ShimmerPlaceholder
+            key={i}
+            LinearGradient={LinearGradient}
+            style={{
+              marginHorizontal: 20,
+              marginBottom: 16,
+              height: 200,
+              borderRadius: 8,
+              width: '90%',
+            }}
+            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          />
+        ))}
+      </View>
+    );
+  };
+  const renderProjectItem = ({item}: {item: any}) => (
+    <Card style={styles.card}>
+      <TouchableOpacity
+        onPress={() => geProject_Updates(item.name)}
+        activeOpacity={0.9}>
+        {/* Project Image */}
+        <View style={styles.imageWrapper}>
+          <Image source={{uri: item?.image_url}} style={styles.projectImage} />
+        </View>
+        <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
+          <View style={{width: '85%'}}>
+            {/* Project Name */}
+            <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
+            {/* Project Description */}
+            <BaseText style={styles.content} numberOfLines={2}>
+              {item.description}
+            </BaseText>
+            {/* Arrow Button */}
+          </View>
+          <View style={styles.arrowContainer}>
+            <TouchableOpacity style={styles.arrowCircle}>
+              <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={32} height={32} />
+            </TouchableOpacity>
+          </View>
         </View>
       </TouchableOpacity>
     </Card>
   );
   const renderUpcomingCard = () => (
-  <View style={styles.upcomingCard}>
-    <View style={styles.imageContainer}>
-      {projects?.upcoming_projects?.banner_image_url ? (
-        <Image
-          source={{ uri: projects?.upcoming_projects?.banner_image_url }}
-          style={styles.image}
-        />
-      ) : (
-        <Imagepath.BUILDING_2_SVG
-          width="100%"
-          height="100%"
-          preserveAspectRatio="xMidYMid slice"
-        />
-      )}
-      <BaseTextBold
-        style={{
-          position: 'absolute',
-          top: 100,
-          left: 20,
-          color: GlobalStyles.colors.White,
-          fontSize: RFValue(12),
-        }}>
-        Upcoming Projects
-      </BaseTextBold>
-      <LinearGradient
-        colors={['#02468F', '#260CCB', '#0063CD']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={styles.diagonalCut}
-      />
-      <TouchableOpacity
-        style={styles.viewButton}
-        onPress={() => navigation.navigate('UpcomingProjects')}>
-        <BaseTextBold style={styles.viewButtonBaseText}>
-          View Projects
+    <View style={styles.upcomingCard}>
+      <View style={styles.imageContainer}>
+        {projects?.upcoming_projects?.banner_image_url ? (
+          <Image
+            source={{uri: projects?.upcoming_projects?.banner_image_url}}
+            style={styles.image}
+          />
+        ) : (
+          <Imagepath.BUILDING_2_SVG
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMid slice"
+          />
+        )}
+        <BaseTextBold
+          style={{
+            position: 'absolute',
+            top: 100,
+            left: 20,
+            color: GlobalStyles.colors.White,
+            fontSize: RFValue(12),
+          }}>
+          Upcoming Projects
         </BaseTextBold>
-      </TouchableOpacity>
+        <LinearGradient
+          colors={['#02468F', '#260CCB', '#0063CD']}
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 0}}
+          style={styles.diagonalCut}
+        />
+        <TouchableOpacity
+          style={styles.viewButton}
+          onPress={() => navigation.navigate('UpcomingProjects')}>
+          <BaseTextBold style={styles.viewButtonBaseText}>
+            View Projects
+          </BaseTextBold>
+        </TouchableOpacity>
+      </View>
     </View>
-  </View>
-);
-
+  );
 
   return (
-    <View style={{ height:'100%' ,paddingHorizontal:wp('3')}}>
-      
-        
-        <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
+    <View style={{height: '100%', paddingHorizontal: wp('3')}}>
+      <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
 
-        {loading
-          ? <RenderShimmer/>
-          :
+      {loading ? (
+        <RenderShimmer />
+      ) : (
         <FlatList
-            data={projects?.projects || []}
-            renderItem={renderProjectItem}
-            ListHeaderComponent={renderUpcomingCard}
-            keyExtractor={(item, index) => index.toString()}
-            contentContainerStyle={{ paddingBottom: 120 }}
-            ListEmptyComponent={
-              <EmptyList
-                title="No Confirmed Projects Yet"
-                description="Once you’ve booked and confirmed a project, it will show up here."
-                SvgIcon={Imagepath.PROJECT_EMPTY_SCREEN}
-              />
-            }
-          />
-        }
-          
+          data={projects?.projects || []}
+          renderItem={renderProjectItem}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={renderUpcomingCard}
+          keyExtractor={(item, index) => index.toString()}
+          contentContainerStyle={{paddingBottom: 120}}
+          ListEmptyComponent={
+            <EmptyList
+              title="No Confirmed Projects Yet"
+              description="Once you’ve booked and confirmed a project, it will show up here."
+              SvgIcon={Imagepath.PROJECT_EMPTY_SCREEN}
+            />
+          }
+        />
+      )}
     </View>
   );
 };
@@ -203,7 +215,6 @@ const styles = StyleSheet.create({
     top: 50,
     backgroundColor: 'transparent',
     paddingHorizontal: 10,
-    paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.White,
@@ -212,19 +223,58 @@ const styles = StyleSheet.create({
   },
   viewButtonBaseText: {
     color: GlobalStyles.colors.White,
+    fontSize: RFValue(12),
+  },
+  card: {
+    borderRadius: 20,
+    backgroundColor: '#fff',
+    padding: 0,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  imageWrapper: {
+    padding: 16,
+    paddingBottom: 0,
+  },
+  projectImage: {
+    width: '100%',
+    height: 140,
+    borderRadius: 16,
+    resizeMode: 'cover',
   },
   title: {
     fontSize: RFValue(14),
-    marginTop: 8,
+    color: '#222',
+    fontWeight: 'bold',
+    marginTop: 16,
+    marginHorizontal: 16,
+    marginBottom: 6,
   },
   content: {
     fontSize: RFValue(12),
-    marginTop: 4,
+    color: '#444',
+    marginHorizontal: 16,
+    marginBottom: 20,
   },
   arrowContainer: {
-    alignSelf: 'flex-end',
-    marginTop: -40,
-    left: 10,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginRight: 16,
+    marginBottom: 16,
+    alignSelf: 'flex-end'
+  },
+  arrowCircle: {
+    // backgroundColor: '#1566D6',
+    // borderRadius: 20,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   imageContainer: {
     width: '100%',

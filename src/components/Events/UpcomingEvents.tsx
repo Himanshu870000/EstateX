@@ -1,21 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, {useState, useEffect} from 'react';
 import {
   View,
   TouchableOpacity,
   StyleSheet,
   FlatList,
   ActivityIndicator,
-} from "react-native";
-import Card from "../../ReusableComponents/Card";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import Imagepath from "../../Utils/imagepath";
-import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
-import FastImage from "react-native-fast-image";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
-import { RFValue } from "react-native-responsive-fontsize";
-import EmptyList from "../../ReusableComponents/EmptyList";
-
+} from 'react-native';
+import Card from '../../ReusableComponents/Card';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import Imagepath from '../../Utils/imagepath';
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import FastImage from 'react-native-fast-image';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
+import {RFValue} from 'react-native-responsive-fontsize';
+import EmptyList from '../../ReusableComponents/EmptyList';
 
 type Event = {
   id: string;
@@ -51,25 +50,25 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
     }
   }, [registerEventSuccess]);
 
-  if (!eventList || eventList.length === 0) {
-    return (
-      <View style={styles.centered}>
-        <BaseText>No upcoming events found.</BaseText>
-      </View>
-    );
-  }
 
   // Add date/time formatting helpers
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
   };
   const formatTime = (timeStr: string) => {
     if (!timeStr) return '';
     const [h, m] = timeStr.split(':');
     const date = new Date();
     date.setHours(Number(h), Number(m));
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   return (
@@ -79,38 +78,45 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
         showsVerticalScrollIndicator={false}
         style={{flex: 1, marginBottom: 50}}
         contentContainerStyle={{flexGrow: 1, paddingBottom: 50}}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
+        keyExtractor={item => item.id}
+        renderItem={({item}) => (
           <Card style={styles.card}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+            <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>
               {item.banner_image ? (
                 <FastImage
-                  source={{ uri: item.banner_image }}
+                  source={{uri: item.banner_image}}
                   style={styles.eventImage}
                   resizeMode={FastImage.resizeMode.cover}
                 />
               ) : (
                 <Imagepath.EVENT_IMAGE_SVG />
               )}
-              <View style={{ flex: 1, marginLeft: 12 }}>
+              <View style={{flex: 1, marginLeft: 12}}>
                 <BaseTextBold
                   style={styles.title}
                   numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
+                  ellipsizeMode="tail">
                   {item.title}
                 </BaseTextBold>
-                <BaseText style={styles.description}>{item.description}</BaseText>
+                <BaseText style={styles.description}>
+                  {item.description}
+                </BaseText>
               </View>
             </View>
             <View style={styles.dateBox}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginBottom: 8,
+                }}>
                 <Imagepath.CALENDAR_SVg />
                 <BaseText style={styles.date}>
-                  {formatDate(item.startDate)}  {formatTime(item.start_time)} – {formatTime(item.end_time)}
+                  {formatDate(item.startDate)} {formatTime(item.start_time)} –{' '}
+                  {formatTime(item.end_time)}
                 </BaseText>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Imagepath.LOCATION_EVENT_SVG />
                 <BaseText style={styles.location}>{item.location}</BaseText>
               </View>
@@ -118,46 +124,48 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
             <TouchableOpacity
               style={styles.button}
               onPress={() => onPressRegister(item.id)}
-              disabled={registerEventLoading}
-            >
+              disabled={registerEventLoading}>
               {registerEventLoading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <BaseTextBold style={styles.buttonBaseText}>Register Now</BaseTextBold>
+                <BaseTextBold style={styles.buttonBaseText}>
+                  Register Now
+                </BaseTextBold>
               )}
             </TouchableOpacity>
             {registerEventError && (
-              <BaseText style={{ color: 'red', textAlign: 'center' }}>{registerEventError}</BaseText>
+              <BaseText style={{color: 'red', textAlign: 'center'}}>
+                {registerEventError}
+              </BaseText>
             )}
           </Card>
         )}
-        ListEmptyComponent={<EmptyList
-                title="No Upcoming Events"
-                description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
-                SvgIcon={Imagepath.EVENT_EMPTY_SCREEN}
-              />}
+        ListEmptyComponent={
+          <EmptyList
+            title="No Upcoming Events"
+            description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
+            SvgIcon={Imagepath.EVENTS_EMPTY_ICON}
+          />
+        }
       />
-
 
       <GlassmorphismEffect
         showModal={modalVisible}
-        modalHandler={() => setModalVisible(false)}
-  
-      >
-        
+        modalHandler={() => setModalVisible(false)}>
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
-          style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
+          style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
         />
-        <BaseTextBold style={styles.modalTitle}>Registration Complete</BaseTextBold>
+        <BaseTextBold style={styles.modalTitle}>
+          Registration Complete
+        </BaseTextBold>
         <BaseText style={styles.modalBaseText}>
           Congratulations! You are registered for the event. Please find the
           event details on your registered email ID.
         </BaseText>
         <TouchableOpacity
           style={styles.modalButton}
-          onPress={() => setModalVisible(false)}
-        >
+          onPress={() => setModalVisible(false)}>
           <BaseTextBold style={styles.modalButtonBaseText}>Close</BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
@@ -174,8 +182,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   card: {
     backgroundColor: '#fff',
@@ -183,7 +191,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 20,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
@@ -247,15 +255,15 @@ const styles = StyleSheet.create({
   modalBaseText: {
     fontSize: RFValue(13),
     marginBottom: 20,
-    color: "#585858",
-    textAlign: "center",
+    color: '#585858',
+    textAlign: 'center',
   },
   modalButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     paddingVertical: 10,
     paddingHorizontal: 100,
     borderRadius: 50,
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   modalButtonBaseText: {
     color: GlobalStyles.colors.White,

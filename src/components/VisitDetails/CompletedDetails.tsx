@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
+  Linking,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import {useNavigation} from '@react-navigation/native';
@@ -69,10 +70,21 @@ const CompletedDetails: React.FC = () => {
           <BaseTextBold style={styles.title}>
             {visit_details?.property_name}
           </BaseTextBold>
-          <Image
-            source={require('../../assets/SVGImages/Map/Map.png')}
-            style={{width: 90, height: 90, bottom: -30}}
-          />
+          <TouchableOpacity
+            onPress={() => {
+              const lat = visit_details?.location?.latitude;
+              const lng = visit_details?.location?.longitude;
+              if (lat && lng) {
+                const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+                Linking.openURL(url);
+              }
+            }}
+          >
+            <Image
+              source={require('../../assets/SVGImages/Map/Map.png')}
+              style={{width: 90, height: 90, bottom: -30}}
+            />
+          </TouchableOpacity>
         </View>
         <BaseText style={styles.bookingId}>
           Booking ID: {visit_details?.booking_id}

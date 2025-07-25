@@ -79,13 +79,11 @@ const DocumentDetailList = ({route}) => {
 
         <View style={styles.list}>
           {documents.map((item, index) => (
-            <View key={item.id ?? index} style={styles.itemContainer}>
-              <View style={styles.itemRow}>
-                <BaseText style={styles.itemBaseText}>{item.name}</BaseText>
-                <TouchableOpacity onPress={() => handleToggle(index)}>
-                  <Imagepath.ATTACHMENT_SVG />
-                </TouchableOpacity>
-              </View>
+            <View key={item.id ?? index} style={styles.row}>
+              <BaseText style={styles.itemBaseText} numberOfLines={2}>{item.name}</BaseText>
+              <TouchableOpacity onPress={() => handleToggle(index)} style={styles.iconButton}>
+                <Imagepath.ATTACHMENT_SVG width={28} height={28} />
+              </TouchableOpacity>
             </View>
           ))}
         </View>
@@ -183,21 +181,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
   },
-  itemContainer: {
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: GlobalStyles.colors.Light_Gray,
-  },
-  itemRow: {
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    justifyContent: 'space-between',
+    paddingVertical: 18,
+    backgroundColor: GlobalStyles.colors.Light_Gray,
   },
   itemBaseText: {
     fontSize: RFValue(15),
     color: GlobalStyles.colors.Black,
+    flex: 1,
+    marginRight: 12,
+  },
+  iconButton: {
+    paddingLeft: 8,
+    paddingRight: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   modalBackground: {
     flex: 1,

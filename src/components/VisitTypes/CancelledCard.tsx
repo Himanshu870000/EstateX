@@ -64,45 +64,48 @@ const CancelledCard: React.FC<Props> = ({
   const renderItem = ({item}: {item: CancelledVisit}) => (
     <TouchableOpacity
       onPress={() => onPressUpcoming({visit: item})}
-      activeOpacity={0.85}>
-      <Card>
-        <View style={styles.cardContent}>
-          <View style={styles.headerRow}>
-            <Imagepath.LOCATION_SVG />
-            <View>
-              <BaseTextBold style={styles.title}>
-                {item.property_name}
-              </BaseTextBold>
-              <BaseTextBold style={styles.subtitle}>
-                {item.address || 'No address provided'}
-              </BaseTextBold>
-            </View>
-            <View style={{position: 'absolute', right: 20}}>
-              <Imagepath.RIGHT_ARROW_SVG />
-            </View>
+      activeOpacity={0.85}
+      style={styles.touchable}
+    >
+      <Card style={styles.card}>
+        {/* Top Row: Icon, Info, Arrow */}
+        <View style={styles.topRow}>
+          <View style={styles.iconCircle}>
+            <Imagepath.LOCATION_SVG width={38} height={38} />
           </View>
-          <BaseTextBold style={styles.BaseText}>
-            Visit Date:{' '}
-            <BaseText style={styles.normalText}>
-              {formatDate(item.visit_date)}
+          <View style={styles.infoSection}>
+            <BaseTextBold style={styles.title}>
+              {item.property_name}
+            </BaseTextBold>
+            <BaseText style={styles.subtitle} numberOfLines={1}>
+              {item.address || 'No address provided'}
             </BaseText>
-          </BaseTextBold>
-          <BaseTextBold style={styles.BaseText}>
-            Visit Time:{' '}
-            <BaseText style={styles.normalText}>
-              {formatTime(item.visit_time)}
-            </BaseText>
-          </BaseTextBold>
-          <BaseTextBold style={styles.BaseText}>
-            Cancelled On:{' '}
-            <BaseText style={styles.normalText}>
-              {item.cancelled_on ? formatDate(item.cancelled_on) : '-'}
-            </BaseText>
-          </BaseTextBold>
-          <BaseTextBold style={styles.BaseText}>
-            Remarks: {item.remarks || '-'}
-          </BaseTextBold>
-
+          </View>
+          <View style={styles.arrowSection}>
+            <Imagepath.RIGHT_ARROW_SVG width={20} height={20} />
+          </View>
+        </View>
+        {/* Details */}
+        <View style={styles.detailsSection}>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Visit Date: </BaseTextBold>
+            <BaseText style={styles.value}>{formatDate(item.visit_date)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Visit Time: </BaseTextBold>
+            <BaseText style={styles.value}>{formatTime(item.visit_time)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Canceled On: </BaseTextBold>
+            <BaseText style={styles.value}>{item.cancelled_on ? formatDate(item.cancelled_on) : '-'}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Remarks: </BaseTextBold>
+            <BaseText style={styles.value}>{item.remarks || '-'}</BaseText>
+          </View>
+        </View>
+        {/* Status Pill */}
+        <View style={styles.statusPillContainer}>
           <View style={styles.cancelledButton}>
             <BaseTextBold style={styles.cancelledButtonBaseText}>
               Cancelled
@@ -139,43 +142,86 @@ const CancelledCard: React.FC<Props> = ({
 export default CancelledCard;
 
 const styles = StyleSheet.create({
-  cardContent: {
-    gap: 8,
+  touchable: {
+    marginBottom: 16,
   },
-  headerRow: {
+  card: {
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+    backgroundColor: '#fff',
+    padding: 20,
+  },
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 2,
+    marginBottom: 12,
+  },
+  iconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 24,
+    // backgroundColor: '#1566D6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  infoSection: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  arrowSection: {
+    marginLeft: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
-    fontSize: RFValue(12),
-    marginBottom: 4,
-    marginLeft: 8,
-    flex: 1,
+    fontSize: 18,
+    color: '#222',
+    marginBottom: 2,
   },
   subtitle: {
-    fontSize: RFValue(11),
-    color: GlobalStyles.colors.Cement_Gray,
-    marginLeft: 8,
-    marginTop: -8,
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 0,
   },
-  BaseText: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+  detailsSection: {
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  label: {
+    fontSize: 15,
+    color: '#222',
     fontWeight: 'bold',
   },
-  normalText: {
-    fontWeight: 'normal',
+  value: {
+    fontSize: 15,
+    color: '#222',
+    fontWeight: '400',
+  },
+  statusPillContainer: {
+    alignItems: 'center',
+    marginTop: 10,
   },
   cancelledButton: {
-    marginTop: 12,
-    backgroundColor: GlobalStyles.colors.Primary_Red,
+    backgroundColor: '#E53935',
+    borderRadius: 20,
     paddingHorizontal: 20,
-    borderRadius: 50,
-    alignSelf: 'flex-start',
+    paddingVertical: 7,
+    alignSelf: 'flex-start'
   },
   cancelledButtonBaseText: {
-    color: GlobalStyles.colors.White,
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });

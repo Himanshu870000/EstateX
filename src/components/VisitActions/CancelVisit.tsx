@@ -1,45 +1,55 @@
-import React, { useState } from "react";
+import React, {useState} from 'react';
 import {
   View,
   TextInput,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-} from "react-native";
-import Card from "../../ReusableComponents/Card";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import Imagepath from "../../Utils/imagepath";
-import FastImage from "react-native-fast-image";
-import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
-import BackButton from "../../ReusableComponents/BackButton";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import { useNavigation } from "@react-navigation/native";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
-import { useAppDispatch } from "../../screens/SplashScreen";
-import { cancelVisit } from "../../redux/Slices/authSlice/thunk";
-import { RFValue } from "react-native-responsive-fontsize";
+  AppState,
+} from 'react-native';
+import Card from '../../ReusableComponents/Card';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import Imagepath from '../../Utils/imagepath';
+import FastImage from 'react-native-fast-image';
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import BackButton from '../../ReusableComponents/BackButton';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import {useNavigation} from '@react-navigation/native';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
+import {useAppDispatch} from '../../screens/SplashScreen';
+import {cancelVisit, getVisits} from '../../redux/Slices/authSlice/thunk';
+import {RFValue} from 'react-native-responsive-fontsize';
+import { useSelector } from 'react-redux';
 
 const propertyDetails: string[] = [
-  "Ramky One Odyssey",
-  "2nd Phase, 4th cross, 16th Main Rd, KSRTC Layout, Karnataka 560009",
-  "2 BHK",
+  'Ramky One Odyssey',
+  '2nd Phase, 4th cross, 16th Main Rd, KSRTC Layout, Karnataka 560009',
+  '2 BHK',
 ];
 
-const CancelVisit: React.FC = ({ route }: any) => {
+const CancelVisit: React.FC = ({route}: any) => {
   const [modalVisible, setModalVisible] = useState<boolean>(false);
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [cancellationText , setCancellationText] =useState('')
-  const visitParam = route?.params
-   const dispatch = useAppDispatch();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [cancellationText, setCancellationText] = useState('');
+  const visitParam = route?.params;
+  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const dispatch = useAppDispatch();
 
   const handleCancel = (): void => {
-    const param: any={
-      visitId:visitParam?.visit_id,
-      reason_Cancellation:cancellationText
-    }
-    dispatch(cancelVisit(param));
+    const param: any = {
+      visitId: visitParam?.visit_id,
+      reason_Cancellation: cancellationText,
+    };
+    dispatch(cancelVisit(param)).then(() => {
+      const param = {
+        visitId: '',
+        userEmail: currentUser?.customerData?.matchedUser?.Email,
+      };
+      dispatch(getVisits(param));
+    });
     setModalVisible(true);
   };
 
@@ -52,40 +62,49 @@ const CancelVisit: React.FC = ({ route }: any) => {
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+        showsVerticalScrollIndicator={false}>
         <BaseTextBold style={styles.heading}>Cancel Visit</BaseTextBold>
         <BaseText style={styles.paragraph}>
-          If you have any questions or need further {"\n"}
-          assistance, please feel free to reach out to us.{"\n"}
+          If you have any questions or need further {'\n'}
+          assistance, please feel free to reach out to us.{'\n'}
           We apologize for any inconvenience caused!
         </BaseText>
 
         {!modalVisible && (
           <>
-            <BaseTextBold style={styles.subHeading}>Property Details</BaseTextBold>
+            <BaseTextBold style={styles.subHeading}>
+              Property Details
+            </BaseTextBold>
             <Card>
               <View style={styles.row}>
                 <View style={styles.buildingIcon}>
                   <Imagepath.BUILDING_01_SVG width={100} height={100} />
                 </View>
                 <View style={styles.detailBaseTextContainer}>
-                  <BaseTextBold style={styles.detailBaseTextBold}>{visitParam?.property_name}</BaseTextBold>
+                  <BaseTextBold style={styles.detailBaseTextBold}>
+                    {visitParam?.property_name}
+                  </BaseTextBold>
 
                   <View style={styles.iconRow}>
                     <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
-                    <BaseText style={styles.detailBaseText}>{propertyDetails[1]}</BaseText>
+                    <BaseText style={styles.detailBaseText}>
+                      {propertyDetails[1]}
+                    </BaseText>
                   </View>
 
                   <View style={styles.iconRow}>
                     <Imagepath.HOME_SVG style={styles.inlineIcon} />
-                    <BaseText style={styles.detailBaseText}>{visitParam?.type}</BaseText>
+                    <BaseText style={styles.detailBaseText}>
+                      {visitParam?.type}
+                    </BaseText>
                   </View>
                 </View>
               </View>
             </Card>
 
-            <BaseTextBold style={styles.subHeading}>Reason for cancellation</BaseTextBold>
+            <BaseTextBold style={styles.subHeading}>
+              Reason for cancellation
+            </BaseTextBold>
             <TextInput
               style={styles.input}
               multiline={true}
@@ -93,7 +112,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
               onChangeText={setCancellationText}
               placeholder="Enter your message..."
             />
-            <View style={{ height: 80 }} />
+            <View style={{height: 80}} />
           </>
         )}
       </ScrollView>
@@ -101,28 +120,33 @@ const CancelVisit: React.FC = ({ route }: any) => {
       {!modalVisible && (
         <View style={styles.fixedButtonContainer}>
           <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
-            <BaseTextBold style={styles.cancelButtonBaseText}>Cancel Visit</BaseTextBold>
+            <BaseTextBold style={styles.cancelButtonBaseText}>
+              Cancel Visit
+            </BaseTextBold>
           </TouchableOpacity>
         </View>
       )}
       <GlassmorphismEffect
         showModal={modalVisible}
         modalHandler={() => setModalVisible(false)}
-        onPressBackDrop={() => setModalVisible(false)}
-      >
+        onPressBackDrop={() => setModalVisible(false)}>
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
-          style={{ width: 80, height: 80, alignSelf: "center", marginBottom: 20 }}
+          style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
         />
         <BaseTextBold style={styles.modalTitle}>
           Your upcoming visit has been{'\n'} cancelled successfully!
         </BaseTextBold>
         <BaseText style={styles.modalParagraph}>
-          Your site visit to Ramky One Odyssey has been cancelled.We
-          apologize if any inconvenience caused.
+          Your site visit to Ramky One Odyssey has been cancelled.We apologize
+          if any inconvenience caused.
         </BaseText>
-        <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-          <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
+        <TouchableOpacity
+          style={styles.continueButton}
+          onPress={handleContinue}>
+          <BaseTextBold style={styles.continueButtonBaseText}>
+            Continue
+          </BaseTextBold>
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
@@ -143,7 +167,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: RFValue(18),
     marginBottom: 8,
-    marginTop: 60
+    marginTop: 60,
   },
   paragraph: {
     fontSize: RFValue(12),
@@ -156,8 +180,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     backgroundColor: GlobalStyles.colors.White,
   },
   buildingIcon: {
@@ -171,17 +195,16 @@ const styles = StyleSheet.create({
     fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
-    fontWeight: "400",
+    fontWeight: '400',
   },
   detailBaseTextBold: {
     fontSize: RFValue(12),
-    color:GlobalStyles.colors.Dark_Grey,
+    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 6,
-
   },
   iconRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     marginBottom: 6,
   },
   inlineIcon: {
@@ -194,15 +217,15 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 12,
     marginTop: 8,
-    textAlignVertical: "top",
+    textAlignVertical: 'top',
     backgroundColor: GlobalStyles.colors.White,
     height: 120,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Light_Grey,
-    color: GlobalStyles.colors.Black
+    color: GlobalStyles.colors.Black,
   },
   fixedButtonContainer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 16,
     left: 16,
     right: 16,
@@ -211,24 +234,23 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     paddingVertical: 10,
     borderRadius: 50,
-    alignItems: "center",
+    alignItems: 'center',
     borderColor: GlobalStyles.colors.Dark_Blue,
     borderWidth: 1,
   },
   cancelButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
-
   },
   modalTitle: {
     fontSize: RFValue(14),
     marginBottom: 10,
-    textAlign: "center",
+    textAlign: 'center',
     color: GlobalStyles.colors.White,
   },
   modalParagraph: {
     fontSize: RFValue(12),
-    textAlign: "center",
+    textAlign: 'center',
     marginBottom: 20,
     color: GlobalStyles.colors.Grey,
     lineHeight: 20,
@@ -242,6 +264,5 @@ const styles = StyleSheet.create({
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: RFValue(12),
-
   },
 });

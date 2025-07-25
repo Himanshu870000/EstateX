@@ -3,7 +3,9 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Image
+  Image,
+  Linking,
+  TouchableOpacity
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import BackButton from "../../ReusableComponents/BackButton";
@@ -44,7 +46,18 @@ const CancelledDetails: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.titleRow}>
           <BaseTextBold style={styles.title}>{visit_details?.property_name}</BaseTextBold>
-          <Image source={require('../../assets/SVGImages/Map/Map.png')} style={{ width: 90, height: 90, bottom: -20 }} />
+          <TouchableOpacity
+            onPress={() => {
+              const lat = visit_details?.location?.latitude;
+              const lng = visit_details?.location?.longitude;
+              if (lat && lng) {
+                const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+                Linking.openURL(url);
+              }
+            }}
+          >
+            <Image source={require('../../assets/SVGImages/Map/Map.png')} style={{ width: 90, height: 90, bottom: -20 }} />
+          </TouchableOpacity>
         </View>
 
         <BaseText style={styles.bookingId}>Booking ID: {visit_details?.booking_id}</BaseText>

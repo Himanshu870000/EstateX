@@ -29,9 +29,9 @@ export type VisitData = {
 const UpcomingCard: React.FC<{
   data: VisitData[];
   onPressUpcoming: (arg: { visit: VisitData }) => void;
-   refreshing: boolean;
+  refreshing: boolean;
   onRefresh: () => void;
-}> = ({ data, onPressUpcoming,refreshing,onRefresh }) => {
+}> = ({ data, onPressUpcoming, refreshing, onRefresh }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -57,33 +57,41 @@ const UpcomingCard: React.FC<{
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={() => onPressUpcoming({ visit: item })}
+      style={styles.touchable}
     >
-      <Card>
-        <View style={styles.cardContent}>
-          <View style={styles.headerRow}>
-            <Imagepath.LOCATION_SVG />
-            <View>
-              <BaseTextBold style={styles.title}>{item.property_name}</BaseTextBold>
-              <BaseTextBold style={styles.subtitle}>{item.address || "No address provided"}</BaseTextBold>
-            </View>
-            <View style={{ position: "absolute", right: 20 }}>
-              <Imagepath.RIGHT_ARROW_SVG />
-            </View>
+      <Card style={styles.card}>
+        {/* Top Row: Icon, Info, Arrow */}
+        <View style={styles.topRow}>
+          <View style={styles.iconCircle}>
+            <Imagepath.LOCATION_SVG width={38} height={38} />
           </View>
-
-          <BaseTextBold style={styles.label}>
-            Visit Date: <BaseText style={styles.value}>{formatDate(item.visit_date)}</BaseText>
-          </BaseTextBold>
-
-          <BaseTextBold style={styles.label}>
-            Visit Time: <BaseText style={styles.value}>{formatTime(item.visit_time)}</BaseText>
-          </BaseTextBold>
-
-          <BaseTextBold style={styles.label}>
-            CRM/Handover Person:{" "}
+          <View style={styles.infoSection}>
+            <BaseTextBold style={styles.title}>{item.property_name}</BaseTextBold>
+            <BaseText style={styles.subtitle} numberOfLines={1}>
+              {item.address || "No address provided"}
+            </BaseText>
+          </View>
+          <View style={styles.arrowSection}>
+            <Imagepath.RIGHT_ARROW_SVG width={20} height={20} />
+          </View>
+        </View>
+        {/* Details */}
+        <View style={styles.detailsSection}>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Visit Date: </BaseTextBold>
+            <BaseText style={styles.value}>{formatDate(item.visit_date)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Visit Time: </BaseTextBold>
+            <BaseText style={styles.value}>{formatTime(item.visit_time)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>CRM/Handover Person: </BaseTextBold>
             <BaseText style={styles.value}>{item.crm_person}</BaseText>
-          </BaseTextBold>
-
+          </View>
+        </View>
+        {/* Status Pill */}
+        <View style={styles.statusPillContainer}>
           <View style={styles.statusPill}>
             <BaseTextBold style={styles.statusText}>Scheduled</BaseTextBold>
           </View>
@@ -106,7 +114,7 @@ const UpcomingCard: React.FC<{
           SvgIcon={Imagepath.UpcomingVisit}
         />
       }
-       refreshControl={
+      refreshControl={
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
@@ -116,48 +124,88 @@ const UpcomingCard: React.FC<{
   );
 };
 
-export default UpcomingCard;
-
 const styles = StyleSheet.create({
-  cardContent: {
-    gap: 8,
+  touchable: {
+    marginBottom: 16,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 2,
+  card: {
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+    backgroundColor: '#fff',
+    padding: 20,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  iconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 24,
+    // backgroundColor: '#1566D6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  infoSection: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  arrowSection: {
+    marginLeft: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
-    fontSize: RFValue(14),
-    flex: 1,
-    marginLeft: 8,
-    color: GlobalStyles.colors.Black,
+    fontSize: 18,
+    color: '#222',
+    marginBottom: 2,
   },
   subtitle: {
-    fontSize: RFValue(11),
-    color: GlobalStyles.colors.Cement_Gray,
-    marginLeft: 8,
-    marginTop: -8,
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 0,
+  },
+  detailsSection: {
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
   },
   label: {
-    fontSize: RFValue(12),
+    fontSize: 15,
+    color: '#222',
+    fontWeight: 'bold',
   },
   value: {
-    fontWeight: "normal",
+    fontSize: 15,
+    color: '#222',
+    fontWeight: '400',
+  },
+  statusPillContainer: {
+    alignItems: 'center',
+    marginTop: 10,
   },
   statusPill: {
-    backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 5,
-    paddingHorizontal: 16,
-    borderRadius: 30,
-    alignSelf: "flex-start",
-    marginTop: 12,
+    backgroundColor: '#FF9800',
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 7,
+    alignSelf: 'flex-start'
   },
   statusText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(9),
-    fontWeight: "600",
-    lineHeight: 16,
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
+
+export default UpcomingCard;

@@ -56,63 +56,60 @@ const CompletedCard: React.FC<{
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={() => onPressUpcoming({ visit: ele })}
+      style={styles.touchable}
     >
-      <Card>
-        <View style={styles.cardContent}>
-          <View style={styles.headerRow}>
-            <Imagepath.LOCATION_SVG />
-            <View style={{ marginLeft: 10 }}>
-              <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
-              <BaseTextBold style={styles.subtitle}>{ele.address || "No address provided"}</BaseTextBold>
-            </View>
-            <View style={{ position: 'absolute', right: 20 }}>
-              <Imagepath.RIGHT_ARROW_SVG />
-            </View>
+      <Card style={styles.card}>
+        {/* Top Row: Icon, Info, Arrow */}
+        <View style={styles.topRow}>
+          <View style={styles.iconCircle}>
+            <Imagepath.LOCATION_SVG width={38} height={38} />
           </View>
-
-          <BaseTextBold style={styles.text}>
-            Visit Date:{' '}
-            <BaseText style={styles.normalText}>
-              {formatDate(ele.visit_date)}
+          <View style={styles.infoSection}>
+            <BaseTextBold style={styles.title}>{ele.property_name}</BaseTextBold>
+            <BaseText style={styles.subtitle} numberOfLines={1}>
+              {ele.address || "No address provided"}
             </BaseText>
-          </BaseTextBold>
-
-          <BaseTextBold style={styles.text}>
-            Visit Time:{' '}
-            <BaseText style={styles.normalText}>
-              {formatTime(ele.visit_time)}
-            </BaseText>
-          </BaseTextBold>
-
-          <BaseTextBold style={styles.text}>
-            Completed Date:{' '}
-            <BaseText style={styles.normalText}>
-              {formatDate(ele.completed_date || ele.visit_date)}
-            </BaseText>
-          </BaseTextBold>
-
-          <BaseTextBold style={styles.text}>
-            CRM/Handover Person:{' '}
-            <BaseText style={styles.normalText}>
-              {ele.crm_person}
-            </BaseText>
-          </BaseTextBold>
-
+          </View>
+          <View style={styles.arrowSection}>
+            <Imagepath.RIGHT_ARROW_SVG width={20} height={20} />
+          </View>
+        </View>
+        {/* Details */}
+        <View style={styles.detailsSection}>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Visit Date: </BaseTextBold>
+            <BaseText style={styles.value}>{formatDate(ele.visit_date)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Visit Time: </BaseTextBold>
+            <BaseText style={styles.value}>{formatTime(ele.visit_time)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>Completed Date: </BaseTextBold>
+            <BaseText style={styles.value}>{formatDate(ele.completed_date || ele.visit_date)}</BaseText>
+          </View>
+          <View style={styles.detailRow}>
+            <BaseTextBold style={styles.label}>CRM/Handover Person: </BaseTextBold>
+            <BaseText style={styles.value}>{ele.crm_person}</BaseText>
+          </View>
+        </View>
+        {/* Status Pill */}
+        <View style={styles.statusPillContainer}>
           <View style={styles.completedButton}>
             <BaseTextBold style={styles.completedButtonText}>
               Completed
             </BaseTextBold>
           </View>
-
-          <TouchableOpacity
-            onPress={() => onPressFeedback({ visit: ele })}
-            style={styles.feedbackButton}
-          >
-            <BaseTextBold style={styles.feedbackButtonBaseText}>
-              Give Feedback
-            </BaseTextBold>
-          </TouchableOpacity>
         </View>
+        {/* Feedback Button */}
+        <TouchableOpacity
+          onPress={() => onPressFeedback({ visit: ele })}
+          style={styles.feedbackButton}
+        >
+          <BaseTextBold style={styles.feedbackButtonBaseText}>
+            Give Feedback
+          </BaseTextBold>
+        </TouchableOpacity>
       </Card>
     </TouchableOpacity>
   );
@@ -121,6 +118,7 @@ const CompletedCard: React.FC<{
     <FlatList
       data={data || []}
       renderItem={renderItem}
+      showsVerticalScrollIndicator={false}
       keyExtractor={(_, index) => index.toString()}
       contentContainerStyle={{
         paddingBottom: 30,
@@ -148,54 +146,100 @@ const CompletedCard: React.FC<{
 export default CompletedCard;
 
 const styles = StyleSheet.create({
-  cardContent: {
-    gap: 2,
+  touchable: {
+    marginBottom: 16,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 2,
+  card: {
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+    backgroundColor: '#fff',
+    padding: 20,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  iconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 24,
+    // backgroundColor: '#1566D6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  infoSection: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  arrowSection: {
+    marginLeft: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
-    fontSize: RFValue(14),
+    fontSize: 18,
+    color: '#222',
+    // marginBottom: 2,
   },
   subtitle: {
-    fontSize: RFValue(11),
-    color: GlobalStyles.colors.Cement_Gray,
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 0,
   },
-  text: {
-    fontSize: RFValue(12),
+  detailsSection: {
+    marginTop: 8,
+    marginBottom: 8,
   },
-  normalText: {
-    fontWeight: 'normal',
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  label: {
+    fontSize: 15,
+    color: '#222',
+    fontWeight: 'bold',
+  },
+  value: {
+    fontSize: 15,
+    color: '#222',
+    fontWeight: '400',
+  },
+  statusPillContainer: {
+    alignItems: 'center',
+    marginTop: 10,
   },
   completedButton: {
-    backgroundColor: GlobalStyles.colors.Primary_Green,
+    backgroundColor: '#22B02E',
+    borderRadius: 20,
     paddingHorizontal: 20,
-    borderRadius: 30,
-    alignSelf: "flex-start",
-    marginTop: 12,
+    paddingVertical: 7,
+    alignSelf: 'flex-start',
   },
   completedButtonText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(12),
-    paddingVertical: 3,
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   feedbackButton: {
-    marginTop: 12,
-    paddingVertical: 5,
-    paddingHorizontal: 30,
-    width: '100%',
-    alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.White,
-    borderRadius: 50,
+    marginTop: 18,
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.Dark_Blue,
+    borderColor: '#003366',
+    borderRadius: 24,
+    paddingHorizontal: 100,
+    paddingVertical: 10,
   },
   feedbackButtonBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(12),
+    color: '#003366',
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });

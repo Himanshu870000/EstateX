@@ -22,12 +22,12 @@ const BookingCard: React.FC<BookingCardProps> = ({
   image,
   onPress,
 }) => {
-  console.log('image ---> ', image.uri);
+  console.log('image ---> ', image);
   return (
     <TouchableOpacity onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
         <Image
-          source={{uri: image.uri}}
+          source={{uri: image}}
           style={styles.cardImage}
           onError={e => console.log('Image load error:', e.nativeEvent)}
           resizeMode="cover"
