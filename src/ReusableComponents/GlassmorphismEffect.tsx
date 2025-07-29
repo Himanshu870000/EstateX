@@ -5,6 +5,8 @@ import {
   Dimensions,
   TouchableWithoutFeedback,
   Modal,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import LinearGradient from 'react-native-linear-gradient';
@@ -29,50 +31,58 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
 
   return (
     <Modal
-      animationType="slide"
+      animationType="fade"
       transparent
       visible={showModal}
       onRequestClose={modalHandler}
+      statusBarTranslucent={true}
     >
-      <TouchableWithoutFeedback onPress={onPressBackDrop}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback onPress={() => {}}>
-            <View style={styles.modalContent}>
-              <LinearGradient
-                colors={['#6978FF', '#FFFFFFE6', '#FFFFFF80', '#0DDCAA']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.gradientBorder}
-              >
-                <BlurView
-                  style={styles.blurContainer}
-                  blurType="dark"
-                  blurAmount={10}
-                  reducedTransparencyFallbackColor="white"
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.keyboardAvoidingView}>
+        <TouchableWithoutFeedback onPress={onPressBackDrop}>
+          <View style={styles.overlay}>
+            <TouchableWithoutFeedback onPress={() => {}}>
+              <View style={styles.modalContent}>
+                <LinearGradient
+                  colors={['#6978FF', '#FFFFFFE6', '#FFFFFF80', '#0DDCAA']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.gradientBorder}
                 >
-                  <View style={styles.innerContainer}>
-                    {children}
-                  </View>
-                </BlurView>
-              </LinearGradient>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+                  <BlurView
+                    style={styles.blurContainer}
+                    blurType="dark"
+                    blurAmount={10}
+                    reducedTransparencyFallbackColor="transparent"
+                  >
+                    <View style={styles.innerContainer}>
+                      {children}
+                    </View>
+                  </BlurView>
+                </LinearGradient>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  keyboardAvoidingView: {
+    flex: 1,
+  },
   overlay: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 55,
-    backgroundColor: GlobalStyles.colors.Slight_Dim
+    backgroundColor: GlobalStyles.colors.Slight_Dim,
   },
   modalContent: {
     width: '85%',
+    maxHeight: '80%',
   },
   gradientBorder: {
     borderRadius: 18,
@@ -86,7 +96,7 @@ const styles = StyleSheet.create({
     padding: 30,
     borderRadius: 18,
     alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.Transparent,
+    backgroundColor: 'transparent',
   },
 });
 

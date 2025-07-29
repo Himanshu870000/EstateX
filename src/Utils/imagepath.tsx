@@ -278,6 +278,8 @@ const Imagepath = {
   UPCOMING_VISIT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Upcoming_Visit.png'),
   UPCOMIMNG_PROJECT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Upcoming_Project.png'),
   EVENTS_EMPTY_ICON: require('../assets/SVGImages/Events/Events_EmptyIcon.png'),
+  MODAL_BACKGROUND: require('../assets/transparentCard.png'),
+  SMALL_MODAL_BACKGROUND: require('../assets/SmallTransparentCard.png')
 };
 
 export default Imagepath;

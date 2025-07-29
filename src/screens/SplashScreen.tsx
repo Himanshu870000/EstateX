@@ -34,6 +34,9 @@ import {
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
+// Define modal states
+type ModalState = 'none' | 'login' | 'otp' | 'feedback' | 'verification';
+
 const SplashScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -43,15 +46,12 @@ const SplashScreen = () => {
   const translateY = useRef(new Animated.Value(0)).current;
 
   const screenHeight = Dimensions.get('window').height;
-  const moveToTop = -(screenHeight / 2 + 30); // Move to ~top (adjust 100 for log height offset)
+  const moveToTop = -(screenHeight / 2 + 30);
   const [showLogin, setShowLogin] = useState<boolean>(false);
-  const [showLoginModal, setShowLoginModal] = useState<boolean>(false);
-  const [feedModalVisible, setFeedModalVisible] = useState<boolean>(false);
-  const [verificationModal, setVerificationModal] = useState<boolean>(false);
-  const [showOTP, setShowOTP] = useState(false);
+  const [currentModal, setCurrentModal] = useState<ModalState>('none');
   const [tempMail, setTempMail] = useState('');
 
-  const {userInfo, is_login} = useSelector((state: AppState) => state.user);
+  const {userInfo, is_login} = useSelector((state: RootState) => state.user);
 
   useEffect(() => {
     setTimeout(() => setShowLogin(true), 800);
@@ -74,15 +74,16 @@ const SplashScreen = () => {
 
   const handleGetOtp = (userEmail: string) => {
     const params = {
-      user_email: userEmail, //'dhayalan2531@gmail.com',
+      user_email: userEmail,
     };
     dispatch(getOtp(params))
       .unwrap()
       .then((response: any) => {
         console.log('response---->', response);
         if (response?.customerData?.customerValidate == 'Customer Found') {
-          setShowOTP(true);
-          setShowLoginModal(false);
+          // Close login modal and open OTP modal
+          setCurrentModal('otp');
+          setTempMail(userEmail);
         } else {
           Alert.alert(response?.customerData?.customerValidate);
         }
@@ -93,34 +94,48 @@ const SplashScreen = () => {
   };
 
   useEffect(() => {
-    if (verificationModal && is_login == true) {
+    if (currentModal === 'verification' && is_login == true) {
       const timeout = setTimeout(() => {
-        setVerificationModal(false);
+        setCurrentModal('none');
         navigation.navigate('DrawerNavigator');
       }, 1000);
 
-      return () => clearTimeout(timeout); // Cleanup
+      return () => clearTimeout(timeout);
     }
-  }, [verificationModal]);
+  }, [currentModal, is_login]);
 
   const onPressGetOtp = (userEmail: any) => {
     handleGetOtp(userEmail);
-    setTempMail(userEmail);
-    // setShowOTP(true);
   };
+
   const onVerifyOtp = (param: any) => {
-    const {otp} = userInfo?.customerData;
-    console.log(param, otp.toString());
-    if (param === otp.toString()) {
-      setShowLogin(false);
-      setShowOTP(false);
-      setShowLoginModal(false);
-      setFeedModalVisible(false);
-      setVerificationModal(true);
+    // Access OTP from the actual response structure using type assertion
+    const userInfoAny = userInfo as any;
+    const otp = userInfoAny?.otp || userInfoAny?.customerData?.otp;
+    console.log(param, otp?.toString());
+    if (param === otp?.toString()) {
+      // Close all modals and show verification success
+      setCurrentModal('verification');
       dispatch(updateIsLogin(true));
     } else {
       Alert.alert('Please Enter Valid Otp');
     }
+  };
+
+  const closeModal = () => {
+    setCurrentModal('none');
+  };
+
+  const openLoginModal = () => {
+    setCurrentModal('login');
+  };
+
+  const openFeedbackModal = () => {
+    setCurrentModal('feedback');
+  };
+
+  const goBackToLogin = () => {
+    setCurrentModal('login');
   };
 
   return (
@@ -154,34 +169,36 @@ const SplashScreen = () => {
           </View>
         </View>
       )}
+      
       <TouchableOpacity
         style={styles.loginBtn}
-        onPress={() => setShowLoginModal(true)}>
+        onPress={openLoginModal}>
         <BaseTextBold style={styles.loginBaseText}>Login</BaseTextBold>
       </TouchableOpacity>
+
+      {/* Login Modal */}
       <LoginModal
-        onPressBackDrop={() => setShowLoginModal(false)}
-        visible={showLoginModal}
-        onPressGetOtp={(param: any) => onPressGetOtp(param)}
-        onPressFaceIssue={() => {
-          setShowLoginModal(false);
-          setFeedModalVisible(true);
-        }}
+        onPressBackDrop={closeModal}
+        visible={currentModal === 'login'}
+        onPressGetOtp={onPressGetOtp}
+        onPressFaceIssue={openFeedbackModal}
       />
 
+      {/* OTP Modal */}
       <OTPModal
-        visible={showOTP}
-        onClose={() => {
-          setShowOTP(false);
-          setShowLoginModal(true);
-        }}
-        onVerify={(param: any) => onVerifyOtp(param)}
+        visible={currentModal === 'otp'}
+        onClose={goBackToLogin}
+        onVerify={onVerifyOtp}
         onResendOtp={() => handleGetOtp(tempMail)}
       />
-      <VerificationSuccessModal visible={verificationModal} />
+
+      {/* Verification Success Modal */}
+      <VerificationSuccessModal visible={currentModal === 'verification'} />
+
+      {/* Feedback Modal */}
       <FeedbackModal
-        isVisible={feedModalVisible}
-        onClose={() => setFeedModalVisible(false)}
+        isVisible={currentModal === 'feedback'}
+        onClose={closeModal}
       />
     </ImageBackground>
   );
