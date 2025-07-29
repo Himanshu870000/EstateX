@@ -202,9 +202,9 @@ const Reschedule: React.FC = () => {
                 onChangeText={handleChange('reason')}
                 onBlur={handleBlur('reason')}
               />
-              <View style={styles.iconWrapper}>
+              {/* <View style={styles.iconWrapper}>
                 <Imagepath.DOWN_ARROW_SVG />
-              </View>
+              </View> */}
             </View>
             {touched.reason && errors.reason && (
               <BaseText style={{ color: 'red', marginBottom: 4 }}>{errors.reason}</BaseText>

@@ -21,6 +21,7 @@ import {getServices} from '../redux/Slices/authSlice/thunk';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {RFValue} from 'react-native-responsive-fontsize';
+import EmptyList from '../ReusableComponents/EmptyList';
 
 const ServiceScreen = () => {
   const navigation =
@@ -54,13 +55,18 @@ const ServiceScreen = () => {
   const renderEmptyComponent = () => {
     if (loading) return null;
     return (
-      <View style={styles.emptyContainer}>
-        <Imagepath.BOOKING_EMPTY_SCREEN />
-        <BaseTextBold style={styles.emptyText}>
-          No Services Available
-        </BaseTextBold>
-        <BaseText>We couldn't find any services at the moment.</BaseText>
-      </View>
+      <EmptyList
+          title="No Services Available"
+          description="There are no services listed here yet. Check back soon or explore other sections."
+          SvgIcon={Imagepath.Services}
+        />
+      // <View style={styles.emptyContainer}>
+      //   <Imagepath.Services />
+      //   <BaseTextBold style={styles.emptyText}>
+      //     No Services Available
+      //   </BaseTextBold>
+      //   <BaseText>We couldn't find any services at the moment.</BaseText>
+      // </View>
     );
   };
 
@@ -91,7 +97,7 @@ const ServiceScreen = () => {
       <BackButton onPress={() => navigation.goBack()} />
 
       <FlatList
-        data={services?.services}
+        data={[]}
         keyExtractor={(item, index) => index.toString()}
         renderItem={renderItem}
         ListEmptyComponent={loading ? renderShimmer : renderEmptyComponent}

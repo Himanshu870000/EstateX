@@ -101,7 +101,7 @@ const UpcomingProjects = () => {
           <EmptyList
             title="No Upcoming Projects"
             description="There are no upcoming projects at the moment. Please check back soon for new launches."
-            SvgIcon={Imagepath.UPCOMIMNG_PROJECT_EMPTY_SCREEN}
+            SvgIcon={Imagepath.UpcomingProject}
           />
         }
       />

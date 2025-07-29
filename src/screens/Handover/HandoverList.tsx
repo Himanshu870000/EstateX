@@ -28,6 +28,7 @@ import { useSelector } from 'react-redux';
 import { getHandoverData, HandoverProject, HandoverActionItem } from '../../redux/Slices/authSlice/thunk';
 import { useAppSelector } from '../SplashScreen';
 import Imagepath from '../../Utils/imagepath';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 
 
 const HandoverList = () => {
@@ -74,7 +75,16 @@ const HandoverList = () => {
         {/* Project Dropdown */}
         {/* Remove dropdown, as project is selected from Dashboard */}
         {handoverLoading ? (
-          <BaseText>Loading...</BaseText>
+          <View style={styles.shimmerWrapper}>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={styles.shimmer}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      ))}
+    </View>
         ) : handoverError ? (
           <BaseText style={{ color: 'red' }}>{handoverError}</BaseText>
         ) : !selectedProject ? (
@@ -97,7 +107,9 @@ const HandoverList = () => {
             {/* Show all action_items for the current project */}
             {selectedProject.action_items?.map((actionItem: any, idx: number) => (
               <View key={idx} style={styles.card}>
-                <TouchableOpacity onPress={() => {
+                <TouchableOpacity
+                style={{paddingBottom:10}}
+                onPress={() => {
                   navigation.navigate('HandoverChecklist', {
                     actionsData: actionItem.actions_data,
                     handover_id: selectedProject.project_Id || '',
@@ -194,8 +206,8 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.05,
         shadowOffset: { width: 0, height: 2 },
         shadowRadius: 4,
-        height: 104,
-        marginVertical: 10
+        height: 114,
+        marginVertical: 10,
     },
     cardTitle: {
         fontSize: RFValue(14),
@@ -213,7 +225,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         marginTop: 8,
         alignSelf: 'flex-start',
-        bottom:3
+        bottom:3,
     },
     completedBaseText: {
         color: GlobalStyles.colors.White,
@@ -222,7 +234,17 @@ const styles = StyleSheet.create({
     },
     projectImage: {
         marginRight: 12,
-    }
+    },
+     shimmerWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 24,
+  },
+  shimmer: {
+    height: 120,
+    borderRadius: 12,
+    marginBottom: 20,
+    width: '100%',
+  },
 });
 
 export default HandoverList;

@@ -102,7 +102,7 @@ const BlogList = () => {
     if (loading) return null;
     return (
       <View style={styles.emptyContainer}>
-        <Imagepath.BOOKING_EMPTY_SCREEN />
+        <Imagepath.EmptyBlog />
         <BaseTextBold style={styles.emptyText}>No Blogs Available</BaseTextBold>
         <BaseText>We couldn't find any blog posts at the moment.</BaseText>
       </View>

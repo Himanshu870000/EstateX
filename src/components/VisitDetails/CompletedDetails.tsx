@@ -19,6 +19,7 @@ import {useSelector} from 'react-redux';
 import MaskedView from '@react-native-masked-view/masked-view';
 import LinearGradient from 'react-native-linear-gradient';
 import {RFValue} from 'react-native-responsive-fontsize';
+import { openLocation } from '../../Utils/Helper';
 
 const CompletedDetails: React.FC = () => {
   const navigation =

@@ -186,7 +186,7 @@ const UnitDetailScreen = () => {
         </Accordion>
       </ScrollView>
 
-      <View style={styles.fixedButtonWrapper}>
+      {/* <View style={styles.fixedButtonWrapper}>
         <TouchableOpacity 
           style={styles.downloadBtn}
           onPress={() => console.log('Download PDF')}>
@@ -194,7 +194,7 @@ const UnitDetailScreen = () => {
             Download PDF
           </BaseTextBold>
         </TouchableOpacity>
-      </View>
+      </View> */}
     </View>
   );
 };

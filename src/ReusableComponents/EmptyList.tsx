@@ -10,19 +10,15 @@ import { RFValue } from 'react-native-responsive-fontsize';
 interface EmptyListProps {
   title: string;
   description: string;
-  SvgIcon: React.FC<SvgProps> | any; // Can be SVG component or PNG require
+  SvgIcon: React.FC<SvgProps>; // Pass SVG component directly
+  width?:number,
+  height?:number
 }
 
-const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon }) => {
-  const isSvgComponent = typeof SvgIcon === 'function';
-
+const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon,width=127, height=127 }) => {
   return (
     <View style={styles.container}>
-      {isSvgComponent ? (
-        <SvgIcon width={127} height={127} />
-      ) : (
-        <Image source={SvgIcon} style={{ width: 127, height: 127, resizeMode: 'contain' }} />
-      )}
+      <SvgIcon width={width} height={height} />
       <BaseTextBold style={styles.title}>{title}</BaseTextBold>
       <BaseText style={styles.description}>{description}</BaseText>
     </View>

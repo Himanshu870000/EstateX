@@ -17,6 +17,7 @@ import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
 import { RFValue } from "react-native-responsive-fontsize";
+import { openLocation } from "../../Utils/Helper";
 
 const CancelledDetails: React.FC = () => {
   const navigation =
@@ -24,7 +25,7 @@ const CancelledDetails: React.FC = () => {
 
   const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
   console.log(visit_details);
-  
+
 
   const formatDate = (date: string) => {
     const d = new Date(date);
@@ -78,7 +79,7 @@ const CancelledDetails: React.FC = () => {
             <View style={styles.row}>
               <View style={styles.column}>
                 <BaseText style={styles.label}>Customer ID:</BaseText>
-                <BaseText style={styles.value}>{visit_details?.unit_details?.customer_id ? visit_details?.unit_details?.customer_id:'-'}</BaseText>
+                <BaseText style={styles.value}>{visit_details?.unit_details?.customer_id ? visit_details?.unit_details?.customer_id : '-'}</BaseText>
               </View>
               <View style={styles.column}>
                 <BaseText style={styles.label}>Super Built-up Area:</BaseText>
@@ -110,17 +111,17 @@ const CancelledDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_date ? formatDate(visit_details?.visit_info?.completed_date) :'-'}</BaseTextBold>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_date ? formatDate(visit_details?.visit_info?.completed_date) : '-'}</BaseTextBold>
                 <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Date</BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_time ? formatTime(visit_details?.visit_info?.completed_time):'-'}</BaseTextBold>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_time ? formatTime(visit_details?.visit_info?.completed_time) : '-'}</BaseTextBold>
                 <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Time</BaseText>
               </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>{ visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person:'-'}</BaseTextBold>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person : '-'}</BaseTextBold>
               <BaseText style={[styles.label, styles.centeredLabel]}>CRM-Handover Person</BaseText>
             </View>
 
@@ -232,6 +233,6 @@ const styles = StyleSheet.create({
   centeredLabel: {
     fontWeight: "normal",
     fontSize: RFValue(12),
-    textAlign:'center'
+    textAlign: 'center'
   },
 });

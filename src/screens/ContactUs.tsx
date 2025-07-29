@@ -22,6 +22,7 @@ import { getLetsTalk } from '../redux/Slices/authSlice/thunk';
 import { useSelector } from 'react-redux';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import CustomLoader from '../components/Common/CustomLoader';
+import EmptyList from '../ReusableComponents/EmptyList';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('');
@@ -73,7 +74,7 @@ const ContactUs = () => {
         <BaseText style={{ color: 'red', textAlign: 'center', marginVertical: 10 }}>{letsTalkError}</BaseText>
       )}
       <BackButton onPress={() => navigation.goBack()} />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      {contacts && contacts.length>0 ? <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.heading}>
           <BaseTextBold style={styles.header}>Let's Talk</BaseTextBold>
@@ -113,6 +114,13 @@ const ContactUs = () => {
         ))}
 
       </ScrollView>
+      :
+      <EmptyList
+          title="No Contact Information Available"
+          description="We’re sorry, but there’s currently no contact info for this property."
+          SvgIcon={Imagepath.Talk}
+        />
+        }
     </View>
   );
 };

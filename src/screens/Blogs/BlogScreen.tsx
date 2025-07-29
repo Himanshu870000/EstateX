@@ -27,6 +27,8 @@ const BlogScreen = ({route}) => {
       year: 'numeric',
     });
   };
+  console.log(blogData?.blogData?.image_url);
+  
 
   return (
     <View>

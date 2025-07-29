@@ -37,6 +37,8 @@ const InvoiceDetailsScreen = ({route}) => {
     status,
     tdsStatus,
   }) => {
+    console.log(status);
+    
     return (
       <View style={styles.card}>
         <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
@@ -78,6 +80,11 @@ const InvoiceDetailsScreen = ({route}) => {
             {status}
           </BaseTextBold>
           <BaseTextBold style={styles.tagApproved}>{tdsStatus}</BaseTextBold>
+          <TouchableOpacity style={styles.viewTdsButton}>
+            <BaseTextBold style={styles.viewTdsBaseText}>
+              {tdsSubmission ? 'View TDS' : 'Upload TDS'}
+            </BaseTextBold>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.actionRow}>
@@ -95,11 +102,7 @@ const InvoiceDetailsScreen = ({route}) => {
               <Imagepath.DownloadIconWhite />
             </TouchableOpacity>
           </View>
-          {/* <TouchableOpacity style={styles.viewTdsButton}>
-            <BaseTextBold style={styles.viewTdsBaseText}>
-              {tdsSubmission ? 'View TDS' : 'Upload TDS'}
-            </BaseTextBold>
-          </TouchableOpacity> */}
+          
         </View>
       </View>
     );
@@ -141,6 +144,8 @@ const InvoiceDetailsScreen = ({route}) => {
         </BaseTextBold>
 
         {/* Render All Invoice Cards */}
+        {console.log(item.details?.invoices?.status)
+        }
         {item.details?.invoices?.map((invoice, index) => (
           <InvoiceCard
             key={index}
@@ -179,12 +184,12 @@ const styles = StyleSheet.create({
   },
   dropdown: {
     backgroundColor: GlobalStyles.colors.White,
-    padding: 10,
+    // padding: 10,
     borderRadius: 16,
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: '#ddd',
-    marginBottom: 12,
+    marginBottom: 10,
     height: 48,
   },
   filterBaseText: {
@@ -298,7 +303,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
     paddingHorizontal: 16,
-    paddingVertical: 6,
+    // paddingVertical: 6,
     borderRadius: 20,
   },
   viewTdsBaseText: {

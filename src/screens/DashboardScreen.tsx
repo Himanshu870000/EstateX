@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useRef, useState} from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,17 +10,17 @@ import {
   Image,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import ConstructionChart from '../components/ConstructionChart';
 import ReferImage from '../assets/SVGImages/refer.svg';
 import FaqMsg from '../assets/SVGImages/faqMsg.svg';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../navigation/type';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
-import {useDispatch, useSelector} from 'react-redux';
-import {getDashboardData} from '../redux/Slices/authSlice/thunk';
+import { useDispatch, useSelector } from 'react-redux';
+import { getDashboardData } from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
@@ -28,21 +28,22 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
 import { ThemeContext } from '../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import EmptyList from '../ReusableComponents/EmptyList';
 
-const {width: SCREEN_WIDTH} = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const {width} = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 const DashboardScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-    const { colors } = useContext(ThemeContext);
-    const styles = style(colors);
-    
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   const dispatch = useDispatch();
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
@@ -50,18 +51,18 @@ const DashboardScreen = () => {
   const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
-  console.log('currentProjectId',currentProjectId, projects)
+  console.log('currentProjectId', currentProjectId, projects)
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
   const isProgrammaticScroll = useRef(false);
 
- 
+
 
   // Set initial currentProjectId on mount or when projects change
   useEffect(() => {
-    if (projects.length > 0 && !currentProjectId) {
-      console.log('Dashborad setting project id',projects[0].propertyId,projects[0] )
+    if (projects?.length > 0 && !currentProjectId) {
+      console.log('Dashborad setting project id', projects[0].propertyId, projects[0])
       dispatch(setCurrentProjectId(projects[0].propertyId
       ));
     }
@@ -84,7 +85,7 @@ const DashboardScreen = () => {
               offset: Number(savedActiveIndex) * SCREEN_WIDTH,
               animated: false,
             });
-            chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
+            projects.length > 0 && chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
           }, 100);
         }
       } catch (e) {
@@ -110,7 +111,7 @@ const DashboardScreen = () => {
     setActiveIndex(index);
     // Sync construction chart scroll
     isProgrammaticScroll.current = true;
-    chartRef.current?.scrollToIndex({index, animated: true});
+    projects && chartRef.current?.scrollToIndex({ index, animated: true });
     isProgrammaticScroll.current = true;
     scrollRef.current?.scrollToOffset({ offset: index * SCREEN_WIDTH, animated: true });
     if (projects[index]?.propertyId) {
@@ -171,35 +172,35 @@ const DashboardScreen = () => {
     component?: React.FC<any>;
     screen?: keyof RootStackParamList;
   }[] = [
-    {
-      label: 'Bookings',
-      component: Imagepath.BOOKINGS_SVG,
-      screen: 'Bookings',
-    },
-    {
-      label: 'Payments',
-      component: Imagepath.PAYMENTS_SVG,
-      screen: 'InvoiceList',
-    },
-    {
-      label: 'Unit Details',
-      component: Imagepath.UNIT_SVG,
-      screen: 'UnitDetailList',
-    },
-    {label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank'},
-  ];
-  console.log('currentProject',currentProject)
+      {
+        label: 'Bookings',
+        component: Imagepath.BOOKINGS_SVG,
+        screen: 'Bookings',
+      },
+      {
+        label: 'Payments',
+        component: Imagepath.PAYMENTS_SVG,
+        screen: 'InvoiceList',
+      },
+      {
+        label: 'Unit Details',
+        component: Imagepath.UNIT_SVG,
+        screen: 'UnitDetailList',
+      },
+      { label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank' },
+    ];
+  console.log('currentProject', currentProject)
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{paddingBottom: 100}} nestedScrollEnabled>
-        <View style={{padding: 12}}>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 100 }} nestedScrollEnabled>
+        <View style={{ padding: 12 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <BaseTextBold style={styles.welcomeBaseText}>
               Welcome {currentUser?.customerData?.matchedUser?.Name}
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{width: 80, height: 80, marginBottom: 0}}
+              style={{ width: 80, height: 80, marginBottom: 0 }}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -212,6 +213,25 @@ const DashboardScreen = () => {
         </View>
 
         {/* Project Banner - Horizontal FlatList instead of ScrollView */}
+        {(projects.length == 0 || undefined) &&
+          <View
+            style={{
+              width: SCREEN_WIDTH - 40, alignSelf: 'center', paddingVertical: 30,
+              borderRadius: 12, backgroundColor: GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
+            }}>
+
+            <View style={{
+              justifyContent: 'center',
+              width: '100%',
+              alignItems: 'center',
+              paddingHorizontal: 30,
+              gap: 20
+            }}>
+              <Imagepath.NoProject width={40} height={40} />
+              <BaseTextBold style={{ textAlign: 'center' }}>{'No Projects Yet'}</BaseTextBold>
+              <BaseText style={{ textAlign: 'center' }}>{'We’ll list your projects here once they’re assigned to you.'}</BaseText>
+            </View>
+          </View>}
         <FlatList
           ref={scrollRef}
           data={projects}
@@ -222,13 +242,13 @@ const DashboardScreen = () => {
           scrollEventThrottle={16}
           nestedScrollEnabled
           keyExtractor={(_, index) => `banner-${index}`}
-          renderItem={({item, index}) => (
+          renderItem={({ item, index }) => (
             <View
               key={index}
-              style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
+              style={{ width: SCREEN_WIDTH, paddingHorizontal: 20 }}>
               <Image
                 source={
-                  item.image_url ? {uri: item.image_url} : {uri: item.image_url}
+                  item.image_url ? { uri: item.image_url } : { uri: item.image_url }
                 }
                 style={{
                   width: '100%',
@@ -273,47 +293,66 @@ const DashboardScreen = () => {
           showsHorizontalScrollIndicator={false}
           nestedScrollEnabled
           keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
-          contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
+          contentContainerStyle={{ marginHorizontal: 0, marginTop: 0 }}
           getItemLayout={(_, index) => ({
             length: wp(100),
             offset: wp(100) * index,
             index,
           })}
-          renderItem={({item}: {item: any}) => (
-            <View style={{width: wp(100)}}>
-              {item.construction_status?.length > 0 ? (
+          renderItem={({ item }: { item: any }) => (
+            <View style={{ width: wp(100) }}>
+              {item.construction_status?.length > 0 && (
                 <ConstructionChart
                   construction_status={item.construction_status.map((status: any) => ({
                     ...status,
                     value: parseFloat(status.value),
                   }))}
                 />
-              ) : (
-                <BaseText>No construction data available</BaseText>
               )}
             </View>
           )}
           onMomentumScrollEnd={handleScroll}
         />
+        {console.log(projects)
+        }
+        {(projects.length == 0 || undefined || !projects[0]?.construction_status) &&
+          <View
+            style={{
+              width: SCREEN_WIDTH - 40, alignSelf: 'center', paddingVertical: 20,
+              borderRadius: 12, backgroundColor: GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
+            }}>
+              <BaseTextBold style={{paddingLeft:wp('3'),fontSize:RFValue(14)}}>Construction Status</BaseTextBold>
+            <View style={{
+              justifyContent: 'center',
+              width: '100%',
+              alignItems: 'center',
+              paddingHorizontal: 30,
+              gap: 20
+            }}>
+              <Imagepath.NoConstruction width={40} height={40} />
+              <BaseTextBold style={{ textAlign: 'center' }}>{'Construction Updates Coming Soon'}</BaseTextBold>
+              <BaseText style={{ textAlign: 'center' }}>{'We’ll update this section once construction begins or data is shared.'}</BaseText>
+            </View>
+          </View>}
 
         <TouchableOpacity
-          style={[styles.infoCard, {bottom: 5}]}
+          style={[styles.infoCard, { bottom: 5 }]}
           onPress={() => navigation.navigate('DocumentListScreen')}>
-          <View style={{marginLeft: '2%'}}>
+          <View style={{ marginLeft: '2%' }}>
             <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
             <BaseText style={styles.infoSub}>
               My Documents, Project Documents
             </BaseText>
           </View>
           <Imagepath.DOCUMENTS_SVG
-            style={{position: 'absolute', bottom: 0, right: 10}}
+            style={{ position: 'absolute', bottom: 0, right: 10 }}
           />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.infoCard}
           onPress={() => navigation.navigate('TdsScreen')}>
-          <View style={{marginLeft: '2%'}}>
+          <View style={{ marginLeft: '2%' }}>
             <BaseTextBold style={styles.infoTitle}>
               How to pay TDS?
             </BaseTextBold>
@@ -322,7 +361,7 @@ const DashboardScreen = () => {
             </BaseText>
           </View>
           <Imagepath.TDS_SVG
-            style={{position: 'absolute', bottom: 0, right: 10}}
+            style={{ position: 'absolute', bottom: 0, right: 10 }}
           />
         </TouchableOpacity>
 
@@ -362,11 +401,11 @@ const DashboardScreen = () => {
         {/* Refer & Earn */}
         <LinearGradient
           colors={['#1C2E7C', '#0051A2']} // dark blue to rich blue
-          start={{x: 0, y: 0}}
-          end={{x: 1, y: 0}}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
           style={styles.referralCard}>
           {/* Left side content */}
-          <View style={{flex: 1, paddingRight: 10}}>
+          <View style={{ flex: 1, paddingRight: 10 }}>
             <BaseTextBold style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
             </BaseTextBold>
@@ -397,7 +436,7 @@ const DashboardScreen = () => {
           <FaqMsg
             width={90}
             height={100}
-            style={[styles.referralImage, {top: 20, right: 20}]}
+            style={[styles.referralImage, { top: 20, right: 20 }]}
           />
         </TouchableOpacity>
 
@@ -454,7 +493,7 @@ const DashboardScreen = () => {
 export default DashboardScreen;
 
 const style = (colors: any) => StyleSheet.create({
-  container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
+  container: { flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -462,8 +501,8 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     borderBottomWidth: 0.5,
   },
-  logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 10},
+  logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
+  welcomeBaseText: { fontSize: RFValue(18), marginTop: 20, marginLeft: 10 },
   dateBaseText: {
     fontSize: RFValue(12),
     color: GlobalStyles.colors.Dark_Grey,
@@ -481,7 +520,7 @@ const style = (colors: any) => StyleSheet.create({
     marginHorizontal: 16,
     elevation: 4,
     shadowColor: GlobalStyles.colors.Black,
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
   },
@@ -564,7 +603,7 @@ const style = (colors: any) => StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 6,
     elevation: 4,
@@ -678,7 +717,7 @@ const style = (colors: any) => StyleSheet.create({
     color: colors.white,
     fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: {width: 1, height: 1},
+    textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 4,
   },
 });

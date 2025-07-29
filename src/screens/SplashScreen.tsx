@@ -30,6 +30,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { navigate } from '../navigation/RootNavigation';
 
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
@@ -97,7 +98,7 @@ const SplashScreen = () => {
     if (currentModal === 'verification' && is_login == true) {
       const timeout = setTimeout(() => {
         setCurrentModal('none');
-        navigation.navigate('DrawerNavigator');
+        navigate('DrawerNavigator',{});
       }, 1000);
 
       return () => clearTimeout(timeout);

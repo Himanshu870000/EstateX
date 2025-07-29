@@ -35,6 +35,7 @@ import moment from 'moment';
 import DropdownModal from '../../ReusableComponents/DropdownModal';
 import {RFValue} from 'react-native-responsive-fontsize';
 import CustomLoader from '../Common/CustomLoader';
+import Dropdown from '../../ReusableComponents/DropDown';
 
 type ProjectOption = {label: string; value: string};
 
@@ -80,7 +81,7 @@ const ScheduleForm: React.FC = () => {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Formik
             initialValues={{
-              selectedProject: null as ProjectOption | null,
+              selectedProject: 'Select -',
               selectedVisitType: 'Select -',
               visitDetails: '',
             }}
@@ -125,7 +126,7 @@ const ScheduleForm: React.FC = () => {
                 </BaseText>
 
                 <BaseText style={styles.label}>Select Property</BaseText>
-                <DropdownModal
+                {/* <DropdownModal
                   data={projects}
                   placeholder="Select Project"
                   onSelect={(item: ProjectOption) =>
@@ -133,7 +134,13 @@ const ScheduleForm: React.FC = () => {
                   }
                   selected={values.selectedProject}
                   style={styles.dropdown}
-                />
+                /> */}
+                <Dropdown
+                options={['Select -',...visits.projectName]}
+                selected={values.selectedProject}
+                onSelect={(val) => setFieldValue('selectedProject', val)}
+                TextStyle={{fontSize:16,fontWeight:'400'}}
+            />
                 {touched.selectedProject && errors.selectedProject && (
                   <BaseText style={{color: 'red'}}>
                     {errors.selectedProject}
@@ -332,6 +339,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     backgroundColor: GlobalStyles.colors.Half_White,
     paddingRight: 50,
+    fontWeight:'400'
   },
   iconWrapper: {
     position: 'absolute',

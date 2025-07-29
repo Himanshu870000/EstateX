@@ -118,14 +118,23 @@ import EmptyUnitDetail from '../assets/SVGImages/EmptyScreenImages/UnitDetail_E.
 import UpcomingProject from '../assets/SVGImages/EmptyScreenImages/UpcomingProject_E.svg';
 import ProjectUpdate from '../assets/SVGImages/EmptyScreenImages/Updates_E.svg';
 import PaymentInvoice from '../assets/SVGImages/EmptyScreenImages/PaymentInvoice_E.svg';
+import EmptyBlog from '../assets/SVGImages/EmptyScreenImages/EmptyBlog.svg';
+import Notification_E from '../assets/SVGImages/EmptyScreenImages/Notification.svg';
+import Services from '../assets/SVGImages/EmptyScreenImages/Services.svg';
+import Talk from '../assets/SVGImages/EmptyScreenImages/Talk.svg';
 import DocumentsEmpty from '../assets/SVGImages/EmptyScreenImages/documents.svg';
 import HandoverEmptyIcon from '../assets/SVGImages/Handover/HandOver_NoData.svg';
 import SupportEmptyIcon from '../assets/SVGImages/Support/Support_NoData.svg';
 import ReferralEmptyIcon from '../assets/SVGImages/Refer/Refferal_NoData.svg';
 import BankEmptyIcon from '../assets/SVGImages/Bank/bank_NoData.svg';
 import DocumentsEmptyIcon from '../assets/SVGImages/Documents/Document_No_Data.svg';
+import NoProject from '../assets/SVGImages/EmptyScreenImages/NoProject.svg';
+import NoConstruction from '../assets/SVGImages/EmptyScreenImages/NoConstruction.svg';
+import NoEvent from '../assets/SVGImages/EmptyScreenImages/event.svg';
+import MapIcon from '../assets/SVGImages/Map/MapIcon.svg';
 import Logo from '../assets/Logo.svg';
 import Logo_Dark from '../assets/Logo_Dark.svg';
+import InvoiceEmptyScreen from '../assets/SVGImages/EmptyScreenImages/InvoiceEmptyScreen.svg';
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -261,25 +270,34 @@ const Imagepath = {
   Logo_Dark: Logo_Dark,
   Logo: Logo,
   DOCUMENTS_NO_DATA: DocumentsEmptyIcon,
-  BANK_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/bank.png'),
-  UNIT_DETAILS_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/Unit_Details.png'),
-  BOOKINGS_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/Bookings.png'),
-  CANCEL_VISIT_EMPTY_SCREEN : require('../assets/SVGImages/EmptyScreen/Cancel_Visit.png'),
+  MapIcon: MapIcon,
+  Talk:Talk,
+  Services:Services,
+  Notification_E:Notification_E,
+  EmptyBlog:Notification_E,
+
+  BANK_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/bank.png'),
+  UNIT_DETAILS_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Unit_Details.png'),
+  BOOKINGS_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Bookings.png'),
+  CANCEL_VISIT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Cancel_Visit.png'),
   COMPLETE_VISIT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Completed_Visit.png'),
   DOCUMENT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Document.png'),
   EVENT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Events.png'),
   HANDOVER_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Handover.png'),
   INVOICE_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Invoice.png'),
-  NO_INVOICE_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/No_Invoice.png'),
+  NO_INVOICE_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/No_Invoice.png'),
   PROJECT_UPDATES_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Project_Updates.png'),
-  PROJECT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Project.png'),
-  REFER_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Refer.png'),
-  SUPPORT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Support.png'),
-  UPCOMING_VISIT_EMPTY_SCREEN:require('../assets/SVGImages/EmptyScreen/Upcoming_Visit.png'),
+  PROJECT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Project.png'),
+  REFER_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Refer.png'),
+  SUPPORT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Support.png'),
+  UPCOMING_VISIT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Upcoming_Visit.png'),
   UPCOMIMNG_PROJECT_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Upcoming_Project.png'),
   EVENTS_EMPTY_ICON: require('../assets/SVGImages/Events/Events_EmptyIcon.png'),
   MODAL_BACKGROUND: require('../assets/transparentCard.png'),
-  SMALL_MODAL_BACKGROUND: require('../assets/SmallTransparentCard.png')
+  SMALL_MODAL_BACKGROUND: require('../assets/SmallTransparentCard.png'),
+  NoProject: NoProject,
+  NoConstruction: NoConstruction,
+  NoEvent: NoEvent,
 };
 
 export default Imagepath;

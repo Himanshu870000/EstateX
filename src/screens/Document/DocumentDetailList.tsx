@@ -19,6 +19,8 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {WebView} from 'react-native-webview';
+import { wp } from '../../Utils/Responsive';
+import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -50,10 +52,10 @@ const DocumentDetailList = ({route}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={styles.scrollContent} style={{width:wp('100')}}>
         <BackButton onPress={() => navigation.goBack()} />
         <BaseTextBold style={styles.headerTitle}>
-          Ramky One Odyssey
+          {documentsData?.item?.project_name}
         </BaseTextBold>
 
         <View style={styles.tabRow}>
@@ -88,8 +90,13 @@ const DocumentDetailList = ({route}) => {
           ))}
         </View>
       </ScrollView>
+      <DocumentViewerWeb
+        modalVisible={modalVisible}
+        selectedDocumentUrl={selectedDocumentUrl}
+        onClose={() => setModalVisible(false)}
+      />
 
-      <Modal visible={modalVisible} transparent animationType="fade">
+      {/* <Modal visible={modalVisible} transparent animationType="fade">
         <View style={styles.modalBackground}>
           <View style={styles.modalInner}>
             <TouchableOpacity
@@ -133,7 +140,7 @@ const DocumentDetailList = ({route}) => {
             </View>
           </View>
         </View>
-      </Modal>
+      </Modal> */}
     </SafeAreaView>
   );
 };
@@ -156,30 +163,35 @@ const styles = StyleSheet.create({
   },
   tabRow: {
     flexDirection: 'row',
+    justifyContent:'space-between',
     borderBottomWidth: 1,
     borderBottomColor: GlobalStyles.colors.Primary_Grey,
-    paddingHorizontal: 20,
-    marginHorizontal: 20,
+    width:'92%',
+    alignSelf:'center'
   },
   tabItem: {
-    marginRight: 50,
+    // marginRight: 50,
+    flex:1,
+    justifyContent:'space-between'
   },
   tabBaseText: {
     fontSize: RFValue(14),
     color: GlobalStyles.colors.Gray,
+    textAlign:'center'
   },
   activeTabBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
   },
   underline: {
     marginTop: 6,
-    height: 2,
+    height: 3,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     width: '100%',
   },
   list: {
-    paddingHorizontal: 16,
     paddingTop: 8,
+    width:wp('90'),
+    alignSelf:'center'
   },
   row: {
     flexDirection: 'row',

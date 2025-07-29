@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,13 +7,13 @@ import {
   FlatList,
   Platform,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {useDispatch, useSelector} from 'react-redux';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useDispatch, useSelector } from 'react-redux';
 
-import {RootStackParamList} from '../../navigation/type';
-import {getInvoices} from '../../redux/Slices/authSlice/thunk';
-import {AppDispatch, AppState} from '../../redux/store';
+import { RootStackParamList } from '../../navigation/type';
+import { getInvoices } from '../../redux/Slices/authSlice/thunk';
+import { AppDispatch, AppState } from '../../redux/store';
 
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
@@ -24,15 +24,19 @@ import Imagepath from '../../Utils/imagepath';
 
 import InvoiceBlue from '../../assets/SVGImages/invoice_blue.svg';
 import InvoicePurple from '../../assets/SVGImages/invoice_purple.svg';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { RFValue } from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import EmptyList from '../../ReusableComponents/EmptyList';
+import CustomLoader from '../../components/Common/CustomLoader';
 
 const InvoiceList = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
-  const {invoices} = useSelector((state: AppState) => state.user);
+  const { invoices, loading } = useSelector((state: AppState) => state.user);
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -49,37 +53,40 @@ const InvoiceList = () => {
       });
   }, [dispatch, currentUser]);
 
-  const renderInvoiceItem = ({item, index}: any) => {
+  const renderInvoiceItem = ({ item, index }: any) => {
     const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
 
     return (
-      <View style={styles.card}>
-        <View style={styles.cardContent}>
-          <View style={styles.BaseTextContainer}>
-            <BaseTextBold style={styles.projectName}>
-              {item.project_name}
-            </BaseTextBold>
-            <BaseText style={styles.invoiceStatus}>
-              {item.overdue_count} Overdue, {item.unpaid_count} Unpaid
-            </BaseText>
-
-            <TouchableOpacity
-              style={styles.detailsRow}
-              onPress={() =>
-                navigation.navigate('InvoiceDetailsScreen', {
-                  item: item,
-                })
-              }>
-              <BaseTextBold style={styles.viewDetails}>
-                View details
+      loading ?
+        <CustomLoader visible={loading} />
+        :
+        <View style={styles.card}>
+          <View style={styles.cardContent}>
+            <View style={styles.BaseTextContainer}>
+              <BaseTextBold style={styles.projectName}>
+                {item.project_name}
               </BaseTextBold>
-              <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
-            </TouchableOpacity>
-          </View>
+              <BaseText style={styles.invoiceStatus}>
+                {item.overdue_count} Overdue, {item.unpaid_count} Unpaid
+              </BaseText>
 
-          <IconComponent width={82} height={82} style={styles.svgIcon} />
+              <TouchableOpacity
+                style={styles.detailsRow}
+                onPress={() =>
+                  navigation.navigate('InvoiceDetailsScreen', {
+                    item: item,
+                  })
+                }>
+                <BaseTextBold style={styles.viewDetails}>
+                  View details
+                </BaseTextBold>
+                <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
+              </TouchableOpacity>
+            </View>
+
+            <IconComponent width={82} height={82} style={styles.svgIcon} />
+          </View>
         </View>
-      </View>
     );
   };
 
@@ -94,12 +101,13 @@ const InvoiceList = () => {
         keyExtractor={(item, index) => index.toString()}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={  <EmptyList
-          title="No Invoices Available"
-          description="Your invoices will appear here once you make a booking or a payment is generated."
-          SvgIcon={Imagepath.EmptyInvoice}
-        />
-      }
+        ListEmptyComponent={
+          <EmptyList
+            title="No Invoices Available"
+            description="Your invoices will appear here once you make a booking or a payment is generated."
+            SvgIcon={Imagepath.EmptyInvoice}
+          />
+        }
       />
     </View>
   );
@@ -109,7 +117,7 @@ export default InvoiceList;
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    padding: 4,
     backgroundColor: GlobalStyles.colors.Light_Grey,
     flex: 1,
   },
@@ -147,7 +155,7 @@ const styles = StyleSheet.create({
   },
   BaseTextContainer: {
     flex: 1,
-    paddingRight: 8,
+    // paddingRight: 8,
   },
   projectName: {
     fontSize: RFValue(13),

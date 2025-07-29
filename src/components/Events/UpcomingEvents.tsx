@@ -140,13 +140,11 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
             )}
           </Card>
         )}
-        ListEmptyComponent={
-          <EmptyList
-            title="No Upcoming Events"
-            description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
-            SvgIcon={Imagepath.EVENTS_EMPTY_ICON}
-          />
-        }
+        ListEmptyComponent={<EmptyList
+                title="No Upcoming Events"
+                description="Stay tuned! New project events, walkthroughs, and meetups will be listed here."
+                SvgIcon={Imagepath.NoEvent}
+              />}
       />
 
       <GlassmorphismEffect

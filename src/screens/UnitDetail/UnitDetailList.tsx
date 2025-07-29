@@ -51,15 +51,16 @@ const UnitDetailList = () => {
   const renderItem = ({ item }: { item: { booking_id: string; name: string; unit_number: string; image_url: string } }) => {
     const userEmail = userInfo?.customerData?.matchedUser?.Email;
     if (!userEmail) return null;
-
+    console.log(item?.image_url);
+    
     return (
       <BookingCard
         id={item.booking_id}
         title={item.name}
         subtitle={`Unit Number:\n${item.unit_number}`}
-        image={{ uri: item.image_url }}
+        image={{ uri: item?.image_url }}
         onPress={() => navigation.navigate('UnitDetailScreen', {
-          bookingId: item.booking_id,
+          bookingId: item?.booking_id,
           userEmail: userEmail
         } as UnitDetailScreenParams)} // Explicit type casting
       />
@@ -96,7 +97,7 @@ const UnitDetailList = () => {
           <EmptyList
             title="No Unit Details Available"
             description="Once your unit is fully booked and confirmed, all related details about your units will appear here."
-            SvgIcon={Imagepath.UNIT_DETAILS_EMPTY_SCREEN}
+            SvgIcon={Imagepath.EmptyUnitDetail}
           />
         }
       />
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.Light_Grey,
-    paddingHorizontal: 16,
+    paddingHorizontal: 1,
     paddingTop: 20,
   },
   heading: {

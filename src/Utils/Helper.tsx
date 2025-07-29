@@ -28,24 +28,7 @@ export function noDataView() {
     );
 }
 
-export function renderShimmer() {
-     <View>
-      {[...Array(3)].map((_, i) => (
-        <ShimmerPlaceholder
-          key={i}
-          LinearGradient={LinearGradient}
-          style={{
-            marginHorizontal: 20,
-            marginBottom: 16,
-            height: 200,
-            borderRadius: 8,
-            width: '90%',
-          }}
-          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-        />
-      ))}
-    </View>
-} ;
+
 
 export function loaderWithButton(status: boolean) {
     return (
@@ -71,10 +54,10 @@ export function toast(msg: string) {
     }
 }
 
-export function openLocation(lat: string, lng: string): void {
+export function openLocation(lat: string, lng: string,title:string): void {
     const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
     const latLng = `${lat},${lng}`;
-    const label = 'Custom Label';
+    const label = title;
     const url: any = Platform.select({
         ios: `${scheme}${label}@${latLng}`,
         android: `${scheme}${latLng}(${label})`

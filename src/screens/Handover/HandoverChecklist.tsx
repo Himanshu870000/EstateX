@@ -44,7 +44,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   const updateError = useAppSelector((state) => state.user.updateHandoverError);
   const updateSuccess = useAppSelector((state) => state.user.updateHandoverSuccess);
 
-  console.log('HandoverChecklist route.params',route.params);
+  // console.log('HandoverChecklist route.params',route.params);
   // Get handover_id and actions_data from route.params
   const handover_id = (route.params as any)?.handover_id || '';
   const actionsData = (route.params as any)?.actionsData || [];

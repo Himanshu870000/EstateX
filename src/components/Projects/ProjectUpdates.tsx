@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import type {JSX} from 'react';
+import React, { useState } from 'react';
+import type { JSX } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -12,9 +12,9 @@ import {
   FlatList,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/type';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../Common/BaseText';
@@ -33,10 +33,12 @@ const months = [
   'March 2024 Updates',
 ];
 
-const ProjectUpdates = ({route}: any) => {
-  const {params} = route || {params:{
-    updates:[]
-  }};
+const ProjectUpdates = ({ route }: any) => {
+  const { params } = route || {
+    params: {
+      updates: []
+    }
+  };
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -65,16 +67,16 @@ const ProjectUpdates = ({route}: any) => {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: '#F5F5F5'}}>
+    <View style={{ flex: 1, backgroundColor: '#F5F5F5' }}>
       <BackButton onPress={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={{paddingBottom: 100}}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <BaseTextBold style={styles.title}>{params?.name}</BaseTextBold>
-        <BaseText
+        {params?.unit_details && <BaseText
           style={
             styles.subTitle
-          }>{`Unit Number: ${params?.unit_details?.Unit}, ${params?.unit_details?.Towers}`}</BaseText>
+          }>{`Unit Number: ${params?.unit_details?.Unit}, ${params?.unit_details?.Towers}`}</BaseText>}
 
-        {params?.updates.length>0 ?
+        {params?.updates.length > 0 ?
           params?.updates.map((month, index) => (
             <View key={index} style={styles.cardWrapper}>
               <TouchableOpacity
@@ -91,7 +93,7 @@ const ProjectUpdates = ({route}: any) => {
                   {month?.month}
                 </BaseText>
 
-                <View style={{marginLeft: 'auto'}}>
+                <View style={{ marginLeft: 'auto' }}>
                   {selected === month?.month ? (
                     <Imagepath.DOWN_ARROW_WHITE_SVG width={20} height={20} />
                   ) : (
@@ -106,36 +108,45 @@ const ProjectUpdates = ({route}: any) => {
                     Images
                   </BaseTextBold>
                   <View style={styles.imageRow}>
-                    {month?.media?.images
-                      ?.slice(0, 2)
-                      .map((img: any, imgIndex: number) => {
-                        const remainingCount = month.media.images.length - 2;
+                    {month?.media?.images.length > 0 ?
+                      month?.media?.images?.slice(0, 2)
+                        .map((img: any, imgIndex: number) => {
+                          const remainingCount = month.media.images.length - 2;
 
-                        return (
-                          <TouchableOpacity
-                            key={imgIndex}
-                            onPress={() => handleImagePress(month.media.images)}
-                            style={styles.imageWrapper}>
-                            <Image
-                              source={{uri: img.thumbnail_url}}
-                              style={styles.thumbnail}
-                            />
 
-                            {/* Show overlay on the second image if more images remain */}
-                            {imgIndex === 1 && remainingCount > 0 && (
-                              <View style={styles.overlay}>
-                                <Text
-                                  style={
-                                    styles.overlayText
-                                  }>{`${remainingCount}+`}</Text>
-                              </View>
-                            )}
-                          </TouchableOpacity>
-                        );
-                      })}
+                          return (
+                            <TouchableOpacity
+                              key={imgIndex}
+                              onPress={() => handleImagePress(month.media.images)}
+                              style={styles.imageWrapper}>
+                              <Image
+                                source={{ uri: img?.thumbnail_url }}
+                                style={styles.thumbnail}
+                              />
+
+                              {/* Show overlay on the second image if more images remain */}
+                              {imgIndex === 1 && remainingCount > 0 && (
+                                <View style={styles.overlay}>
+                                  <Text
+                                    style={
+                                      styles.overlayText
+                                    }>{`${remainingCount}+`}</Text>
+                                </View>
+                              )}
+                            </TouchableOpacity>
+                          );
+                        })
+                      :
+                      <EmptyList
+                        title="No Updates Available Yet"
+                        description="We’ll share monthly progress updates, photos, and videos once construction begins."
+                        SvgIcon={Imagepath.ProjectUpdate}
+                      />
+                    }
+
                   </View>
 
-                  <BaseTextBold style={[styles.sectionTitle, {marginTop: 16}]}>
+                  <BaseTextBold style={[styles.sectionTitle, { marginTop: 16 }]}>
                     Videos
                   </BaseTextBold>
                   <View style={styles.imageRow}>
@@ -151,7 +162,7 @@ const ProjectUpdates = ({route}: any) => {
                             }
                             style={styles.imageWrapper}>
                             <Image
-                              source={{uri: video.thumbnail_url}}
+                              source={{ uri: video.thumbnail_url }}
                               style={styles.thumbnail}
                             />
                             {videoIndex === 1 && remainingCount > 0 && (
@@ -171,12 +182,12 @@ const ProjectUpdates = ({route}: any) => {
               )}
             </View>
           ))
-        :
+          :
           <EmptyList
-          title="No Updates Available Yet"
-          description="We’ll share monthly progress updates, photos, and videos once construction begins."
-          SvgIcon={Imagepath.UPCOMIMNG_PROJECT_EMPTY_SCREEN}
-        />
+            title="No Updates Available Yet"
+            description="We’ll share monthly progress updates, photos, and videos once construction begins."
+            SvgIcon={Imagepath.ProjectUpdate}
+          />
         }
       </ScrollView>
 
@@ -202,10 +213,10 @@ const ProjectUpdates = ({route}: any) => {
               offset: Dimensions.get('window').width * index,
               index,
             })}
-            renderItem={({item}) => (
+            renderItem={({ item }) => (
               <View style={styles.videoSlide}>
                 <Video
-                   source={{ uri: 'https://www.w3schools.com/html/mov_bbb.mp4' }}
+                  source={{ uri: 'https://www.w3schools.com/html/mov_bbb.mp4' }}
                   style={styles.video}
                   controls
                   resizeMode="contain"
@@ -243,8 +254,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
   },
-  dropdownText: {fontSize: RFValue(14), color: GlobalStyles.colors.Black},
-  dropdownTextActive: {color: GlobalStyles.colors.White},
+  dropdownText: { fontSize: RFValue(14), color: GlobalStyles.colors.Black },
+  dropdownTextActive: { color: GlobalStyles.colors.White },
   dropdownHeader: {
     backgroundColor: GlobalStyles.colors.White,
     padding: 16,
@@ -301,7 +312,7 @@ const styles = StyleSheet.create({
   overlayText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(16),
-  
+
   },
   imageRow: {
     flexDirection: 'row',

@@ -652,7 +652,7 @@ export const updateHandover = createAsyncThunk(
       // const url = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`;
       // console.log('url',url)
       const response = await SF_APIS.put(
-        `services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
+        `/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
         {line_items},
       );
       console.log('response', response);

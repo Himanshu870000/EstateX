@@ -181,7 +181,7 @@ const ProjectList = () => {
             <EmptyList
               title="No Confirmed Projects Yet"
               description="Once you’ve booked and confirmed a project, it will show up here."
-              SvgIcon={Imagepath.PROJECT_EMPTY_SCREEN}
+              SvgIcon={Imagepath.EmptyProject}
             />
           }
         />

@@ -17,6 +17,8 @@ import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
 import { RFValue } from "react-native-responsive-fontsize";
+import { openLocation } from "../../Utils/Helper";
+import Imagepath from "../../Utils/imagepath";
 
 type DetailItem = {
   label: string;

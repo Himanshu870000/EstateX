@@ -34,7 +34,7 @@ const ProfileScreen: React.FC = () => {
       <View>
         <View style={styles.profileTop}>
           <Imagepath.PROFILE_ICON_SVG />
-
+{/* 
           {isEditing && (
             <View style={styles.plusIcon}>
               <Imagepath.PLUS_ICON_SVG width={24} height={24} />
@@ -47,7 +47,7 @@ const ProfileScreen: React.FC = () => {
             <BaseText style={styles.editBaseText}>
               {isEditing ? "Save Profile" : "Edit Profile"}
             </BaseText>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
 
         {/* Input Fields */}
@@ -92,7 +92,7 @@ const ProfileScreen: React.FC = () => {
               style={styles.phoneInput}
               placeholder="Enter Phone Number"
               keyboardType="phone-pad"
-              value="987654321"
+              value={userInfo?.customerData?.matchedUser?.Phone}
             />
           </View>
         </View>

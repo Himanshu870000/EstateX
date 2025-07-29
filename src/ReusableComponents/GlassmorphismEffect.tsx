@@ -18,7 +18,7 @@ interface GlassmorphismEffectProps {
   showModal: boolean;
   modalHandler: () => void;
   children: ReactNode;
-  onPressBackDrop:()=>void
+  onPressBackDrop?:()=>void
 }
 
 const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({

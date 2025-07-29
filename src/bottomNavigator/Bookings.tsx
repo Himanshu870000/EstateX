@@ -65,7 +65,7 @@ const Bookings = () => {
       id={item.id}
       title={item.banner_Heading}
       subtitle={item.title}
-      image={item.image_url}
+      image={{uri:item.image_url}}
       onPress={() => onPressBooking(item)}
     />
   );

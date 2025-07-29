@@ -16,22 +16,23 @@ import { RootStackParamList } from "../navigation/type";
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import EmptyList from '../ReusableComponents/EmptyList';
 
 const notifications = [
-  {
-    id: '1',
-    section: 'Today',
-    title: 'New Property Just Listed!',
-    message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
-    time: 'Today, 10:00 AM',
-  },
-  {
-    id: '2',
-    section: 'Yesterday',
-    title: 'New Property Just Listed!',
-    message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
-    time: '13 Apr, 2025, 10:00 PM',
-  },
+  // {
+  //   id: '1',
+  //   section: 'Today',
+  //   title: 'New Property Just Listed!',
+  //   message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
+  //   time: 'Today, 10:00 AM',
+  // },
+  // {
+  //   id: '2',
+  //   section: 'Yesterday',
+  //   title: 'New Property Just Listed!',
+  //   message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
+  //   time: '13 Apr, 2025, 10:00 PM',
+  // },
 ];
 
 const Notifications = () => {
@@ -53,7 +54,8 @@ const Notifications = () => {
       <BaseTextBold style={styles.header}>Notifications</BaseTextBold>
 
       {/* Sections */}
-      {Object.entries(groupedData).map(([section, items]) => (
+      {notifications.length>0 ? 
+      Object.entries(groupedData).map(([section, items]) => (
         <View key={section} style={{ marginTop: 16 }}>
           <BaseText style={styles.sectionTitle}>{section}</BaseText>
           {items.map((item) => (
@@ -71,7 +73,14 @@ const Notifications = () => {
             </View>
           ))}
         </View>
-      ))}
+      ))
+    :
+    <EmptyList
+          title="No Notifications Yet"
+          description="There are no new notifications right now. We’ll keep you posted."
+          SvgIcon={Imagepath.Notification_E}
+        />
+    }
     </ScrollView>
     </View>
   );

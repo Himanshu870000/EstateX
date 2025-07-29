@@ -16,7 +16,7 @@ type DropdownProps = {
   selected: string;
   onSelect: (value: string) => void;
   style?: ViewStyle;
-  BaseTextStyle?: BaseTextStyle;
+  TextStyle?: BaseTextStyle;
 };
 
 const Dropdown: React.FC<DropdownProps> = ({

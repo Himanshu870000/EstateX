@@ -29,6 +29,8 @@ import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import {downloadFile} from '../Utils/Helper';
 import EmptyList from '../ReusableComponents/EmptyList';
 import { RFValue } from 'react-native-responsive-fontsize';
+import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
+import RNFS from 'react-native-fs';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();
@@ -156,7 +158,7 @@ const BookingDetailsScreen = ({route}) => {
       <View
         style={[
           styles.statusBadge,
-          item.status === 'Paid'
+          item.payment_status === 'Paid'
             ? { backgroundColor: '#23A455' }
             : item.status === 'Partial Paid'
             ? { backgroundColor: '#0079D0' }
@@ -248,6 +250,9 @@ const BookingDetailsScreen = ({route}) => {
   };
   const downloadDoc = async (url: any, title: any) => {
     await downloadFile(url, title);
+
+
+
     // setReceiptUri(item.receipt_url);
     // setReceiptViewerVisible(true);
   };
@@ -255,10 +260,15 @@ const BookingDetailsScreen = ({route}) => {
   return (
     <View style={{flex: 1}}>
       <BackButton onPress={() => navigation.goBack()} />
-      <DocumentViewer
+      {/* <DocumentViewer
         visible={showViewer}
         onClose={() => setShowViewer(false)}
         uri={documentUri}
+      /> */}
+      <DocumentViewerWeb
+        modalVisible={showViewer}
+        selectedDocumentUrl={documentUri}
+        onClose={() => setShowViewer(false)}
       />
 
       <ScrollView style={styles.container}>
@@ -443,10 +453,14 @@ const BookingDetailsScreen = ({route}) => {
                     {/* Download icon */}
                     <Imagepath.DownloadIcon
                       onPress={() =>
-                        downloadDoc(
-                          doc?.document_url,
-                          `${doc?.document_title}.pdf`,
-                        )
+                      {
+                        setDocumentUri(doc?.document_url);
+                        setShowViewer(true);
+                      }
+                        // downloadDoc(
+                        //   doc?.document_url,
+                        //   `${doc?.document_title}.pdf`,
+                        // )
                       }
                     />
                   </View>

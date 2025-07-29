@@ -75,20 +75,24 @@ const VisitScreen: React.FC = () => {
     navigation.navigate('Feedback');
     await dispatch(getVisits(param))
   }
-  const getVisitData = (visitId: any, selectType: any = 1) => {
+  const getVisitData = async (visitId: any, selectType: any = 1) => {
     const param = {
       visitId: visitId,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
 
-    dispatch(getVisits(param));
-    if (selectType == 'Upcoming' && visits) {
+    await dispatch(getVisits(param)).then(
+      ()=>
+      {
+        if (selectType == 'Upcoming' && visits) {
       navigation.navigate('UpcomingDetails');
     } else if (selectType == 'Completed' && visits) {
       navigation.navigate('CompletedDetails');
     } else if (selectType == 'Cancelled' && visits) {
       navigation.navigate('CancelledDetails');
     }
+      }
+    )
   };
 
   // Use visits in rendering
@@ -162,16 +166,14 @@ const VisitScreen: React.FC = () => {
         <View style={styles.cardContainer}>
           {loading ? renderTabShimmer() : renderCard()}
         </View>
-        <View>
+        </View>
           <TouchableOpacity
-            style={styles.scheduledButton}
+            style={styles.scheduleButton}
             onPress={() => navigation.navigate('ScheduleForm')}>
             <BaseTextBold style={styles.scheduleButtonBaseText}>
               Schedule a visit
             </BaseTextBold>
           </TouchableOpacity>
-        </View>
-        </View>
       {/* </ScrollView> */}
 
 
@@ -186,7 +188,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    marginBottom: 450,
+    marginBottom: hp('30'),
   },
   heading: {
     fontSize: RFValue(18),
