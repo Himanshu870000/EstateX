@@ -109,6 +109,7 @@ export interface AuthState {
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
   currentFeedbackStatus: boolean | null;
+  activeVisitTab: string | null;
   documents?: DocumentResponse;
   unitDetails?: UnitDetailsResponse1;
   unitList?: UnitDetailsResponse;
@@ -159,6 +160,7 @@ const initialState: AuthState = {
   updateHandoverSuccess: false,
   currentProjectId: null,
   currentFeedbackStatus: null,
+  activeVisitTab: null,
   blogs: undefined,
   services: undefined,
   documents: undefined,
@@ -198,6 +200,11 @@ export const AuthSlice = createSlice({
         state.visits.current_visit = action.payload;
         console.log('🔍 Redux - current_visit updated:', state.visits.current_visit);
       }
+    },
+    setActiveVisitTab: (state, action: PayloadAction<string | null>) => {
+      console.log('🔍 Redux - setActiveVisitTab called with:', action.payload);
+      state.activeVisitTab = action.payload;
+      console.log('🔍 Redux - activeVisitTab updated:', state.activeVisitTab);
     },
     logout: () => initialState,
   },
@@ -643,6 +650,6 @@ export const AuthSlice = createSlice({
 });
 
 // ✅ Export actions and reducer
-export const { updateIsLogin, clearSupportCase, setCurrentProjectId, updateCurrentFeedbackStatus, setCurrentVisit, logout } =
+export const { updateIsLogin, clearSupportCase, setCurrentProjectId, updateCurrentFeedbackStatus, setCurrentVisit, setActiveVisitTab, logout } =
   AuthSlice.actions;
 export default AuthSlice.reducer;

@@ -1,11 +1,11 @@
 export type RootStackParamList = {
   Splash: undefined;
   SplashPage: undefined;
-  DrawerNavigator: undefined;
+  DrawerNavigator: { screen?: string } | undefined;
   Home: undefined;
   DashboardScreen: undefined;
   Bookings: undefined;
-  VisitScreen: undefined;
+  VisitScreen: { activeTab?: string } | undefined;
   ScheduleForm: undefined;
   UpcomingDetails: undefined;
   CompletedDetails: undefined;

@@ -25,7 +25,7 @@ import {
 import {useSelector} from 'react-redux';
 import {getVisits, visitFeedback} from '../../redux/Slices/authSlice/thunk';
 import {useAppDispatch} from '../../screens/SplashScreen';
-import {updateCurrentFeedbackStatus} from '../../redux/Slices/authSlice/authSlice';
+import {updateCurrentFeedbackStatus, setActiveVisitTab} from '../../redux/Slices/authSlice/authSlice';
 import CustomLoader from '../Common/CustomLoader';
 
 const propertyDetails: string[] = [
@@ -78,11 +78,11 @@ const FeedBack: React.FC = () => {
   const currentUser = useSelector((state: any) => state.user?.userInfo);
   const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
 
-  // Use currentFeedbackStatus from Redux instead of finding it locally
-  const feedbackStatus = currentFeedbackStatus ?? false;
+  // Use feedBackStatus directly from current_visit instead of Redux state
+  const feedbackStatus = visits?.current_visit?.visit_details?.visit_info?.feedBackStatus ?? false;
   
   console.log('🔍 FeedBack - currentFeedbackStatus from Redux:', currentFeedbackStatus);
-  console.log('🔍 FeedBack - final feedbackStatus used:', feedbackStatus);
+  console.log('🔍 FeedBack - feedBackStatus from current_visit:', feedbackStatus);
   console.log('🔍 FeedBack - visits data:', visits);
 
   // Get current visit ID for existing feedback lookup
@@ -161,8 +161,21 @@ const FeedBack: React.FC = () => {
   };
 
   const handleContinue = () => {
+    console.log('🔍 FeedBack - handleContinue called, navigating back to visits screen');
     setIsSubmitted(false);
-    navigation.goBack();
+    
+    // Set active tab to Completed
+    dispatch(setActiveVisitTab('Completed'));
+    
+    // Call getVisits to refresh the data
+    const param = {
+      visitId: '',
+      userEmail: currentUser?.customerData?.matchedUser?.Email,
+    };
+    dispatch(getVisits(param));
+    
+    // Navigate back to drawer navigator with Visits screen
+    navigation.navigate('DrawerNavigator', { screen: 'Visits' });
   };
 
   return (

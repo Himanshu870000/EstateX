@@ -33,9 +33,9 @@ const CompletedDetails: React.FC = () => {
   console.log('🔍 CompletedDetails - visit_details:', visit_details);
   console.log('🔍 CompletedDetails - currentFeedbackStatus from Redux:', currentFeedbackStatus);
   
-  // Use currentFeedbackStatus from Redux instead of finding it locally
-  const feedbackStatus = currentFeedbackStatus ?? false;
-  console.log('🔍 CompletedDetails - final feedbackStatus used:', feedbackStatus);
+  // Use feedBackStatus directly from current_visit instead of Redux state
+  const feedbackStatus = visit_details?.visit_info?.feedBackStatus ?? false;
+  console.log('🔍 CompletedDetails - feedBackStatus from current_visit:', feedbackStatus);
 
   // Remove hasFeedback and related logic
   // Use feedBackStatus from visit_details directly

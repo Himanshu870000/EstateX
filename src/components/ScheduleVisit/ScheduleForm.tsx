@@ -30,6 +30,7 @@ import {
   getVisits,
   scheduleVisit,
 } from '../../redux/Slices/authSlice/thunk';
+import {setActiveVisitTab} from '../../redux/Slices/authSlice/authSlice';
 import {useSelector} from 'react-redux';
 import moment from 'moment';
 import DropdownModal from '../../ReusableComponents/DropdownModal';
@@ -288,7 +289,19 @@ const ScheduleForm: React.FC = () => {
                   <TouchableOpacity
                     onPress={() => {
                       setShowSuccess(false);
-                      navigation.goBack();
+                      
+                      // Set active tab to Upcoming
+                      dispatch(setActiveVisitTab('Upcoming'));
+                      
+                      // Call getVisits to refresh the data
+                      const param = {
+                        visitId: '',
+                        userEmail: currentUser?.customerData?.matchedUser?.Email,
+                      };
+                      dispatch(getVisits(param));
+                      
+                      // Navigate back to drawer navigator with Visits screen
+                      navigation.navigate('DrawerNavigator', { screen: 'Visits' });
                     }}
                     style={styles.continueButton}>
                     <BaseTextBold style={styles.continueButtonBaseText}>

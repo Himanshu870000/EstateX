@@ -17,6 +17,7 @@ import Bookings from './Bookings';
 import Header from '../ReusableComponents/Header';
 import Imagepath from '../Utils/imagepath';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { useRoute } from '@react-navigation/native';
 
 const Tab = createBottomTabNavigator();
 const {width} = Dimensions.get('window');
@@ -55,7 +56,7 @@ const getIcon = (name: string, focused: boolean) => {
   return <Icon />;
 };
 
-const CustomTabBar = ({state, navigation}) => {
+const CustomTabBar = ({state, navigation}: any) => {
   const tabWidth = width / state.routes.length;
   const animatedX = useRef(new Animated.Value(tabWidth / 2)).current;
 
@@ -102,7 +103,7 @@ const CustomTabBar = ({state, navigation}) => {
 
       {/* Tab Buttons */}
       <View style={styles.tabRow}>
-        {state.routes.map((route, index) => {
+        {state.routes.map((route: any, index: number) => {
           const focused = index === state.index;
           return (
             <TouchableOpacity
@@ -131,13 +132,16 @@ const CustomTabBar = ({state, navigation}) => {
 };
 
 const BottomNavigation = () => {
+  const route = useRoute();
+  const params = route.params as { screen?: string } | undefined;
+  
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
       screenOptions={{
         header: () => <Header />,
       }}
-      initialRouteName="Home">
+      initialRouteName={params?.screen || "Home"}>
       <Tab.Screen name="Bookings" component={Bookings} />
       <Tab.Screen name="Projects" component={ProjectScreen} />
       <Tab.Screen name="Home" component={DashboardScreen} />

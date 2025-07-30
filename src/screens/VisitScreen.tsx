@@ -11,12 +11,12 @@ import CompletedCard from '../components/VisitTypes/CompletedCard';
 import CancelledCard from '../components/VisitTypes/CancelledCard';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/type';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from './SplashScreen';
 import { getVisits } from '../redux/Slices/authSlice/thunk';
-import { updateCurrentFeedbackStatus, setCurrentVisit } from '../redux/Slices/authSlice/authSlice';
+import { updateCurrentFeedbackStatus, setCurrentVisit, setActiveVisitTab } from '../redux/Slices/authSlice/authSlice';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import { RFValue } from 'react-native-responsive-fontsize';
 import {
@@ -60,7 +60,9 @@ const VisitScreen: React.FC = () => {
   const currentUser = useSelector((state: any) => state.user?.userInfo);
   const loading = useSelector((state: any) => state.user.loading);
   const currentVisit = useSelector((state: any) => state.user.visits?.current_visit);
+  const activeVisitTab = useSelector((state: any) => state.user.activeVisitTab);
   const navigation = useNavigation<NavigationProp>();
+  const route = useRoute();
 
 
   useEffect(() => {
@@ -68,6 +70,16 @@ const VisitScreen: React.FC = () => {
     // if (!visits) {
     // }
   }, []);
+
+  // Handle activeTab parameter from navigation
+  useEffect(() => {
+    if (activeVisitTab) {
+      console.log('🔍 VisitScreen - setting active tab from Redux:', activeVisitTab);
+      setSelectedType(activeVisitTab as VisitType);
+      // Clear the active tab after setting it
+      dispatch(setActiveVisitTab(null));
+    }
+  }, [activeVisitTab, dispatch]);
 
   const onPressfeedback = async (params: any) => {
     console.log('🔍 VisitScreen - onPressfeedback called with params:', params);
@@ -91,6 +103,7 @@ const VisitScreen: React.FC = () => {
             visit_completed_date: params.visit.visit_date,
             status: params.visit.status,
             crm_person: params.visit.crm_person,
+            feedBackStatus: params.visit.feedBackStatus,
           },
           property_name: params.visit.property_name,
           location: {
@@ -148,6 +161,7 @@ const VisitScreen: React.FC = () => {
                   visit_completed_date: selectedVisit.visit_date,
                   status: selectedVisit.status,
                   crm_person: selectedVisit.crm_person,
+                  feedBackStatus: selectedVisit.feedBackStatus,
                 },
                 property_name: selectedVisit.property_name,
                 location: {
@@ -181,38 +195,17 @@ const VisitScreen: React.FC = () => {
   // Add useEffect to sync feedback status when visits data changes
   useEffect(() => {
     console.log('🔍 VisitScreen - useEffect triggered for feedback status sync');
-    console.log('🔍 VisitScreen - visits data:', visits);
     console.log('🔍 VisitScreen - currentVisit:', currentVisit);
 
-    if (visits?.completed && visits.completed.length > 0 && currentVisit) {
-      // Get the current visit ID from the current_visit data
-      const currentVisitId = currentVisit?.visit_details?.visit_info?.visit_id;
-      console.log('🔍 VisitScreen - currentVisitId:', currentVisitId);
-
-      if (currentVisitId) {
-        const completedVisits = visits.completed;
-        console.log('🔍 VisitScreen - completedVisits:', completedVisits);
-
-        const matchedVisit = completedVisits.find((v: any) => v.visit_id === currentVisitId);
-        console.log('🔍 VisitScreen - matchedVisit:', matchedVisit);
-
-        if (matchedVisit) {
-          const feedbackStatus = matchedVisit.feedBackStatus ?? false;
-          console.log('🔍 VisitScreen - setting feedbackStatus:', feedbackStatus);
-          dispatch(updateCurrentFeedbackStatus(feedbackStatus));
-        } else {
-          console.log('🔍 VisitScreen - no matching visit found, setting feedbackStatus to false');
-          dispatch(updateCurrentFeedbackStatus(false));
-        }
-      } else {
-        console.log('🔍 VisitScreen - no currentVisitId, setting feedbackStatus to null');
-        dispatch(updateCurrentFeedbackStatus(null));
-      }
+    if (currentVisit?.visit_details?.visit_info?.feedBackStatus !== undefined) {
+      const feedbackStatus = currentVisit.visit_details.visit_info.feedBackStatus;
+      console.log('🔍 VisitScreen - setting feedbackStatus directly from current_visit:', feedbackStatus);
+      dispatch(updateCurrentFeedbackStatus(feedbackStatus));
     } else {
-      console.log('🔍 VisitScreen - no completed visits or currentVisit, setting feedbackStatus to null');
+      console.log('🔍 VisitScreen - no feedBackStatus in current_visit, setting to null');
       dispatch(updateCurrentFeedbackStatus(null));
     }
-  }, [visits, currentVisit, dispatch]);
+  }, [currentVisit, dispatch]);
 
   // Use visits in rendering
 

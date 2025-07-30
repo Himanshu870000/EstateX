@@ -190,8 +190,8 @@ const BookingDetailsScreen = ({route}) => {
           }}>
           <TouchableOpacity
             onPress={() => {
-              setReceiptUri(item.receipt_url);
-              setReceiptViewerVisible(true);
+              setDocumentUri(item.receipt_url);
+              setShowViewer(true);
             }}
             style={styles.iconCircle}>
             <Imagepath.EYE_BLUE_SVG />
