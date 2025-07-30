@@ -74,53 +74,58 @@ const ContactUs = () => {
         <BaseText style={{ color: 'red', textAlign: 'center', marginVertical: 10 }}>{letsTalkError}</BaseText>
       )}
       <BackButton onPress={() => navigation.goBack()} />
-      {contacts && contacts.length>0 ? <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.heading}>
-          <BaseTextBold style={styles.header}>Let's Talk</BaseTextBold>
-          <BaseText style={styles.subBaseText}>
-            Need to get in touch with us?
-          </BaseText>
-        </View>
+      
+      {!letsTalkLoading && (
+        <>
+          {contacts && contacts.length > 0 ? (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {/* Header */}
+              <View style={styles.heading}>
+                <BaseTextBold style={styles.header}>Let's Talk</BaseTextBold>
+                <BaseText style={styles.subBaseText}>
+                  Need to get in touch with us?
+                </BaseText>
+              </View>
 
-        <FilterDropdown
-          isIconRight={false}
-          style={styles.dropdownStyle}
-          options={projectNames}
-          selected={selectedProject}
-          onSelect={onSelectProject}
-        />
+              <FilterDropdown
+                isIconRight={false}
+                style={styles.dropdownStyle}
+                options={projectNames}
+                selected={selectedProject}
+                onSelect={onSelectProject}
+              />
 
-        { contacts && contacts?.map((item: any, index: number) => (
-          <Card key={index}>
-            <View style={styles.row}>
-              {item?.type === 'Email' && <Imagepath.EMAIL_SVG width={40} height={40} />}
-              {item?.type === 'CRM Contact' && <Imagepath.CALL_SVG width={40} height={40} />}
-              {item?.type?.toLowerCase().includes('address') && <Imagepath.LOCATION_SVG width={40} height={40} />}
+              {contacts && contacts?.map((item: any, index: number) => (
+                <Card key={index}>
+                  <View style={styles.row}>
+                    {item?.type === 'Email' && <Imagepath.EMAIL_SVG width={40} height={40} />}
+                    {item?.type === 'CRM Contact' && <Imagepath.CALL_SVG width={40} height={40} />}
+                    {item?.type?.toLowerCase().includes('address') && <Imagepath.LOCATION_SVG width={40} height={40} />}
 
-              <BaseTextBold style={styles.cardTitle}> {item?.type}</BaseTextBold>
-            </View>
+                    <BaseTextBold style={styles.cardTitle}> {item?.type}</BaseTextBold>
+                  </View>
 
-            <BaseText style={styles.cardBaseText}>{item?.value}</BaseText>
+                  <BaseText style={styles.cardBaseText}>{item?.value}</BaseText>
 
-            <TouchableOpacity
-              onPress={() => Linking.openURL(item?.action_url)}
-              style={styles.rowEnd}
-            >
-              <BaseText style={styles.cardLink}>{item?.action_label}</BaseText>
-              <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-            </TouchableOpacity>
-          </Card>
-        ))}
-
-      </ScrollView>
-      :
-      <EmptyList
-          title="No Contact Information Available"
-          description="We’re sorry, but there’s currently no contact info for this property."
-          SvgIcon={Imagepath.Talk}
-        />
-        }
+                  <TouchableOpacity
+                    onPress={() => Linking.openURL(item?.action_url)}
+                    style={styles.rowEnd}
+                  >
+                    <BaseText style={styles.cardLink}>{item?.action_label}</BaseText>
+                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
+                  </TouchableOpacity>
+                </Card>
+              ))}
+            </ScrollView>
+          ) : (
+            <EmptyList
+              title="No Contact Information Available"
+              description="We're sorry, but there's currently no contact info for this property."
+              SvgIcon={Imagepath.Talk}
+            />
+          )}
+        </>
+      )}
     </View>
   );
 };

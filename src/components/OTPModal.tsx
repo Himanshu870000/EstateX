@@ -71,42 +71,48 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
               style={styles.backgroundImage}
               resizeMode="cover"
             >
-              <View style={styles.contentContainer}>
-                <BaseTextBold style={styles.title}>Verify OTP</BaseTextBold>
-                <BaseTextBold style={styles.subtitle}>Enter the 6-digit verification code</BaseTextBold>
+              <TouchableOpacity 
+                style={styles.contentTouchable}
+                activeOpacity={1} 
+                onPress={() => {}} // Prevent touch event from bubbling up
+              >
+                <View style={styles.contentContainer}>
+                  <BaseTextBold style={styles.title}>Verify OTP</BaseTextBold>
+                  <BaseTextBold style={styles.subtitle}>Enter the 6-digit verification code</BaseTextBold>
 
-                <View style={styles.otpContainer}>
-                  {otpValue.map((digit, index) => (
-                    <TextInput
-                      key={index}
-                      ref={(ref) => {
-                        if (ref) inputs.current[index] = ref;
-                      }}
-                      style={styles.otpBox}
-                      keyboardType="numeric"
-                      maxLength={1}
-                      value={digit}
-                      onChangeText={(Text) => handleChange(Text, index)}
-                    />
-                  ))}
-                </View>
+                  <View style={styles.otpContainer}>
+                    {otpValue.map((digit, index) => (
+                      <TextInput
+                        key={index}
+                        ref={(ref) => {
+                          if (ref) inputs.current[index] = ref;
+                        }}
+                        style={styles.otpBox}
+                        keyboardType="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChangeText={(Text) => handleChange(Text, index)}
+                      />
+                    ))}
+                  </View>
 
-                <View style={{flexDirection:'row'}}>
-                  <BaseTextBold style={styles.resendBaseText}> Didn't get the code?</BaseTextBold>
-                  <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);onResendOtp()}}>
-                    <BaseTextBold style={styles.resendBaseText}> Resend</BaseTextBold>
-                  </TouchableOpacity>
-                </View>
+                  <View style={{flexDirection:'row'}}>
+                    <BaseTextBold style={styles.resendBaseText}> Didn't get the code?</BaseTextBold>
+                    <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);onResendOtp()}}>
+                      <BaseTextBold style={styles.resendBaseText}> Resend</BaseTextBold>
+                    </TouchableOpacity>
+                  </View>
 
-                <View style={styles.buttonRow}>
-                  <TouchableOpacity style={styles.backBtn} onPress={onClose}>
-                    <BaseTextBold style={styles.backBtnBaseText}>Back</BaseTextBold>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otpValue.join(''))}>
-                    <BaseTextBold style={styles.verifyBtnBaseText}>Verify OTP</BaseTextBold>
-                  </TouchableOpacity>
+                  <View style={styles.buttonRow}>
+                    <TouchableOpacity style={styles.backBtn} onPress={onClose}>
+                      <BaseTextBold style={styles.backBtnBaseText}>Back</BaseTextBold>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otpValue.join(''))}>
+                      <BaseTextBold style={styles.verifyBtnBaseText}>Verify OTP</BaseTextBold>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-              </View>
+              </TouchableOpacity>
             </ImageBackground>
           </View>
         </TouchableOpacity>
@@ -141,6 +147,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
+  contentTouchable: {
+    flex: 1,
+  },
   contentContainer: {
     flex: 0.85,
     borderRadius: RFValue(18),

@@ -121,6 +121,11 @@ const CancelledCard: React.FC<Props> = ({
       data={data|| []}
       renderItem={renderItem}
       keyExtractor={(_, index) => index.toString()}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingBottom: 120,
+        flexGrow: data.length === 0 ? 1 : 0,
+      }}
       ListEmptyComponent={
         <EmptyList
           title="No Cancelled Visits"
@@ -131,10 +136,6 @@ const CancelledCard: React.FC<Props> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
-      contentContainerStyle={{
-        paddingBottom: 20,
-        flexGrow: data.length === 0 ? 1 : 0,
-      }}
     />
   );
 };

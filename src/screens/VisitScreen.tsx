@@ -16,6 +16,7 @@ import type { RootStackParamList } from '../navigation/type';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from './SplashScreen';
 import { getVisits } from '../redux/Slices/authSlice/thunk';
+import { updateCurrentFeedbackStatus, setCurrentVisit } from '../redux/Slices/authSlice/authSlice';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import { RFValue } from 'react-native-responsive-fontsize';
 import {
@@ -56,8 +57,9 @@ const VisitScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<VisitType>('Upcoming');
   const dispatch = useAppDispatch();
   const visits = useSelector((state: any) => state.user.visits?.visits?.visits);
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const currentUser = useSelector((state: any) => state.user?.userInfo);
   const loading = useSelector((state: any) => state.user.loading);
+  const currentVisit = useSelector((state: any) => state.user.visits?.current_visit);
   const navigation = useNavigation<NavigationProp>();
 
 
@@ -68,14 +70,60 @@ const VisitScreen: React.FC = () => {
   }, []);
 
   const onPressfeedback = async (params: any) => {
+    console.log('🔍 VisitScreen - onPressfeedback called with params:', params);
+    console.log('🔍 VisitScreen - visit object:', params?.visit);
+    
     const param = {
       visitId: params?.visit?.visit_id,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
+    
+    // Set current visit for feedback
+    if (params?.visit) {
+      console.log('🔍 VisitScreen - setting current visit for feedback:', params.visit);
+      const currentVisitData = {
+        visit_details: {
+          visit_info: {
+            visit_id: params.visit.visit_id,
+            visit_time: params.visit.visit_time,
+            visit_date: params.visit.visit_date,
+            visit_completed_time: params.visit.visit_time,
+            visit_completed_date: params.visit.visit_date,
+            status: params.visit.status,
+            crm_person: params.visit.crm_person,
+          },
+          property_name: params.visit.property_name,
+          location: {
+            latitude: params.visit.latitude || '12.9716',
+            longitude: params.visit.longitude || '77.5946',
+          },
+          unit_details: {
+            unit_number: params.visit.unit_number || '7B-203',
+            type: params.visit.type || '3BHK',
+            super_built_up_area: params.visit.super_built_up_area || '1300 sq.ft.',
+            customer_id: params.visit.customer_id || null,
+          },
+          booking_id: params.visit.booking_id || 'a1GIn000000jY5EMAU',
+        }
+      };
+      dispatch(setCurrentVisit(currentVisitData));
+    }
+    
+    // Set feedback status based on the visit's feedBackStatus
+    const feedbackStatus = params?.visit?.feedBackStatus ?? false;
+    console.log('🔍 VisitScreen - visit feedBackStatus:', params?.visit?.feedBackStatus);
+    console.log('🔍 VisitScreen - setting feedbackStatus to:', feedbackStatus);
+    console.log('🔍 VisitScreen - visit_id being used:', params?.visit?.visit_id);
+    
+    // Update Redux state with the correct feedback status
+    dispatch(updateCurrentFeedbackStatus(feedbackStatus));
+    
     navigation.navigate('Feedback');
     await dispatch(getVisits(param))
   }
   const getVisitData = async (visitId: any, selectType: any = 1) => {
+    console.log('🔍 VisitScreen - getVisitData called:', { visitId, selectType });
+    
     const param = {
       visitId: visitId,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
@@ -84,6 +132,41 @@ const VisitScreen: React.FC = () => {
     await dispatch(getVisits(param)).then(
       ()=>
       {
+        // Set current visit based on the selected visit type and ID
+        if (selectType === 'Completed' && visits?.completed) {
+          const selectedVisit = visits.completed.find((v: any) => v.visit_id === visitId);
+          if (selectedVisit) {
+            console.log('🔍 VisitScreen - setting current visit for completed visit:', selectedVisit);
+            // Create the current_visit structure using the selected visit data
+            const currentVisitData = {
+              visit_details: {
+                visit_info: {
+                  visit_id: selectedVisit.visit_id,
+                  visit_time: selectedVisit.visit_time,
+                  visit_date: selectedVisit.visit_date,
+                  visit_completed_time: selectedVisit.visit_time,
+                  visit_completed_date: selectedVisit.visit_date,
+                  status: selectedVisit.status,
+                  crm_person: selectedVisit.crm_person,
+                },
+                property_name: selectedVisit.property_name,
+                location: {
+                  latitude: selectedVisit.latitude || '12.9716',
+                  longitude: selectedVisit.longitude || '77.5946',
+                },
+                unit_details: {
+                  unit_number: selectedVisit.unit_number || '7B-203',
+                  type: selectedVisit.type || '3BHK',
+                  super_built_up_area: selectedVisit.super_built_up_area || '1300 sq.ft.',
+                  customer_id: selectedVisit.customer_id || null,
+                },
+                booking_id: selectedVisit.booking_id || 'a1GIn000000jY5EMAU',
+              }
+            };
+            dispatch(setCurrentVisit(currentVisitData));
+          }
+        }
+
         if (selectType == 'Upcoming' && visits) {
       navigation.navigate('UpcomingDetails');
     } else if (selectType == 'Completed' && visits) {
@@ -94,6 +177,42 @@ const VisitScreen: React.FC = () => {
       }
     )
   };
+
+  // Add useEffect to sync feedback status when visits data changes
+  useEffect(() => {
+    console.log('🔍 VisitScreen - useEffect triggered for feedback status sync');
+    console.log('🔍 VisitScreen - visits data:', visits);
+    console.log('🔍 VisitScreen - currentVisit:', currentVisit);
+
+    if (visits?.completed && visits.completed.length > 0 && currentVisit) {
+      // Get the current visit ID from the current_visit data
+      const currentVisitId = currentVisit?.visit_details?.visit_info?.visit_id;
+      console.log('🔍 VisitScreen - currentVisitId:', currentVisitId);
+
+      if (currentVisitId) {
+        const completedVisits = visits.completed;
+        console.log('🔍 VisitScreen - completedVisits:', completedVisits);
+
+        const matchedVisit = completedVisits.find((v: any) => v.visit_id === currentVisitId);
+        console.log('🔍 VisitScreen - matchedVisit:', matchedVisit);
+
+        if (matchedVisit) {
+          const feedbackStatus = matchedVisit.feedBackStatus ?? false;
+          console.log('🔍 VisitScreen - setting feedbackStatus:', feedbackStatus);
+          dispatch(updateCurrentFeedbackStatus(feedbackStatus));
+        } else {
+          console.log('🔍 VisitScreen - no matching visit found, setting feedbackStatus to false');
+          dispatch(updateCurrentFeedbackStatus(false));
+        }
+      } else {
+        console.log('🔍 VisitScreen - no currentVisitId, setting feedbackStatus to null');
+        dispatch(updateCurrentFeedbackStatus(null));
+      }
+    } else {
+      console.log('🔍 VisitScreen - no completed visits or currentVisit, setting feedbackStatus to null');
+      dispatch(updateCurrentFeedbackStatus(null));
+    }
+  }, [visits, currentVisit, dispatch]);
 
   // Use visits in rendering
 

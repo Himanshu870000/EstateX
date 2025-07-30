@@ -16,6 +16,7 @@ import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import EmptyList from '../../ReusableComponents/EmptyList';
+import { useSelector } from 'react-redux';
 
 export type VisitData = {
   visit_time: string;
@@ -25,6 +26,8 @@ export type VisitData = {
   crm_person: string;
   address: string;
   completed_date?: string;
+  visit_id?: string;
+  feedBackStatus?: boolean; // Added feedBackStatus to the type
 };
 
 const CompletedCard: React.FC<{
@@ -50,7 +53,6 @@ const CompletedCard: React.FC<{
       weekday: 'long',
     });
   };
-
 
   const renderItem = ({ item: ele }: { item: VisitData }) => (
     <TouchableOpacity
@@ -104,10 +106,13 @@ const CompletedCard: React.FC<{
         {/* Feedback Button */}
         <TouchableOpacity
           onPress={() => onPressFeedback({ visit: ele })}
-          style={styles.feedbackButton}
+          style={[
+            styles.feedbackButton,
+            ele.feedBackStatus ? styles.viewFeedbackButton : null
+          ]}
         >
-          <BaseTextBold style={styles.feedbackButtonBaseText}>
-            Give Feedback
+          <BaseTextBold style={ele.feedBackStatus ? styles.viewFeedbackButtonText : styles.feedbackButtonBaseText}>
+            {ele.feedBackStatus ? 'View Feedback' : 'Give Feedback'}
           </BaseTextBold>
         </TouchableOpacity>
       </Card>
@@ -121,7 +126,7 @@ const CompletedCard: React.FC<{
       showsVerticalScrollIndicator={false}
       keyExtractor={(_, index) => index.toString()}
       contentContainerStyle={{
-        paddingBottom: 30,
+        paddingBottom: 120,
         flexGrow: 1,
       }}
       ListEmptyComponent={
@@ -236,8 +241,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 100,
     paddingVertical: 10,
   },
+  viewFeedbackButton: {
+    borderColor: GlobalStyles.colors.Primary_Green,
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+  },
   feedbackButtonBaseText: {
     color: '#003366',
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  viewFeedbackButtonText: {
+    color: GlobalStyles.colors.White,
     fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',

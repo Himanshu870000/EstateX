@@ -74,56 +74,62 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
               style={styles.backgroundImage}
               resizeMode="cover"
             >
-              <View style={styles.contentContainer}>
-                <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
-                <BaseTextBold style={styles.subtitle}>Tell us the issue you're facing</BaseTextBold>
+              <TouchableOpacity 
+                style={styles.contentTouchable}
+                activeOpacity={1} 
+                onPress={() => {}} // Prevent touch event from bubbling up
+              >
+                <View style={styles.contentContainer}>
+                  <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
+                  <BaseTextBold style={styles.subtitle}>Tell us the issue you're facing</BaseTextBold>
 
-                <TextInput
-                  style={styles.input}
-                  placeholder="Enter Email"
-                  placeholderTextColor="#9CA3AF"
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Enter Email"
+                    placeholderTextColor="#9CA3AF"
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                  />
 
-                <TextInput
-                  style={styles.input}
-                  placeholder="Enter mobile number"
-                  placeholderTextColor="#9CA3AF"
-                  value={mobile}
-                  onChangeText={setMobile}
-                  keyboardType="phone-pad"
-                />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Enter mobile number"
+                    placeholderTextColor="#9CA3AF"
+                    value={mobile}
+                    onChangeText={setMobile}
+                    keyboardType="phone-pad"
+                  />
 
-                <BaseTextBold style={styles.label}>Please let us know where we went wrong.</BaseTextBold>
+                  <BaseTextBold style={styles.label}>Please let us know where we went wrong.</BaseTextBold>
 
-                <TextInput
-                  style={[styles.input, styles.multilineInput]}
-                  placeholder="Write"
-                  placeholderTextColor="#9CA3AF"
-                  value={feedback}
-                  onChangeText={setFeedback}
-                  multiline
-                  numberOfLines={4}
-                />
+                  <TextInput
+                    style={[styles.input, styles.multilineInput]}
+                    placeholder="Write"
+                    placeholderTextColor="#9CA3AF"
+                    value={feedback}
+                    onChangeText={setFeedback}
+                    multiline
+                    numberOfLines={4}
+                  />
 
-                <View style={styles.buttonContainer}>
-                  <TouchableOpacity
-                    style={[styles.button, styles.backButton]}
-                    onPress={onClose}
-                  >
-                    <BaseTextBold style={styles.backBaseText}>Back</BaseTextBold>
-                  </TouchableOpacity>
+                  <View style={styles.buttonContainer}>
+                    <TouchableOpacity
+                      style={[styles.button, styles.backButton]}
+                      onPress={onClose}
+                    >
+                      <BaseTextBold style={styles.backBaseText}>Back</BaseTextBold>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={[styles.button, styles.submitButton]}
-                    onPress={handleSubmit}
-                  >
-                    <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.button, styles.submitButton]}
+                      onPress={handleSubmit}
+                    >
+                      <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-              </View>
+              </TouchableOpacity>
             </ImageBackground>
           </View>
         </TouchableOpacity>
@@ -157,6 +163,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
+  contentTouchable: {
+    flex: 1,
+  },
   contentContainer: {
     flex: 0.9,
     borderRadius: RFValue(18),

@@ -46,11 +46,11 @@ const ScheduleForm: React.FC = () => {
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [date, setDate] = useState(new Date());
   const dispatch = useAppDispatch();
-  const {userInfo, visits} = useSelector((state: AppState) => state?.user);
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const {userInfo, visits} = useSelector((state: any) => state?.user);
+  const currentUser = useSelector((state: any) => state.user?.userInfo);
   useEffect(() => {
     if (Array.isArray(visits?.projectName)) {
-      const data = visits.projectName.map(item => ({
+      const data = visits.projectName.map((item: string) => ({
         label: item,
         value: item,
       }));
@@ -62,7 +62,9 @@ const ScheduleForm: React.FC = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const validationSchema = Yup.object().shape({
-    selectedProject: Yup.object().nullable().required('Project is required'),
+    selectedProject: Yup.string()
+      .notOneOf(['Select -'], 'Project is required')
+      .required('Project is required'),
     selectedVisitType: Yup.string()
       .notOneOf(['Select -'], 'Visit type is required')
       .required('Visit type is required'),
@@ -72,7 +74,7 @@ const ScheduleForm: React.FC = () => {
   return (
     <View>
       <CustomLoader
-        visible={useSelector((state: AppState) => state.user.loading)}
+        visible={useSelector((state: any) => state.user.loading)}
       />
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView>
@@ -88,7 +90,7 @@ const ScheduleForm: React.FC = () => {
             validationSchema={validationSchema}
             onSubmit={(values, {setSubmitting}) => {
               const formData = {
-                property_id: values.selectedProject?.value || '',
+                property_id: values.selectedProject || '',
                 visit_type: values.selectedVisitType,
                 visit_date: moment(date).format('YYYY-MM-DD'),
                 visit_time: moment(date, 'h:mm A')

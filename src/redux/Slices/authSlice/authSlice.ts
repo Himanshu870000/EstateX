@@ -108,6 +108,7 @@ export interface AuthState {
   updateHandoverError?: string | null;
   updateHandoverSuccess?: boolean;
   currentProjectId: string | null;
+  currentFeedbackStatus: boolean | null;
   documents?: DocumentResponse;
   unitDetails?: UnitDetailsResponse1;
   unitList?: UnitDetailsResponse;
@@ -148,6 +149,8 @@ const initialState: AuthState = {
   bankPartnersLoading: false,
   bankPartnersError: null,
   invoices: undefined,
+  invoicesLoading: false,
+  invoicesError: null,
   handoverData: undefined,
   handoverLoading: false,
   handoverError: null,
@@ -155,6 +158,7 @@ const initialState: AuthState = {
   updateHandoverError: null,
   updateHandoverSuccess: false,
   currentProjectId: null,
+  currentFeedbackStatus: null,
   blogs: undefined,
   services: undefined,
   documents: undefined,
@@ -181,6 +185,19 @@ export const AuthSlice = createSlice({
     },
     setCurrentProjectId: (state, action: PayloadAction<string | null>) => {
       state.currentProjectId = action.payload;
+    },
+    updateCurrentFeedbackStatus: (state, action: PayloadAction<boolean | null>) => {
+      console.log('🔍 Redux - updateCurrentFeedbackStatus called with:', action.payload);
+      console.log('🔍 Redux - previous currentFeedbackStatus:', state.currentFeedbackStatus);
+      state.currentFeedbackStatus = action.payload;
+      console.log('🔍 Redux - new currentFeedbackStatus:', state.currentFeedbackStatus);
+    },
+    setCurrentVisit: (state, action: PayloadAction<any>) => {
+      console.log('🔍 Redux - setCurrentVisit called with:', action.payload);
+      if (state.visits) {
+        state.visits.current_visit = action.payload;
+        console.log('🔍 Redux - current_visit updated:', state.visits.current_visit);
+      }
     },
     logout: () => initialState,
   },
@@ -626,6 +643,6 @@ export const AuthSlice = createSlice({
 });
 
 // ✅ Export actions and reducer
-export const { updateIsLogin, clearSupportCase, setCurrentProjectId,logout } =
+export const { updateIsLogin, clearSupportCase, setCurrentProjectId, updateCurrentFeedbackStatus, setCurrentVisit, logout } =
   AuthSlice.actions;
 export default AuthSlice.reducer;

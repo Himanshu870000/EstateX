@@ -67,52 +67,58 @@ const LoginModal = ({
               style={styles.backgroundImage}
               resizeMode="cover"
             >
-              <View style={styles.contentContainer}>
-                <View style={styles.headerSection}>
-                  <Imagepath.PROFILE_ICON_SVG 
-                    width={80} 
-                    height={80} 
-                    style={styles.profileIcon} 
-                  />
-                  <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
-                  <BaseTextBold style={styles.subtitle}>
-                    Unlock the door to seamless experience
-                  </BaseTextBold>
-                </View>
-                
-                <View style={styles.inputSection}>
-                  <TextInput
-                    placeholder="Enter Email"
-                    placeholderTextColor="#9CA3AF"
-                    style={styles.input}
-                    value={email}
-                    onChangeText={text => {
-                      setEmail(text);
-                      if (!validateEmail(text)) {
-                        setEmailError('Please enter a valid email');
-                      } else setEmailError('');
-                    }}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    returnKeyType="done"
-                    blurOnSubmit={true}
-                  />
-                  {emailError && email ? (
-                    <Text style={styles.errorText}>
-                      {emailError}
-                    </Text>
-                  ) : null}
-                </View>
+              <TouchableOpacity 
+                style={styles.contentTouchable}
+                activeOpacity={1} 
+                onPress={() => {}} // Prevent touch event from bubbling up
+              >
+                <View style={styles.contentContainer}>
+                  <View style={styles.headerSection}>
+                    <Imagepath.PROFILE_ICON_SVG 
+                      width={80} 
+                      height={80} 
+                      style={styles.profileIcon} 
+                    />
+                    <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
+                    <BaseTextBold style={styles.subtitle}>
+                      Unlock the door to seamless experience
+                    </BaseTextBold>
+                  </View>
+                  
+                  <View style={styles.inputSection}>
+                    <TextInput
+                      placeholder="Enter Email"
+                      placeholderTextColor="#9CA3AF"
+                      style={styles.input}
+                      value={email}
+                      onChangeText={text => {
+                        setEmail(text);
+                        if (!validateEmail(text)) {
+                          setEmailError('Please enter a valid email');
+                        } else setEmailError('');
+                      }}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      returnKeyType="done"
+                      blurOnSubmit={true}
+                    />
+                    {emailError && email ? (
+                      <Text style={styles.errorText}>
+                        {emailError}
+                      </Text>
+                    ) : null}
+                  </View>
 
-                <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
-                  <Text style={styles.otpText}>{'Get OTP'}</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
+                    <Text style={styles.otpText}>{'Get OTP'}</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
-                  <BaseText style={styles.helpText}>Facing an issue?</BaseText>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
+                    <BaseText style={styles.helpText}>Facing an issue?</BaseText>
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
             </ImageBackground>
           </View>
         </TouchableOpacity>
@@ -147,6 +153,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
+  contentTouchable: {
+    flex: 1,
+  },
   contentContainer: {
     flex: 1,
     borderRadius: RFValue(18),

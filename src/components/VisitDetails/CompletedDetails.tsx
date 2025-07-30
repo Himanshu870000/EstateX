@@ -28,7 +28,17 @@ const CompletedDetails: React.FC = () => {
   const visit_details = useSelector(
     (state: any) => state.user.visits?.current_visit?.visit_details,
   );
+  const visits = useSelector((state: any) => state.user.visits);
+  const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
+  console.log('🔍 CompletedDetails - visit_details:', visit_details);
+  console.log('🔍 CompletedDetails - currentFeedbackStatus from Redux:', currentFeedbackStatus);
+  
+  // Use currentFeedbackStatus from Redux instead of finding it locally
+  const feedbackStatus = currentFeedbackStatus ?? false;
+  console.log('🔍 CompletedDetails - final feedbackStatus used:', feedbackStatus);
 
+  // Remove hasFeedback and related logic
+  // Use feedBackStatus from visit_details directly
   const formatDate = (date: string) => {
     const d = new Date(date);
     return d.toLocaleDateString('en-GB', {
@@ -143,16 +153,16 @@ const CompletedDetails: React.FC = () => {
                 <GradientText
                   text={formatDate(visit_details?.visit_info?.visit_date)}
                 />
-                <BaseText style={[styles.label, styles.centeredLabel]}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Date
                 </BaseText>
               </View>
 
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Time
                 </BaseText>
               </View>
@@ -160,38 +170,38 @@ const CompletedDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
                   {formatDate(visit_details?.visit_info?.visit_completed_date)}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Completed Date
                 </BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
                   {formatTime(visit_details?.visit_info?.visit_completed_time)}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Completed Time
                 </BaseText>
               </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>
+              <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
                 {visit_details?.visit_info?.crm_person || '-'}
               </BaseTextBold>
-              <BaseText style={[styles.label, styles.centeredLabel]}>
+              <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                 CRM-Handover Person
               </BaseText>
             </View>
 
             {visit_details?.visit_info?.comments ? (
               <View style={[styles.centeredInnerCard, {marginTop: 20}]}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>
+                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
                   {visit_details?.visit_info?.comments}
                 </BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Feedback
                 </BaseText>
               </View>
@@ -203,9 +213,12 @@ const CompletedDetails: React.FC = () => {
       <View style={styles.fixedButtonContainer}>
         <TouchableOpacity
           onPress={() => navigation.navigate('Feedback')}
-          style={styles.feedbackButton}>
+          style={[
+            styles.feedbackButton,
+            feedbackStatus ? styles.viewFeedbackButton : null
+          ]}>
           <BaseTextBold style={styles.feedbackButtonText}>
-            Give Feedback
+            {feedbackStatus ? 'View Feedback' : 'Give Feedback'}
           </BaseTextBold>
         </TouchableOpacity>
       </View>
@@ -232,17 +245,19 @@ const styles = StyleSheet.create({
   },
   fixedButtonContainer: {
     position: 'absolute',
+    flex: 1,
     bottom: 1,
     left: 0,
     right: 0,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     gap: 12,
     backgroundColor: GlobalStyles.colors.White,
     padding: 16,
     borderTopWidth: 0.5,
     borderColor: GlobalStyles.colors.Dark_Grey,
     elevation: 10,
+    alignItems: 'center',
   },
   bookingId: {
     fontSize: RFValue(14),
@@ -325,11 +340,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   feedbackButton: {
+    alignSelf: 'center',
     paddingVertical: 10,
     alignItems: 'center',
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
     paddingHorizontal: 110,
+  },
+  viewFeedbackButton: {
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+    alignSelf: 'center',
   },
   feedbackButtonText: {
     color: GlobalStyles.colors.White,

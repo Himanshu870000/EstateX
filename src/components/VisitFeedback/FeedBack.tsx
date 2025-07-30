@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   View,
   StyleSheet,
@@ -25,6 +25,7 @@ import {
 import {useSelector} from 'react-redux';
 import {getVisits, visitFeedback} from '../../redux/Slices/authSlice/thunk';
 import {useAppDispatch} from '../../screens/SplashScreen';
+import {updateCurrentFeedbackStatus} from '../../redux/Slices/authSlice/authSlice';
 import CustomLoader from '../Common/CustomLoader';
 
 const propertyDetails: string[] = [
@@ -67,25 +68,76 @@ const query: QueryItem[] = [
 const FeedBack: React.FC = () => {
   const [ratings, setRatings] = useState<{[key: number]: string}>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [existingFeedback, setExistingFeedback] = useState<any>(null);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {userInfo, visits, loading} = useSelector(
-    (state: AppState) => state?.user,
+    (state: any) => state?.user,
   );
   const dispatch = useAppDispatch();
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const currentUser = useSelector((state: any) => state.user?.userInfo);
+  const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
+
+  // Use currentFeedbackStatus from Redux instead of finding it locally
+  const feedbackStatus = currentFeedbackStatus ?? false;
+  
+  console.log('🔍 FeedBack - currentFeedbackStatus from Redux:', currentFeedbackStatus);
+  console.log('🔍 FeedBack - final feedbackStatus used:', feedbackStatus);
+  console.log('🔍 FeedBack - visits data:', visits);
+
+  // Get current visit ID for existing feedback lookup
+  const currentVisitId = visits?.current_visit?.visit_details?.visit_info?.visit_id;
+  console.log('🔍 FeedBack - currentVisitId:', currentVisitId);
+
+  // Check for existing feedback when visits data changes
+  useEffect(() => {
+    console.log('🔍 FeedBack - useEffect triggered');
+    console.log('🔍 FeedBack - visits?.submittedFeedBack:', visits?.submittedFeedBack);
+    console.log('🔍 FeedBack - currentVisitId:', currentVisitId);
+    console.log('🔍 FeedBack - feedbackStatus:', feedbackStatus);
+    
+    if (
+      visits?.submittedFeedBack &&
+      currentVisitId
+    ) {
+      const existingFeedbackData = visits.submittedFeedBack.find(
+        (feedback: any) => feedback.visit_Id === currentVisitId
+      );
+      console.log('🔍 FeedBack - existingFeedbackData found:', existingFeedbackData);
+
+      if (existingFeedbackData && feedbackStatus) {
+        console.log('🔍 FeedBack - setting existing feedback ratings');
+        setExistingFeedback(existingFeedbackData);
+        // Pre-populate ratings with existing feedback
+        const existingRatings: { [key: number]: string } = {};
+        existingRatings[1] = existingFeedbackData.rated_1?.toString() || '0';
+        existingRatings[2] = existingFeedbackData.rated_2?.toString() || '0';
+        existingRatings[3] = existingFeedbackData.rated_3?.toString() || '0';
+        existingRatings[4] = existingFeedbackData.rated_4?.toString() || '0';
+        existingRatings[5] = existingFeedbackData.rated_5?.toString() || '0';
+        setRatings(existingRatings);
+        console.log('🔍 FeedBack - existing ratings set:', existingRatings);
+      } else {
+        console.log('🔍 FeedBack - no existing feedback or feedbackStatus is false');
+        setExistingFeedback(null);
+        setRatings({});
+      }
+    } else {
+      console.log('🔍 FeedBack - no submittedFeedBack or currentVisitId');
+    }
+  }, [visits, feedbackStatus, currentVisitId]);
 
   const handleRating = (label: number, star: string) => {
-    setRatings(prev => ({...prev, [label]: star}));
+    if (!feedbackStatus) {
+      setRatings(prev => ({...prev, [label]: star}));
+    }
   };
 
   const handleSubmit = () => {
-    console.log(
-      'Ratings submitted:',
-      ratings,
-      ratings[2],
-      visits?.current_visit?.visit_details?.visit_info?.visit_id,
-    );
+    console.log('🔍 FeedBack - handleSubmit called');
+    console.log('🔍 FeedBack - ratings submitted:', ratings);
+    console.log('🔍 FeedBack - visit_id:', visits?.current_visit?.visit_details?.visit_info?.visit_id);
+    
     const param: any = {
       Question_1_Rating__c: ratings[1] ? ratings[1] : '0',
       Rating_2__c: ratings[2] ? ratings[2] : '0',
@@ -94,7 +146,11 @@ const FeedBack: React.FC = () => {
       Rating_5__c: ratings[5] ? ratings[5] : '0',
       visitId: visits?.current_visit?.visit_details?.visit_info?.visit_id,
     };
+    console.log('🔍 FeedBack - API params:', param);
+    
     dispatch(visitFeedback(param)).then(() => {
+      console.log('🔍 FeedBack - feedback submitted successfully, updating status to true');
+      dispatch(updateCurrentFeedbackStatus(true));
       const param = {
         visitId: '',
         userEmail: currentUser?.customerData?.matchedUser?.Email,
@@ -116,10 +172,20 @@ const FeedBack: React.FC = () => {
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}>
-        <BaseTextBold style={styles.heading}>Feedback Form</BaseTextBold>
+        <View style={styles.headingContainer}>
+          <BaseTextBold style={styles.heading}>
+            {feedbackStatus ? 'Your Feedback' : 'Feedback Form'}
+          </BaseTextBold>
+          {feedbackStatus && (
+            <View style={styles.submittedBadge}>
+              <BaseTextBold style={styles.submittedBadgeText}>Submitted</BaseTextBold>
+            </View>
+          )}
+        </View>
         <BaseText style={styles.paragraph}>
-          Your feedback is essential to help us continually improve our
-          services. Please take a moment to share your thoughts with us.
+          {feedbackStatus
+            ? 'Thank you for your feedback. Here is what you submitted:'
+            : 'Your feedback is essential to help us continually improve our services. Please take a moment to share your thoughts with us.'}
         </BaseText>
         <BaseTextBold style={styles.subHeading}>Property Details</BaseTextBold>
         <Card>
@@ -182,26 +248,46 @@ const FeedBack: React.FC = () => {
                 return (
                   <TouchableOpacity
                     key={star}
-                    onPress={() => handleRating(index + 1, star)}>
+                    onPress={() => handleRating(index + 1, star)}
+                    disabled={feedbackStatus}>
                     {StarComponent}
                   </TouchableOpacity>
                 );
               })}
+              {feedbackStatus && (
+                <BaseText style={styles.ratingText}>
+                  Rating: {ratings[index + 1] || 0}/5
+                </BaseText>
+              )}
             </View>
           </View>
         ))}
 
+        {feedbackStatus && (
+          <View style={styles.feedbackSummary}>
+            <BaseTextBold style={styles.summaryHeading}>Feedback Summary</BaseTextBold>
+            <View style={styles.summaryRow}>
+              <BaseText style={styles.summaryLabel}>Overall Rating:</BaseText>
+              <BaseTextBold style={styles.summaryValue}>
+                {Math.round(Object.values(ratings).reduce((sum, rating) => sum + parseInt(rating || '0'), 0) / 5)}/5
+              </BaseTextBold>
+            </View>
+          </View>
+        )}
+
         <View style={{height: 80}} />
       </ScrollView>
 
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity onPress={handleSubmit} style={styles.submitButton}>
-          <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
-        </TouchableOpacity>
-      </View>
+      {!feedbackStatus && (
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity onPress={handleSubmit} style={styles.submitButton}>
+            <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <GlassmorphismEffect
-        showModal={isSubmitted}
+        showModal={isSubmitted && !feedbackStatus}
         modalHandler={handleContinue}
         onPressBackDrop={handleContinue}>
         <FastImage
@@ -235,10 +321,32 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 0,
   },
+  headingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 50,
+    marginBottom: 8,
+  },
   heading: {
     fontSize: RFValue(18),
-    marginBottom: 8,
-    marginTop: 50,
+    flex: 1,
+  },
+  submittedBadge: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  submittedBadgeText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(10),
+  },
+  ratingText: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Dark_Blue,
+    marginLeft: 12,
+    alignSelf: 'center',
   },
   paragraph: {
     fontSize: RFValue(12),
@@ -356,5 +464,29 @@ const styles = StyleSheet.create({
   continueBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: RFValue(14),
+  },
+  feedbackSummary: {
+    backgroundColor: GlobalStyles.colors.White,
+    padding: 16,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+  summaryHeading: {
+    fontSize: RFValue(14),
+    marginBottom: 12,
+    color: GlobalStyles.colors.Dark_Blue,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Dark_Grey,
+  },
+  summaryValue: {
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Dark_Blue,
   },
 });
