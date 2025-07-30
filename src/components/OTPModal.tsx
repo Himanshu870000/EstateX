@@ -68,12 +68,12 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
-              style={[styles.backgroundImage]}
-              resizeMode="contain"
+              style={styles.backgroundImage}
+              resizeMode="cover"
             >
               <View style={styles.contentContainer}>
                 <BaseTextBold style={styles.title}>Verify OTP</BaseTextBold>
-                <BaseText style={styles.subtitle}>Enter the 6-digit verification code</BaseText>
+                <BaseTextBold style={styles.subtitle}>Enter the 6-digit verification code</BaseTextBold>
 
                 <View style={styles.otpContainer}>
                   {otpValue.map((digit, index) => (
@@ -128,33 +128,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    width: RFValue(328 * 0.9),
-    height: RFValue(449 * 0.9),
+    width: wp('85%'), // 85% of screen width
+    height: hp('58%'), // 60% of screen height
+    maxWidth: 400, // Maximum width for larger screens
+    maxHeight: 600, // Maximum height for larger screens
+    minWidth: 280, // Minimum width for smaller screens
+    minHeight: 400, // Minimum height for smaller screens
   },
   backgroundImage: {
     flex: 1,
-    borderRadius: 18,
-    padding: 10,
+    borderRadius: RFValue(18),
     overflow: 'hidden',
   },
+
   contentContainer: {
-    flex: 1,
-    borderRadius: 18,
-    padding: 30,
+    flex: 0.85,
+    borderRadius: RFValue(18),
+    padding: RFValue(25),
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: RFValue(25),
+    overflow: 'hidden',
   },
   title: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     color: GlobalStyles.colors.White,
-    marginBottom: 10,
+    marginBottom: RFValue(8),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: RFValue(12),
-    marginVertical: 12,
+    fontSize: RFValue(11),
+    marginVertical: RFValue(8),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
@@ -164,41 +171,44 @@ const styles = StyleSheet.create({
   otpContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginVertical: 20,
+    marginVertical: RFValue(15),
+    alignSelf: 'center',
     width: '100%',
+    // flex: 1,
+    alignItems: 'center',
   },
   otpBox: {
-    width: 40,
-    height: 48,
+    width: RFValue(35),
+    height: RFValue(42),
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 8,
-    fontSize: RFValue(16),
+    borderRadius: RFValue(8),
+    fontSize: RFValue(14),
     textAlign: 'center',
-    marginHorizontal: 4,
+    marginHorizontal: RFValue(2),
     backgroundColor: '#FFFFFF',
     color: '#374151',
   },
   resendBaseText: {
-    marginTop: 10,
+    marginTop: RFValue(8),
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(11),
+    fontSize: RFValue(10),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   buttonRow: {
     flexDirection: 'row',
-    marginTop: 40,
+    marginTop: RFValue(15),
     width: '100%',
     justifyContent: 'space-between',
   },
   backBtn: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 30,
-    marginRight: 10,
+    padding: RFValue(12),
+    borderRadius: RFValue(30),
+    marginRight: RFValue(10),
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -211,9 +221,9 @@ const styles = StyleSheet.create({
   verifyBtn: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 30,
-    marginLeft: 10,
+    padding: RFValue(12),
+    borderRadius: RFValue(30),
+    marginLeft: RFValue(10),
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E5E7EB',

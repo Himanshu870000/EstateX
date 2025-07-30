@@ -60,7 +60,7 @@ const EventScreen: React.FC = () => {
       .unwrap()
       .then(response => {
         console.log('response---->', response);
-        if(response === "This customer is already registered for the event.") {
+        if(response === "Your already registered for the event.") {
           Alert.alert("Registration update",`${response}`)
           return
         }

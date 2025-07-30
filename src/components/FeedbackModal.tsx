@@ -8,6 +8,7 @@ import {
   ImageBackground,
   KeyboardAvoidingView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useAppDispatch } from '../screens/SplashScreen';
@@ -15,9 +16,9 @@ import { postFaceIssue } from '../redux/Slices/authSlice/thunk';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { heightPercentageToDP as hp,widthPercentageToDP,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import Imagepath from '../Utils/imagepath';
-
+const {width} = Dimensions.get('window')
 const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: () => void }) => {
   const [email, setEmail] = useState('');
   const [mobile, setMobile] = useState('');
@@ -70,8 +71,8 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
-              style={[styles.backgroundImage]}
-              resizeMode="contain"
+              style={styles.backgroundImage}
+              resizeMode="cover"
             >
               <View style={styles.contentContainer}>
                 <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
@@ -142,61 +143,68 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    width: RFValue(328 * 0.9),
-    height: RFValue(449 * 0.9),
+    width: wp('88%'), // 85% of screen width
+    height: hp('70%'), // 70% of screen height (larger for feedback form)
+    maxWidth: 450, // Maximum width for larger screens
+    maxHeight: 700, // Maximum height for larger screens
+    minWidth: 300, // Minimum width for smaller screens
+    minHeight: 500, // Minimum height for smaller screens,
+    padding: 20
   },
   backgroundImage: {
     flex: 1,
-    borderRadius: 18,
-    padding: 10,
+    borderRadius: RFValue(18),
     overflow: 'hidden',
   },
+
   contentContainer: {
-    flex: 1,
-    borderRadius: 18,
-    padding: 30,
+    flex: 0.9,
+    borderRadius: RFValue(18),
+    padding: RFValue(25),
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: RFValue(25),
+    overflow: 'hidden',
   },
   title: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
-    marginBottom: 4,
+    marginBottom: RFValue(4),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   subtitle: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(9),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: RFValue(15),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   input: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 30,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    borderRadius: RFValue(25),
+    paddingHorizontal: RFValue(18),
+    paddingVertical: RFValue(12),
     color: '#374151',
-    marginBottom: 15,
+    marginBottom: RFValue(12),
     width: '100%',
     fontWeight: 'bold',
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
   multilineInput: {
-    height: 100,
+    height: RFValue(80),
     textAlignVertical: 'top',
-    borderRadius: 16,
+    borderRadius: RFValue(16),
   },
   label: {
     color: GlobalStyles.colors.White,
-    marginBottom: 10,
-    fontSize: RFValue(10),
+    marginBottom: RFValue(8),
+    fontSize: RFValue(9),
     width: '100%',
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
@@ -205,13 +213,13 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 15,
+    marginTop: RFValue(12),
     width: '100%',
   },
   button: {
     width: '48%',
-    paddingVertical: 12,
-    borderRadius: 25,
+    paddingVertical: RFValue(12),
+    borderRadius: RFValue(25),
     alignItems: 'center',
   },
   backButton: {

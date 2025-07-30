@@ -17,6 +17,7 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseTextBold from './Common/BaseTextBold';
 import BaseText from './Common/BaseText';
 import { RFValue } from "react-native-responsive-fontsize";
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 const {height, width} = Dimensions.get('window');
 
@@ -63,57 +64,55 @@ const LoginModal = ({
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
-              style={[styles.backgroundImage]}
-              resizeMode="contain"
+              style={styles.backgroundImage}
+              resizeMode="cover"
             >
-              {/* <View style={styles.blurOverlay}> */}
-                <View style={styles.contentContainer}>
-                  <View style={styles.headerSection}>
-                    <Imagepath.PROFILE_ICON_SVG 
-                      width={80} 
-                      height={80} 
-                      style={styles.profileIcon} 
-                    />
-                    <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
-                    <BaseTextBold style={styles.subtitle}>
-                      Unlock the door to seamless experience
-                    </BaseTextBold>
-                  </View>
-                  
-                  <View style={styles.inputSection}>
-                    <TextInput
-                      placeholder="Enter Email"
-                      placeholderTextColor="#9CA3AF"
-                      style={styles.input}
-                      value={email}
-                      onChangeText={text => {
-                        setEmail(text);
-                        if (!validateEmail(text)) {
-                          setEmailError('Please enter a valid email');
-                        } else setEmailError('');
-                      }}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      returnKeyType="done"
-                      blurOnSubmit={true}
-                    />
-                    {emailError && email ? (
-                      <Text style={styles.errorText}>
-                        {emailError}
-                      </Text>
-                    ) : null}
-                  </View>
-
-                  <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
-                    <Text style={styles.otpText}>{'Get OTP'}</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
-                    <BaseText style={styles.helpText}>Facing an issue?</BaseText>
-                  </TouchableOpacity>
+              <View style={styles.contentContainer}>
+                <View style={styles.headerSection}>
+                  <Imagepath.PROFILE_ICON_SVG 
+                    width={80} 
+                    height={80} 
+                    style={styles.profileIcon} 
+                  />
+                  <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
+                  <BaseTextBold style={styles.subtitle}>
+                    Unlock the door to seamless experience
+                  </BaseTextBold>
                 </View>
-              {/* </View> */}
+                
+                <View style={styles.inputSection}>
+                  <TextInput
+                    placeholder="Enter Email"
+                    placeholderTextColor="#9CA3AF"
+                    style={styles.input}
+                    value={email}
+                    onChangeText={text => {
+                      setEmail(text);
+                      if (!validateEmail(text)) {
+                        setEmailError('Please enter a valid email');
+                      } else setEmailError('');
+                    }}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    returnKeyType="done"
+                    blurOnSubmit={true}
+                  />
+                  {emailError && email ? (
+                    <Text style={styles.errorText}>
+                      {emailError}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
+                  <Text style={styles.otpText}>{'Get OTP'}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
+                  <BaseText style={styles.helpText}>Facing an issue?</BaseText>
+                </TouchableOpacity>
+              </View>
             </ImageBackground>
           </View>
         </TouchableOpacity>
@@ -135,42 +134,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    width: RFValue(328 * 0.9),
-    height: RFValue(449 * 0.9),
+    width: wp('85%'), // 85% of screen width
+    height: hp('57%'), // 60% of screen height
+    maxWidth: 400, // Maximum width for larger screens
+    maxHeight: 600, // Maximum height for larger screens
+    minWidth: 280, // Minimum width for smaller screens
+    minHeight: 400, // Minimum height for smaller screens
   },
   backgroundImage: {
     flex: 1,
-    borderRadius: 18,
-    // borderWidth: 1,
-    padding: 10,
+    borderRadius: RFValue(18),
     overflow: 'hidden',
-    // backgroundColor: 'rgba(69, 68, 68, 0.25)',
   },
+
   contentContainer: {
     flex: 1,
-    borderRadius: 18,
-    padding: 30,
+    borderRadius: RFValue(18),
+    padding: RFValue(25),
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: RFValue(25),
+    overflow: 'hidden',
   },
   headerSection: {
     alignItems: 'center',
-    marginBottom: 30,
+    flex: 0.7,
+    justifyContent: 'center',
+    marginBottom: RFValue(15),
   },
   profileIcon: {
-    marginBottom: 20,
+    marginBottom: RFValue(15),
   },
   title: {
-    fontSize: RFValue(22),
+    fontSize: RFValue(20),
     color: '#FFFFFF',
-    marginBottom: 10,
+    // marginBottom: RFValue(8),
     fontWeight: 'bold',
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(11),
     color: '#FFFFFF',
     textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
@@ -179,14 +185,16 @@ const styles = StyleSheet.create({
   },
   inputSection: {
     width: '100%',
-    marginBottom: 20,
+    // marginBottom: RFValue(15),
+    flex: 0.4,
+    justifyContent: 'center',
   },
   input: {
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 25,
-    paddingHorizontal: 16,
-    height: 45,
+    borderRadius: RFValue(25),
+    paddingHorizontal: RFValue(18),
+    height: RFValue(42),
     fontSize: RFValue(12),
     fontWeight: 'bold',
     color: '#374151',
@@ -196,11 +204,11 @@ const styles = StyleSheet.create({
   otpButton: {
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 25,
-    height: 45,
+    borderRadius: RFValue(25),
+    height: RFValue(42),
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: RFValue(15),
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
@@ -211,9 +219,12 @@ const styles = StyleSheet.create({
   },
   helpButton: {
     alignItems: 'center',
+    marginTop: RFValue(8),
+    flex: 0.2,
+    justifyContent: 'center',
   },
   helpText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(13),
     fontWeight: '600',
     color: '#9CA3AF',
     textDecorationLine: 'underline',
@@ -221,9 +232,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: '#EF4444',
-    fontSize: RFValue(10),
-    marginTop: 8,
+    fontSize: RFValue(9),
+    marginTop: RFValue(5),
     alignSelf: 'flex-start',
-    marginLeft: 16,
+    marginLeft: RFValue(16),
   },
 });

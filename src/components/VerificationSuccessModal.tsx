@@ -41,8 +41,8 @@ const VerificationSuccessModal = ({ visible }: { visible: boolean }) => {
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.SMALL_MODAL_BACKGROUND}
-              style={[styles.backgroundImage]}
-              resizeMode="contain"
+              style={styles.backgroundImage}
+              resizeMode="cover"
             >
               <View style={styles.contentContainer}>
                 <FastImage
@@ -76,45 +76,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    width: RFValue(285),
-    height: RFValue(300),
+    width: wp('90%'), // 70% of screen width (smaller for success modal)
+    height: hp('25%'), // 50% of screen height (smaller for success modal)
+    maxWidth: 350, // Maximum width for larger screens
+    maxHeight: 500, // Maximum height for larger screens
+    minWidth: 250, // Minimum width for smaller screens
+    minHeight: 300, // Minimum height for smaller screens
   },
   backgroundImage: {
     flex: 1,
-    // width: RFValue(285),
-    // height: RFValue(300),
-    borderRadius: 18,
-    padding: 10,
+    borderRadius: RFValue(18),
     overflow: 'hidden',
   },
+
   contentContainer: {
     flex: 1,
-    borderRadius: 18,
-    padding: 30,
+    borderRadius: RFValue(18),
+    padding: RFValue(25),
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: RFValue(25),
+    overflow: 'hidden',
   },
   icon: {
-    width: 120,
-    height: 120,
-    marginBottom: 20,
+    width: RFValue(100),
+    height: RFValue(100),
     resizeMode: 'contain',
     alignSelf: 'center'
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(15),
     color: GlobalStyles.colors.White,
-    marginBottom: 8,
+    marginBottom: RFValue(6),
     textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   subtitle: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: RFValue(18),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
