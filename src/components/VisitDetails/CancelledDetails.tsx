@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -18,10 +18,16 @@ import BaseTextBold from "../Common/BaseTextBold";
 import { useSelector } from "react-redux";
 import { RFValue } from "react-native-responsive-fontsize";
 import { openLocation } from "../../Utils/Helper";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const CancelledDetails: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
   console.log(visit_details);
@@ -138,10 +144,10 @@ const CancelledDetails: React.FC = () => {
 
 export default CancelledDetails;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContainer: {
     padding: 16,
@@ -150,7 +156,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(18),
     marginBottom: 8,
-    color: GlobalStyles.colors.Black,
+    color: colors.text,
   },
   titleRow: {
     flexDirection: "row",
@@ -163,7 +169,7 @@ const styles = StyleSheet.create({
   bookingId: {
     fontSize: RFValue(14),
     marginBottom: 35,
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginTop: -30,
   },
   cardContent: {
@@ -179,12 +185,12 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color: colors.text,
     marginTop: 6,
   },
   value: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginTop: 6,
   },
   headerRow: {
@@ -195,7 +201,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Black,
+    color:colors.text,
   },
   cancelledBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Red,
@@ -215,24 +221,26 @@ const styles = StyleSheet.create({
   },
   fixedInnerCard: {
     width: '48%',
-    backgroundColor: GlobalStyles.colors.Pearl_Grey,
+    backgroundColor: colors.Light_Grey,
     padding: 16,
     borderRadius: 8,
     alignItems: "center",
   },
   centeredInnerCard: {
-    backgroundColor: GlobalStyles.colors.Pearl_Grey,
+    backgroundColor:  colors.Light_Grey,
     padding: 16,
     borderRadius: 8,
     alignItems: "center",
   },
   centeredValue: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
     fontSize: RFValue(18),
+    textAlign: 'center',
   },
   centeredLabel: {
     fontWeight: "normal",
     fontSize: RFValue(12),
-    textAlign: 'center'
+    textAlign: 'center',
+    color: colors.text
   },
 });

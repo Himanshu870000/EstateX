@@ -39,7 +39,8 @@ const GlobalStyles = {
         BorderColor:'#5E5E5E',
         Btn_Text:'#19253D',
         GrayShadow: '#EBEAEA',
-        GrayShadow1: '#C7C4C4'
+        GrayShadow1: '#C7C4C4',
+        grayCard: '#626262'
         
 
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -30,6 +30,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { RFValue } from "react-native-responsive-fontsize";
 import { RFC_2822 } from "moment";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -63,6 +64,10 @@ const Reschedule: React.FC = () => {
   const dispatch = useAppDispatch();
   const { visits, userInfo } = useSelector((state: RootState) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   // Validation schema
   const validationSchema = Yup.object().shape({
@@ -109,8 +114,8 @@ const Reschedule: React.FC = () => {
       validateOnBlur
       validateOnChange
       enableReinitialize={false}
-      // Add Formik generics for better type safety
-      // @ts-ignore
+    // Add Formik generics for better type safety
+    // @ts-ignore
     >
       {({ handleChange, handleBlur, handleSubmit, values, errors, touched, setFieldValue, isSubmitting }) => (
         <View style={styles.container}>
@@ -239,7 +244,7 @@ const Reschedule: React.FC = () => {
               setShowSuccessMessage(false);
               navigation.goBack();
             }}
-            onPressBackDrop={() => {}}
+            onPressBackDrop={() => { }}
           >
             <FastImage
               source={Imagepath.EVENT_CALENDAR_GIF}
@@ -299,10 +304,10 @@ const Reschedule: React.FC = () => {
 
 export default Reschedule;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     paddingHorizontal: 16,
   },
   scrollContent: {
@@ -312,19 +317,21 @@ const styles = StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 70,
+    color: colors.text
   },
   paragraph: {
     fontSize: RFValue(12),
-    color: "#555",
+    color: colors.text2,
     marginBottom: 16,
   },
   subHeading: {
     fontSize: RFValue(14),
     marginTop: 16,
     marginBottom: 8,
+    color:colors.text2
   },
   whiteCard: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -343,6 +350,7 @@ const styles = StyleSheet.create({
   detailBaseTextBold: {
     fontSize: RFValue(12),
     marginBottom: 6,
+    color:colors.text
   },
   inputContainer: {
     position: "relative",
@@ -351,12 +359,13 @@ const styles = StyleSheet.create({
   input: {
     borderRadius: 10,
     padding: 12,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.Light_Grey,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Grey,
     fontSize: RFValue(12),
     paddingVertical: 15,
     paddingRight: 40,
+    color:colors.text
   },
   iconWrapper: {
     position: "absolute",
@@ -369,7 +378,7 @@ const styles = StyleSheet.create({
     bottom: 1,
     left: 0,
     right: 0,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor:colors.Light_Grey,
     padding: 16,
     borderTopWidth: 0.5,
     borderColor: GlobalStyles.colors.Dark_Grey,

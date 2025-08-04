@@ -24,7 +24,7 @@ const Bookings = () => {
   const {userInfo, bookingData} = useSelector((state: any) => state?.user);
 
   const [loading, setLoading] = useState(true);
-   const { colors } = useContext(ThemeContext);
+  const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
 

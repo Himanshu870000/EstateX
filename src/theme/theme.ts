@@ -4,7 +4,7 @@ const { colors } = GlobalStyles;
 
 export const lightTheme = {
   background: colors.White,          // #FFFFFF
-  Light_Grey: colors.Light_Grey,          // 
+  Light_Grey: colors.Light_Grey,     
   card: colors.Half_White,           // #f8f8f8
   text: colors.Black,                // #000000
   text1: colors.Bright_Grey,                // #232323
@@ -24,6 +24,7 @@ export const lightTheme = {
   Sky_Blue:colors.Dark_Blue,
   ViewTextColor:colors.Primary_Blue,
   currentTheme:'light',
+  Visit_Card: colors.White
 };
 
 export const darkTheme = {
@@ -48,4 +49,5 @@ export const darkTheme = {
   Sky_Blue:colors.Sky_Blue,
   ViewTextColor:colors.Blue,
   currentTheme:'dark',
+  Visit_Card: colors.grayCard
 };

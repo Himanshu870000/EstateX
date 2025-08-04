@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -25,6 +25,7 @@ import {
 } from 'react-native-responsive-screen';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const types = ['Upcoming', 'Completed', 'Cancelled'] as const;
 type VisitType = (typeof types)[number];
@@ -63,6 +64,9 @@ const VisitScreen: React.FC = () => {
   const activeVisitTab = useSelector((state: any) => state.user.activeVisitTab);
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
 
   useEffect(() => {
@@ -84,12 +88,12 @@ const VisitScreen: React.FC = () => {
   const onPressfeedback = async (params: any) => {
     console.log('🔍 VisitScreen - onPressfeedback called with params:', params);
     console.log('🔍 VisitScreen - visit object:', params?.visit);
-    
+
     const param = {
       visitId: params?.visit?.visit_id,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
-    
+
     // Set current visit for feedback
     if (params?.visit) {
       console.log('🔍 VisitScreen - setting current visit for feedback:', params.visit);
@@ -121,30 +125,29 @@ const VisitScreen: React.FC = () => {
       };
       dispatch(setCurrentVisit(currentVisitData));
     }
-    
+
     // Set feedback status based on the visit's feedBackStatus
     const feedbackStatus = params?.visit?.feedBackStatus ?? false;
     console.log('🔍 VisitScreen - visit feedBackStatus:', params?.visit?.feedBackStatus);
     console.log('🔍 VisitScreen - setting feedbackStatus to:', feedbackStatus);
     console.log('🔍 VisitScreen - visit_id being used:', params?.visit?.visit_id);
-    
+
     // Update Redux state with the correct feedback status
     dispatch(updateCurrentFeedbackStatus(feedbackStatus));
-    
+
     navigation.navigate('Feedback');
     await dispatch(getVisits(param))
   }
   const getVisitData = async (visitId: any, selectType: any = 1) => {
     console.log('🔍 VisitScreen - getVisitData called:', { visitId, selectType });
-    
+
     const param = {
       visitId: visitId,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
 
     await dispatch(getVisits(param)).then(
-      ()=>
-      {
+      () => {
         // Set current visit based on the selected visit type and ID
         if (selectType === 'Completed' && visits?.completed) {
           const selectedVisit = visits.completed.find((v: any) => v.visit_id === visitId);
@@ -182,12 +185,12 @@ const VisitScreen: React.FC = () => {
         }
 
         if (selectType == 'Upcoming' && visits) {
-      navigation.navigate('UpcomingDetails');
-    } else if (selectType == 'Completed' && visits) {
-      navigation.navigate('CompletedDetails');
-    } else if (selectType == 'Cancelled' && visits) {
-      navigation.navigate('CancelledDetails');
-    }
+          navigation.navigate('UpcomingDetails');
+        } else if (selectType == 'Completed' && visits) {
+          navigation.navigate('CompletedDetails');
+        } else if (selectType == 'Cancelled' && visits) {
+          navigation.navigate('CancelledDetails');
+        }
       }
     )
   };
@@ -219,7 +222,7 @@ const VisitScreen: React.FC = () => {
               getVisitData(param?.visit?.visit_id, selectedType)
             }
             refreshing={loading}
-            onRefresh={()=>getVisitData('')}
+            onRefresh={() => getVisitData('')}
           />
         );
       case 'Completed':
@@ -233,7 +236,7 @@ const VisitScreen: React.FC = () => {
               onPressfeedback(param)
             }}
             refreshing={loading}
-            onRefresh={()=>getVisitData('')}
+            onRefresh={() => getVisitData('')}
           />
         );
       case 'Cancelled':
@@ -244,7 +247,7 @@ const VisitScreen: React.FC = () => {
               getVisitData(param?.visit?.visit_id, selectedType)
             }
             refreshing={loading}
-            onRefresh={()=>getVisitData('')}
+            onRefresh={() => getVisitData('')}
           />
         );
       default:
@@ -278,14 +281,14 @@ const VisitScreen: React.FC = () => {
         <View style={styles.cardContainer}>
           {loading ? renderTabShimmer() : renderCard()}
         </View>
-        </View>
-          <TouchableOpacity
-            style={styles.scheduleButton}
-            onPress={() => navigation.navigate('ScheduleForm')}>
-            <BaseTextBold style={styles.scheduleButtonBaseText}>
-              Schedule a visit
-            </BaseTextBold>
-          </TouchableOpacity>
+      </View>
+      <TouchableOpacity
+        style={styles.scheduleButton}
+        onPress={() => navigation.navigate('ScheduleForm')}>
+        <BaseTextBold style={styles.scheduleButtonBaseText}>
+          Schedule a visit
+        </BaseTextBold>
+      </TouchableOpacity>
       {/* </ScrollView> */}
 
 
@@ -293,10 +296,10 @@ const VisitScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContent: {
     padding: 16,
@@ -306,6 +309,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 20,
+    color: colors.text
   },
   row: {
     flexDirection: 'row',
@@ -323,11 +327,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   active: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
   },
   selectedTab: {
     borderBottomWidth: 3,
-    borderBottomColor: GlobalStyles.colors.Dark_Blue,
+    borderBottomColor: colors.text5,
   },
   cardContainer: {
     marginTop: 20,
@@ -354,7 +358,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 24,
     alignItems: 'center',
-    zIndex:1000
+    zIndex: 1000
   },
 });
 

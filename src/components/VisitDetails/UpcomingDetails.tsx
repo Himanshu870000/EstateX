@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useContext} from "react";
 import {
   View,
   StyleSheet,
@@ -19,6 +19,7 @@ import { useSelector } from "react-redux";
 import { RFValue } from "react-native-responsive-fontsize";
 import { openLocation } from "../../Utils/Helper";
 import Imagepath from "../../Utils/imagepath";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 type DetailItem = {
   label: string;
@@ -42,6 +43,9 @@ const UpcomingDetails: React.FC = () => {
 
   const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
 
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
   const formatDate = (date: string) => {
     const d = new Date(date);
     return d.toLocaleDateString('en-GB', {
@@ -51,17 +55,17 @@ const UpcomingDetails: React.FC = () => {
     });
   };
 
-    const formatTime = (time: string) => {
+  const formatTime = (time: string) => {
     const date = new Date(`1970-01-01T${time}`);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
-  const onPressCancel=()=>{
-    const param :any ={
-      visit_id :visit_details?.visit_info?.visit_id, 
-      property_name :visit_details?.property_name,
-      type:visit_details?.unit_details?.type
+  const onPressCancel = () => {
+    const param: any = {
+      visit_id: visit_details?.visit_info?.visit_id,
+      property_name: visit_details?.property_name,
+      type: visit_details?.unit_details?.type
     }
-    navigation.navigate("CancelVisit",param)
+    navigation.navigate("CancelVisit", param)
   }
 
 
@@ -146,7 +150,7 @@ const UpcomingDetails: React.FC = () => {
 
             <View style={styles.centeredInnerCard}>
               <BaseTextBold style={styles.valueText}>
-                {visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person :'-'}
+                {visit_details?.visit_info?.crm_person ? visit_details?.visit_info?.crm_person : '-'}
               </BaseTextBold>
               <BaseTextBold style={styles.labelText}>
                 {'CRM-Handover Person'}
@@ -178,10 +182,10 @@ const UpcomingDetails: React.FC = () => {
 
 export default UpcomingDetails;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContainer: {
     padding: 16,
@@ -193,17 +197,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 8,
-    marginRight:1,
-    marginTop:50
+    marginRight: 1,
+    marginTop: 50
   },
   title: {
     fontSize: RFValue(18),
-    color: GlobalStyles.colors.Black,
+    color: colors.text,
   },
   bookingId: {
     fontSize: RFValue(14),
     marginBottom: 35,
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginTop: -30
   },
   row: {
@@ -217,13 +221,13 @@ const styles = StyleSheet.create({
   label: {
     fontSize: RFValue(12),
     fontWeight: "500",
-    color: GlobalStyles.colors.Black,
+    color:colors.text,
     marginTop: 6,
   },
   value: {
     fontSize: RFValue(12),
     fontWeight: "600",
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginTop: 6,
   },
   headerRow: {
@@ -234,7 +238,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Black,
+    color: colors.text
   },
   upcomingButton: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
@@ -254,7 +258,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     gap: 12,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     padding: 16,
     borderTopWidth: 0.5,
     borderColor: "#ccc",
@@ -292,13 +296,13 @@ const styles = StyleSheet.create({
   },
   fixedInnerCard: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor:colors.Light_Grey,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
   },
   centeredInnerCard: {
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
@@ -307,10 +311,11 @@ const styles = StyleSheet.create({
   valueText: {
     fontSize: RFValue(18),
     fontFamily: 'SF Pro',
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
     marginBottom: 4,
   },
   labelText: {
     fontSize: RFValue(12),
+    color:colors.text
   },
 });

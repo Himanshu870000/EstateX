@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,22 +8,27 @@ import {
   Linking,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/type';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
-import {useSelector} from 'react-redux';
+import { useSelector } from 'react-redux';
 import MaskedView from '@react-native-masked-view/masked-view';
 import LinearGradient from 'react-native-linear-gradient';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import { openLocation } from '../../Utils/Helper';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const CompletedDetails: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const visit_details = useSelector(
     (state: any) => state.user.visits?.current_visit?.visit_details,
@@ -32,7 +37,7 @@ const CompletedDetails: React.FC = () => {
   const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
   console.log('🔍 CompletedDetails - visit_details:', visit_details);
   console.log('🔍 CompletedDetails - currentFeedbackStatus from Redux:', currentFeedbackStatus);
-  
+
   // Use feedBackStatus directly from current_visit instead of Redux state
   const feedbackStatus = visit_details?.visit_info?.feedBackStatus ?? false;
   console.log('🔍 CompletedDetails - feedBackStatus from current_visit:', feedbackStatus);
@@ -55,16 +60,16 @@ const CompletedDetails: React.FC = () => {
       minute: '2-digit',
     });
   };
-  const GradientText = ({text}: {text: string}) => (
+  const GradientText = ({ text }: { text: string }) => (
     <MaskedView
       maskElement={
-        <BaseText style={{fontSize: RFValue(16), fontWeight: 'bold'}}>{text}</BaseText>
+        <BaseText style={{ fontSize: RFValue(16), fontWeight: 'bold' }}>{text}</BaseText>
       }>
       <LinearGradient
         colors={['#161324', '#1C144F', '#3426AD']}
-        start={{x: 1, y: 2}}
-        end={{x: 1, y: 0}}>
-        <BaseText style={{fontSize: RFValue(18), fontWeight: '400', opacity: 0}}>
+        start={{ x: 1, y: 2 }}
+        end={{ x: 1, y: 0 }}>
+        <BaseText style={{ fontSize: RFValue(18), fontWeight: '400', opacity: 0 }}>
           {text}
         </BaseText>
       </LinearGradient>
@@ -93,7 +98,7 @@ const CompletedDetails: React.FC = () => {
           >
             <Image
               source={require('../../assets/SVGImages/Map/Map.png')}
-              style={{width: 90, height: 90, bottom: -30}}
+              style={{ width: 90, height: 90, bottom: -30 }}
             />
           </TouchableOpacity>
         </View>
@@ -150,19 +155,19 @@ const CompletedDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <GradientText
-                  text={formatDate(visit_details?.visit_info?.visit_date)}
-                />
-                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
+                    <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+                  {formatDate(visit_details?.visit_info?.visit_date)}
+                </BaseTextBold>
+                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
                   Visit Date
                 </BaseText>
               </View>
 
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
+                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
                   Visit Time
                 </BaseText>
               </View>
@@ -170,38 +175,38 @@ const CompletedDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
                   {formatDate(visit_details?.visit_info?.visit_completed_date)}
                 </BaseTextBold>
-                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
+                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
                   Visit Completed Date
                 </BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
                   {formatTime(visit_details?.visit_info?.visit_completed_time)}
                 </BaseTextBold>
-                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
+                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
                   Visit Completed Time
                 </BaseText>
               </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+              <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
                 {visit_details?.visit_info?.crm_person || '-'}
               </BaseTextBold>
-              <BaseText style={{...styles.label, ...styles.centeredLabel}}>
+              <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
                 CRM-Handover Person
               </BaseText>
             </View>
 
             {visit_details?.visit_info?.comments ? (
-              <View style={[styles.centeredInnerCard, {marginTop: 20}]}>
-                <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+              <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
+                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
                   {visit_details?.visit_info?.comments}
                 </BaseTextBold>
-                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
+                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
                   Feedback
                 </BaseText>
               </View>
@@ -228,10 +233,11 @@ const CompletedDetails: React.FC = () => {
 
 export default CompletedDetails;
 
-const styles = StyleSheet.create({
+
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContainer: {
     padding: 16,
@@ -240,7 +246,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(18),
     marginBottom: 15,
-    color: GlobalStyles.colors.Black,
+    color: colors.text,
     marginTop: 40,
   },
   fixedButtonContainer: {
@@ -252,7 +258,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 12,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     padding: 16,
     borderTopWidth: 0.5,
     borderColor: GlobalStyles.colors.Dark_Grey,
@@ -262,7 +268,7 @@ const styles = StyleSheet.create({
   bookingId: {
     fontSize: RFValue(14),
     marginBottom: 35,
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginTop: -25,
   },
   cardContent: {
@@ -286,11 +292,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color: colors.text,
   },
   value: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2
   },
   headerRow: {
     flexDirection: 'row',
@@ -300,6 +306,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: RFValue(14),
+    color:colors.text
   },
   completedBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Green,
@@ -319,19 +326,19 @@ const styles = StyleSheet.create({
   },
   fixedInnerCard: {
     width: '48%',
-    backgroundColor: GlobalStyles.colors.Pearl_Grey,
+    backgroundColor:colors.Light_Grey,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
   },
   centeredInnerCard: {
-    backgroundColor: GlobalStyles.colors.Pearl_Grey,
+    backgroundColor: colors.Light_Grey,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
   },
   centeredValue: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
     fontSize: RFValue(18),
   },
   centeredLabel: {
