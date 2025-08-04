@@ -10,15 +10,6 @@ import {
     Alert,
     PermissionsAndroid
 } from 'react-native';
-import { NativeModules } from 'react-native';
-import RNFS from 'react-native-fs';
-import LinearGradient from 'react-native-linear-gradient';
-import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
-import RNFetchBlob from 'rn-fetch-blob';
-
-
-
-const { LocationModule } = NativeModules;
 
 export function noDataView() {
     return (
@@ -84,65 +75,3 @@ const requestStoragePermission = async () => {
     }
     return true; // iOS doesn't need explicit permission
 };
-
-export async function downloadFile(fileUrl: string, fileName: string) {
-    if(!fileUrl)
-    {
-        Alert.alert("Invalid url")
-        return
-    }
-    const hasPermission = await requestStoragePermission();
-    if (!hasPermission) {
-        Alert.alert('Permission denied', 'Cannot download without permission');
-        return;
-    }
-    const extension = fileName.split('.').pop()?.toLowerCase();
-    console.log(RNFS.DownloadDirectoryPath);
-
-
-    const downloadPath = `${RNFS.DownloadDirectoryPath}/_${fileName}`;
-
-    try {
-        const { dirs } = RNFetchBlob.fs;
-    const dirToSave =
-        Platform.OS === 'ios' ? dirs.DocumentDir : dirs.DownloadDir;
-    const configfb = {
-        fileCache: true,
-        addAndroidDownloads: {
-            useDownloadManager: true,
-            notification: true,
-            mediaScannable: true,
-            title: fileName,
-            path: downloadPath,
-        },
-        useDownloadManager: true,
-        notification: true,
-        mediaScannable: true,
-        title: fileName,
-        path: `${dirToSave}/Invoice.pdf`,
-    };
-    const configOptions = Platform.select({
-        ios: configfb,
-        android: configfb,
-    });
-
-    RNFetchBlob.config(configOptions || {})
-        .fetch('GET', fileUrl, {})
-        .then(res => {
-
-            if (Platform.OS === 'ios') {
-                RNFetchBlob.fs.writeFile(configfb.path, res.data, 'base64');
-                RNFetchBlob.ios.previewDocument(configfb.path);
-            }
-            if (Platform.OS === 'android') {
-                Alert.alert("File Downloaded Successfully")
-            }
-        })
-        .catch(e => {
-            console.log('invoice Download==>', e);
-        });
-    } catch (error) {
-        Alert.alert('Error', error.message);
-    }
-};
-

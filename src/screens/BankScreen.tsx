@@ -18,7 +18,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/type";
 import BaseText from "../components/Common/BaseText";
 import BaseTextBold from "../components/Common/BaseTextBold";
-import FastImage from 'react-native-fast-image';
+import SmartImage from "../components/Common/SmartImage";
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from './SplashScreen';
 import { getBankPartners } from '../redux/Slices/authSlice/thunk';
@@ -137,10 +137,14 @@ const BankScreen: React.FC = () => {
             <View style={styles.row}>
               {bankDetails && bankDetails.slice(0, 2).map((bank: any, idx: number) => (
                 <Card key={bank.bank_name + idx} style={styles.card as ViewStyle}>
-                  <FastImage
-                    source={{ uri: bank.bank_image_url }}
+                  <SmartImage
+                    source={bank.bank_image_url}
                     style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
-                    resizeMode={FastImage.resizeMode.contain}
+                    resizeMode="contain"
+                    showLoader={true}
+                    useDataUrl={false}
+                    onLoad={() => console.log('Bank image loaded successfully:', bank.bank_name)}
+                    onError={(error) => console.error('Bank image failed to load:', bank.bank_name, error)}
                   />
                   <BaseTextBold style={styles.bankName}>{bank.bank_name}</BaseTextBold>
                   <BaseText style={styles.region}>{bank.bank_type}</BaseText>
@@ -154,10 +158,14 @@ const BankScreen: React.FC = () => {
             <View style={styles.centeredRow}>
               {bankDetails && bankDetails[2] && (
                 <Card style={styles.card as ViewStyle}>
-                  <FastImage
-                    source={{ uri: bankDetails[2].bank_image_url }}
+                  <SmartImage
+                    source={bankDetails[2].bank_image_url}
                     style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
-                    resizeMode={FastImage.resizeMode.contain}
+                    resizeMode="contain"
+                    showLoader={true}
+                    useDataUrl={false}
+                    onLoad={() => console.log('Bank image loaded successfully:', bankDetails[2].bank_name)}
+                    onError={(error) => console.error('Bank image failed to load:', bankDetails[2].bank_name, error)}
                   />
                   <BaseTextBold style={styles.bankName}>{bankDetails[2].bank_name}</BaseTextBold>
                   <BaseText style={styles.region}>{bankDetails[2].bank_type}</BaseText>
@@ -186,10 +194,14 @@ const BankScreen: React.FC = () => {
               <View style={styles.modalContent}>
                 <View style={styles.bankHeaderColumn}>
                   <View style={styles.bankHeaderRow}>
-                    <FastImage
-                      source={{ uri: selectedBank.bank_image_url }}
+                    <SmartImage
+                      source={selectedBank.bank_image_url}
                       style={{ width: 40, height: 40, borderRadius: 8, marginRight: 8 }}
-                      resizeMode={FastImage.resizeMode.contain}
+                      resizeMode="contain"
+                      showLoader={true}
+                      useDataUrl={false}
+                      onLoad={() => console.log('Modal bank image loaded successfully:', selectedBank.bank_name)}
+                      onError={(error) => console.error('Modal bank image failed to load:', selectedBank.bank_name, error)}
                     />
                     <BaseTextBold style={styles.modalTitle}>{selectedBank.bank_name}</BaseTextBold>
                   </View>

@@ -19,6 +19,7 @@ import {useSelector} from 'react-redux';
 import {useAppDispatch} from '../../screens/SplashScreen';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
+import SmartImage from '../Common/SmartImage';
 import {
   getProjects,
   getProjectUpdates,
@@ -32,18 +33,6 @@ import {
 } from 'react-native-responsive-screen';
 import EmptyList from '../../ReusableComponents/EmptyList';
 
-const data = [
-  {
-    image: <Imagepath.BUILDING_1_SVG />,
-    title: 'Ramky One Odyssey',
-    content: 'Ramky One Odyssey is an exclusive edifice of 36 floors de...',
-  },
-  {
-    image: <Imagepath.BUILDING_2_SVG />,
-    title: 'Ramky One Orion',
-    content: 'Ramky One Orion is a combination of next-gen design,...',
-  },
-];
 
 const ProjectList = () => {
   const navigation =
@@ -100,7 +89,14 @@ const ProjectList = () => {
         activeOpacity={0.9}>
         {/* Project Image */}
         <View style={styles.imageWrapper}>
-          <Image source={{uri: item?.image_url}} style={styles.projectImage} />
+          <SmartImage 
+            source={item?.image_url || item?.banner_image_url || ''}
+            style={styles.projectImage}
+            showLoader={true}
+            useDataUrl={false}
+            onLoad={() => console.log('Project image loaded successfully:', item?.name)}
+            onError={(error) => console.error('Project image failed to load:', item?.name, error)}
+          />
         </View>
         <View style={{flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center'}}>
           <View style={{width: '85%'}}>
@@ -125,9 +121,13 @@ const ProjectList = () => {
     <View style={styles.upcomingCard}>
       <View style={styles.imageContainer}>
         {projects?.upcoming_projects?.banner_image_url ? (
-          <Image
-            source={{uri: projects?.upcoming_projects?.banner_image_url}}
+          <SmartImage
+            source={projects?.upcoming_projects?.banner_image_url}
             style={styles.image}
+            showLoader={true}
+            useDataUrl={false}
+            onLoad={() => console.log('Upcoming projects banner loaded successfully')}
+            onError={(error) => console.error('Upcoming projects banner failed to load:', error)}
           />
         ) : (
           <Imagepath.BUILDING_2_SVG

@@ -79,8 +79,10 @@ const FileDownloader = (onPressDownload: any) => {
             <View style={{ marginVertical: 10 }} />
             <Button
                 title="Download Image"
-                onPress={() =>
-                    downloadFile('https://reactnative.dev/img/tiny_logo.png', `image-${timestamp}.jpg`)
+                onPress={() =>{
+                    // downloadFile('https://reactnative.dev/img/tiny_logo.png', `image-${timestamp}.jpg`)
+
+                }
                 }
             />
         </View>

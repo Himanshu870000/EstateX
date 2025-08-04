@@ -14,6 +14,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
+import SmartImage from '../../components/Common/SmartImage';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import { Picker } from '@react-native-picker/picker';
@@ -98,7 +99,18 @@ const HandoverList = () => {
         ) : (
           <>
             <LinearGradient colors={['#3A0CA3', '#0077B6']} style={styles.projectCard}>
-              <BuildingIcon width={90} height={90} style={styles.projectImage} />
+              {selectedProject.project_image_url ? (
+                <SmartImage
+                  source={selectedProject.project_image_url}
+                  style={styles.projectImage}
+                  showLoader={true}
+                  useDataUrl={false}
+                  onLoad={() => console.log('Project image loaded successfully:', selectedProject.project_name)}
+                  onError={(error) => console.error('Project image failed to load:', selectedProject.project_name, error)}
+                />
+              ) : (
+                <BuildingIcon width={90} height={90} style={styles.projectImage} />
+              )}
               <View style={styles.projectInfo}>
                 <BaseTextBold style={styles.projectName}>{selectedProject.project_name}</BaseTextBold>
                 <BaseText style={styles.projectLocation}>{selectedProject.address}</BaseText>
@@ -234,6 +246,9 @@ const styles = StyleSheet.create({
     },
     projectImage: {
         marginRight: 12,
+        width: 90,
+        height: 90,
+        borderRadius: 8,
     },
      shimmerWrapper: {
     paddingHorizontal: 16,

@@ -1,9 +1,10 @@
 import React from 'react';
-import {View, Image, StyleSheet, TouchableOpacity} from 'react-native';
+import {View, StyleSheet, TouchableOpacity} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
+import SmartImage from '../components/Common/SmartImage';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {RFValue} from 'react-native-responsive-fontsize';
 
@@ -27,11 +28,13 @@ const BookingCard: React.FC<BookingCardProps> = ({
   return (
     <TouchableOpacity onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
-        <Image
-          source={{uri: image?.uri}}
+        <SmartImage
+          source={image?.uri || ''}
           style={styles.cardImage}
-          onError={e => console.log('Image load error:', e.nativeEvent)}
-          resizeMode="cover"
+          showLoader={true}
+          useDataUrl={false}
+          onLoad={() => console.log('Booking card image loaded successfully:', title)}
+          onError={(error) => console.error('Booking card image failed to load:', title, error)}
         />
       </View>
       <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>

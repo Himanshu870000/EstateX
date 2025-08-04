@@ -11,10 +11,17 @@ const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}: any) => {
-  // console.log('constructon chart-->', construction_status);
+  if (!construction_status || construction_status.length === 0) {
+    return (
+      <View style={[styles.card, {bottom: 5}]}>
+        <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
+        <BaseText>No data available</BaseText>
+      </View>
+    );
+  }
 
   return (
-    <View style={[styles.card, {bottom: 5}]}>
+    <View style={[styles.card, {bottom: 5, marginBottom: 10}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
 
       <View style={styles.chartWrapper}>
@@ -127,7 +134,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: MAX_BAR_HEIGHT + 20,
     paddingHorizontal: 4,
-    marginTop: '7%',
+    marginTop: '5%',
   },
   barItem: {
     alignItems: 'center',

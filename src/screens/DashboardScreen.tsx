@@ -33,6 +33,7 @@ import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
 import { ThemeContext } from '../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EmptyList from '../ReusableComponents/EmptyList';
+import SmartImage from '../components/Common/SmartImage';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -128,7 +129,7 @@ const DashboardScreen = () => {
       user_email: currentUser?.customerData?.matchedUser?.Email,
     };
 
-    dispatch(getDashboardData(params))
+    dispatch(getDashboardData(params) as any)
       .unwrap()
       .then((response: any) => {
         // console.log('Dashboard response:', response);
@@ -144,28 +145,36 @@ const DashboardScreen = () => {
     color: string,
     subBaseText: string,
     nav: keyof RootStackParamList | '',
-  ) => (
-    <TouchableOpacity
-      style={styles.progressCard}
-      onPress={() => {
-        if (nav) navigation.navigate(nav as any);
-      }}>
-      <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
-      <Progress.Circle
-        size={100}
-        progress={parseFloat(percent as string) / 100}
-        showsText={false}
-        thickness={18}
-        color={color}
-        unfilledColor="#eee"
-        borderWidth={0}
-      />
-      <View style={styles.progressBaseTextWrap}>
-        <BaseText style={styles.progressLabel}>{percent}%</BaseText>
-        <BaseText style={styles.progressSubBaseText}>{subBaseText}</BaseText>
-      </View>
-    </TouchableOpacity>
-  );
+  ) => {
+    const isPercentage = title === 'Payments' || title === 'Handover';
+    const displayValue = isPercentage ? `${percent}%` : percent;
+    const progressValue = isPercentage ? parseFloat(percent as string) / 100 : 0.5; // Default 50% for non-percentage cards
+    
+    return (
+      <TouchableOpacity
+        style={styles.progressCard}
+        onPress={() => {
+          if (nav) navigation.navigate(nav as any);
+        }}>
+        <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
+        <View style={styles.progressCircleContainer}>
+          <Progress.Circle
+            size={89}
+            progress={progressValue}
+            showsText={false}
+            thickness={15}
+            color={color}
+            unfilledColor="#f0f0f0"
+            borderWidth={0}
+          />
+          <View style={styles.progressBaseTextWrap}>
+            <BaseTextBold style={styles.progressLabel}>{displayValue}</BaseTextBold>
+            <BaseText style={styles.progressSubBaseText}>{subBaseText}</BaseText>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   const SHORTCUTS: {
     label: string;
@@ -192,7 +201,7 @@ const DashboardScreen = () => {
   console.log('currentProject', currentProject)
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }} nestedScrollEnabled>
+              <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
         <View style={{ padding: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <BaseTextBold style={styles.welcomeBaseText}>
@@ -246,16 +255,18 @@ const DashboardScreen = () => {
             <View
               key={index}
               style={{ width: SCREEN_WIDTH, paddingHorizontal: 20 }}>
-              <Image
-                source={
-                  item.image_url ? { uri: item.image_url } : { uri: item.image_url }
-                }
+              <SmartImage
+                source={item.image_url || ''}
                 style={{
                   width: '100%',
                   height: 200,
                   borderRadius: 10,
                 }}
                 resizeMode="cover"
+                showLoader={true}
+                loaderColor={GlobalStyles.colors.Dark_Blue}
+                onLoad={() => console.log('Banner image loaded successfully')}
+                onError={(error) => console.error('Banner image failed to load:', error)}
               />
               <BaseTextBold style={styles.carouselBaseText}>
                 {item.project_name}
@@ -294,46 +305,75 @@ const DashboardScreen = () => {
           nestedScrollEnabled
           keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
           contentContainerStyle={{ marginHorizontal: 0, marginTop: 0 }}
+          style={{ height: 300, marginBottom: 20 }}
           getItemLayout={(_, index) => ({
             length: wp(100),
             offset: wp(100) * index,
             index,
           })}
-          renderItem={({ item }: { item: any }) => (
-            <View style={{ width: wp(100) }}>
-              {item.construction_status?.length > 0 && (
-                <ConstructionChart
-                  construction_status={item.construction_status.map((status: any) => ({
-                    ...status,
-                    value: parseFloat(status.value),
-                  }))}
-                />
-              )}
-            </View>
-          )}
+          renderItem={({ item }: { item: any }) => {
+            const mappedData = item.construction_status?.map((status: any) => ({
+              ...status,
+              value: parseFloat(status.value),
+            }));
+            return (
+              <View style={{ width: wp(100) }}>
+                {item.construction_status?.length > 0 ? (
+                  <ConstructionChart
+                    construction_status={mappedData}
+                  />
+                ) : (
+                  <View style={{
+                    width: SCREEN_WIDTH - 40, 
+                    alignSelf: 'center', 
+                    paddingVertical: 30,
+                    borderRadius: 16, 
+                    backgroundColor: GlobalStyles.colors.White, 
+                    elevation: 4,
+                    shadowColor: GlobalStyles.colors.Black,
+                    shadowOpacity: 0.1,
+                    shadowOffset: {width: 0, height: 2},
+                    shadowRadius: 6,
+                  }}>
+                    <BaseTextBold style={{
+                      fontSize: RFValue(16), 
+                      fontWeight: '600', 
+                      marginBottom: 20,
+                      textAlign: 'center'
+                    }}>
+                      Construction Status
+                    </BaseTextBold>
+                    <View style={{
+                      justifyContent: 'center',
+                      width: '100%',
+                      alignItems: 'center',
+                      paddingHorizontal: 30,
+                      gap: 24
+                    }}>
+                      <Imagepath.NoConstruction width={60} height={60} />
+                      <BaseTextBold style={{ 
+                        textAlign: 'center', 
+                        fontSize: RFValue(14),
+                        marginBottom: 8
+                      }}>
+                        Construction Updates Coming Soon
+                      </BaseTextBold>
+                      <BaseText style={{ 
+                        textAlign: 'center', 
+                        fontSize: RFValue(12),
+                        color: GlobalStyles.colors.Dark_Grey,
+                        lineHeight: 18
+                      }}>
+                        We'll update this section once construction begins or data is shared.
+                      </BaseText>
+                    </View>
+                  </View>
+                )}
+              </View>
+            );
+          }}
           onMomentumScrollEnd={handleScroll}
         />
-        {console.log(projects)
-        }
-        {(projects.length == 0 || undefined || !projects[0]?.construction_status) &&
-          <View
-            style={{
-              width: SCREEN_WIDTH - 40, alignSelf: 'center', paddingVertical: 20,
-              borderRadius: 12, backgroundColor: GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
-            }}>
-              <BaseTextBold style={{paddingLeft:wp('3'),fontSize:RFValue(14)}}>Construction Status</BaseTextBold>
-            <View style={{
-              justifyContent: 'center',
-              width: '100%',
-              alignItems: 'center',
-              paddingHorizontal: 30,
-              gap: 20
-            }}>
-              <Imagepath.NoConstruction width={40} height={40} />
-              <BaseTextBold style={{ textAlign: 'center' }}>{'Construction Updates Coming Soon'}</BaseTextBold>
-              <BaseText style={{ textAlign: 'center' }}>{'We’ll update this section once construction begins or data is shared.'}</BaseText>
-            </View>
-          </View>}
 
         <TouchableOpacity
           style={[styles.infoCard, { bottom: 5 }]}
@@ -560,39 +600,76 @@ const style = (colors: any) => StyleSheet.create({
   progressGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     marginTop: 20,
-    marginHorizontal: 10,
+    marginHorizontal: 16,
+    gap: 12,
   },
   progressCard: {
-    width: width / 2.2,
+    width: (width - 56) / 2, // Perfect width for 2 cards per row
     backgroundColor: GlobalStyles.colors.White,
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 16,
+    paddingTop: 12,
+    paddingRight: 16,
+    paddingBottom: 16,
+    paddingLeft: 16,
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'space-evenly',
+    marginBottom: 12,
     elevation: 2,
+    shadowColor: GlobalStyles.colors.Black,
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 4,
+  },
+  progressCircleContainer: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+    // marginTop: 8,
+    width: '100%',
+    marginBottom: 8
+  },
+  progressTextContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
   },
   progressBaseTextWrap: {
     position: 'absolute',
-    top: 60,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 4,
   },
   progressLabel: {
-    fontSize: RFValue(8),
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.Dark_Grey,
-    marginTop: '35%',
+    fontSize: RFValue(11.48),
+    fontWeight: '500',
+    color: '#232323',
+    marginBottom: 4,
+    textAlign: 'center',
+    lineHeight: 17.23,
+    letterSpacing: 0,
   },
   progressSubBaseText: {
-    fontSize: RFValue(9),
-    color: GlobalStyles.colors.Dark_Grey,
+    fontSize: RFValue(8.61),
+    fontWeight: '500',
+    color: '#232323',
+    textAlign: 'center',
+    lineHeight: 11.48,
+    letterSpacing: 0,
+   
   },
   progressTitle: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(16),
     fontWeight: '600',
-    marginBottom: 20,
+    marginBottom: 16,
+    color: '#232323',
+    textAlign: 'center',
+    width: '100%',
   },
   referralCard: {
     flexDirection: 'row',

@@ -155,7 +155,7 @@ const UnitDetailScreen = () => {
         <Accordion title="Statement of Account">
           {renderDetailRows([
             ['Total Sale Value', `₹${account?.total_sale_value ?? '-'}`],
-            ['GST Value', `₹${account?.gst_value ?? '-'}`],
+            ['GST Value', `${account?.gst_value ?? '-'}%`],
             ['Sale Date', account?.sale_date ?? '-'],
             ['Unit Number', `${account?.unit_number ?? '-'}`],
             ['Total Area (sq.ft)', `${account?.total_area_sq_ft ?? '-'}`],
@@ -225,6 +225,7 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: GlobalStyles.colors.Light_Grey,
     paddingBottom: 80,
+    // width: '95%',
   },
   heading: { fontSize: RFValue(16), marginTop: 60 },
   subHeading: { fontSize: RFValue(12), color: '#555', marginBottom: 20 },

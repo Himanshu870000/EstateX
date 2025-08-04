@@ -110,13 +110,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.Light_Grey,
-    paddingHorizontal: 1,
+    paddingHorizontal: 5,
     paddingTop: 20,
   },
   heading: {
     fontSize: RFValue(18),
     marginBottom: 16,
-    marginTop: 60
+    marginTop: 60,
+    marginLeft: 10,
   },
   listContainer: {
     paddingBottom: 20,

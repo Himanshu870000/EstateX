@@ -12,8 +12,10 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import store, { persistor } from './src/redux/store';
 import AppNavigator from './src/navigation/AppNavigations';
-import { initNotifications } from './src/Utils/Helper';
+// import { initNotifications } from './src/Utils/Helper';
 import GlobalStyles from './src/assets/GlobalStyles/ColorCode';
+import ImageLoadingProvider from './src/context/ImageLoadingContext';
+import GlobalImageLoader from './src/components/Common/GlobalImageLoader';
 
 export default function App() {
   useEffect(() => {
@@ -37,17 +39,20 @@ export default function App() {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <ThemeProvider>
-          <SafeAreaProvider>
-            <NavigationContainer ref={navigationRef}>
-              <SafeAreaView style={{ flex: 1, backgroundColor: isDarkMode ? GlobalStyles.colors.BlackBg : GlobalStyles.colors.White }}>
-                <StatusBar
-                  barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-                  // backgroundColor={'#ffffff'}
-                />
-                <AppNavigator />
-              </SafeAreaView>
-            </NavigationContainer>
-          </SafeAreaProvider>
+          <ImageLoadingProvider>
+            <SafeAreaProvider>
+              <NavigationContainer ref={navigationRef}>
+                <SafeAreaView style={{ flex: 1, backgroundColor: isDarkMode ? GlobalStyles.colors.BlackBg : GlobalStyles.colors.White }}>
+                  <StatusBar
+                    barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+                    // backgroundColor={'#ffffff'}
+                  />
+                  <AppNavigator />
+                  <GlobalImageLoader />
+                </SafeAreaView>
+              </NavigationContainer>
+            </SafeAreaProvider>
+          </ImageLoadingProvider>
         </ThemeProvider>
       </PersistGate>
     </Provider>

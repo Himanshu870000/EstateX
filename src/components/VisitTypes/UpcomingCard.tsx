@@ -14,6 +14,7 @@ import { RootStackParamList } from "../../navigation/type";
 import Imagepath from "../../Utils/imagepath";
 import BaseTextBold from "../Common/BaseTextBold";
 import BaseText from "../Common/BaseText";
+import SmartImage from "../Common/SmartImage";
 import { RFValue } from "react-native-responsive-fontsize";
 import EmptyList from "../../ReusableComponents/EmptyList";
 
@@ -24,6 +25,7 @@ export type VisitData = {
   property_name: string;
   crm_person: string;
   address: string;
+  property_image_url?: string;
 };
 
 const UpcomingCard: React.FC<{
@@ -60,6 +62,20 @@ const UpcomingCard: React.FC<{
       style={styles.touchable}
     >
       <Card style={styles.card}>
+        {/* Property Image */}
+        {item.property_image_url && (
+          <View style={styles.propertyImageContainer}>
+            <SmartImage
+              source={item.property_image_url}
+              style={styles.propertyImage}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() => console.log('Property image loaded successfully:', item.property_name)}
+              onError={(error) => console.error('Property image failed to load:', item.property_name, error)}
+            />
+          </View>
+        )}
+        
         {/* Top Row: Icon, Info, Arrow */}
         <View style={styles.topRow}>
           <View style={styles.iconCircle}>
@@ -137,6 +153,17 @@ const styles = StyleSheet.create({
     elevation: 3,
     backgroundColor: '#fff',
     padding: 20,
+  },
+  propertyImageContainer: {
+    width: '100%',
+    height: 150,
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  propertyImage: {
+    width: '100%',
+    height: '100%',
   },
   topRow: {
     flexDirection: 'row',

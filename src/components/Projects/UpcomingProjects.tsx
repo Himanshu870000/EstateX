@@ -4,7 +4,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  Image,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -15,26 +14,11 @@ import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
+import SmartImage from "../Common/SmartImage";
 import EmptyList from "../../ReusableComponents/EmptyList"; 
 import { RFValue } from "react-native-responsive-fontsize";
 import { useSelector } from "react-redux";
 
-const data = [
-  {
-    Image: <Imagepath.BUILDING_3_SVG />,
-    title: "Ramky Nextown",
-    location: "Hyderabad",
-    description:
-      "Ramky Nextown, a large and pristine gated community in Isnapur is designed to cater to your refined lifestyle choices. This splendid gated community offers spacious 2BHK apartments, starting from ₹ 55 Lacs only, near Patancheru. Loaded with top-class amenities, vibrant landscapes, seamless connectivity, and a delightful clubhouse at extremely affordable pricing, Ramky Nextown provides you with the best of both worlds.",
-  },
-  {
-    Image: <Imagepath.BUILDING_4_SVG />,
-    title: "Ramky Krystal Villas",
-    location: "Visakhapatnam",
-    description:
-      "Ramky Krystal Villas brings elegant and contemporary villa living to the city of destiny. It features top-tier amenities, serene surroundings, and modern architecture tailored to deliver a luxurious lifestyle.",
-  },
-];
 
 const UpcomingProjects = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -51,10 +35,20 @@ const UpcomingProjects = () => {
     return (
       <Card key={index} style={styles.card}>
         <View>
-          <Image
-          source={{uri:item?.banner_image_url}}
-          style={{width:'100%', height:125,borderRadius:12}}
-          />
+          {item?.banner_image_url ? (
+            <SmartImage
+              source={item.banner_image_url}
+              style={{width:'100%', height:125, borderRadius:12}}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() => console.log('Project image loaded successfully:', item?.project_Name)}
+              onError={(error) => console.error('Project image failed to load:', item?.project_Name, error)}
+            />
+          ) : (
+            <View style={{width:'100%', height:125, borderRadius:12, backgroundColor: GlobalStyles.colors.Light_Grey, justifyContent: 'center', alignItems: 'center'}}>
+              <Imagepath.BUILDING_3_SVG width={60} height={60} />
+            </View>
+          )}
           <BaseTextBold style={styles.title}>{item?.project_Name}</BaseTextBold>
 
           {!isExpanded ? (

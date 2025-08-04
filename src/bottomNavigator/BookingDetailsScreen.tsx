@@ -19,6 +19,7 @@ import DropdownModal from '../ReusableComponents/DropdownModal';
 import BackButton from '../ReusableComponents/BackButton';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BaseText from '../components/Common/BaseText';
+import SmartImage from '../components/Common/SmartImage';
 import {useSelector, useDispatch} from 'react-redux';
 import {
   getBookingList,
@@ -278,6 +279,20 @@ const BookingDetailsScreen = ({route}) => {
         <BaseText style={styles.bookingId}>
           Booking ID: {bookingDetails?.booking_data?.booking_id}
         </BaseText>
+
+        {/* Project/Unit Image */}
+        {(bookingDetails?.booking_data?.project_image_url || bookingDetails?.booking_data?.unit_image_url) && (
+          <View style={styles.projectImageContainer}>
+            <SmartImage
+              source={bookingDetails?.booking_data?.project_image_url || bookingDetails?.booking_data?.unit_image_url || ''}
+              style={styles.projectImage}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() => console.log('Project/Unit image loaded successfully')}
+              onError={(error) => console.error('Project/Unit image failed to load:', error)}
+            />
+          </View>
+        )}
 
         {applicantDataArray.map((applicant, index) => (
           <ApplicantCard
@@ -877,6 +892,23 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  projectImageContainer: {
+    width: '100%',
+    height: 150,
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginBottom: 16,
+    backgroundColor: GlobalStyles.colors.White,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: {width: 0, height: 2},
+  },
+  projectImage: {
+    width: '100%',
+    height: '100%',
   },
 });
 
