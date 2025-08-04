@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   TextInput,
@@ -30,6 +30,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Picker } from '@react-native-picker/picker';
 import { RFValue } from "react-native-responsive-fontsize";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ServiceRequest: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -38,7 +39,8 @@ const ServiceRequest: React.FC = () => {
 
   const [showSuccess, setShowSuccess] = React.useState(false);
   const [dropdownVisible, setDropdownVisible] = React.useState(false);
-
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   const formik = useFormik({
     initialValues: {
       supportCategory: '',
@@ -178,6 +180,7 @@ const ServiceRequest: React.FC = () => {
         <BaseText style={styles.label}>Others</BaseText>
         <TextInput
           style={styles.input}
+          placeholderTextColor={colors.text3}
           placeholder="Write an issue"
           value={formik.values.supportSubject}
           onChangeText={formik.handleChange('supportSubject')}
@@ -192,6 +195,8 @@ const ServiceRequest: React.FC = () => {
         <TextInput
           style={[styles.input, styles.BaseTextArea]}
           placeholder="Describe your issue"
+          placeholderTextColor={colors.text3}
+
           multiline
           numberOfLines={5}
           value={formik.values.supportDescription}
@@ -240,10 +245,10 @@ const ServiceRequest: React.FC = () => {
 
 export default ServiceRequest;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   wrapper: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
   },
   container: {
     padding: 16,
@@ -251,20 +256,23 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: RFValue(20),
     marginVertical: 20,
-    marginTop: 60
+    marginTop: 60,
+    color:colors.text
   },
   label: {
     fontSize: RFValue(14),
     fontWeight: '600',
-    marginBottom:10
+    marginBottom:10,
+    color:colors.text
   },
   input: {
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.Silver_Gray,
+    borderColor: colors.border,
     borderRadius: 10,
     padding: 14,
     fontSize: RFValue(14),
-    backgroundColor: GlobalStyles.colors.Half_White,
+    backgroundColor: colors.bgcard,
+    color:colors.text1,
     marginBottom:10
   },
   inputWithIcon: {
@@ -297,9 +305,10 @@ const styles = StyleSheet.create({
   },
   subtitle:{
     bottom:20,
+    color:colors.text2
   },
   button: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.Sky_Blue,
     paddingVertical: 8,
     borderRadius: 50,
     alignItems: 'center',
@@ -334,10 +343,10 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14)
   },
   dropdown: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.Grey,
+    borderColor: colors.border,
     paddingVertical: 12,
     paddingHorizontal: 16,
     flexDirection: 'row',
@@ -347,11 +356,11 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Grey,
+    color: colors.text1,
   },
   dropdownBoldBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color: colors.text,
     fontFamily: 'SF-Pro-Display-Medium',
   },
   errorInput: {

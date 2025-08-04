@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -21,6 +21,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {WebView} from 'react-native-webview';
 import { wp } from '../../Utils/Responsive';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const TABS = ['My Documents', 'Property Documents'];
 
@@ -28,6 +29,9 @@ const DocumentDetailList = ({route}) => {
   const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -84,7 +88,10 @@ const DocumentDetailList = ({route}) => {
             <View key={item.id ?? index} style={styles.row}>
               <BaseText style={styles.itemBaseText} numberOfLines={2}>{item.name}</BaseText>
               <TouchableOpacity onPress={() => handleToggle(index)} style={styles.iconButton}>
-                <Imagepath.ATTACHMENT_SVG width={28} height={28} />
+                {colors.currentTheme=='light' ?<Imagepath.ATTACHMENT_SVG width={28} height={28} />
+                :
+                <Imagepath.Eye_D width={28} height={28} />
+                }
               </TouchableOpacity>
             </View>
           ))}
@@ -96,59 +103,14 @@ const DocumentDetailList = ({route}) => {
         onClose={() => setModalVisible(false)}
       />
 
-      {/* <Modal visible={modalVisible} transparent animationType="fade">
-        <View style={styles.modalBackground}>
-          <View style={styles.modalInner}>
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => {
-                setModalVisible(false);
-                setOpenIndex(null);
-              }}>
-              <Imagepath.CLOSE_SVG width={30} height={30} />
-            </TouchableOpacity>
-
-            <View style={styles.webviewWrapper}>
-              {selectedDocumentUrl ? (
-                <WebView
-                  source={{uri: selectedDocumentUrl}}
-                  style={{flex: 1}}
-                  originWhitelist={['*']}
-                  startInLoadingState={true}
-                  renderLoading={() => (
-                    <ActivityIndicator
-                      size="large"
-                      color={GlobalStyles.primaryColor}
-                      style={{marginTop: 20}}
-                    />
-                  )}
-                  renderError={errorName => (
-                    <View style={styles.errorContainer}>
-                      <Text style={styles.errorText}>
-                        Failed to load document: {errorName}
-                      </Text>
-                    </View>
-                  )}
-                />
-              ) : (
-                <View style={styles.errorContainer}>
-                  <Text style={styles.errorText}>
-                    No document selected or URL missing
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-        </View>
-      </Modal> */}
     </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContent: {
     paddingTop: 10,
@@ -160,6 +122,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     marginTop: 70,
     marginBottom: 30,
+    color:colors.text1
   },
   tabRow: {
     flexDirection: 'row',
@@ -176,16 +139,17 @@ const styles = StyleSheet.create({
   },
   tabBaseText: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Gray,
+    color: GlobalStyles.colors.Cement_Gray,
     textAlign:'center'
   },
   activeTabBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
   },
   underline: {
     marginTop: 6,
     height: 3,
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.text5,
+    bottom:-2,
     width: '100%',
   },
   list: {
@@ -202,7 +166,7 @@ const styles = StyleSheet.create({
   },
   itemBaseText: {
     fontSize: RFValue(15),
-    color: GlobalStyles.colors.Black,
+    color: colors.text1,
     flex: 1,
     marginRight: 12,
   },

@@ -13,10 +13,14 @@ import Step7 from '../assets/SVGImages/TDS/Step7.svg';
 import Location from '../assets/SVGImages/Visits/Location.svg';
 import RightArrow from '../assets/SVGImages/Arrow/RightArrow.svg';
 import DownArrow from '../assets/SVGImages/Arrow/DownArrow.svg';
+import DownArrow_D from '../assets/SVGImages/Arrow/DownArrow_D.svg';
+import Search_D from '../assets/SVGImages/Arrow/Search_D.svg';
 import SupportIcon from '../assets/SVGImages/Support/SupportIcon.svg';
 import EventImage from '../assets/SVGImages/Events/EventImage.svg';
 import Calendar from '../assets/SVGImages/Events/Calendar.svg';
 import LocationEvent from '../assets/SVGImages/Events/Location.svg';
+import Calendar_D from '../assets/SVGImages/Events/Calendar_D.svg';
+import LocationEvent_D from '../assets/SVGImages/Events/Location_D.svg';
 import DownArrowWhite from '../assets/SVGImages/Arrow/DownArrowWhite.svg';
 import DownArrowBlack from '../assets/SVGImages/Arrow/DownArrowBlack.svg';
 import PersonIcon from '../assets/SVGImages/Profile/PersonIcon.svg';
@@ -48,6 +52,13 @@ import Blogs from '../assets/SVGImages/Home/Blogs.svg';
 import Scan from '../assets/SVGImages/Home/Scan.svg';
 import CalendarHome from '../assets/SVGImages/Home/Calendar.svg';
 import ServiceHome from '../assets/SVGImages/Home/Service.svg';
+import Bank_D from '../assets/SVGImages/Home/Bank_D.svg';
+import Bookings_D from '../assets/SVGImages/Home/Bookings_D.svg';
+import Payments_D from '../assets/SVGImages/Home/Payments_D.svg';
+import Service_D from '../assets/SVGImages/Home/Service_D.svg';
+import Unit_D from '../assets/SVGImages/Home/Unit_D.svg';
+import Blogs_D from '../assets/SVGImages/Home/Blogs_D.svg';
+import Eye_D from '../assets/SVGImages/Documents/Eye_D.svg';
 import Star from '../assets/SVGImages/Support/Star.svg';
 import Close from '../assets/SVGImages/Support/Close.svg';
 import YellowStar from '../assets/SVGImages/Support/YellowStar.svg';
@@ -88,10 +99,15 @@ import Call_1 from '../assets/SVGImages/Bank/Call.svg';
 import Website from '../assets/SVGImages/Unit/website.svg';
 import Doc_1 from '../assets/SVGImages/Documents/Doc_1.svg';
 import Doc_2 from '../assets/SVGImages/Documents/Doc_2.svg';
+import LeftArrow_D from '../assets/SVGImages/Documents/LeftArrow_D.svg';
 import Attachment from '../assets/SVGImages/Documents/Attachment.svg';
 import MasterPlan from '../assets/SVGImages/Documents/MasterPlan.svg';
 import DownloadIcon from '../assets/SVGImages/Bookings/DownloadIcon.svg';
 import EyeFullIcon from '../assets/SVGImages/Bookings/EyeFull.svg';
+import RightArr_D from '../assets/SVGImages/Bookings/RightArr.svg';
+import RightArrW from '../assets/SVGImages/Bookings/RightArrW.svg';
+import RightArrWBg from '../assets/SVGImages/Bookings/RightArrWBg.svg';
+import DownArrowBlue from '../assets/SVGImages/Arrow/DownArrowBlue.svg';
 import DownloadIconWhite from '../assets/SVGImages/Bookings/DownloadIconWhite.svg';
 import EyeBlue from '../assets/SVGImages/Bookings/EyeBlue.svg';
 import DownloadBlue from '../assets/SVGImages/Bookings/DownloadBlue.svg';
@@ -298,6 +314,23 @@ const Imagepath = {
   NoProject: NoProject,
   NoConstruction: NoConstruction,
   NoEvent: NoEvent,
+  Bookings_D:Bookings_D,
+  Payments_D:Payments_D,
+  Service_D:Service_D,
+  Unit_D:Unit_D,
+  Bank_D:Bank_D,
+  Blogs_D:Blogs_D,
+  RightArr_D:RightArr_D,
+  RightArrW:RightArrW,
+  RightArrWBg:RightArrWBg,
+  Eye_D:Eye_D,
+  LeftArrow_D:LeftArrow_D,
+  DownArrow_D:DownArrow_D,
+  Search_D:Search_D,
+  LocationEvent_D:LocationEvent_D,
+  Calendar_D:Calendar_D,
+  DownArrowBlue:DownArrowBlue,
+
 };
 
 export default Imagepath;

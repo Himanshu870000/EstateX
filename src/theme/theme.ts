@@ -7,6 +7,11 @@ export const lightTheme = {
   Light_Grey: colors.Light_Grey,          // 
   card: colors.Half_White,           // #f8f8f8
   text: colors.Black,                // #000000
+  text1: colors.Bright_Grey,                // #232323
+  text2: colors.Dark_Grey,                // #585858
+  text3: colors.Dark_Grey,         // #EBEAEA
+  text4: colors.Dark_Grey,         // #EBEAEA
+  text5: colors.Dark_Blue,         // #EBEAEA
   border: colors.Silver_Gray,        // #c7c4c4
   heading: colors.Dark_Blue,         // #02468f
   primary: colors.Primary_Blue,      // #0077BD
@@ -15,6 +20,9 @@ export const lightTheme = {
   bg: colors.Light_Bg,                  // rgba(244, 244, 244, 1)
   bgcard: colors.White,              // #FFFFFF
   white: colors.White,            // #FFFFFF
+  BorderColor: colors.White,            // #FFFFFF
+  Sky_Blue:colors.Dark_Blue,
+  ViewTextColor:colors.Primary_Blue,
   currentTheme:'light',
 };
 
@@ -23,13 +31,21 @@ export const darkTheme = {
   Light_Grey: colors.BlackBg,          // 
   card: colors.Dark_Grey,            // #585858
   text: colors.White,                // #FFFFFF
+  text1: colors.White,                // #000000
+  text2: colors.White, 
+  text3: colors.GrayShadow,         // #EBEAEA
+  text4: colors.GrayShadow1,         // #EBEAEA
+  text5: colors.White,         // #02468f
   border: colors.Cement_Gray,        // #ababab
   heading: colors.Light_Blue,        // #E8F6FF
   primary: colors.Primary_Green,     // #21B354
-  secondary: colors.Dark_Blue,       // #02468f
+  secondary: colors.White,       // #02468f
   grey: colors.Light_Grey,           // #f4f4f4
   bg: colors.BlackBg,                // #141414
-  bgcard: colors.Dark_Card_Bg,            // #5E5E5E
-  white: colors.White,            // #5E5E5E
+  bgcard: colors.Dark_Card_Bg,            // #262626
+  white: colors.White,            // 
+  BorderColor: colors.BorderColor,         // #5E5E5E
+  Sky_Blue:colors.Sky_Blue,
+  ViewTextColor:colors.Blue,
   currentTheme:'dark',
 };

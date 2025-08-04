@@ -1,4 +1,4 @@
-import React, {useState, useCallback} from 'react';
+import React, {useState, useCallback, useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -27,6 +27,7 @@ import {RootState, AppDispatch} from '../../redux/store';
 import {useFocusEffect} from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const renderShimmer = () => (
   <View>
@@ -58,6 +59,8 @@ const SupportType = () => {
     import('../../redux/Slices/authSlice/thunk').Complaint | null
   >(null);
   const [ratingModalVisible, setRatingModalVisible] = useState(false);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const dispatch: AppDispatch = useDispatch();
   const {
@@ -90,7 +93,7 @@ const SupportType = () => {
       {[1, 2, 3, 4, 5].map(star => (
         <TouchableOpacity key={star} onPress={() => handleStarPress(star)}>
           {selectedRating >= star ? (
-            <Imagepath.YELLOW_STAR style={styles.starIcon} />
+            <Imagepath.YELLOW_STAR height={10} width={10} style={styles.starIcon} />
           ) : (
             <Imagepath.STAR_SVG style={styles.starIcon} />
           )}
@@ -190,7 +193,7 @@ const SupportType = () => {
                 </TouchableOpacity>
               ) : null}
               {item.status === 'Closed' && rating > 0 ? (
-                <View style={{flexDirection: 'row'}}>
+                <View style={{flexDirection: 'row',alignItems:'center'}}>
                   <BaseText style={styles.rateUsButtonText}>Ratings:-</BaseText>
                   {showCustomStars(rating)}
                 </View>
@@ -312,10 +315,10 @@ const SupportType = () => {
 
 export default SupportType;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
   },
   headerRow: {
     flexDirection: 'row',
@@ -334,10 +337,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     flex: 1,
+    color:colors.text1
   },
   id: {
     fontSize: RFValue(12),
-    color: "#666",
+    color: colors.text3,
     marginTop: 4,
   },
   infoRow: {
@@ -349,20 +353,20 @@ const styles = StyleSheet.create({
   label: {
     fontSize: RFValue(12),
     fontWeight: "600",
-    color: "#444",
+    color:colors.text2,
   },
   description: {
     fontSize:RFValue(12),
-    color: "#555",
+    color:colors.text3,
     flex: 1,
   },
   date: {
     fontSize: RFValue(12),
-    color: "#555",
+    color:colors.text3,
   },
   statusBadge: {
     paddingHorizontal: 20,
-    paddingVertical: 4,
+    paddingVertical: 1,
     borderRadius: 50,
     alignSelf: 'flex-start',
   },
@@ -440,7 +444,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
   blueButton: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.Sky_Blue,
     paddingHorizontal: 90,
     paddingVertical: 10,
     borderRadius: 50,
@@ -463,7 +467,7 @@ const styles = StyleSheet.create({
   },
   starsRow: {
     flexDirection: 'row',
-    marginVertical: 10,
+    // marginVertical: 10,
     justifyContent: 'center',
   },
   starIcon: {
@@ -520,7 +524,7 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     paddingVertical: 8,
     borderRadius: 24,
-    borderColor: '#02468F',
+    borderColor: colors.text5,
     borderWidth: 1,
     width: '100%',
     alignItems: 'center',
@@ -529,7 +533,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   rateUsButtonText: {
-    color: '#02468F',
+    color: colors.Sky_Blue,
     fontSize: RFValue(12),
     fontWeight: '700',
     textAlign: 'center',

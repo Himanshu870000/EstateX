@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -10,6 +10,7 @@ import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from '../components/Common/BaseText';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 type DropdownProps = {
   options: string[];
@@ -31,6 +32,8 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   const [visible, setVisible] = useState(false);
 
   const toggle = () => setVisible(!visible);
+   const { colors } = useContext(ThemeContext);
+  const styles = styled(colors);
 
   const handleSelect = (item: string) => {
     onSelect(item);
@@ -40,7 +43,8 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   return (
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
-        {!isIconRight && <Imagepath.DOWN_ARROW_SVG />}
+        {!isIconRight && colors.currentTheme=='light' ?
+         <Imagepath.DOWN_ARROW_SVG /> :<Imagepath.DownArrow_D />}
         <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
         {isIconRight && <Imagepath.DOWN_ARROW_SVG />}
       </TouchableOpacity>
@@ -63,7 +67,7 @@ const FilterDropdown: React.FC<DropdownProps> = ({
 
 export default FilterDropdown;
 
-const styles = StyleSheet.create({
+const styled = (colors: any) => StyleSheet.create({
   dropdownWrapper: {
     position: 'relative',
     zIndex: 10,
@@ -82,7 +86,7 @@ const styles = StyleSheet.create({
   cardBaseText: {
     flex: 1,
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginLeft: 10,
   },
   dropdownCard: {

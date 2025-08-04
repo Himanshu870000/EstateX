@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -10,6 +10,7 @@ import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from '../components/Common/BaseText';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 type DropdownProps = {
   options: string[];
@@ -34,11 +35,15 @@ const Dropdown: React.FC<DropdownProps> = ({
     onSelect(item);
     setVisible(false);
   };
+  const { colors } = useContext(ThemeContext);
+  const styles = styled(colors);
 
   return (
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
-        <Imagepath.DOWN_ARROW_SVG />
+        {colors.currentTheme=='light'? <Imagepath.DOWN_ARROW_SVG />:
+        <Imagepath.DownArrow_D/>
+        }
         <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
       </TouchableOpacity>
 
@@ -60,7 +65,7 @@ const Dropdown: React.FC<DropdownProps> = ({
 
 export default Dropdown;
 
-const styles = StyleSheet.create({
+const styled = (colors: any) => StyleSheet.create({
   dropdownWrapper: {
     position: 'relative',
     zIndex: 10,
@@ -69,18 +74,18 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     paddingHorizontal: 12,
     paddingVertical: 15,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.Silver_Gray,
+    borderColor: colors.BorderColor,
     elevation: 2,
   },
   cardBaseText: {
     flex: 1,
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginLeft: 10,
   },
   dropdownCard: {
@@ -88,7 +93,9 @@ const styles = StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     borderRadius: 8,
     marginTop: 6,
     paddingVertical: 4,
@@ -105,6 +112,6 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
   },
 });

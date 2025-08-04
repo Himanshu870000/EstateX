@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    marginBottom: hp('30'),
+    paddingBottom: hp('30'),
   },
   heading: {
     fontSize: RFValue(18),

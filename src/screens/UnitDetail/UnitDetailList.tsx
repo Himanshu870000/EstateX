@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,8 @@ import Imagepath from '../../Utils/imagepath';
 import { useAppDispatch } from '../SplashScreen';
 import { useSelector } from 'react-redux';
 import { getUnitList } from '../../redux/Slices/authSlice/thunk';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { wp } from '../../Utils/Responsive';
 
 // Add type for navigation params
 type UnitDetailScreenParams = {
@@ -29,6 +31,9 @@ type UnitDetailScreenParams = {
 const UnitDetailList = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   // Updated selector with proper typing
   const { unitList, unitListLoading, unitListError } = useSelector((state) => ({
@@ -106,17 +111,19 @@ const UnitDetailList = () => {
 };
 
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
     paddingHorizontal: 1,
     paddingTop: 20,
   },
   heading: {
     fontSize: RFValue(18),
     marginBottom: 16,
-    marginTop: 60
+    marginTop: 60,
+    color:colors.text1,
+    paddingLeft:wp('3')
   },
   listContainer: {
     paddingBottom: 20,

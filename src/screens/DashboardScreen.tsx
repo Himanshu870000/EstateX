@@ -51,7 +51,7 @@ const DashboardScreen = () => {
   const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
-  console.log('currentProjectId', currentProjectId, projects)
+  console.log('currentProjectId', currentProjectId, styles)
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
@@ -174,20 +174,22 @@ const DashboardScreen = () => {
   }[] = [
       {
         label: 'Bookings',
-        component: Imagepath.BOOKINGS_SVG,
+        component: colors?.currentTheme=='dark' ? Imagepath.Bookings_D : Imagepath.BOOKINGS_SVG,
         screen: 'Bookings',
       },
       {
         label: 'Payments',
-        component: Imagepath.PAYMENTS_SVG,
+        component: colors?.currentTheme=='dark' ? Imagepath.Payments_D :Imagepath.PAYMENTS_SVG,
         screen: 'InvoiceList',
       },
       {
         label: 'Unit Details',
-        component: Imagepath.UNIT_SVG,
+        component: colors?.currentTheme=='dark' ? Imagepath.Unit_D :Imagepath.UNIT_SVG,
         screen: 'UnitDetailList',
       },
-      { label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank' },
+      { label: 'Banking Partners', 
+        component: colors?.currentTheme=='dark' ? Imagepath.Bank_D : Imagepath.BANK_SVG,
+        screen: 'Bank' },
     ];
   console.log('currentProject', currentProject)
   return (
@@ -448,14 +450,14 @@ const DashboardScreen = () => {
           <View style={styles.helpRow}>
             {[
               {
-                icon: <Imagepath.BLOGS_SVG />,
+                icon: colors?.currentTheme=='dark' ? <Imagepath.Blogs_D/> :<Imagepath.BLOGS_SVG />,
                 label: 'Blogs',
                 screen: 'BlogList',
               },
               // {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
               // {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
               {
-                icon: <Imagepath.SERVICE_HOME_SVG />,
+                icon: colors?.currentTheme=='dark' ? <Imagepath.Service_D/> :<Imagepath.SERVICE_HOME_SVG />,
                 label: 'Services',
                 screen: 'Service',
               },
@@ -493,19 +495,11 @@ const DashboardScreen = () => {
 export default DashboardScreen;
 
 const style = (colors: any) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: GlobalStyles.colors.White,
-    borderBottomWidth: 0.5,
-  },
-  logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
-  welcomeBaseText: { fontSize: RFValue(18), marginTop: 20, marginLeft: 10 },
+  container: { flex: 1, backgroundColor: colors.background },
+  welcomeBaseText: { fontSize: RFValue(18), marginTop: 20, marginLeft: 10,color:colors.text1 },
   dateBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginLeft: 10,
     marginTop: -25,
     marginBottom: 0,
@@ -513,7 +507,7 @@ const style = (colors: any) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: colors.background,
+    backgroundColor: colors.bgcard,
     paddingVertical: 16,
     marginBottom: 16,
     borderRadius: 16,
@@ -532,12 +526,15 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(11),
     textAlign: 'center',
     marginTop: 6,
+    color:colors.text1
   },
   infoCard: {
     marginHorizontal: 16,
     marginTop: 12,
     padding: 30,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -546,13 +543,14 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(12),
     fontWeight: '600',
     right: 20,
+    color:colors.text1
   },
   infoSub: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginTop: 4,
     width: width * 0.55,
     right: 20,
@@ -566,7 +564,9 @@ const style = (colors: any) => StyleSheet.create({
   },
   progressCard: {
     width: width / 2.2,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -582,17 +582,18 @@ const style = (colors: any) => StyleSheet.create({
   progressLabel: {
     fontSize: RFValue(8),
     fontWeight: 'bold',
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginTop: '35%',
   },
   progressSubBaseText: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
   },
   progressTitle: {
     fontSize: RFValue(11),
     fontWeight: '600',
-    marginBottom: 20,
+    marginBottom: 10,
+    color:colors.text1
   },
   referralCard: {
     flexDirection: 'row',
@@ -626,8 +627,9 @@ const style = (colors: any) => StyleSheet.create({
 
   referralButtonBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Blue,
+    color: GlobalStyles.colors.Btn_Text,
     fontWeight: '600',
+    padding:3
   },
 
   referralImage: {
@@ -636,7 +638,9 @@ const style = (colors: any) => StyleSheet.create({
 
   faqCard: {
     flexDirection: 'row',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 16,
@@ -649,16 +653,19 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
+    color:colors.text1
   },
   faqSubtitle: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Black,
+    color:colors.text1,
     marginTop: 4,
     width: '60%',
     left: 8,
   },
   helpCard: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 16,
@@ -669,6 +676,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
+    color:colors.text1
   },
   helpRow: {
     flexDirection: 'row',
@@ -680,7 +688,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   helpLabel: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text,
     marginTop: 6,
     textAlign: 'center',
   },

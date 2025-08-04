@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import type { JSX } from 'react';
 import {
   View,
@@ -24,6 +24,7 @@ import Video from 'react-native-video';
 import SampleVideo from '../../assets/video/SampleVideo.mp4';
 import { RFValue } from "react-native-responsive-fontsize"
 import EmptyList from '../../ReusableComponents/EmptyList';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 const months = [
@@ -56,6 +57,8 @@ const ProjectUpdates = ({ route }: any) => {
     setCurrentVideoIndex(index);
     setVideoViewerVisible(true);
   };
+  const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
 
   const toggleDropdown = (month: string) => {
     setSelected(prev => (prev === month ? null : month));
@@ -67,7 +70,7 @@ const ProjectUpdates = ({ route }: any) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F5F5F5' }}>
+    <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <BaseTextBold style={styles.title}>{params?.name}</BaseTextBold>
@@ -97,7 +100,9 @@ const ProjectUpdates = ({ route }: any) => {
                   {selected === month?.month ? (
                     <Imagepath.DOWN_ARROW_WHITE_SVG width={20} height={20} />
                   ) : (
-                    <Imagepath.DOWN_ARROW_SVG width={20} height={20} />
+                    colors.currentTheme=='light' ?
+                    <Imagepath.DOWN_ARROW_SVG width={20} height={20} />:
+                    <Imagepath.DownArrow_D width={20} height={20} />
                   )}
                 </View>
               </TouchableOpacity>
@@ -238,26 +243,32 @@ const ProjectUpdates = ({ route }: any) => {
 
 export default ProjectUpdates;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
+  container:{
+    flex: 1, backgroundColor: colors.background },
   title: {
     marginTop: 80,
     fontSize: RFValue(22),
     paddingBottom: 10,
     marginLeft: 20,
+    color:colors.text1
   },
   subTitle: {
     fontSize: RFValue(14),
     paddingBottom: 30,
     marginLeft: 20,
+    color:colors.text2
   },
   cardWrapper: {
     marginHorizontal: 16,
     marginBottom: 12,
   },
-  dropdownText: { fontSize: RFValue(14), color: GlobalStyles.colors.Black },
+  dropdownText: { fontSize: RFValue(14), color: colors.text1 },
   dropdownTextActive: { color: GlobalStyles.colors.White },
   dropdownHeader: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     padding: 16,
     borderRadius: 8,
     elevation: 2,
@@ -265,10 +276,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dropdownHeaderActive: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.Sky_Blue,
   },
   dropdownContent: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     padding: 16,
     marginTop: 8,
     borderRadius: 8,
@@ -277,6 +290,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: RFValue(14),
     marginBottom: 8,
+    color:colors.text1
   },
   modalBackground: {
     flex: 1,

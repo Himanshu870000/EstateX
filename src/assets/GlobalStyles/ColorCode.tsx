@@ -2,6 +2,7 @@ const GlobalStyles = {
     colors:{
         Grey:'#939393',
         Dark_Blue:'#02468f',
+        Sky_Blue:'#0062CB',
         White:'#FFFFFF',
         Light_Grey:'#f4f4f4',
         Dark_Orange:'#ff9500',
@@ -18,7 +19,7 @@ const GlobalStyles = {
         Primary_Blue:'#0077BD',
         Secondary_Grey:'#e9e9e9',
         Secondary_Blue:'#0d45cc',
-        Dark_Card_Bg:'#5E5E5E',
+        Dark_Card_Bg:'#262626',
         Light_Bg:'#F4F4F4',
         Gray:'#333333',
         Light_Gray:'F5F5F5',
@@ -34,7 +35,11 @@ const GlobalStyles = {
         Dodger_blue:'#2f80ed',
         Blue:'#007AFF',
         Bright_Grey:'#232323',
-        Warm_Grey:'#cecbcb'
+        Warm_Grey:'#cecbcb',
+        BorderColor:'#5E5E5E',
+        Btn_Text:'#19253D',
+        GrayShadow: '#EBEAEA',
+        GrayShadow1: '#C7C4C4'
         
 
 

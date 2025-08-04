@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -21,43 +21,18 @@ import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 // Reusable Components
-const InfoCard = ({ icon, title, children }) => (
-  <View style={styles.infoCard}>
-    <View style={styles.titleRow}>
-      <View style={styles.iconCircle}>{icon}</View>
-      <BaseTextBold style={styles.infoTitle}>{title}</BaseTextBold>
-    </View>
-    {children}
-  </View>
-);
 
-const Accordion = ({ title, children }) => {
-  const [expanded, setExpanded] = React.useState(false);
-  return (
-    <View style={styles.accordion}>
-      <TouchableOpacity
-        style={styles.accordionHeader}
-        onPress={() => setExpanded(!expanded)}>
-        <BaseTextBold style={[styles.accordionTitle, expanded && styles.accordionTitleActive]}>
-          {title}
-        </BaseTextBold>
-        <Icon
-          name={expanded ? 'chevron-up' : 'chevron-down'}
-          size={20}
-          color={expanded ? '#0c4ca3' : '#000'}
-        />
-      </TouchableOpacity>
-      {expanded && <View style={styles.accordionContent}>{children}</View>}
-    </View>
-  );
-};
 
 const UnitDetailScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const dispatch = useAppDispatch();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   // Get params with proper typing
   const { bookingId, userEmail } = route.params as {
@@ -85,6 +60,53 @@ const UnitDetailScreen = () => {
   const account = project?.account_statement;
   const tran = project?.transaction_details;
   const extra = project?.additional_charges;
+
+
+  const InfoCard = ({ icon, title, children }) => (
+    <View style={styles.infoCard}>
+      <View style={styles.titleRow}>
+        <View style={styles.iconCircle}>{icon}</View>
+        <BaseTextBold style={styles.infoTitle}>{title}</BaseTextBold>
+      </View>
+      {children}
+    </View>
+  );
+
+  const Accordion = ({ title, children }) => {
+    const [expanded, setExpanded] = React.useState(false);
+    return (
+      <View style={styles.accordion}>
+        <TouchableOpacity
+          style={styles.accordionHeader}
+          onPress={() => setExpanded(!expanded)}>
+          <BaseTextBold style={[styles.accordionTitle, expanded && styles.accordionTitleActive]}>
+            {title}
+          </BaseTextBold>
+          {/* <Icon
+          name={expanded ? 'chevron-up' : 'chevron-down'}
+          size={20}
+          color={expanded ? '#0c4ca3' : '#000'}
+        /> */}
+          {colors.currentTheme === 'light' ? (
+            expanded ? <Imagepath.DOWN_ARROW_SVG /> : <Imagepath.DownArrowBlue />
+          ) : (
+            expanded ? <Imagepath.DOWN_ARROW_WHITE_SVG/> : <Imagepath.DownArrow_D  height={25} width={25}/>
+          )}
+
+        </TouchableOpacity>
+        {expanded && <View style={styles.accordionContent}>{children}</View>}
+      </View>
+    );
+  };
+  // Helper function to render detail rows
+  const renderDetailRows = (items: [string, string][]) => {
+    return items.map(([label, value], i) => (
+      <View style={styles.detailRow} key={`${label}-${i}`}>
+        <BaseText style={styles.label}>{label}</BaseText>
+        <BaseText style={styles.value}>{value}</BaseText>
+      </View>
+    ));
+  };
 
   // Loading state
   if (unitDetailsLoading) {
@@ -199,17 +221,8 @@ const UnitDetailScreen = () => {
   );
 };
 
-// Helper function to render detail rows
-const renderDetailRows = (items: [string, string][]) => {
-  return items.map(([label, value], i) => (
-    <View style={styles.detailRow} key={`${label}-${i}`}>
-      <BaseText style={styles.label}>{label}</BaseText>
-      <BaseText style={styles.value}>{value}</BaseText>
-    </View>
-  ));
-};
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -223,78 +236,82 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 20,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
     paddingBottom: 80,
   },
-  heading: { fontSize: RFValue(16), marginTop: 60 },
-  subHeading: { fontSize: RFValue(12), color: '#555', marginBottom: 20 },
-  cardRow: { 
-    flexDirection: 'row', 
-    flexWrap: 'wrap', 
-    gap: 12, 
-    marginBottom: 16 
+  heading: { fontSize: RFValue(16), marginTop: 60, color: colors.text1 },
+  subHeading: { fontSize: RFValue(12), color: colors.text3, marginBottom: 20 },
+  cardRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 16
   },
   infoCard: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth: 1,
+    borderColor: colors.BorderColor,
     borderRadius: 14,
     padding: 14,
     minWidth: '45%',
     elevation: 2,
   },
-  titleRow: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    gap: 10, 
-    marginBottom: 8 
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8
   },
   iconCircle: {
-    backgroundColor: '#0c4ca3',
+    backgroundColor: colors.Sky_Blue,
     width: 28,
     height: 28,
     borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  infoTitle: { 
-    fontWeight: '600', 
-    fontSize: RFValue(12), 
-    color: '#000' 
+  infoTitle: {
+    fontWeight: '600',
+    fontSize: RFValue(12),
+    color: colors.text1
   },
-  cardContent: { 
-    fontSize: RFValue(10), 
-    color: '#333' 
+  cardContent: {
+    fontSize: RFValue(10),
+    color: colors.text2
   },
   linkBaseText: {
     fontSize: RFValue(10),
     color: '#007AFF',
     textDecorationLine: 'underline',
   },
-  accordion: { 
-    backgroundColor: '#fff', 
-    borderRadius: 14, 
-    marginVertical: 6, 
-    padding: 10, 
-    elevation: 1, 
-    marginBottom: 30 
+  accordion: {
+    backgroundColor: colors.bgcard,
+    borderWidth: 1,
+    borderColor: colors.BorderColor,
+    borderRadius: 14,
+    marginVertical: 6,
+    padding: 10,
+    elevation: 1,
+    marginBottom: 30
   },
   accordionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 10,
+    paddingHorizontal: 10,
   },
-  accordionTitle: { 
-    fontSize: RFValue(13), 
-    fontWeight: '600', 
-    color: '#000' 
+  accordionTitle: {
+    fontSize: RFValue(13),
+    fontWeight: '600',
+    color: colors.text1
   },
-  accordionTitleActive: { 
-    color: '#0c4ca3' 
+  accordionTitleActive: {
+    color: colors.text5
   },
-  accordionContent: { 
-    marginTop: 10, 
-    paddingLeft: 10 
+  accordionContent: {
+    marginTop: 10,
+    paddingLeft: 10
   },
   downloadBtn: {
     backgroundColor: '#0c4ca3',
@@ -314,21 +331,22 @@ const styles = StyleSheet.create({
     right: 20,
     zIndex: 10,
   },
-  detailRow: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginBottom: 6 
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6
   },
-  label: { 
-    fontSize: RFValue(12), 
-    fontWeight: '500', 
-    flex: 1 
+  label: {
+    fontSize: RFValue(12),
+    fontWeight: '500',
+    flex: 1,
+    color:colors.text1
   },
-  value: { 
-    fontSize: RFValue(12), 
-    color: '#333', 
-    flex: 1, 
-    textAlign: 'right' 
+  value: {
+    fontSize: RFValue(12),
+    color:  colors.text3,
+    flex: 1,
+    textAlign: 'right'
   },
 });
 

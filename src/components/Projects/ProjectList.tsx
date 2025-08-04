@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -31,6 +31,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import EmptyList from '../../ReusableComponents/EmptyList';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const data = [
   {
@@ -52,6 +53,8 @@ const ProjectList = () => {
   const projects = useSelector((state: any) => state.user.projects);
   const loading = useSelector((state: any) => state.user.loading);
   const {userInfo} = useSelector((state: AppState) => state?.user);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   useEffect(() => {
     dispatch(
@@ -114,7 +117,7 @@ const ProjectList = () => {
           </View>
           <View style={styles.arrowContainer}>
             <TouchableOpacity style={styles.arrowCircle}>
-              <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={32} height={32} />
+              <Imagepath.RightArrW width={32} height={32} />
             </TouchableOpacity>
           </View>
         </View>
@@ -164,7 +167,7 @@ const ProjectList = () => {
   );
 
   return (
-    <View style={{height: '100%', paddingHorizontal: wp('3')}}>
+    <View style={styles.container}>
       <BaseTextBold style={styles.heading}>Construction Updates</BaseTextBold>
 
       {loading ? (
@@ -192,14 +195,17 @@ const ProjectList = () => {
 
 export default ProjectList;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
-    paddingHorizontal: 12,
+    height: '100%', 
+    paddingHorizontal: wp('3'),
+    backgroundColor:colors.background
   },
   heading: {
     marginTop: 30,
     fontSize: RFValue(18),
     marginBottom: 20,
+    color:colors.text1
   },
   upcomingCard: {
     flexDirection: 'row',
@@ -227,7 +233,6 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 20,
-    backgroundColor: '#fff',
     padding: 0,
     marginBottom: 24,
     shadowColor: '#000',
@@ -248,7 +253,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: RFValue(14),
-    color: '#222',
+    color: colors.text1,
     fontWeight: 'bold',
     marginTop: 16,
     marginHorizontal: 16,
@@ -256,7 +261,7 @@ const styles = StyleSheet.create({
   },
   content: {
     fontSize: RFValue(12),
-    color: '#444',
+    color: colors.text1,
     marginHorizontal: 16,
     marginBottom: 20,
   },
