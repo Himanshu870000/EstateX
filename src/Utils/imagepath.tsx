@@ -151,6 +151,10 @@ import MapIcon from '../assets/SVGImages/Map/MapIcon.svg';
 import Logo from '../assets/Logo.svg';
 import Logo_Dark from '../assets/Logo_Dark.svg';
 import InvoiceEmptyScreen from '../assets/SVGImages/EmptyScreenImages/InvoiceEmptyScreen.svg';
+import Right_Arrow_White from "../assets/SVGImages/Arrow/Right_Arrow_White.svg"
+import Calendar_White from "../assets/SVGImages/dark_mode_icons/calendar.svg"
+import Clock_White from "../assets/SVGImages/dark_mode_icons/clock.svg"
+
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -330,6 +334,9 @@ const Imagepath = {
   LocationEvent_D:LocationEvent_D,
   Calendar_D:Calendar_D,
   DownArrowBlue:DownArrowBlue,
+  RIGHT_ARROW_WHITE_SVG:Right_Arrow_White,
+  CALENDAR_WHITE_SVG:Calendar_White,
+  CLOCK_WHITE_SVG:Clock_White
 
 };
 

@@ -165,7 +165,7 @@ const ScheduleForm: React.FC = () => {
                     editable={false}
                   />
                   <View style={styles.iconWrapper}>
-                    <Imagepath.CALENDAR_SVg width={30} height={30} />
+                   { colors?.currentTheme=='light' ?<Imagepath.CALENDAR_SVg width={30} height={30} /> : <Imagepath.CALENDAR_WHITE_SVG width={25} height={25}/>}
                   </View>
                 </TouchableOpacity>
 
@@ -183,7 +183,7 @@ const ScheduleForm: React.FC = () => {
                     editable={false}
                   />
                   <View style={styles.iconWrapper}>
-                    <Imagepath.CLOCK_SVG />
+                   { colors?.currentTheme=='light' ? <Imagepath.CLOCK_SVG width={25} height={25}/>  : <Imagepath.CLOCK_WHITE_SVG width={25} height={25}/>}
                   </View>
                 </TouchableOpacity>
 

@@ -172,7 +172,7 @@ const Reschedule: React.FC = () => {
                 editable={false}
               />
               <View style={styles.iconWrapper}>
-                <Imagepath.CALENDAR_SVg width={30} height={30} />
+                {colors?.currentTheme=='light' ?<Imagepath.CALENDAR_SVg width={30} height={30} />: <Imagepath.CALENDAR_WHITE_SVG width={25} height={25}/>}
               </View>
             </TouchableOpacity>
             {touched.date && typeof errors.date === 'string' && (
@@ -194,7 +194,7 @@ const Reschedule: React.FC = () => {
                 editable={false}
               />
               <View style={styles.iconWrapper}>
-                <Imagepath.CLOCK_SVG />
+                {colors?.currentTheme=='light' ?<Imagepath.CLOCK_SVG width={25} height={25} /> : <Imagepath.CLOCK_WHITE_SVG width={25} height={25}/>}
               </View>
             </TouchableOpacity>
 
@@ -365,7 +365,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     paddingVertical: 15,
     paddingRight: 40,
-    color:colors.text
+    color:colors.text2
   },
   iconWrapper: {
     position: "absolute",
