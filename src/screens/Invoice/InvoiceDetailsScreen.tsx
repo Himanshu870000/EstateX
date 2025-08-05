@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -16,13 +16,22 @@ import FilterDropdown from '../../ReusableComponents/FilterDropdown';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const InvoiceDetailsScreen = ({route}) => {
   const navigation = useNavigation();
   const [selectedMonth, setSelectedMonth] = useState('This Month');
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
 
   const {item} = route.params;
   console.log('invoice item data -->', item);
+  const filteredInvoices = selectedStatus
+  ? item.details?.invoices?.filter((invoice:any) => invoice.status?.[0] === selectedStatus)
+  : item.details?.invoices;
+
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const InvoiceCard = ({
     title,
@@ -107,6 +116,9 @@ const InvoiceDetailsScreen = ({route}) => {
       </View>
     );
   };
+  const onSelectTag=(status:string)=>{
+    setSelectedStatus(status)
+  }
 
   return (
     <>
@@ -129,13 +141,31 @@ const InvoiceDetailsScreen = ({route}) => {
         />
 
         <View style={styles.statusRow}>
-          <BaseText style={[styles.statusTag, styles.paidTag]}>Paid</BaseText>
-          <BaseText style={[styles.statusTag, styles.overdueTag]}>
-            Overdue
-          </BaseText>
-          <BaseText style={[styles.statusTag, styles.unpaidTag]}>
-            Unpaid
-          </BaseText>
+          <TouchableOpacity onPress={() => onSelectTag("Paid")}
+          style={[
+            styles.statusTag,
+            {borderColor: selectedStatus === 'Paid' ? GlobalStyles.colors.White:GlobalStyles.colors.Primary_Green},
+            {backgroundColor: selectedStatus === 'Paid' ? GlobalStyles.colors.Primary_Green:GlobalStyles.colors.White},
+          ]}
+        >
+          <BaseText style={[ styles.paidTag,{color:selectedStatus === 'Paid' ? GlobalStyles.colors.White:GlobalStyles.colors.Primary_Green}]}>Paid</BaseText>
+        </TouchableOpacity>
+          <TouchableOpacity onPress={() => onSelectTag('Overdue')}
+           style={[
+            styles.statusTag,
+            {borderColor: selectedStatus === 'Overdue' ? GlobalStyles.colors.White :GlobalStyles.colors.Primary_Orange},
+            {backgroundColor: selectedStatus === 'Overdue' ? GlobalStyles.colors.Primary_Orange:GlobalStyles.colors.White}
+          ]}>
+            <BaseText style={[styles.overdueTag, {color:selectedStatus === 'Overdue' ? GlobalStyles.colors.White:GlobalStyles.colors.Primary_Orange}]}>Overdue</BaseText>
+          </TouchableOpacity>
+          <TouchableOpacity  onPress={() => onSelectTag('Unpaid')}
+           style={[
+            styles.statusTag,
+            {borderColor: selectedStatus === 'Unpaid' ?GlobalStyles.colors.White:GlobalStyles.colors.Primary_Red},
+            {backgroundColor: selectedStatus === 'Unpaid' ? GlobalStyles.colors.Primary_Red:GlobalStyles.colors.White}
+          ]}>
+          <BaseText style={[styles.unpaidTag, {color:selectedStatus === 'Unpaid' ? GlobalStyles.colors.White:GlobalStyles.colors.Primary_Red}]}>Unpaid</BaseText>
+          </TouchableOpacity>
         </View>
 
         <BaseTextBold style={styles.comingSoonBanner}>
@@ -146,7 +176,7 @@ const InvoiceDetailsScreen = ({route}) => {
         {/* Render All Invoice Cards */}
         {console.log(item.details?.invoices?.status)
         }
-        {item.details?.invoices?.map((invoice, index) => (
+        {filteredInvoices?.map((invoice, index) => (
           <InvoiceCard
             key={index}
             title={invoice.title}
@@ -167,23 +197,24 @@ const InvoiceDetailsScreen = ({route}) => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
     padding: 16,
     flex: 1,
   },
   projectName: {
     fontSize: RFValue(16),
     marginTop: 60,
+    color:colors.text1
   },
   bookingId: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text4,
     marginBottom: 16,
   },
   dropdown: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     // padding: 10,
     borderRadius: 16,
     paddingHorizontal: 16,
@@ -216,14 +247,17 @@ const styles = StyleSheet.create({
   paidTag: {
     color: GlobalStyles.colors.Primary_Green,
     borderColor: GlobalStyles.colors.Primary_Green,
+    textAlign:'center'
   },
   overdueTag: {
     color: GlobalStyles.colors.Primary_Orange,
     borderColor: GlobalStyles.colors.Primary_Orange,
+    textAlign:'center'
   },
   unpaidTag: {
     color: GlobalStyles.colors.Primary_Red,
     borderColor: GlobalStyles.colors.Primary_Red,
+    textAlign:'center'
   },
   comingSoonBanner: {
     backgroundColor: GlobalStyles.colors.Primary_Yellow,
@@ -235,7 +269,9 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.Black,
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
@@ -247,19 +283,21 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: RFValue(14),
     marginBottom: 2,
+    color:colors.text1
   },
   cardSubTitle: {
     fontSize: RFValue(11),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text1,
     marginBottom: 12,
   },
   line: {
     fontSize: RFValue(12),
     marginBottom: 6,
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text1,
   },
   value: {
     fontWeight: '600',
+    color:colors.text4
   },
   cardTags: {
     flexDirection: 'row',
@@ -298,16 +336,18 @@ const styles = StyleSheet.create({
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor:colors.Sky_Blue
   },
   viewTdsButton: {
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor:colors.secondary,
     paddingHorizontal: 16,
     // paddingVertical: 6,
     borderRadius: 20,
   },
   viewTdsBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.Sky_Blue,
     fontWeight: '600',
   },
   uploadTdsButton: {

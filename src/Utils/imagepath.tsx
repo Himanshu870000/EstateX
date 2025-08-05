@@ -76,6 +76,16 @@ import Support from '../assets/SVGImages/MenuBar/Support.svg';
 import Tds from '../assets/SVGImages/MenuBar/Tds.svg';
 import Faq from '../assets/SVGImages/MenuBar/Faq.svg';
 import CloseIcon from '../assets/SVGImages/MenuBar/Close.svg';
+// import Chat_D from '../assets/SVGImages/MenuBar/.svg';
+import Contact_D from '../assets/SVGImages/MenuBar/Contact_D.svg';
+import DocumentsIcon_D from '../assets/SVGImages/MenuBar/Documents_D.svg';
+import Invoices_D from '../assets/SVGImages/MenuBar/Invoices_D.svg';
+import Link_D from '../assets/SVGImages/MenuBar/Link_D.svg';
+import Logout_D from '../assets/SVGImages/MenuBar/Logout_D.svg';
+import Referrals_D from '../assets/SVGImages/MenuBar/Referrals_D.svg';
+import Support_D from '../assets/SVGImages/MenuBar/Support_D.svg';
+import Tds_D from '../assets/SVGImages/MenuBar/Tds_D.svg';
+import Faq_D from '../assets/SVGImages/MenuBar/Faq_D.svg';
 import Blog_1 from '../assets/SVGImages/Blogs/Blog_1.svg';
 import Blog_2 from '../assets/SVGImages/Blogs/Blog_2.svg';
 import Blog_3 from '../assets/SVGImages/Blogs/Blog_3.svg';
@@ -291,10 +301,10 @@ const Imagepath = {
   Logo: Logo,
   DOCUMENTS_NO_DATA: DocumentsEmptyIcon,
   MapIcon: MapIcon,
-  Talk:Talk,
-  Services:Services,
-  Notification_E:Notification_E,
-  EmptyBlog:Notification_E,
+  Talk: Talk,
+  Services: Services,
+  Notification_E: Notification_E,
+  EmptyBlog: Notification_E,
 
   BANK_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/bank.png'),
   UNIT_DETAILS_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Unit_Details.png'),
@@ -318,22 +328,32 @@ const Imagepath = {
   NoProject: NoProject,
   NoConstruction: NoConstruction,
   NoEvent: NoEvent,
-  Bookings_D:Bookings_D,
-  Payments_D:Payments_D,
-  Service_D:Service_D,
-  Unit_D:Unit_D,
-  Bank_D:Bank_D,
-  Blogs_D:Blogs_D,
-  RightArr_D:RightArr_D,
-  RightArrW:RightArrW,
-  RightArrWBg:RightArrWBg,
-  Eye_D:Eye_D,
-  LeftArrow_D:LeftArrow_D,
-  DownArrow_D:DownArrow_D,
-  Search_D:Search_D,
-  LocationEvent_D:LocationEvent_D,
-  Calendar_D:Calendar_D,
-  DownArrowBlue:DownArrowBlue,
+  Bookings_D: Bookings_D,
+  Payments_D: Payments_D,
+  Service_D: Service_D,
+  Unit_D: Unit_D,
+  Bank_D: Bank_D,
+  Blogs_D: Blogs_D,
+  RightArr_D: RightArr_D,
+  RightArrW: RightArrW,
+  RightArrWBg: RightArrWBg,
+  Eye_D: Eye_D,
+  LeftArrow_D: LeftArrow_D,
+  DownArrow_D: DownArrow_D,
+  Search_D: Search_D,
+  LocationEvent_D: LocationEvent_D,
+  Calendar_D: Calendar_D,
+  DownArrowBlue: DownArrowBlue,
+  // Chat_D: Chat_D,
+  Contact_D: Contact_D,
+  DocumentsIcon_D: DocumentsIcon_D,
+  Invoices_D: Invoices_D,
+  Link_D: Link_D,
+  Logout_D: Logout_D,
+  Referrals_D: Referrals_D,
+  Support_D: Support_D,
+  Tds_D: Tds_D,
+  Faq_D: Faq_D,
   RIGHT_ARROW_WHITE_SVG:Right_Arrow_White,
   CALENDAR_WHITE_SVG:Calendar_White,
   CLOCK_WHITE_SVG:Clock_White

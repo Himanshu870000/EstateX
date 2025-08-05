@@ -72,6 +72,7 @@ const styled = (colors: any) => StyleSheet.create({
     position: 'relative',
     zIndex: 10,
     marginBottom: 12,
+    backgroundColor:colors.background
   },
   card: {
     flexDirection: 'row',
@@ -94,7 +95,7 @@ const styled = (colors: any) => StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 8,
     marginTop: 6,
     paddingVertical: 4,
@@ -104,6 +105,8 @@ const styled = (colors: any) => StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     zIndex: 10,
+    borderWidth:1,
+    borderColor:colors.BorderColor
   },
   dropdownItem: {
     paddingVertical: 12,
@@ -111,6 +114,6 @@ const styled = (colors: any) => StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
   },
 });

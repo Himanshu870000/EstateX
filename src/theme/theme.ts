@@ -23,6 +23,7 @@ export const lightTheme = {
   BorderColor: colors.White,            // #FFFFFF
   Sky_Blue:colors.Dark_Blue,
   ViewTextColor:colors.Primary_Blue,
+  drawerBg:'rgba(255, 255, 255, 0.7)',
   currentTheme:'light',
   Visit_Card: colors.White
 };
@@ -48,6 +49,7 @@ export const darkTheme = {
   BorderColor: colors.BorderColor,         // #5E5E5E
   Sky_Blue:colors.Sky_Blue,
   ViewTextColor:colors.Blue,
+  drawerBg:'rgba(38, 38, 38, 0.7)',
   currentTheme:'dark',
   Visit_Card: colors.grayCard
 };

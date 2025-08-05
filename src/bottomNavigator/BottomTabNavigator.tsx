@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useContext, useEffect, useRef} from 'react';
 import {
   View,
   Text,
@@ -18,6 +18,7 @@ import Header from '../ReusableComponents/Header';
 import Imagepath from '../Utils/imagepath';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { useRoute } from '@react-navigation/native';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const Tab = createBottomTabNavigator();
 const {width} = Dimensions.get('window');
@@ -59,6 +60,8 @@ const getIcon = (name: string, focused: boolean) => {
 const CustomTabBar = ({state, navigation}: any) => {
   const tabWidth = width / state.routes.length;
   const animatedX = useRef(new Animated.Value(tabWidth / 2)).current;
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   useEffect(() => {
     Animated.spring(animatedX, {
@@ -153,7 +156,7 @@ const BottomNavigation = () => {
 
 export default BottomNavigation;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     height: 70,
     position: 'absolute',

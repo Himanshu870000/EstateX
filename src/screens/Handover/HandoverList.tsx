@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
     View,
@@ -29,6 +29,7 @@ import { getHandoverData, HandoverProject, HandoverActionItem } from '../../redu
 import { useAppSelector } from '../SplashScreen';
 import Imagepath from '../../Utils/imagepath';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 const HandoverList = () => {
@@ -39,7 +40,10 @@ const HandoverList = () => {
   const handoverLoading = useSelector((state: any) => state.user.handoverLoading);
   const handoverError = useSelector((state: any) => state.user.handoverError);
   const currentProjectId = useAppSelector((state: any) => state.user.currentProjectId);
+   const { userInfo } = useSelector( (state: any) => state?.user);
 
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   // Build a mapping from propertyId to project_Id using project_name as the bridge
   const currentDashboardProject = dashboardProjects.find((p: any) => p.propertyId === currentProjectId);
   console.log('currentDashboardProject',currentDashboardProject)
@@ -57,7 +61,7 @@ const HandoverList = () => {
   useFocusEffect(
     React.useCallback(() => {
       dispatch(getHandoverData({
-        userEmail: 'dhayalan2531@gmail.com'
+        userEmail: userInfo?.customerData?.matchedUser?.Email
       }));
     }, [dispatch])
   );
@@ -139,30 +143,19 @@ const HandoverList = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: GlobalStyles.colors.Light_Grey,
+        backgroundColor: colors.background,
     },
     header: {
         marginBottom: 8,
     },
-    backButton: {
-        paddingVertical: 20,
-        paddingLeft: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: GlobalStyles.colors.White
-    },
-    backBaseText: {
-        fontSize: RFValue(14),
-        color: GlobalStyles.colors.Black,
-        marginLeft: 4
-    },
     pageTitle: {
         fontSize: RFValue(18),
         marginBottom: 25,
-        marginTop: 70
+        marginTop: 70,
+        color:colors.text1
     },
     projectCard: {
         flexDirection: 'row',
@@ -194,7 +187,9 @@ const styles = StyleSheet.create({
         paddingBottom: 24,
     },
     card: {
-        backgroundColor: GlobalStyles.colors.White,
+        backgroundColor:colors.bgcard,
+        borderColor:colors.BorderColor,
+        borderWidth:1,
         borderRadius: 12,
         padding: 16,
         marginBottom: 12,
@@ -212,12 +207,12 @@ const styles = StyleSheet.create({
     cardTitle: {
         fontSize: RFValue(14),
         fontWeight: '600',
-        color: GlobalStyles.colors.Dark_Grey,
+        color:colors.text1,
         marginBottom: 4,
     },
     cardSubtitle: {
         fontSize: RFValue(11),
-        color: GlobalStyles.colors.Light_Gray,
+        color:colors.text3
     },
     completedBadge: {
         backgroundColor: GlobalStyles.colors.Primary_Green,

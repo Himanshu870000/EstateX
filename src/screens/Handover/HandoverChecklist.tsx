@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -23,6 +23,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../navigation/type';
 import CustomLoader from '../../components/Common/CustomLoader';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 interface ChecklistResponse {
   [key: string]: {
@@ -51,6 +52,9 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   const action_name = (route.params as any)?.action_name || '';
   const status = (route.params as any)?.status || '';
   const userEmail = (userInfo as any)?.customerData?.matchedUser?.Email || 'dhayalan2531@gmail.com';
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const [responses, setResponses] = useState<ChecklistResponse>(() => {
     if (status === 'Completed') {
@@ -199,10 +203,10 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
 
 export default HandoverChecklist;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
   },
   header: {
     marginBottom: 8,
@@ -212,21 +216,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginTop: 60,
     marginBottom: 20,
+    color:colors.text1
   },
   content: {
     paddingHorizontal: 16,
     paddingBottom: 60, 
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     shadowColor: GlobalStyles.colors.Black,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     shadowOpacity: 0.05,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 6,
     elevation: 2,
+    
   },
   cardHeader: {
     flexDirection: 'row',
@@ -244,16 +252,17 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: RFValue(13),
+    color:colors.text1
   },
   cardSubtitle: {
     fontSize: RFValue(11),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text2
   },
   label: {
     fontSize: RFValue(12),
     marginTop: 8,
     marginBottom: 6,
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text1
   },
   actionRow: {
     flexDirection: 'row',
@@ -269,11 +278,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   selectedButton: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    borderColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.Sky_Blue,
+    borderColor: colors.Sky_Blue,
   },
   buttonBaseText: {
-    color: GlobalStyles.colors.Black,
+    color: colors.text1,
   },
   selectedBaseText: {
     color: GlobalStyles.colors.White,
@@ -285,7 +294,8 @@ const styles = StyleSheet.create({
     minHeight: 60,
     padding: 10,
     textAlignVertical: 'top',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    color:colors.text1
   },
   submitButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,

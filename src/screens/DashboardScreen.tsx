@@ -71,6 +71,7 @@ const DashboardScreen = () => {
 
 
 
+console.log(projects);
 
   // Restore cached indices on mount
   useEffect(() => {
@@ -85,7 +86,7 @@ const DashboardScreen = () => {
               offset: Number(savedActiveIndex) * SCREEN_WIDTH,
               animated: false,
             });
-            projects.length > 0 && chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
+            projects.length > 0 && projects[0]?.construction_status.length>0 && chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
           }, 100);
         }
       } catch (e) {
@@ -317,13 +318,13 @@ const DashboardScreen = () => {
         />
         {console.log(projects)
         }
-        {(projects.length == 0 || undefined || !projects[0]?.construction_status) &&
+        {(projects.length == 0 || undefined || projects[0]?.construction_status?.length==0) &&
           <View
             style={{
-              width: SCREEN_WIDTH - 40, alignSelf: 'center', paddingVertical: 20,
-              borderRadius: 12, backgroundColor: GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
+              width: SCREEN_WIDTH - 35, alignSelf: 'center', paddingVertical: 20,
+              borderRadius: 12, backgroundColor: colors.bgcard, flex: 1, justifyContent: 'center',elevation: 2,
             }}>
-              <BaseTextBold style={{paddingLeft:wp('3'),fontSize:RFValue(14)}}>Construction Status</BaseTextBold>
+              <BaseTextBold style={{paddingLeft:wp('3'),fontSize:RFValue(14),color:colors.text1}}>Construction Status</BaseTextBold>
             <View style={{
               justifyContent: 'center',
               width: '100%',
@@ -332,8 +333,8 @@ const DashboardScreen = () => {
               gap: 20
             }}>
               <Imagepath.NoConstruction width={40} height={40} />
-              <BaseTextBold style={{ textAlign: 'center' }}>{'Construction Updates Coming Soon'}</BaseTextBold>
-              <BaseText style={{ textAlign: 'center' }}>{'We’ll update this section once construction begins or data is shared.'}</BaseText>
+              <BaseTextBold style={{ textAlign: 'center',color:colors.text1 }}>{'Construction Updates Coming Soon'}</BaseTextBold>
+              <BaseText style={{ textAlign: 'center', color:colors.text1 }}>{'We’ll update this section once construction begins or data is shared.'}</BaseText>
             </View>
           </View>}
 

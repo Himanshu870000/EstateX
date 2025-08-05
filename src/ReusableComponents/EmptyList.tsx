@@ -41,20 +41,20 @@ const style = (colors: any) => StyleSheet.create({
     marginTop: 40,
   },
   title: {
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    color: colors.text,
+    fontSize: RFValue(16),
+    fontWeight: '700',
+    color: colors.text1,
     marginTop: 20,
     marginBottom: 8,
     textAlign: 'center',
-    paddingHorizontal:wp('5')
+    paddingHorizontal:wp('4')
 
   },
   description: {
-    fontSize: RFValue(12),
-    color: colors.text2,
+    fontSize: RFValue(14),
+    color: colors.text1,
     textAlign: 'center',
     lineHeight: 20,
-    paddingHorizontal:wp('5')
+    paddingHorizontal:wp('3')
   },
 });

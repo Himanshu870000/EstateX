@@ -202,7 +202,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   title: {
     fontSize: RFValue(18),
-    color: colors.text,
+    color: colors.text1,
   },
   bookingId: {
     fontSize: RFValue(14),
