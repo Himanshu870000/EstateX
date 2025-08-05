@@ -10,7 +10,7 @@ import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
-import FastImage from 'react-native-fast-image';
+import SmartImage from '../Common/SmartImage';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
@@ -83,10 +83,13 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
           <Card style={styles.card}>
             <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>
               {item.banner_image ? (
-                <FastImage
-                  source={{uri: item.banner_image}}
+                <SmartImage
+                  source={item.banner_image}
                   style={styles.eventImage}
-                  resizeMode={FastImage.resizeMode.cover}
+                  showLoader={true}
+                  useDataUrl={false}
+                  onLoad={() => console.log('Event image loaded successfully:', item.title)}
+                  onError={(error) => console.error('Event image failed to load:', item.title, error)}
                 />
               ) : (
                 <Imagepath.EVENT_IMAGE_SVG />
@@ -150,9 +153,13 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
       <GlassmorphismEffect
         showModal={modalVisible}
         modalHandler={() => setModalVisible(false)}>
-        <FastImage
+        <SmartImage
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
+          showLoader={true}
+          useDataUrl={false}
+          onLoad={() => console.log('Modal GIF loaded successfully')}
+          onError={(error) => console.error('Modal GIF failed to load:', error)}
         />
         <BaseTextBold style={styles.modalTitle}>
           Registration Complete

@@ -5,7 +5,7 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {useSelector} from 'react-redux';
 import {useAppDispatch} from './SplashScreen';
 import {getEvents, registerEvent} from '../redux/Slices/authSlice/thunk';
-import FastImage from 'react-native-fast-image';
+import SmartImage from '../components/Common/SmartImage';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import Imagepath from '../Utils/imagepath';
 import { useFocusEffect } from '@react-navigation/native';
@@ -90,9 +90,13 @@ const EventScreen: React.FC = () => {
         modalHandler={() => setModalVisible(false)}
         onPressBackDrop={() => {}}>
         {/* ✅ Render GIF properly */}
-        <FastImage
+        <SmartImage
           source={Imagepath.EVENT_CALENDAR_GIF}
           style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
+          showLoader={true}
+          useDataUrl={false}
+          onLoad={() => console.log('Modal GIF loaded successfully')}
+          onError={(error) => console.error('Modal GIF failed to load:', error)}
         />
         <Text style={styles.modalTitle}>Registration Complete</Text>
         <Text style={styles.modalText}>

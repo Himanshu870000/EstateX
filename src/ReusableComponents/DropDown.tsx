@@ -9,7 +9,8 @@ import {
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from '../components/Common/BaseText';
-import { RFValue } from 'react-native-responsive-fontsize';
+import {RFValue} from 'react-native-responsive-fontsize';
+import BaseTextBold from '../components/Common/BaseTextBold';
 
 type DropdownProps = {
   options: string[];
@@ -39,7 +40,9 @@ const Dropdown: React.FC<DropdownProps> = ({
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
         <Imagepath.DOWN_ARROW_SVG />
-        <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
+        <BaseTextBold style={[styles.cardBaseText, TextStyle]}>
+          {selected}
+        </BaseTextBold>
       </TouchableOpacity>
 
       {visible && (
@@ -80,8 +83,10 @@ const styles = StyleSheet.create({
   cardBaseText: {
     flex: 1,
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    // color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
+    color: '#222',
+    // paddingHorizontal: 15,
   },
   dropdownCard: {
     position: 'absolute',
@@ -105,6 +110,5 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
   },
 });

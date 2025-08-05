@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../SplashScreen';
 import { getReferrals, Referral } from '../../redux/Slices/authSlice/thunk';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BackButton from '../../ReusableComponents/BackButton';
+import Dropdown from '../../ReusableComponents/DropDown';
 import Imagepath from '../../Utils/imagepath';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
@@ -43,6 +44,14 @@ const renderShimmer = () => (
 );
 import { RFValue } from "react-native-responsive-fontsize";
 
+// Filter mapping between UI display and API values
+const filterMapping = {
+  'Today': 'TODAY',
+  'This Week': 'THIS_WEEK', 
+  'This Month': 'THIS_MONTH',
+  'This Year': 'THIS_YEAR'
+};
+
 const ReferralList = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
@@ -50,13 +59,32 @@ const ReferralList = () => {
   const loading = useSelector((state: any) => state.user.loading);
   const userInfo = useSelector((state: any) => state.user.userInfo);
 
+  // Filter state management
+  const [selectedFilter, setSelectedFilter] = useState('This Month');
+
+  // Get filter options from API or use default
+  const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
+
+  const fetchReferrals = (filterValue: string) => {
+    if (userInfo?.customerData?.matchedUser?.Email) {
+      const apiFilterValue = filterMapping[filterValue as keyof typeof filterMapping];
+      dispatch(getReferrals({ 
+        userEmail: userInfo.customerData.matchedUser.Email,
+        filter: apiFilterValue 
+      }));
+    }
+  };
+
   useFocusEffect(
     React.useCallback(() => {
-      if (userInfo?.customerData?.matchedUser?.Email) {
-        dispatch(getReferrals({ userEmail: userInfo.customerData.matchedUser.Email }));
-      }
-    }, [userInfo, dispatch])
+      fetchReferrals(selectedFilter);
+    }, [userInfo, selectedFilter])
   );
+
+  const handleFilterSelect = (filterValue: string) => {
+    setSelectedFilter(filterValue);
+    fetchReferrals(filterValue);
+  };
 
   const referrals: Referral[] = referralsData?.referrals || [];
 
@@ -65,10 +93,15 @@ const ReferralList = () => {
       <BackButton onPress={()=>navigation.navigate('DrawerNavigator')}/>
       <BaseTextBold style={styles.heading}>Refer & Earn</BaseTextBold>
 
-      <TouchableOpacity style={styles.dropdown}>
+      <Dropdown
+        options={filterOptions}
+        selected={selectedFilter}
+        onSelect={handleFilterSelect}
+      />
+      {/* <TouchableOpacity style={styles.dropdown}>
         <Icon name="chevron-down" size={18} color="#000" />
         <BaseTextBold style={styles.dropdownBaseText}>This month</BaseTextBold>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       {loading ? (
         renderShimmer()

@@ -32,7 +32,7 @@ export type RootStackParamList = {
   Notifications: undefined;
   DocumentDetailList: undefined;
   InvoiceList: undefined;
-  InvoiceDetailsScreen: undefined;
+  InvoiceDetailsScreen: { item: any; selectedFilter?: string };
   ReferralList: undefined;
   ReferralForm: undefined;
   ContactUs: undefined;

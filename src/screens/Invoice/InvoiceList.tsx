@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -13,7 +13,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { RootStackParamList } from '../../navigation/type';
 import { getInvoices } from '../../redux/Slices/authSlice/thunk';
-import { AppDispatch, AppState } from '../../redux/store';
+import { AppDispatch, RootState } from '../../redux/store';
 
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
@@ -35,14 +35,15 @@ import CustomLoader from '../../components/Common/CustomLoader';
 const InvoiceList = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
-  const { invoices, loading } = useSelector((state: AppState) => state.user);
+  const currentUser = useSelector((state: RootState) => state.user?.userInfo);
+  const { invoices, loading } = useSelector((state: RootState) => state.user);
 
   const dispatch = useDispatch<AppDispatch>();
+  const [selectedFilter, setSelectedFilter] = useState<string>('All');
 
   useEffect(() => {
     const params = {
-      userEmail: currentUser?.customerData?.matchedUser?.Email,
+      userEmail: (currentUser as any)?.customerData?.matchedUser?.Email,
     };
     dispatch(getInvoices(params))
       .then(response => {
@@ -52,6 +53,10 @@ const InvoiceList = () => {
         console.error('Error fetching invoices:', error);
       });
   }, [dispatch, currentUser]);
+
+  const handleFilterChange = (filter: string) => {
+    setSelectedFilter(filter);
+  };
 
   const renderInvoiceItem = ({ item, index }: any) => {
     const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
@@ -75,6 +80,7 @@ const InvoiceList = () => {
                 onPress={() =>
                   navigation.navigate('InvoiceDetailsScreen', {
                     item: item,
+                    selectedFilter: selectedFilter,
                   })
                 }>
                 <BaseTextBold style={styles.viewDetails}>
@@ -182,5 +188,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 5,
     bottom: 5,
+  },
+  filterButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: 90,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    marginHorizontal: 4,
+    height: 44,
   },
 });

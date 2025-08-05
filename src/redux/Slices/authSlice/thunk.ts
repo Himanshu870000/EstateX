@@ -378,12 +378,13 @@ export interface DocumentResponse {
 // ✅ Get Referrals List
 export const getReferrals = createAsyncThunk<
   ReferralsResponse,
-  {userEmail: string},
+  {userEmail: string; filter?: string},
   {rejectValue: any}
 >(`${USER}/getReferrals`, async (params, {rejectWithValue}) => {
   try {
+    const filterParam = params.filter ? `&filter=${params.filter}` : '';
     const response = await SF_APIS.get(
-      `apexrest/referalDetails?userEmail=${params.userEmail}`,
+      `apexrest/referalDetails?userEmail=${params.userEmail}${filterParam}`,
     );
     return response.data as ReferralsResponse;
   } catch (error: any) {
