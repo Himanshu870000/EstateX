@@ -30,7 +30,6 @@ import { downloadFile } from '../Utils/Helper';
 import EmptyList from '../ReusableComponents/EmptyList';
 import { RFValue } from 'react-native-responsive-fontsize';
 import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
-import RNFS from 'react-native-fs';
 import { ThemeContext } from '../theme/ThemeProvider';
 import { wp } from '../Utils/Responsive';
 
@@ -251,14 +250,6 @@ const BookingDetailsScreen = ({ route }) => {
     } else {
       return num.toString();
     }
-  };
-  const downloadDoc = async (url: any, title: any) => {
-    await downloadFile(url, title);
-
-
-
-    // setReceiptUri(item.receipt_url);
-    // setReceiptViewerVisible(true);
   };
 
   return (
