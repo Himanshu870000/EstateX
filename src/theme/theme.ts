@@ -3,7 +3,7 @@ import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 const { colors } = GlobalStyles;
 
 export const lightTheme = {
-  background: colors.White,          // #FFFFFF
+  background: colors.Semi_transparent,          // #FFFFFF
   Light_Grey: colors.Light_Grey,     
   card: colors.Half_White,           // #f8f8f8
   text: colors.Black,                // #000000

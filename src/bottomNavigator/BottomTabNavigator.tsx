@@ -19,18 +19,29 @@ import Imagepath from '../Utils/imagepath';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { useRoute } from '@react-navigation/native';
 import { ThemeContext } from '../theme/ThemeProvider';
+import BaseText from '../components/Common/BaseText';
 
 const Tab = createBottomTabNavigator();
 const {width} = Dimensions.get('window');
-const TABS = [
+
+
+const CustomTabBar = ({state, navigation}: any) => {
+  const tabWidth = width / state.routes.length;
+  const animatedX = useRef(new Animated.Value(tabWidth / 2)).current;
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
+  const {currentTheme}=colors
+
+  const TABS = [
   {
     name: 'Bookings',
-    icon: Imagepath.BOOKING_LOGO_SVG,
+    icon: currentTheme =="dark" ? Imagepath.Bookings_D:Imagepath.BOOKING_LOGO_SVG,
     whiteIcon: Imagepath.BOOKING_WHITE_LOGO_SVG,
   },
   {
     name: 'Projects',
-    icon: Imagepath.PROJECT_LOGO_SVG,
+    icon: currentTheme =="dark" ? Imagepath.Project_Logo_D:Imagepath.PROJECT_LOGO_SVG,
     whiteIcon: Imagepath.PROJECT_WHITE_LOGO_SVG,
   },
   {
@@ -40,12 +51,12 @@ const TABS = [
   },
   {
     name: 'Visits',
-    icon: Imagepath.VISIT_LOGO_SVG,
+    icon: currentTheme =="dark" ? Imagepath.Visit_Logo_D:Imagepath.VISIT_LOGO_SVG,
     whiteIcon: Imagepath.VISIT_WHITE_LOGO_SVG,
   },
   {
     name: 'Events',
-    icon: Imagepath.EVENT_LOGO_SVG,
+    icon: currentTheme =="dark" ? Imagepath.Event_Logo_D:Imagepath.EVENT_LOGO_SVG,
     whiteIcon: Imagepath.EVENT_WHITE_LOGO_SVG,
   },
 ];
@@ -56,12 +67,6 @@ const getIcon = (name: string, focused: boolean) => {
   const Icon = focused ? tab.whiteIcon : tab.icon;
   return <Icon />;
 };
-
-const CustomTabBar = ({state, navigation}: any) => {
-  const tabWidth = width / state.routes.length;
-  const animatedX = useRef(new Animated.Value(tabWidth / 2)).current;
-  const { colors } = useContext(ThemeContext);
-  const styles = style(colors);
 
   useEffect(() => {
     Animated.spring(animatedX, {
@@ -115,17 +120,17 @@ const CustomTabBar = ({state, navigation}: any) => {
               onPress={() => navigation.navigate(route.name)}
               activeOpacity={0.7}>
               {!focused && getIcon(route.name, false)}
-              <Text
+              <BaseText
                 style={[
                   styles.tabLabel,
                   focused && {
-                    color: '#0c4ca3',
+                    color: colors.text5,
                     fontWeight: '600',
                     marginTop: '45%',
                   },
                 ]}>
                 {route.name}
-              </Text>
+              </BaseText>
             </TouchableOpacity>
           );
         })}
@@ -177,6 +182,10 @@ const style = (colors: any) => StyleSheet.create({
     height: 70,
     alignItems: 'center',
     justifyContent: 'space-around',
+    backgroundColor: colors.bgcard,
+    borderWidth:0.1,
+    borderColor:colors.BorderColor
+
   },
   tabButton: {
     alignItems: 'center',
@@ -189,9 +198,10 @@ const style = (colors: any) => StyleSheet.create({
     height: 33,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-    backgroundColor: '#efefef',
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'flex-end',
+    zIndex:1000
   },
   activeCircleInner: {
     width: 50,
@@ -204,7 +214,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   tabLabel: {
     fontSize: RFValue(9),
-    color: '#888',
+    color: colors.text3,
     marginTop: 6,
   },
 });

@@ -133,6 +133,10 @@ import Event_Logo from '../assets/SVGImages/BotttomNavigation/Event_Logo.svg';
 import Event_White_Logo from '../assets/SVGImages/BotttomNavigation/Event_White_Logo.svg';
 import Home_Logo from '../assets/SVGImages/BotttomNavigation/Home_Logo.svg';
 import Home_White_Logo from '../assets/SVGImages/BotttomNavigation/Home_White_Logo.svg';
+import Event_Logo_D from '../assets/SVGImages/BotttomNavigation/Event_Logo_D.svg';
+import Visit_Logo_D from '../assets/SVGImages/BotttomNavigation/Visit_Logo_D.svg';
+import Project_Logo_D from '../assets/SVGImages/BotttomNavigation/Project_Logo_D.svg';
+import Booking_Logo_D from '../assets/SVGImages/BotttomNavigation/Booking_Logo_D.svg';
 import Booking_EmptyScreen from '../assets/SVGImages/Bookings/Booking_emptyScreen.svg';
 import Notification from '../assets/SVGImages/Notification/notification.svg';
 import EmptyProject from '../assets/SVGImages/EmptyScreenImages/EmptyProject.svg';
@@ -356,7 +360,11 @@ const Imagepath = {
   Faq_D: Faq_D,
   RIGHT_ARROW_WHITE_SVG:Right_Arrow_White,
   CALENDAR_WHITE_SVG:Calendar_White,
-  CLOCK_WHITE_SVG:Clock_White
+  CLOCK_WHITE_SVG:Clock_White,
+  Booking_Logo_D:Booking_Logo_D,
+  Project_Logo_D:Project_Logo_D,
+  Event_Logo_D:Event_Logo_D,
+  Visit_Logo_D:Visit_Logo_D
 
 };
 
