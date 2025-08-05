@@ -74,7 +74,7 @@ const styled = (colors: any) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgcard,
+    backgroundColor: colors.Light_Grey,
     paddingHorizontal: 12,
     paddingVertical: 15,
     borderRadius: 10,
@@ -93,7 +93,7 @@ const styled = (colors: any) => StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: colors.bgcard,
+    backgroundColor: colors.Light_Grey,
     borderWidth:1,
     borderColor:colors.BorderColor,
     borderRadius: 8,

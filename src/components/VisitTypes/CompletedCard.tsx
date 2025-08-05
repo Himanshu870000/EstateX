@@ -138,6 +138,7 @@ const CompletedCard: React.FC<{
           title="No Completed Visits Yet"
           description="Your completed site visits will appear here once you've visited any project."
           SvgIcon={Imagepath.CompletedVisit}
+        
         />
       }
       refreshControl={

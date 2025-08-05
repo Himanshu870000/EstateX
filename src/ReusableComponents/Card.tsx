@@ -16,12 +16,12 @@ const Card: React.FC<CardProps> = ({ children, style }) => {
 
 const styled = (colors: any) => StyleSheet.create({
   card: {
-    //backgroundColor: colors.bgcard,
+    backgroundColor: colors.bgcard,
     padding: 20,
     borderRadius: 20,
     marginBottom: 20,
     //borderWidth: 1,
-    borderColor: colors.BorderColor,
+    //borderColor: colors.BorderColor,
 
   }
 });

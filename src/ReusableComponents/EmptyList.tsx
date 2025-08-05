@@ -1,11 +1,12 @@
 // components/EmptyList.tsx
-import React from 'react';
+import React,{useContext} from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
 import { SvgProps } from 'react-native-svg';
 import { wp } from '../Utils/Responsive';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BaseText from '../components/Common/BaseText';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 interface EmptyListProps {
   title: string;
@@ -16,6 +17,9 @@ interface EmptyListProps {
 }
 
 const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon,width=127, height=127 }) => {
+    const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
+
   return (
     <View style={styles.container}>
       <SvgIcon width={width} height={height} />
@@ -28,7 +32,7 @@ const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon,width
 export default EmptyList;
 
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -39,7 +43,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     fontWeight: '600',
-    color: '#000',
+    color: colors.text,
     marginTop: 20,
     marginBottom: 8,
     textAlign: 'center',
@@ -48,7 +52,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: RFValue(12),
-    color: '#666',
+    color: colors.text2,
     textAlign: 'center',
     lineHeight: 20,
     paddingHorizontal:wp('5')
