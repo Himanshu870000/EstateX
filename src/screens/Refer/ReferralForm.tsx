@@ -145,7 +145,7 @@ const ReferralForm = () => {
                       Select
                     </BaseText>
                   )}
-                  <Icon name="chevron-down-outline" size={18} color="#666" />
+                    { colors?.currentTheme=='light' ?<Imagepath.DOWN_ARROW_GREY_SVG width={25} height={25} /> : <Imagepath.DOWN_ARROW_ICON_SVG width={25} height={25}/>}
                 </TouchableOpacity>
                 {errors.property && touched.property && (
                   <BaseText style={styles.errorText}>{errors.property}</BaseText>

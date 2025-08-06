@@ -237,7 +237,7 @@ const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 20,
     backgroundColor: colors.background,
-    paddingBottom: 80,
+    paddingBottom: 145,
   },
   heading: { fontSize: RFValue(16), marginTop: 60, color: colors.text1 },
   subHeading: { fontSize: RFValue(12), color: colors.text3, marginBottom: 20 },

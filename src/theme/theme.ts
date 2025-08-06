@@ -25,7 +25,8 @@ export const lightTheme = {
   ViewTextColor:colors.Primary_Blue,
   drawerBg:'rgba(255, 255, 255, 0.7)',
   currentTheme:'light',
-  Visit_Card: colors.White
+  Visit_Card: colors.White,
+  Faq_Card:colors.Light_Blue
 };
 
 export const darkTheme = {
@@ -51,5 +52,6 @@ export const darkTheme = {
   ViewTextColor:colors.Blue,
   drawerBg:'rgba(38, 38, 38, 0.7)',
   currentTheme:'dark',
-  Visit_Card: colors.grayCard
+  Visit_Card: colors.grayCard,
+  Faq_Card:colors.Light_Grey
 };

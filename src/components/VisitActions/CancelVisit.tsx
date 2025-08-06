@@ -89,14 +89,14 @@ const CancelVisit: React.FC = ({ route }: any) => {
                   </BaseTextBold>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
+                    {colors?.currentTheme == 'light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} /> : <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon} />}
                     <BaseText style={styles.detailBaseText}>
                       {propertyDetails[1]}
                     </BaseText>
                   </View>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.HOME_SVG style={styles.inlineIcon} />
+                    {colors?.currentTheme == 'light' ? <Imagepath.HOME_SVG style={styles.inlineIcon} /> : <Imagepath.HOME_ICON_SVG style={styles.inlineIcon} />}
                     <BaseText style={styles.detailBaseText}>
                       {visitParam?.type}
                     </BaseText>
@@ -170,7 +170,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 60,
-    color:colors.text
+    color: colors.text
   },
   paragraph: {
     fontSize: RFValue(12),
@@ -181,12 +181,12 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     marginTop: 16,
     marginBottom: 8,
-    color:colors.text
+    color: colors.text
   },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor:colors.Light_grey,
+    backgroundColor: colors.Light_grey,
   },
   buildingIcon: {
     marginRight: 12,
@@ -222,7 +222,7 @@ const style = (colors: any) => StyleSheet.create({
     padding: 12,
     marginTop: 8,
     textAlignVertical: 'top',
-    backgroundColor:colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     height: 120,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Light_Grey,

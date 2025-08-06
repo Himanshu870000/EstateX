@@ -168,6 +168,9 @@ import InvoiceEmptyScreen from '../assets/SVGImages/EmptyScreenImages/InvoiceEmp
 import Right_Arrow_White from "../assets/SVGImages/Arrow/Right_Arrow_White.svg"
 import Calendar_White from "../assets/SVGImages/dark_mode_icons/calendar.svg"
 import Clock_White from "../assets/SVGImages/dark_mode_icons/clock.svg"
+import Location_White from "../assets/SVGImages/dark_mode_icons/location.svg"
+import DOWN_ARROW_WHITE from "../assets/SVGImages/dark_mode_icons/downArrow.svg"
+import HOME_WHITE from '../assets/SVGImages/dark_mode_icons/Home.svg'
 
 const Imagepath = {
   HAMICON_SVG: HamIcon,
@@ -364,8 +367,10 @@ const Imagepath = {
   Booking_Logo_D:Booking_Logo_D,
   Project_Logo_D:Project_Logo_D,
   Event_Logo_D:Event_Logo_D,
-  Visit_Logo_D:Visit_Logo_D
-
+  Visit_Logo_D:Visit_Logo_D,
+  LOCATION_WHITE_SVG:Location_White,
+  DOWN_ARROW_ICON_SVG:DOWN_ARROW_WHITE,
+  HOME_ICON_SVG:HOME_WHITE
 };
 
 export default Imagepath;

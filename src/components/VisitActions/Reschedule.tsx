@@ -38,24 +38,35 @@ const propertyDetails: string[] = [
   "2 BHK",
 ];
 
-const GradientText = ({ text }: { text: string }) => (
-  <MaskedView
-    maskElement={
-      <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
-    }
-  >
-    <LinearGradient
-      colors={["#161324", "#1C144F", "#3426AD"]}
-      start={{ x: 1, y: 2 }}
-      end={{ x: 1, y: 0 }}
-    >
-      <BaseText style={{ fontSize: RFValue(12), fontWeight: "400", opacity: 0 }}>
+const GradientText = ({ text }: { text: string }) => {
+  const { colors } = useContext(ThemeContext);
+  
+  if (colors.currentTheme === 'dark') {
+    return (
+      <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold", color: colors.text }}>
         {text}
       </BaseText>
-    </LinearGradient>
-  </MaskedView>
-);
+    );
+  }
 
+  return (
+    <MaskedView
+      maskElement={
+        <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
+      }
+    >
+      <LinearGradient
+        colors={["#161324", "#1C144F", "#3426AD"]}
+        start={{ x: 1, y: 2 }}
+        end={{ x: 1, y: 0 }}
+      >
+        <BaseText style={{ fontSize: RFValue(10), fontWeight: "400", opacity: 0 }}>
+          {text}
+        </BaseText>
+      </LinearGradient>
+    </MaskedView>
+  );
+};
 const Reschedule: React.FC = () => {
   const [showSuccessMessage, setShowSuccessMessage] = useState<boolean>(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -145,12 +156,12 @@ const Reschedule: React.FC = () => {
                   </BaseTextBold>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
-                    <GradientText text={propertyDetails[1]} />
+                  { colors?.currentTheme=='light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />: <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon}/>}
+                    <GradientText text={propertyDetails[1]}  />
                   </View>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.HOME_SVG style={styles.inlineIcon} />
+                     { colors?.currentTheme=='light' ?<Imagepath.HOME_SVG style={styles.inlineIcon} />:<Imagepath.HOME_ICON_SVG style={styles.inlineIcon}/>}
                     <GradientText text={propertyDetails[2]} />
                   </View>
                 </View>
@@ -335,6 +346,8 @@ const style = (colors: any) => StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
+    borderColor:colors.card,
+    borderWidth:1,
   },
   row: {
     flexDirection: "row",

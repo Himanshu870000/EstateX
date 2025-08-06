@@ -217,6 +217,8 @@ const style = (colors: any) => StyleSheet.create({
     shadowColor: GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
+    borderColor:colors.card,
+    borderWidth:1
   },
 
   activeCard: {

@@ -156,7 +156,7 @@ const InvoiceDetailsScreen = ({route}) => {
             {borderColor: selectedStatus === 'Overdue' ? GlobalStyles.colors.White :GlobalStyles.colors.Primary_Orange},
             {backgroundColor: selectedStatus === 'Overdue' ? GlobalStyles.colors.Primary_Orange:GlobalStyles.colors.White}
           ]}>
-            <BaseText style={[styles.overdueTag, {color:selectedStatus === 'Overdue' ? GlobalStyles.colors.White:GlobalStyles.colors.Primary_Orange}]}>Overdue</BaseText>
+            <BaseText style={[styles.overdueTag, {color:selectedStatus === 'Overdue' ?colors.White:GlobalStyles.colors.Primary_Orange}]}>Overdue</BaseText>
           </TouchableOpacity>
           <TouchableOpacity  onPress={() => onSelectTag('Unpaid')}
            style={[
