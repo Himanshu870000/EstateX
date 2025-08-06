@@ -81,7 +81,9 @@ const Bookings = () => {
           key={i}
           LinearGradient={LinearGradient}
           style={styles.shimmer}
-          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          shimmerColors={[GlobalStyles.colors.ShimmerColor,
+             GlobalStyles.colors.Half_White, 
+             GlobalStyles.colors.ShimmerColor]}
         />
       ))}
     </View>
@@ -146,11 +148,6 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 40,
-  },
-  emptyText: {
-    fontSize: RFValue(12),
-    color: '#999',
-    marginBottom: 6,
   },
 });
 

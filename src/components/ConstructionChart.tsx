@@ -51,7 +51,7 @@ const ConstructionChart = ({construction_status}: any) => {
 
                 {/* Bar */}
                 <LinearGradient
-                  colors={['#0978ba', '#549ed5']}
+                  colors={GlobalStyles.colors.GradientColor}
                   start={{x: 0.5, y: 0}}
                   end={{x: 0.5, y: 1}}
                   style={[
@@ -76,7 +76,7 @@ const ConstructionChart = ({construction_status}: any) => {
                         width: 10,
                         height: 10,
                         borderRadius: 5,
-                        backgroundColor: 'orange',
+                        backgroundColor: GlobalStyles.colors.Dark_Orange1,
                         marginTop: -2, // tight join with the line
                       }}
                     />
@@ -84,7 +84,7 @@ const ConstructionChart = ({construction_status}: any) => {
                       style={{
                         width: 1.5,
                         height: 16,
-                        backgroundColor: 'black',
+                        backgroundColor: GlobalStyles.colors.Black,
                       }}
                     />
 

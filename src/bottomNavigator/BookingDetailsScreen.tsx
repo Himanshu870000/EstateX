@@ -73,7 +73,7 @@ const BookingDetailsScreen = ({ route }) => {
 
   const navigation = useNavigation();
 
-  const ApplicantCard = ({ label, name, color, data, icon }: any) => {
+  const ApplicantCard = ({ label, name,  data, icon }: any) => {
     const navigation: any = useNavigation();
     const IconComponent = icon;
 
@@ -162,10 +162,10 @@ const BookingDetailsScreen = ({ route }) => {
         style={[
           styles.statusBadge,
           item.payment_status === 'Paid'
-            ? { backgroundColor: '#23A455' }
+            ? { backgroundColor: GlobalStyles.colors.Primary_Green }
             : item.status === 'Partial Paid'
-              ? { backgroundColor: '#0079D0' }
-              : { backgroundColor: '#FFA500' },
+              ? { backgroundColor: GlobalStyles.colors.Blue }
+              : { backgroundColor: GlobalStyles.colors.Dark_Orange },
         ]}>
         <BaseText style={styles.statusBaseText}>
           {item?.payment_status || '-'}
@@ -275,7 +275,6 @@ const BookingDetailsScreen = ({ route }) => {
             data={applicant}
             label={`Applicant ${index + 1}`}
             name={applicant.name ? applicant.name : '-'}
-            color={index % 2 === 0 ? '#4AA2E9' : '#F58C42'}
             icon={
               index % 2 === 0
                 ? Imagepath.BLUE_PERSON_SVG
@@ -283,12 +282,6 @@ const BookingDetailsScreen = ({ route }) => {
             }
           />
         ))}
-        {/* <ApplicantCard
-          label="Second Applicant"
-          name="Rekha Mehta"
-          color="#F7931E"
-          icon={Imagepath.ORANGE_PERSON_SVG}
-        /> */}
         <View style={styles.infoCard}>
           <View style={styles.tabsContainer}>
             {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
@@ -449,7 +442,7 @@ const BookingDetailsScreen = ({ route }) => {
                     />
                     }
                     {/* Download icon */}
-                    <Imagepath.DownloadIcon
+                    {/* <Imagepath.DownloadIcon
                       onPress={() => {
                         setDocumentUri(doc?.document_url);
                         setShowViewer(true);
@@ -459,7 +452,7 @@ const BookingDetailsScreen = ({ route }) => {
                         //   `${doc?.document_title}.pdf`,
                         // )
                       }
-                    />
+                    /> */}
                   </View>
                 </View>
               ))}
@@ -469,7 +462,7 @@ const BookingDetailsScreen = ({ route }) => {
             <View style={styles.detailsContainer}>
               {/* Top 3 summary boxes */}
               <View style={styles.summaryRow}>
-                <View style={[styles.summaryBox, { backgroundColor: '#0074B7' }]}>
+                <View style={[styles.summaryBox, { backgroundColor: GlobalStyles.colors.BlueCard }]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
                     {formatIndianAmount(
@@ -480,7 +473,7 @@ const BookingDetailsScreen = ({ route }) => {
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
                 </View>
-                <View style={[styles.summaryBox, { backgroundColor: '#E77817' }]}>
+                <View style={[styles.summaryBox, { backgroundColor: GlobalStyles.colors.OrangeCard }]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
                     {formatIndianAmount(
@@ -491,7 +484,7 @@ const BookingDetailsScreen = ({ route }) => {
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
                 </View>
-                <View style={[styles.summaryBox, { backgroundColor: '#21B354' }]}>
+                <View style={[styles.summaryBox, { backgroundColor: GlobalStyles.colors.Primary_Green }]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
                     {formatIndianAmount(
@@ -518,7 +511,7 @@ const BookingDetailsScreen = ({ route }) => {
          <Imagepath.Search_D /> :<Imagepath.SEARCH_SVG />}
                   <TextInput
                     placeholder="Search"
-                    placeholderTextColor="#585858"
+                    placeholderTextColor={GlobalStyles.colors.Dark_Grey}
                     style={styles.searchInput}
                     value={searchText}
                     onChangeText={Text => setSearchText(Text)}
@@ -601,7 +594,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 12,
     alignItems: 'center',
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.ShadowColor,
     shadowOpacity: 0.05,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
@@ -647,7 +640,8 @@ const style = (colors: any) => StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderColor: '#eee',
+    // borderColor: '#eee',
+    borderColor:colors.text2
   },
   tabBaseText: {
     fontSize: RFValue(10),
@@ -677,7 +671,7 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 18,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: GlobalStyles.colors.GrayShadow1,
   },
   docTitle: {
     fontSize: RFValue(12),
@@ -689,7 +683,7 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: 86,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
   },
   summaryRow: {
     flexDirection: 'row',
@@ -730,7 +724,7 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: colors.bgcard,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: '#D8D8D8',
+    borderColor: colors.BorderColor,
     flexDirection: 'row',
     width: 150,
     height: 45,
@@ -740,7 +734,7 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#D8D8D8',
+    borderColor: colors.BorderColor,
     padding: 10,
     borderRadius: 30,
     paddingHorizontal: 16,
@@ -754,7 +748,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
   },
   comingSoonBanner: {
-    backgroundColor: '#FFD700',
+    backgroundColor: GlobalStyles.colors.Yellow,
     padding: 8,
     borderRadius: 8,
     alignItems: 'center',
@@ -786,7 +780,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   statusBadgePaid: {
     alignSelf: 'flex-start',
-    backgroundColor: '#21B354',
+    backgroundColor: GlobalStyles.colors.Primary_Green,
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -795,7 +789,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   statusBadgePartial: {
     alignSelf: 'flex-start',
-    backgroundColor: '#007AFF',
+    backgroundColor: GlobalStyles.colors.Blue,
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -812,7 +806,7 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'space-around',
   },
   iconCircle: {
-    backgroundColor: '#0079D0',
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     padding: 10,
     borderRadius: 25,
     alignItems: 'center',
@@ -833,13 +827,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#ccc',
     // marginLeft: 'auto',
-  },
-  payNowDisabled: {
-    flex: 1,
-    borderColor: '#ccc',
-    backgroundColor: '#f2f2f2',
   },
   detailsContainer: {
     padding: 12,
@@ -874,7 +862,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 16,
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.ShadowColor,
     shadowOpacity: 0.05,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },

@@ -48,25 +48,25 @@ const GradientText = ({ text }: { text: string }) => {
       </BaseText>
     );
   }
-
-  return (
+  return(
     <MaskedView
-      maskElement={
-        <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
-      }
+    maskElement={
+      <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
+    }
+  >
+    <LinearGradient
+      colors={GlobalStyles.colors.GradientColor2}
+      start={{ x: 1, y: 2 }}
+      end={{ x: 1, y: 0 }}
     >
-      <LinearGradient
-        colors={["#161324", "#1C144F", "#3426AD"]}
-        start={{ x: 1, y: 2 }}
-        end={{ x: 1, y: 0 }}
-      >
-        <BaseText style={{ fontSize: RFValue(10), fontWeight: "400", opacity: 0 }}>
-          {text}
-        </BaseText>
-      </LinearGradient>
-    </MaskedView>
-  );
-};
+      <BaseText style={{ fontSize: RFValue(12), fontWeight: "400", opacity: 0 }}>
+        {text}
+      </BaseText>
+    </LinearGradient>
+  </MaskedView>
+  )
+}
+
 const Reschedule: React.FC = () => {
   const [showSuccessMessage, setShowSuccessMessage] = useState<boolean>(false);
   const [showDatePicker, setShowDatePicker] = useState(false);

@@ -6,6 +6,7 @@ const GlobalStyles = {
         White:'#FFFFFF',
         Light_Grey:'#f4f4f4',
         Dark_Orange:'#ff9500',
+        Dark_Orange1:'#FF7E1A',
         Cement_Gray:'#ababab',
         Dark_Grey:'#585858',
         Black:'#000000',
@@ -40,13 +41,21 @@ const GlobalStyles = {
         Btn_Text:'#19253D',
         GrayShadow: '#EBEAEA',
         GrayShadow1: '#C7C4C4',
-        grayCard: '#626262'
-        
-
-
-
-
-        
+        grayCard: '#626262',
+        BlueCard:'#0074B7',
+        OrangeCard:'#E77817',
+        ShadowColor:'#000',
+        BorderColor1:'#D8D8D8',
+        Yellow:'#F1D01D',
+        ShimmerColor:'#E0E0E0',
+        GradientColor:['#0978ba', '#549ed5'],
+        GradientColor1:['#02468F', '#260CCB', '#0063CD'],
+        GradientColor2:["#161324", "#1C144F", "#3426AD"],
+        Black9:'rgba(0,0,0,0.9)',
+        Black6:'rgba(0,0,0,0.6)',
+        Black5:'rgba(0,0,0,0.5)',
+        Black4:'rgba(0,0,0,0.4)',
+        Black3:'rgba(0,0,0,0.3)',
 
     }
 }

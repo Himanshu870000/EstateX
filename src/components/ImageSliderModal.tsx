@@ -83,7 +83,7 @@ export default ImageSliderModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.9)",
+    backgroundColor: GlobalStyles.colors.Black9,
     justifyContent: "center",
     alignItems: "center",
   },

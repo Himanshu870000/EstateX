@@ -150,7 +150,7 @@ const ProjectList = () => {
           Upcoming Projects
         </BaseTextBold>
         <LinearGradient
-          colors={['#02468F', '#260CCB', '#0063CD']}
+          colors={GlobalStyles.colors.GradientColor1}
           start={{x: 0, y: 0}}
           end={{x: 1, y: 0}}
           style={styles.diagonalCut}

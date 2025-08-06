@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -13,16 +13,27 @@ import BackButton from '../ReusableComponents/BackButton';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import { RFValue } from 'react-native-responsive-fontsize';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const ApplicantDetailsScreen = ({route}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const { colors } = useContext(ThemeContext);
+      const styles = style(colors);
 
   const {data} = route.params;
   console.log('data---->', data);
+  // Reusable InfoRow Component
+const InfoRow = ({label, value}: {label: string; value: string}) => (
+  <View style={styles.infoRow}>
+    <BaseTextBold style={styles.label}>{label}</BaseTextBold>
+    <BaseText style={styles.value}>{value}</BaseText>
+  </View>
+);
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{flex: 1,backgroundColor:colors.background}}>
       <BackButton onPress={() => navigation.goBack()} />
 
       <ScrollView style={styles.container}>
@@ -53,18 +64,12 @@ const ApplicantDetailsScreen = ({route}) => {
   );
 };
 
-// Reusable InfoRow Component
-const InfoRow = ({label, value}: {label: string; value: string}) => (
-  <View style={styles.infoRow}>
-    <BaseTextBold style={styles.label}>{label}</BaseTextBold>
-    <BaseText style={styles.value}>{value}</BaseText>
-  </View>
-);
 
-const styles = StyleSheet.create({
+
+const style = (colors:any)=>StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F4F4',
+    backgroundColor:colors.background,
     paddingHorizontal: 16,
     paddingTop: 16,
   },
@@ -73,23 +78,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  backBaseText: {
-    fontSize: RFValue(14),
-    marginLeft: 6,
-    color: '#000',
-  },
   profileCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.bgcard,
     borderRadius: 16,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
     marginTop: 70,
+    borderWidth:1,
+    borderColor:colors.BorderColor
   },
   avatarContainer: {
     marginRight: 12,
@@ -101,21 +103,24 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: RFValue(14),
+    color:colors.text1
   },
   profileRole: {
     fontSize: RFValue(12),
-    color: '#666',
+    color: colors.text3,
     marginTop: 2,
   },
   infoCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.bgcard,
     borderRadius: 16,
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: GlobalStyles.colors.Black,
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
     marginBottom: 24,
+    borderWidth:1,
+    borderColor:colors.BorderColor
   },
   infoRow: {
     marginBottom: 12,
@@ -123,10 +128,11 @@ const styles = StyleSheet.create({
   label: {
     fontSize: RFValue(12),
     marginBottom: 2,
+    color:colors.text1
   },
   value: {
     fontSize: RFValue(12),
-    color: '#444',
+    color: colors.text3,
   },
 });
 

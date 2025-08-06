@@ -64,7 +64,7 @@ const DocumentViewer = ({visible, onClose, uri, fileType}: Props) => {
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: GlobalStyles.colors.Black6,
     justifyContent: 'center',
     alignItems: 'center',
   },

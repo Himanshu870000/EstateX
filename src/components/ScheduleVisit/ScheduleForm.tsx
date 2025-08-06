@@ -149,7 +149,7 @@ const ScheduleForm: React.FC = () => {
                 TextStyle={{fontSize:16,fontWeight:'400'}}
             />
                 {touched.selectedProject && errors.selectedProject && (
-                  <BaseText style={{color: 'red'}}>
+                  <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
                     {errors.selectedProject}
                   </BaseText>
                 )}
@@ -196,7 +196,7 @@ const ScheduleForm: React.FC = () => {
                   isIconRight={true}
                 />
                 {touched.selectedVisitType && errors.selectedVisitType && (
-                  <BaseText style={{color: 'red'}}>
+                  <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
                     {errors.selectedVisitType}
                   </BaseText>
                 )}
@@ -211,7 +211,7 @@ const ScheduleForm: React.FC = () => {
                   onBlur={handleBlur('visitDetails')}
                 />
                 {touched.visitDetails && errors.visitDetails && (
-                  <BaseText style={{color: 'red'}}>
+                  <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
                     {errors.visitDetails}
                   </BaseText>
                 )}

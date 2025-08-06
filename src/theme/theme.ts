@@ -20,7 +20,7 @@ export const lightTheme = {
   bg: colors.Light_Bg,                  // rgba(244, 244, 244, 1)
   bgcard: colors.White,              // #FFFFFF
   white: colors.White,            // #FFFFFF
-  BorderColor: colors.White,            // #FFFFFF
+  BorderColor: colors.BorderColor1,            // #FFFFFF
   Sky_Blue:colors.Dark_Blue,
   ViewTextColor:colors.Primary_Blue,
   drawerBg:'rgba(255, 255, 255, 0.7)',
@@ -50,7 +50,7 @@ export const darkTheme = {
   BorderColor: colors.BorderColor,         // #5E5E5E
   Sky_Blue:colors.Sky_Blue,
   ViewTextColor:colors.Blue,
-  drawerBg:'rgba(38, 38, 38, 0.7)',
+  drawerBg:'#3c3c3c',
   currentTheme:'dark',
   Visit_Card: colors.grayCard,
   Faq_Card:colors.Light_Grey

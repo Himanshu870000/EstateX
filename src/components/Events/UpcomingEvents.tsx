@@ -129,7 +129,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
               onPress={() => onPressRegister(item.id)}
               disabled={registerEventLoading}>
               {registerEventLoading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color= {GlobalStyles.colors.White}/>
               ) : (
                 <BaseTextBold style={styles.buttonBaseText}>
                   Register Now
@@ -137,7 +137,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
               )}
             </TouchableOpacity>
             {registerEventError && (
-              <BaseText style={{color: 'red', textAlign: 'center'}}>
+              <BaseText style={{color: GlobalStyles.colors.Primary_Red, textAlign: 'center'}}>
                 {registerEventError}
               </BaseText>
             )}
@@ -240,7 +240,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingHorizontal: 18,
   },
   buttonBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(15),
     fontWeight: 'bold',
   },
@@ -252,7 +252,7 @@ const style = (colors: any) => StyleSheet.create({
   modalBaseText: {
     fontSize: RFValue(13),
     marginBottom: 20,
-    color: '#585858',
+    color: GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
   },
   modalButton: {

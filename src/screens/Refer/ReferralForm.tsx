@@ -94,7 +94,7 @@ const ReferralForm = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.2)',
+            backgroundColor: GlobalStyles.colors.Black3,
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 100,
@@ -157,7 +157,7 @@ const ReferralForm = () => {
                   animationType="fade"
                   onRequestClose={() => setDropdownVisible(false)}>
                   <Pressable
-                    style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.2)', justifyContent: 'center', alignItems: 'center', paddingVertical: 50}}
+                    style={{flex: 1, backgroundColor: GlobalStyles.colors.Black3, justifyContent: 'center', alignItems: 'center', paddingVertical: 50}}
                     onPress={() => setDropdownVisible(false)}>
                     <View
                       style={{

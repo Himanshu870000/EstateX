@@ -182,7 +182,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     fontWeight: '600',
     color: colors.text1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: GlobalStyles.colors.Black4,
     paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 8,

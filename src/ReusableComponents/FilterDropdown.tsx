@@ -72,7 +72,7 @@ const styled = (colors: any) => StyleSheet.create({
     position: 'relative',
     zIndex: 10,
     marginBottom: 12,
-    backgroundColor:colors.background
+    // backgroundColor:colors.background
   },
   card: {
     flexDirection: 'row',

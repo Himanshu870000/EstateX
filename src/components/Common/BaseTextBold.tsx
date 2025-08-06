@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { Text, StyleSheet, TextProps, TextStyle } from 'react-native';
 import { FontFamily } from '../../Utils/fontStyle';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 
 interface BaseTextBoldProps extends TextProps {
   children: ReactNode;
@@ -16,7 +17,7 @@ const BaseTextBold: React.FC<BaseTextBoldProps> = ({ children, style, ...otherPr
 const styles = StyleSheet.create({
   defaultStyle: {
     fontFamily: 'SF-Pro-Display-Bold',
-    color: '#000000',
+    color: GlobalStyles.colors.Black,
   },
 });
 

@@ -28,6 +28,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import EmptyList from '../../ReusableComponents/EmptyList';
 
 const renderShimmer = () => (
   <View>
@@ -202,13 +203,11 @@ const SupportType = () => {
           );
         }}
         ListEmptyComponent={
-          <View style={{ alignItems: 'center', marginTop: 60 }}>
-            <Imagepath.SUPPORT_NO_DATA />
-            <BaseTextBold style={{ fontSize: RFValue(18), marginBottom: 8, textAlign: 'center' }}>No Support Requests Yet</BaseTextBold>
-            <BaseText style={{ fontSize: RFValue(14), color: '#555', textAlign: 'center', maxWidth: 328 }}>
-              Need help with bookings or documents?{"\n"}Raise a request.
-            </BaseText>
-          </View>
+          <EmptyList
+            title="No Support Requests Yet"
+            description={`Need help with bookings or documents? Raise a request.`}
+            SvgIcon={Imagepath.SUPPORT_NO_DATA}
+          />
         }
       />
 
@@ -377,7 +376,7 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: "#f97316",
   },
   statusBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(10),
 
   },
@@ -408,24 +407,24 @@ const style = (colors: any) => StyleSheet.create({
     elevation: 5,
   },
   buttonBaseText: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
   },
   modalTitle: {
-    color: "#fff",
+    color:GlobalStyles.colors.White,
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 10,
   },
   modalSubtitle: {
-    color: "#ddd",
+    color: GlobalStyles.colors.grayCard,
     fontSize: RFValue(12),
     marginBottom: 10,
     textAlign: 'center',
   },
   modalNote: {
-    color: "#ccc",
+    color: GlobalStyles.colors.grayCard,
     fontSize: RFValue(14),
     marginBottom: 12,
   },
@@ -479,13 +478,13 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 20,
   },
   thankTitle: {
-    color: "#fff",
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(18),
     fontWeight: '600',
     marginBottom: 8,
   },
   thankMessage: {
-    color: "#eee",
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(12),
     textAlign: 'center',
     marginBottom: 20,

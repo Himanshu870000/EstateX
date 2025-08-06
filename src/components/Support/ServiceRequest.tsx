@@ -90,7 +90,7 @@ const ServiceRequest: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.2)',
+          backgroundColor: GlobalStyles.colors.Black3,
           justifyContent: 'center',
           alignItems: 'center',
           zIndex: 100,
@@ -133,7 +133,7 @@ const ServiceRequest: React.FC = () => {
           onRequestClose={() => setDropdownVisible(false)}
         >
           <Pressable
-            style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.2)', justifyContent: 'center', alignItems: 'center', paddingVertical: 175 }}
+            style={{ flex: 1, backgroundColor: GlobalStyles.colors.Black3, justifyContent: 'center', alignItems: 'center', paddingVertical: 175 }}
             onPress={() => setDropdownVisible(false)}
           >
             <View
@@ -327,7 +327,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   modalDescription: {
     fontSize: RFValue(14),
-    color: '#f0f0f0',
+    color: GlobalStyles.colors.White,
     marginBottom: 20,
     textAlign:'justify'
   },

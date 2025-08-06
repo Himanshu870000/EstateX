@@ -20,6 +20,7 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import { useRoute } from '@react-navigation/native';
 import { ThemeContext } from '../theme/ThemeProvider';
 import BaseText from '../components/Common/BaseText';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 
 const Tab = createBottomTabNavigator();
 const {width} = Dimensions.get('window');
@@ -167,8 +168,8 @@ const style = (colors: any) => StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    backgroundColor: '#fff',
-    shadowColor: '#000',
+    backgroundColor: GlobalStyles.colors.White,
+    shadowColor: GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 4},
     shadowOpacity: 1,
     shadowRadius: 4,
@@ -207,7 +208,7 @@ const style = (colors: any) => StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#0c4ca3',
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     alignItems: 'center',
     justifyContent: 'center',
     bottom: 7,

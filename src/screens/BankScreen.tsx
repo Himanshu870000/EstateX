@@ -301,7 +301,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
+    backgroundColor:GlobalStyles.colors.Black6,
     justifyContent: "center",
     alignItems: "center",
   },
