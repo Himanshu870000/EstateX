@@ -210,8 +210,9 @@ export const getProjectUpdates = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/getProjectUpdates`, async (params, {rejectWithValue}) => {
   try {
+    console.log('params',params)
     const response = await SF_APIS.get(
-      `apexrest/projectUpdates?projectName=Ramky One Astra`,
+      `apexrest/projectUpdates?projectName=${params.projectName}`,
     );
     return response.data as Projects;
   } catch (error: any) {

@@ -54,10 +54,6 @@ const InvoiceList = () => {
       });
   }, [dispatch, currentUser]);
 
-  const handleFilterChange = (filter: string) => {
-    setSelectedFilter(filter);
-  };
-
   const renderInvoiceItem = ({ item, index }: any) => {
     const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
 

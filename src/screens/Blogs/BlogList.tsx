@@ -4,7 +4,6 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Image,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
@@ -24,6 +23,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import SmartImage from '../../components/Common/SmartImage';
 
 const BlogList = () => {
   const navigation =
@@ -59,9 +59,13 @@ const BlogList = () => {
         onPress={() => handleCardClick(item)}
         style={styles.card}>
         <View style={styles.imageWrapper}>
-          <Image
-            source={item?.image_url && {uri: item.image_url} }
+          <SmartImage
+            source={item?.image_url || ''}
             style={styles.image}
+            showLoader={true}
+            useDataUrl={false}
+            onLoad={() => console.log('Blog image loaded successfully:', item?.title)}
+            onError={(error) => console.error('Blog image failed to load:', item?.title, error)}
           />
           <View style={styles.typeRow}>
             <BaseText style={styles.typeBaseText}>

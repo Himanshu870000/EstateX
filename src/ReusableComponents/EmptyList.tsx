@@ -11,14 +11,37 @@ interface EmptyListProps {
   title: string;
   description: string;
   SvgIcon: React.FC<SvgProps>; // Pass SVG component directly
-  width?:number,
-  height?:number
+  width?: number;
+  height?: number;
 }
 
-const EmptyList: React.FC<EmptyListProps> = ({ title, description, SvgIcon,width=127, height=127 }) => {
+const EmptyList: React.FC<EmptyListProps> = ({ 
+  title, 
+  description, 
+  SvgIcon, 
+  width = 127, 
+  height = 127 
+}) => {
+  const renderSvgIcon = () => {
+    if (!SvgIcon) return null;
+    
+    try {
+      // Check if SvgIcon is a valid React component
+      if (typeof SvgIcon === 'function' || typeof SvgIcon === 'object') {
+        return <SvgIcon width={width} height={height} />;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error rendering SVG icon:', error);
+      return null;
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <SvgIcon width={width} height={height} />
+      <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
+        {renderSvgIcon()}
+      </View>
       <BaseTextBold style={styles.title}>{title}</BaseTextBold>
       <BaseText style={styles.description}>{description}</BaseText>
     </View>

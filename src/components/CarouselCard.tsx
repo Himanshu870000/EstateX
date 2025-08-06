@@ -2,7 +2,6 @@ import React, {useRef, useEffect, useState} from 'react';
 import {
   View,
   ScrollView,
-  Image,
   StyleSheet,
   Dimensions,
   NativeSyntheticEvent,
@@ -11,6 +10,7 @@ import {
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseTextBold from './Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
+import SmartImage from './Common/SmartImage';
 
 
 const {width} = Dimensions.get('window');
@@ -45,9 +45,13 @@ const CarouselCard = ({banner_images_url}: any) => {
         scrollEventThrottle={16}>
         {banner_images_url?.map((item, index) => (
           <View key={index} style={styles.carouselCard}>
-            <Image
-              source={{uri: item.image_url}}
+            <SmartImage
+              source={item.image_url || ''}
               style={styles.carouselImage}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() => console.log('Carousel image loaded successfully:', item.banner_Heading)}
+              onError={(error) => console.error('Carousel image failed to load:', item.banner_Heading, error)}
             />
             <BaseTextBold style={styles.carouselBaseText}>
               {item.banner_Heading}

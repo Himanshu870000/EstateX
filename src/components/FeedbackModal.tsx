@@ -58,16 +58,13 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
       animationType="fade"
       onRequestClose={onClose}
       statusBarTranslucent={true}
+      presentationStyle="overFullScreen"
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
       >
-        <TouchableOpacity 
-          style={styles.overlay} 
-          activeOpacity={1} 
-          onPress={onClose}
-        >
+        <View style={styles.overlay}>
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
@@ -132,21 +129,23 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
               </TouchableOpacity>
             </ImageBackground>
           </View>
-        </TouchableOpacity>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  keyboardAvoidingView: {
-    flex: 1,
-  },
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   modalContainer: {
     width: wp('88%'), // 85% of screen width
@@ -250,6 +249,9 @@ const styles = StyleSheet.create({
     color: '#3B82F6',
     fontSize: RFValue(14),
     fontWeight: 'bold',
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
 });
 

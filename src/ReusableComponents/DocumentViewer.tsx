@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Modal,
   View,
-  Image,
   StyleSheet,
   TouchableOpacity,
   Dimensions,
@@ -13,6 +12,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import SmartImage from '../components/Common/SmartImage';
 
 type Props = {
   visible: boolean;
@@ -49,7 +49,14 @@ const DocumentViewer = ({visible, onClose, uri, fileType}: Props) => {
               trustAllCerts={false}
             />
           ) : ['png', 'jpg', 'jpeg'].includes(resolvedType || '') ? (
-            <Image source={{uri}} style={styles.image} resizeMode="contain" />
+            <SmartImage
+              source={uri}
+              style={styles.image}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() => console.log('Document image loaded successfully')}
+              onError={(error) => console.error('Document image failed to load:', error)}
+            />
           ) : (
             <View style={styles.unsupported}>
               <BaseText>Unsupported file type</BaseText>

@@ -119,7 +119,7 @@ export const filterAndConvertGoogleDriveUrls = (urls: string[]): {
 };
 
 /**
- * Creates a data URL from Google Drive URL (for use with rn-fetch-blob)
+ * Creates a data URL from Google Drive URL using fetch (fallback method)
  * @param url - The Google Drive URL
  * @param accessToken - Optional access token for authentication
  * @returns Promise that resolves to data URL or null
@@ -131,9 +131,7 @@ export const createGoogleDriveDataUrl = async (
   try {
     const directUrl = convertGoogleDriveToDirectUrl(url);
     
-    // Import rn-fetch-blob dynamically to avoid issues
-    const RNFetchBlob = require('rn-fetch-blob');
-    
+    // Prepare headers
     const headers: any = {
       'Content-Type': 'application/octet-stream',
     };
@@ -142,30 +140,80 @@ export const createGoogleDriveDataUrl = async (
       headers['Authorization'] = `Bearer ${accessToken}`;
     }
 
-    const response = await RNFetchBlob.fetch('GET', directUrl, headers);
+    // Use fetch as fallback since react-native-fs is having issues
+    const response = await fetch(directUrl, {
+      method: 'GET',
+      headers: headers,
+    });
 
-    if (response.info().status === 200) {
-      const base64Data = response.base64();
-      const contentType = response.info().headers['Content-Type'] || 'image/jpeg';
+    if (response.ok) {
+      const blob = await response.blob();
       
-      // Ensure proper content type
-      let finalContentType = contentType;
-      if (!contentType.includes('image/')) {
-        if (url.includes('.png')) {
-          finalContentType = 'image/png';
-        } else if (url.includes('.gif')) {
-          finalContentType = 'image/gif';
-        } else {
-          finalContentType = 'image/jpeg';
-        }
-      }
-      
-      return `data:${finalContentType};base64,${base64Data}`;
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64Data = reader.result as string;
+          const dataUrl = base64Data.split(',')[1]; // Remove data:image/...;base64, prefix
+          
+          // Determine content type
+          let contentType = 'image/jpeg';
+          if (url.includes('.png')) {
+            contentType = 'image/png';
+          } else if (url.includes('.gif')) {
+            contentType = 'image/gif';
+          } else if (url.includes('.webp')) {
+            contentType = 'image/webp';
+          }
+          
+          resolve(`data:${contentType};base64,${dataUrl}`);
+        };
+        reader.readAsDataURL(blob);
+      });
     }
     
     return null;
   } catch (error) {
     console.error('Error creating Google Drive data URL:', error);
+    return null;
+  }
+};
+
+/**
+ * Downloads a file from URL to local storage using fetch (fallback method)
+ * @param url - The URL to download
+ * @param fileName - Optional custom filename
+ * @param accessToken - Optional access token for authentication
+ * @returns Promise that resolves to local file path or null
+ */
+export const downloadFileToLocal = async (
+  url: string,
+  fileName?: string,
+  accessToken?: string
+): Promise<string | null> => {
+  try {
+    const directUrl = isGoogleDriveUrl(url) ? convertGoogleDriveToDirectUrl(url) : url;
+    
+    // Prepare headers
+    const headers: any = {};
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`;
+    }
+
+    // Use fetch as fallback
+    const response = await fetch(directUrl, {
+      method: 'GET',
+      headers: headers,
+    });
+
+    if (response.ok) {
+      const blob = await response.blob();
+      // For now, return the blob URL as a fallback
+      return URL.createObjectURL(blob);
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('Error downloading file:', error);
     return null;
   }
 };
@@ -199,7 +247,7 @@ export const isValidBase64 = (base64String: string): boolean => {
 /**
  * Processes an image URL - converts Google Drive URLs and returns appropriate URL
  * @param url - The image URL
- * @param useDataUrl - Whether to convert to data URL (requires rn-fetch-blob)
+ * @param useDataUrl - Whether to convert to data URL (requires fetch)
  * @param accessToken - Optional access token
  * @returns Promise that resolves to processed URL
  */
@@ -235,6 +283,7 @@ export default {
   batchConvertGoogleDriveUrls,
   filterAndConvertGoogleDriveUrls,
   createGoogleDriveDataUrl,
+  downloadFileToLocal,
   isValidBase64,
   processImageUrl,
 }; 

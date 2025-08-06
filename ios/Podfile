@@ -31,5 +31,15 @@ target 'Ramky' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    
+    # Fix for RNDatePickerManager compatibility issue
+    installer.pods_project.targets.each do |target|
+      if target.name == 'react-native-date-picker'
+        target.build_configurations.each do |config|
+          config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+          config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'RCT_NEW_ARCH_ENABLED=0'
+        end
+      end
+    end
   end
 end

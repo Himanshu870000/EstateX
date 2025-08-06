@@ -28,37 +28,29 @@ const VerificationSuccessModal = ({ visible }: { visible: boolean }) => {
       animationType="fade"
       onRequestClose={() => {}}
       statusBarTranslucent={true}
+      presentationStyle="overFullScreen"
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardAvoidingView}
-      >
-        <TouchableOpacity 
-          style={styles.overlay} 
-          activeOpacity={1} 
-          onPress={() => {}}
-        >
-          <View style={styles.modalContainer}>
-            <ImageBackground
-              source={Imagepath.SMALL_MODAL_BACKGROUND}
-              style={styles.backgroundImage}
-              resizeMode="cover"
-            >
-              <View style={styles.contentContainer}>
-                <FastImage
-                  source={require('../assets/verified_mail.gif')}
-                  style={styles.icon}
-                  resizeMode={FastImage.resizeMode.contain}
-                />
-                <BaseTextBold style={styles.title}>Verified Successfully.</BaseTextBold>
-                <BaseTextBold style={styles.subtitle}>
-                  Please wait we will log you{'\n'}in the system.
-                </BaseTextBold>
-              </View>
-            </ImageBackground>
-          </View>
-        </TouchableOpacity>
-      </KeyboardAvoidingView>
+      <View style={styles.overlay}>
+        <View style={styles.modalContainer}>
+          <ImageBackground
+            source={Imagepath.SMALL_MODAL_BACKGROUND}
+            style={styles.backgroundImage}
+            resizeMode="cover"
+          >
+            <View style={styles.contentContainer}>
+              <FastImage
+                source={require('../assets/verified_mail.gif')}
+                style={styles.icon}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+              <BaseTextBold style={styles.title}>Verified Successfully.</BaseTextBold>
+              <BaseTextBold style={styles.subtitle}>
+                Please wait we will log you{'\n'}in the system.
+              </BaseTextBold>
+            </View>
+          </ImageBackground>
+        </View>
+      </View>
     </Modal>
   );
 };
@@ -66,14 +58,16 @@ const VerificationSuccessModal = ({ visible }: { visible: boolean }) => {
 export default VerificationSuccessModal;
 
 const styles = StyleSheet.create({
-  keyboardAvoidingView: {
-    flex: 1,
-  },
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   modalContainer: {
     width: wp('90%'), // 70% of screen width (smaller for success modal)

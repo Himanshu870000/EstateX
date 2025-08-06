@@ -31,7 +31,6 @@ import {downloadFile} from '../Utils/Helper';
 import EmptyList from '../ReusableComponents/EmptyList';
 import { RFValue } from 'react-native-responsive-fontsize';
 import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
-import RNFS from 'react-native-fs';
 
 const ApplicantCard = ({label, name, color, data, icon}: any) => {
   const navigation: any = useNavigation();

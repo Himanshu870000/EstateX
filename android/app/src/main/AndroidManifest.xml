@@ -25,9 +25,7 @@
         android:theme="@style/AppTheme"
         android:supportsRtl="true"
         android:requestLegacyExternalStorage="true"> <!-- ✅ Enables legacy access on Android 10 -->
-        <receiver
-            android:name="com.RNFetchBlob.RNFetchBlobReceiver"
-            android:exported="true" />
+
 
         <activity
             android:name=".MainActivity"

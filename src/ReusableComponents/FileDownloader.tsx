@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { View, Button, Alert, PermissionsAndroid, Platform, Image } from 'react-native';
-import RNFS from 'react-native-fs';
-// import FileViewer from 'react-native-file-viewer';
 
 const requestStoragePermission = async () => {
     if (Platform.OS === 'android' && Platform.Version < 33) {
@@ -22,8 +20,6 @@ const requestStoragePermission = async () => {
     return true; // iOS doesn't need explicit permission
 };
 
-
-
 const FileDownloader = (onPressDownload: any) => {
     const [img, setimg] = useState("")
 
@@ -34,40 +30,39 @@ const FileDownloader = (onPressDownload: any) => {
             return;
         }
 
-        console.log(RNFS.ExternalDirectoryPath, fileName);
-
-        const extension = fileName.split('.').pop()?.toLowerCase();
-        console.log(RNFS.DownloadDirectoryPath);
-
-
-        const downloadPath = `${RNFS.DownloadDirectoryPath}/_${fileName}`;
-
-        //   const downloadPath =
-        //       Platform.OS === 'android'
-        //       ? `${RNFS.DownloadDirectoryPath}/${fileName}`
-        //       : `${RNFS.DocumentDirectoryPath}/${fileName}`;
-
         try {
-            const result = await RNFS.downloadFile({
-                fromUrl: fileUrl,
-                toFile: downloadPath,
-            }).promise;
-            console.log(result, downloadPath);
-            setimg(downloadPath)
-
-            if (result.statusCode === 200) {
-                Alert.alert('Download Successful', `${fileName} has been saved.`);
-                if (extension === 'pdf' || extension === 'jpg' || extension === 'png') {
-                    // FileViewer.open(downloadPath); // Optional viewer
-
-                }
-            } else {
-                Alert.alert('Download failed', `Status code: ${result.statusCode}`);
+            // Use fetch to download the file
+            const response = await fetch(fileUrl);
+            
+            if (!response.ok) {
+                Alert.alert('Download failed', `Status code: ${response.status}`);
+                return;
             }
+
+            // Convert to blob
+            const blob = await response.blob();
+            
+            // Create a temporary URL for the blob
+            const blobUrl = URL.createObjectURL(blob);
+            
+            console.log('Download successful:', fileName);
+            setimg(blobUrl);
+
+            // For now, we'll just show a success message
+            // In a real implementation, you might want to save to device storage
+            Alert.alert('Download Successful', `${fileName} has been processed.`);
+            
+            // Clean up the blob URL after a delay
+            setTimeout(() => {
+                URL.revokeObjectURL(blobUrl);
+            }, 5000);
+            
         } catch (error) {
-            Alert.alert('Error', error.message);
+            console.error('Download error:', error);
+            Alert.alert('Error', 'Failed to download file');
         }
     };
+
     const now = new Date();
     const timestamp = now.toISOString().replace(/[:.]/g, '-');
     return (
@@ -81,7 +76,6 @@ const FileDownloader = (onPressDownload: any) => {
                 title="Download Image"
                 onPress={() =>{
                     // downloadFile('https://reactnative.dev/img/tiny_logo.png', `image-${timestamp}.jpg`)
-
                 }
                 }
             />

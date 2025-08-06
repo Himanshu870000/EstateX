@@ -17,4 +17,7 @@ defaultConfig.resolver.sourceExts = [
   "svg",
 ];
 
+// Add additional resolver configuration for better compatibility
+defaultConfig.resolver.platforms = ['ios', 'android', 'native', 'web'];
+
 module.exports = mergeConfig(defaultConfig, {});

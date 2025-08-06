@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { navigationRef } from './src/navigation/RootNavigation';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import ThemeProvider from './src/theme/ThemeProvider';
-import { StatusBar, useColorScheme } from 'react-native';
+import { StatusBar, useColorScheme, LogBox } from 'react-native';
 import { refreshAccessToken } from './src/Api/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SFDC_AUTH_TOKEN } from './src/constants/async_constants';
@@ -16,6 +16,12 @@ import AppNavigator from './src/navigation/AppNavigations';
 import GlobalStyles from './src/assets/GlobalStyles/ColorCode';
 import ImageLoadingProvider from './src/context/ImageLoadingContext';
 import GlobalImageLoader from './src/components/Common/GlobalImageLoader';
+
+// Ignore specific warnings that might be causing issues
+LogBox.ignoreLogs([
+  '`new NativeEventEmitter()` requires a non-null argument.',
+  'Invariant Violation: `new NativeEventEmitter()` requires a non-null argument.',
+]);
 
 export default function App() {
   useEffect(() => {

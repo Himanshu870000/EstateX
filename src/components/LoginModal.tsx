@@ -51,16 +51,13 @@ const LoginModal = ({
       animationType="fade"
       onRequestClose={onClose}
       statusBarTranslucent={true}
+      presentationStyle="overFullScreen"
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
       >
-        <TouchableOpacity 
-          style={styles.overlay} 
-          activeOpacity={1} 
-          onPress={onPressBackDrop}
-        >
+        <View style={styles.overlay}>
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
@@ -121,7 +118,7 @@ const LoginModal = ({
               </TouchableOpacity>
             </ImageBackground>
           </View>
-        </TouchableOpacity>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -130,14 +127,16 @@ const LoginModal = ({
 export default LoginModal;
 
 const styles = StyleSheet.create({
-  keyboardAvoidingView: {
-    flex: 1,
-  },
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   modalContainer: {
     width: wp('85%'), // 85% of screen width
@@ -245,5 +244,8 @@ const styles = StyleSheet.create({
     marginTop: RFValue(5),
     alignSelf: 'flex-start',
     marginLeft: RFValue(16),
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
 });

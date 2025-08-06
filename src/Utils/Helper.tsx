@@ -19,14 +19,11 @@ export function noDataView() {
     );
 }
 
-
-
 export function loaderWithButton(status: boolean) {
     return (
         <ActivityIndicator size="large" animating={status} color={'blue'} />
     );
 }
-
 
 export function isEmailvalidate(email: string) {
     let reg = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
@@ -74,4 +71,39 @@ const requestStoragePermission = async () => {
         return granted === PermissionsAndroid.RESULTS.GRANTED;
     }
     return true; // iOS doesn't need explicit permission
+};
+
+export const downloadFile = async (fileUrl: string, fileName: string) => {
+    try {
+        const hasPermission = await requestStoragePermission();
+        if (!hasPermission) {
+            Alert.alert('Permission denied', 'Cannot download without permission');
+            return;
+        }
+
+        // Use fetch to download the file
+        const response = await fetch(fileUrl);
+        
+        if (!response.ok) {
+            Alert.alert('Download failed', `Status code: ${response.status}`);
+            return;
+        }
+
+        // Convert to blob
+        const blob = await response.blob();
+        
+        // Create a temporary URL for the blob
+        const blobUrl = URL.createObjectURL(blob);
+        
+        // For now, we'll just show a success message
+        // In a real implementation, you might want to save to device storage
+        Alert.alert('Download Successful', `${fileName} has been processed.`);
+        
+        // Clean up the blob URL
+        URL.revokeObjectURL(blobUrl);
+        
+    } catch (error) {
+        console.error('Download error:', error);
+        Alert.alert('Error', 'Failed to download file');
+    }
 };

@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import {View, StyleSheet, ScrollView, AppState, Image} from 'react-native';
+import {View, StyleSheet, ScrollView, AppState} from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
@@ -13,6 +13,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import SmartImage from '../../components/Common/SmartImage';
 
 const BlogScreen = ({route}) => {
   const navigation =
@@ -35,9 +36,13 @@ const BlogScreen = ({route}) => {
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
         <View style={styles.imageContainer}>
-          <Image
-            source={{uri: blogData?.blogData?.image_url}}
+          <SmartImage
+            source={blogData?.blogData?.image_url || ''}
             style={styles.image}
+            showLoader={true}
+            useDataUrl={false}
+            onLoad={() => console.log('Blog detail image loaded successfully')}
+            onError={(error) => console.error('Blog detail image failed to load:', error)}
           />
         </View>
 
