@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -18,6 +18,7 @@ import SmartImage from "../Common/SmartImage";
 import EmptyList from "../../ReusableComponents/EmptyList"; 
 import { RFValue } from "react-native-responsive-fontsize";
 import { useSelector } from "react-redux";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 const UpcomingProjects = () => {
@@ -27,6 +28,12 @@ const UpcomingProjects = () => {
   const {projects} = useSelector((state: any) => state.user);
 
   console.log(projects);
+
+    const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
+
+
+
   
 
   const renderItem = ({ item, index }: any) => {
@@ -54,7 +61,7 @@ const UpcomingProjects = () => {
           {!isExpanded ? (
             <View style={styles.locationAndReadMore}>
               <View style={styles.locationRow}>
-                <Imagepath.LOCATION_EVENT_SVG />
+                { colors?.currentTheme=='light' ?<Imagepath.LOCATION_EVENT_SVG />:<Imagepath.LOCATION_WHITE_SVG/>}
                 <BaseText style={styles.location}>{item?.city}</BaseText>
               </View>
               <TouchableOpacity onPress={() => setExpandedIndex(index)}>
@@ -105,10 +112,10 @@ const UpcomingProjects = () => {
 
 export default UpcomingProjects;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   fullScreen: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
   },
   container: {
     paddingHorizontal: 12,
@@ -119,16 +126,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginLeft: 4,
     fontSize: RFValue(18),
+    color:colors.text
   },
   card: {
     marginBottom: 8,
     padding: 14,
     borderRadius: 10,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor:colors.Light_Grey,
+    borderColor:colors.card,
+    borderWidth:1
   },
   title: {
     fontSize: RFValue(14),
     marginTop: 12,
+    color:colors.text
   },
   locationAndReadMore: {
     flexDirection: "row",
@@ -144,7 +155,7 @@ const styles = StyleSheet.create({
   },
   location: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Gray,
+    color:colors.text2,
     marginLeft: 6,
   },
   readToggle: {

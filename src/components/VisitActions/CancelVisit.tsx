@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   TextInput,
@@ -13,15 +13,16 @@ import Imagepath from '../../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import BackButton from '../../ReusableComponents/BackButton';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/type';
-import {useNavigation} from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
+import { useNavigation } from '@react-navigation/native';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
-import {useAppDispatch} from '../../screens/SplashScreen';
-import {cancelVisit, getVisits} from '../../redux/Slices/authSlice/thunk';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { useAppDispatch } from '../../screens/SplashScreen';
+import { cancelVisit, getVisits } from '../../redux/Slices/authSlice/thunk';
+import { RFValue } from 'react-native-responsive-fontsize';
 import { useSelector } from 'react-redux';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const propertyDetails: string[] = [
   'Ramky One Odyssey',
@@ -29,10 +30,12 @@ const propertyDetails: string[] = [
   '2 BHK',
 ];
 
-const CancelVisit: React.FC = ({route}: any) => {
+const CancelVisit: React.FC = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   const [cancellationText, setCancellationText] = useState('');
   const visitParam = route?.params;
   const currentUser = useSelector((state: AppState) => state.user?.userInfo);
@@ -86,14 +89,14 @@ const CancelVisit: React.FC = ({route}: any) => {
                   </BaseTextBold>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
+                    {colors?.currentTheme == 'light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} /> : <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon} />}
                     <BaseText style={styles.detailBaseText}>
                       {propertyDetails[1]}
                     </BaseText>
                   </View>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.HOME_SVG style={styles.inlineIcon} />
+                    {colors?.currentTheme == 'light' ? <Imagepath.HOME_SVG style={styles.inlineIcon} /> : <Imagepath.HOME_ICON_SVG style={styles.inlineIcon} />}
                     <BaseText style={styles.detailBaseText}>
                       {visitParam?.type}
                     </BaseText>
@@ -110,9 +113,8 @@ const CancelVisit: React.FC = ({route}: any) => {
               multiline={true}
               value={cancellationText}
               onChangeText={setCancellationText}
-              placeholder="Enter your message..."
             />
-            <View style={{height: 80}} />
+            <View style={{ height: 80 }} />
           </>
         )}
       </ScrollView>
@@ -132,7 +134,7 @@ const CancelVisit: React.FC = ({route}: any) => {
         onPressBackDrop={() => setModalVisible(false)}>
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
-          style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
+          style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
         <BaseTextBold style={styles.modalTitle}>
           Your upcoming visit has been{'\n'} cancelled successfully!
@@ -155,11 +157,11 @@ const CancelVisit: React.FC = ({route}: any) => {
 
 export default CancelVisit;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContent: {
     paddingVertical: 16,
@@ -168,21 +170,23 @@ const styles = StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 60,
+    color: colors.text
   },
   paragraph: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginBottom: 16,
   },
   subHeading: {
     fontSize: RFValue(12),
     marginTop: 16,
     marginBottom: 8,
+    color: colors.text
   },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.Light_grey,
   },
   buildingIcon: {
     marginRight: 12,
@@ -193,13 +197,13 @@ const styles = StyleSheet.create({
   },
   detailBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginBottom: 6,
     fontWeight: '400',
   },
   detailBaseTextBold: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text,
     marginBottom: 6,
   },
   iconRow: {
@@ -218,11 +222,11 @@ const styles = StyleSheet.create({
     padding: 12,
     marginTop: 8,
     textAlignVertical: 'top',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.Light_Grey,
     height: 120,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Light_Grey,
-    color: GlobalStyles.colors.Black,
+    color: colors.text2,
   },
   fixedButtonContainer: {
     position: 'absolute',

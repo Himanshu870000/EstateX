@@ -1,4 +1,4 @@
-import React, {useState, useMemo} from 'react';
+import React, {useContext, useState, useMemo} from 'react';
 import {
   View,
   StyleSheet,
@@ -20,6 +20,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 interface InvoiceCardProps {
   title: string;
@@ -43,6 +44,7 @@ interface RouteParams {
 const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
   const navigation = useNavigation();
   const [selectedMonth, setSelectedMonth] = useState('This Month');
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
   const [selectedStatusFilter, setSelectedStatusFilter] =
     useState<string>('All');
 
@@ -61,6 +63,9 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
       return status.toLowerCase() === selectedStatusFilter.toLowerCase();
     });
   }, [item.details?.invoices, selectedStatusFilter]);
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const InvoiceCard = ({
     title,
@@ -148,6 +153,9 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
   const handleStatusFilter = (status: string) => {
     setSelectedStatusFilter(status);
   };
+  const onSelectTag=(status:string)=>{
+    setSelectedStatus(status)
+  }
 
   return (
     <>
@@ -256,9 +264,9 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
     padding: 16,
     flex: 1,
   },
@@ -316,9 +324,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   paidTag: {
-    color: '#21B354',
-    borderColor: '#21B354',
+    color: GlobalStyles.colors.Primary_Green,
+    borderColor: GlobalStyles.colors.Primary_Green,
     backgroundColor: '#FFFFFF',
+    textAlign:'center'
   },
   overdueTag: {
     color: '#F59E0B',
@@ -341,7 +350,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
@@ -353,19 +364,21 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: RFValue(14),
     marginBottom: 2,
+    color:colors.text1
   },
   cardSubTitle: {
     fontSize: RFValue(11),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text1,
     marginBottom: 12,
   },
   line: {
     fontSize: RFValue(12),
     marginBottom: 6,
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text1,
   },
   value: {
     fontWeight: '600',
+    color:colors.text4
   },
   cardTags: {
     flexDirection: 'row',
@@ -404,16 +417,18 @@ const styles = StyleSheet.create({
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor:colors.Sky_Blue
   },
   viewTdsButton: {
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor:colors.secondary,
     paddingHorizontal: 16,
     // paddingVertical: 6,
     borderRadius: 20,
   },
   viewTdsBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.Sky_Blue,
     fontWeight: '600',
   },
   uploadTdsButton: {

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -10,6 +10,7 @@ import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import BaseText from '../components/Common/BaseText';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 type DropdownProps = {
   options: string[];
@@ -31,6 +32,8 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   const [visible, setVisible] = useState(false);
 
   const toggle = () => setVisible(!visible);
+   const { colors } = useContext(ThemeContext);
+  const styles = styled(colors);
 
   const handleSelect = (item: string) => {
     onSelect(item);
@@ -40,7 +43,8 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   return (
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
-        {!isIconRight && <Imagepath.DOWN_ARROW_SVG />}
+        {!isIconRight && colors.currentTheme=='light' ?
+         <Imagepath.DOWN_ARROW_SVG /> :<Imagepath.DownArrow_D />}
         <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
         {isIconRight && <Imagepath.DOWN_ARROW_SVG />}
       </TouchableOpacity>
@@ -63,11 +67,12 @@ const FilterDropdown: React.FC<DropdownProps> = ({
 
 export default FilterDropdown;
 
-const styles = StyleSheet.create({
+const styled = (colors: any) => StyleSheet.create({
   dropdownWrapper: {
     position: 'relative',
     zIndex: 10,
     marginBottom: 12,
+    // backgroundColor:colors.background
   },
   card: {
     flexDirection: 'row',
@@ -82,7 +87,7 @@ const styles = StyleSheet.create({
   cardBaseText: {
     flex: 1,
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginLeft: 10,
   },
   dropdownCard: {
@@ -90,7 +95,7 @@ const styles = StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 8,
     marginTop: 6,
     paddingVertical: 4,
@@ -100,6 +105,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     zIndex: 10,
+    borderWidth:1,
+    borderColor:colors.BorderColor
   },
   dropdownItem: {
     paddingVertical: 12,
@@ -107,6 +114,6 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
   },
 });

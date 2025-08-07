@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -23,11 +23,14 @@ import { useSelector } from 'react-redux';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import CustomLoader from '../components/Common/CustomLoader';
 import EmptyList from '../ReusableComponents/EmptyList';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('');
   const [contacts, setContacts] = useState([]);
   const { userInfo, letsTalkData, letsTalkLoading, letsTalkError } = useSelector((state: AppState) => state?.user);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const dispatch = useAppDispatch();
 
@@ -132,10 +135,10 @@ const ContactUs = () => {
 
 export default ContactUs;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     paddingHorizontal: 16,
   },
   heading: {
@@ -145,14 +148,17 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: RFValue(18),
+    color:colors.text1
   },
   subBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text3,
     marginBottom: 20,
   },
   dropdownStyle: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     // marginBottom: 20,
     height: 60,
   },
@@ -174,14 +180,16 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: RFValue(14),
+    color:colors.text1
   },
   cardBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
     marginVertical: 4,
   },
   cardLink: {
     fontSize: RFValue(13),
     fontWeight: '500',
+    color:colors.text3
   },
 });

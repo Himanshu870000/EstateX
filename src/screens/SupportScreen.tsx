@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { View, StyleSheet} from "react-native";
 import Dropdown from "../ReusableComponents/DropDown";
 import SupportType from "../components/Support/SupportType";
@@ -9,15 +9,19 @@ import { RootStackParamList } from "../navigation/type";
 import BaseTextBold from "../components/Common/BaseTextBold";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import { RFValue } from "react-native-responsive-fontsize";
+import { ThemeContext } from "../theme/ThemeProvider";
 
 const SupportScreen: React.FC = () => {
     const [selectedMonth, setSelectedMonth] = useState("This Month");
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+    const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
+
     return (
         <View style={styles.container}>
               <BackButton onPress={() => navigation.goBack()} />
-            <BaseTextBold style={{marginBottom:30,fontSize:RFValue(18),marginTop:60}}>Support</BaseTextBold>
+            <BaseTextBold style={styles.header}>Support</BaseTextBold>
             <Dropdown
                 options={["This Month", "Last Month", "This Year"]}
                 selected={selectedMonth}
@@ -30,10 +34,13 @@ const SupportScreen: React.FC = () => {
 
 export default SupportScreen;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
         padding: 16,
-        backgroundColor: GlobalStyles.colors.Light_Gray,
+        backgroundColor: colors.background,
     },
+    header:{marginBottom:30,fontSize:RFValue(18),marginTop:60,
+        color:colors.text1
+    }
 });

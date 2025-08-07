@@ -1,11 +1,12 @@
 // components/EmptyList.tsx
-import React from 'react';
-import { View, Image, Text, StyleSheet } from 'react-native';
-import { SvgProps } from 'react-native-svg';
-import { wp } from '../Utils/Responsive';
+import React, {useContext} from 'react';
+import {View, Image, Text, StyleSheet} from 'react-native';
+import {SvgProps} from 'react-native-svg';
+import {wp} from '../Utils/Responsive';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BaseText from '../components/Common/BaseText';
-import { RFValue } from 'react-native-responsive-fontsize';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {ThemeContext} from '../theme/ThemeProvider';
 
 interface EmptyListProps {
   title: string;
@@ -15,16 +16,19 @@ interface EmptyListProps {
   height?: number;
 }
 
-const EmptyList: React.FC<EmptyListProps> = ({ 
-  title, 
-  description, 
-  SvgIcon, 
-  width = 127, 
-  height = 127 
+const EmptyList: React.FC<EmptyListProps> = ({
+  title,
+  description,
+  SvgIcon,
+  width = 127,
+  height = 127,
 }) => {
+  const {colors} = useContext(ThemeContext);
+  const styles = style(colors);
+
   const renderSvgIcon = () => {
     if (!SvgIcon) return null;
-    
+
     try {
       // Check if SvgIcon is a valid React component
       if (typeof SvgIcon === 'function' || typeof SvgIcon === 'object') {
@@ -39,7 +43,7 @@ const EmptyList: React.FC<EmptyListProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{width, height, alignItems: 'center', justifyContent: 'center'}}>
         {renderSvgIcon()}
       </View>
       <BaseTextBold style={styles.title}>{title}</BaseTextBold>
@@ -51,7 +55,7 @@ const EmptyList: React.FC<EmptyListProps> = ({
 export default EmptyList;
 
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -60,20 +64,20 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   title: {
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    color: '#000',
+    fontSize: RFValue(16),
+    fontWeight: '700',
+    color: colors.text1,
     marginTop: 20,
     marginBottom: 8,
     textAlign: 'center',
-    paddingHorizontal:wp('5')
+    paddingHorizontal:wp('4')
 
   },
   description: {
-    fontSize: RFValue(12),
-    color: '#666',
+    fontSize: RFValue(14),
+    color: colors.text1,
     textAlign: 'center',
     lineHeight: 20,
-    paddingHorizontal:wp('5')
+    paddingHorizontal:wp('3')
   },
 });

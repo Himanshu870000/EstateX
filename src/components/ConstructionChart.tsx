@@ -1,17 +1,20 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {View, StyleSheet, Dimensions} from 'react-native';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}: any) => {
-  if (!construction_status || construction_status.length === 0) {
+  const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
+      if (!construction_status || construction_status.length === 0) {
     return (
       <View style={[styles.card, {bottom: 5}]}>
         <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
@@ -19,6 +22,8 @@ const ConstructionChart = ({construction_status}: any) => {
       </View>
     );
   }
+
+  // console.log('constructon chart-->', construction_status);
 
   return (
     <View style={[styles.card, {bottom: 5, marginBottom: 10}]}>
@@ -55,7 +60,7 @@ const ConstructionChart = ({construction_status}: any) => {
 
                 {/* Bar */}
                 <LinearGradient
-                  colors={['#0978ba', '#549ed5']}
+                  colors={GlobalStyles.colors.GradientColor}
                   start={{x: 0.5, y: 0}}
                   end={{x: 0.5, y: 1}}
                   style={[
@@ -80,7 +85,7 @@ const ConstructionChart = ({construction_status}: any) => {
                         width: 10,
                         height: 10,
                         borderRadius: 5,
-                        backgroundColor: 'orange',
+                        backgroundColor: GlobalStyles.colors.Dark_Orange1,
                         marginTop: -2, // tight join with the line
                       }}
                     />
@@ -88,7 +93,7 @@ const ConstructionChart = ({construction_status}: any) => {
                       style={{
                         width: 1.5,
                         height: 16,
-                        backgroundColor: 'black',
+                        backgroundColor: GlobalStyles.colors.Black,
                       }}
                     />
 
@@ -107,9 +112,11 @@ const ConstructionChart = ({construction_status}: any) => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 16,
     padding: 16,
     margin: 16,
@@ -123,6 +130,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 12,
+    color:colors.text1
   },
   chartWrapper: {
     height: CHART_HEIGHT,
@@ -149,7 +157,7 @@ const styles = StyleSheet.create({
   barLabel: {
     marginTop: 18,
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Bright_Grey,
+    color: colors.text1,
     textAlign: 'center',
     fontWeight: '500',
   },
@@ -176,7 +184,7 @@ const styles = StyleSheet.create({
     right: 0,
     borderBottomWidth: 1,
     borderColor: GlobalStyles.colors.Grey,
-    borderStyle: 'dotted',
+    borderStyle: 'dashed',
   },
 });
 

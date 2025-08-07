@@ -1,5 +1,5 @@
-import React from 'react';
-import {View, StyleSheet, TouchableOpacity} from 'react-native';
+import React, {useContext} from 'react';
+import {View, Image, StyleSheet, TouchableOpacity} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
 import BaseText from '../components/Common/BaseText';
@@ -7,6 +7,8 @@ import BaseTextBold from '../components/Common/BaseTextBold';
 import SmartImage from '../components/Common/SmartImage';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {RFValue} from 'react-native-responsive-fontsize';
+import {ThemeContext} from '../theme/ThemeProvider';
+import Imagepath from '../Utils/imagepath';
 
 type BookingCardProps = {
   id: string;
@@ -25,6 +27,9 @@ const BookingCard: React.FC<BookingCardProps> = ({
 }) => {
   console.log('image ---> ', image);
   console.log('image ---> ', image);
+   const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
   return (
     <TouchableOpacity onPress={onPress} style={styles.card}>
       <View style={styles.imageWrapper}>
@@ -43,16 +48,18 @@ const BookingCard: React.FC<BookingCardProps> = ({
           <BaseText style={styles.cardSubtitle}>{subtitle}</BaseText>
         </View>
         <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
-          <Icon name="arrow-forward-circle" size={28} color="#01458f" />
+          <Imagepath.RightArr_D height={30} width={30}/>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 16,
     marginBottom: 16,
     overflow: 'hidden',
@@ -82,15 +89,17 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: RFValue(12),
     marginBottom: 4,
+    color:colors.text1
   },
   cardSubtitle: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
   },
   iconContainer: {
     position: 'absolute',
     bottom: 16,
     right: 16,
+    backgroundColor:'#fff',borderRadius:50
   },
 });
 

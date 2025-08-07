@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 if (
   Platform.OS === 'android' &&
@@ -46,6 +47,8 @@ const FaqScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<string>(sortedKeys[0] || '');
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+    const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   useEffect(() => {
     setLoading(true);
@@ -170,11 +173,11 @@ const FaqScreen: React.FC = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
+ 
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   scrollContent: {
     padding: 10,
@@ -184,30 +187,28 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: '8%',
     marginTop: '17%',
+    color:colors.text1
   },
   tabRow: {
     flexDirection: 'row',
     gap: 24,
     borderBottomColor: 'gray',
     borderBottomWidth: 0.2,
-  },
-  item: {
-    fontSize: RFValue(14),
-    paddingBottom: 6,
-    paddingHorizontal: 4,
-    color: GlobalStyles.colors.Dark_Grey,
+  },  
+  tabItem: {
+    color: colors.text3,
   },
   activeTabItem: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
     borderBottomWidth: 3,
-    borderBottomColor: GlobalStyles.colors.Dark_Blue,
+    borderBottomColor: colors.text5,
   },
   contentContainer: {
     marginTop: 10,
     marginHorizontal: '1%',
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     paddingVertical: 16,
     paddingHorizontal: 16,
     borderRadius: 12,
@@ -216,10 +217,12 @@ const styles = StyleSheet.create({
     shadowColor: GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
+    borderColor:colors.card,
+    borderWidth:1
   },
 
   activeCard: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.Sky_Blue,
   },
   questionRow: {
     flexDirection: 'row',
@@ -229,7 +232,7 @@ const styles = StyleSheet.create({
 
   questionText: {
     fontSize: RFValue(13),
-    color: '#000',
+    color: colors.text1,
     flex: 1, // Ensures text doesn't push icon out
   },
 

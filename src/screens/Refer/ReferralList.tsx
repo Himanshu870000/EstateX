@@ -2,16 +2,14 @@ import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../SplashScreen';
 import { getReferrals, Referral } from '../../redux/Slices/authSlice/thunk';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Dimensions,
   FlatList,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
 import BackButton from '../../ReusableComponents/BackButton';
@@ -23,6 +21,8 @@ import BaseTextBold from '../../components/Common/BaseTextBold';
 import { useFocusEffect } from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { RFValue } from "react-native-responsive-fontsize";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const renderShimmer = () => (
   <View>
@@ -42,7 +42,7 @@ const renderShimmer = () => (
     ))}
   </View>
 );
-import { RFValue } from "react-native-responsive-fontsize";
+
 
 // Filter mapping between UI display and API values
 const filterMapping = {
@@ -58,6 +58,8 @@ const ReferralList = () => {
   const referralsData = useSelector((state: any) => state.user.referrals);
   const loading = useSelector((state: any) => state.user.loading);
   const userInfo = useSelector((state: any) => state.user.userInfo);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   // Filter state management
   const [selectedFilter, setSelectedFilter] = useState('This Month');
@@ -98,11 +100,6 @@ const ReferralList = () => {
         selected={selectedFilter}
         onSelect={handleFilterSelect}
       />
-      {/* <TouchableOpacity style={styles.dropdown}>
-        <Icon name="chevron-down" size={18} color="#000" />
-        <BaseTextBold style={styles.dropdownBaseText}>This month</BaseTextBold>
-      </TouchableOpacity> */}
-
       {loading ? (
         renderShimmer()
       ) : (
@@ -157,21 +154,22 @@ export default ReferralList;
 
 const { width } = Dimensions.get('window');
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     padding: 16,
   },
   heading: {
     fontSize: RFValue(18),
     marginBottom: 30,
-    marginTop:60
+    marginTop:60,
+    color:colors.text1
   },
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor:GlobalStyles.colors.White,
+    backgroundColor:colors.bgcard,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
@@ -182,14 +180,14 @@ const styles = StyleSheet.create({
   },
   dropdownBaseText: {
     fontSize: RFValue(12),
-    color: '#222',
+    color: colors.text3,
     paddingHorizontal: 15
   },
   scrollContent: {
     paddingBottom: 120,
   },
   referButton: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    backgroundColor: colors.Sky_Blue,
     position: 'absolute',
     bottom: 20,
     alignSelf: 'center',
@@ -204,7 +202,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -231,21 +229,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: RFValue(13)
+    fontSize: RFValue(13),
+    color:colors.text1
   },
   property: {
     fontSize: RFValue(10),
-    color: '#888',
+    color: colors.text3,
     marginTop: 2,
   },
   info: {
     fontSize: RFValue(11),
-    color: '#333',
+    color: colors.text1,
     marginBottom: 4,
   },
   infoValue: {
     fontWeight: '500',
-    color: '#444',
+    color: colors.text3,
   },
   statusTag: {
     alignSelf: 'flex-start',

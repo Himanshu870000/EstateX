@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -36,6 +36,7 @@ import * as Yup from 'yup';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { ThemeContext } from '../../theme/ThemeProvider';
 const validationSchema = Yup.object().shape({
   property: Yup.string().required('Property name is required'),
   name: Yup.string().required('Full name is required'),
@@ -56,6 +57,8 @@ const ReferralForm = () => {
   const userInfo = useSelector((state: any) => state.user.userInfo);
   const referralsData = useSelector((state: any) => state.user.referrals);
   const projectNames: string[] = referralsData?.project_names || [];
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const handleSubmit = (values: any) => {
     const userEmail = userInfo?.customerData?.matchedUser?.Email;
@@ -91,7 +94,7 @@ const ReferralForm = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.2)',
+            backgroundColor: GlobalStyles.colors.Black3,
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 100,
@@ -142,7 +145,7 @@ const ReferralForm = () => {
                       Select
                     </BaseText>
                   )}
-                  <Icon name="chevron-down-outline" size={18} color="#666" />
+                    { colors?.currentTheme=='light' ?<Imagepath.DOWN_ARROW_GREY_SVG width={25} height={25} /> : <Imagepath.DOWN_ARROW_ICON_SVG width={25} height={25}/>}
                 </TouchableOpacity>
                 {errors.property && touched.property && (
                   <BaseText style={styles.errorText}>{errors.property}</BaseText>
@@ -154,11 +157,11 @@ const ReferralForm = () => {
                   animationType="fade"
                   onRequestClose={() => setDropdownVisible(false)}>
                   <Pressable
-                    style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.2)', justifyContent: 'center', alignItems: 'center', paddingVertical: 50}}
+                    style={{flex: 1, backgroundColor: GlobalStyles.colors.Black3, justifyContent: 'center', alignItems: 'center', paddingVertical: 50}}
                     onPress={() => setDropdownVisible(false)}>
                     <View
                       style={{
-                        backgroundColor: '#fff',
+                        backgroundColor: colors.bgcard,
                         margin: 40,
                         borderRadius: 10,
                         padding: 10,
@@ -177,12 +180,13 @@ const ReferralForm = () => {
                               padding: 14,
                               borderBottomWidth: 1,
                               borderBottomColor: '#eee',
+                              backgroundColor:colors.bgcard
                             }}
                             onPress={() => {
                               setFieldValue('property', item);
                               setDropdownVisible(false);
                             }}>
-                            <Text style={{fontSize: RFValue(16), color: '#222'}}>{item}</Text>
+                            <Text style={{fontSize: RFValue(16), color: colors.text1}}>{item}</Text>
                           </TouchableOpacity>
                         )}
                       />
@@ -219,12 +223,7 @@ const ReferralForm = () => {
                     style={styles.flag}
                   />
                   <BaseText style={styles.countryCode}>91</BaseText>
-                  <Icon
-                    name="chevron-down-outline"
-                    size={14}
-                    color="#555"
-                    style={{marginRight: 6}}
-                  />
+                  <Imagepath.DownArrow_D/>
                   <TextInput
                     style={styles.phoneInput}
                     placeholder="Enter 10 Digit Number"
@@ -313,26 +312,27 @@ const ReferralForm = () => {
 
 export default ReferralForm;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   title: {
     fontSize: RFValue(18),
     marginVertical: 10,
     marginTop: 60,
+    color:colors.text1
   },
   label: {
     fontSize: RFValue(12),
     fontWeight: '600',
-    color: GlobalStyles.colors.Gray,
+    color: colors.text3,
     marginTop: 16,
     marginBottom: 6,
   },
   dropdown: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Grey,
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     fontFamily: 'SF-Pro-Display-Medium',
   },
   input: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Grey,
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   phoneInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Grey,
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   },
   countryCode: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color:colors.text1,
     marginRight: 4,
   },
   phoneInput: {

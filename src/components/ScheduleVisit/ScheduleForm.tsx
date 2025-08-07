@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useContext,useState} from 'react';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
 import {
@@ -37,6 +37,7 @@ import DropdownModal from '../../ReusableComponents/DropdownModal';
 import {RFValue} from 'react-native-responsive-fontsize';
 import CustomLoader from '../Common/CustomLoader';
 import Dropdown from '../../ReusableComponents/DropDown';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 type ProjectOption = {label: string; value: string};
 
@@ -61,6 +62,9 @@ const ScheduleForm: React.FC = () => {
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+    const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
 
   const validationSchema = Yup.object().shape({
     selectedProject: Yup.string()
@@ -145,7 +149,7 @@ const ScheduleForm: React.FC = () => {
                 TextStyle={{fontSize:16,fontWeight:'400'}}
             />
                 {touched.selectedProject && errors.selectedProject && (
-                  <BaseText style={{color: 'red'}}>
+                  <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
                     {errors.selectedProject}
                   </BaseText>
                 )}
@@ -161,7 +165,7 @@ const ScheduleForm: React.FC = () => {
                     editable={false}
                   />
                   <View style={styles.iconWrapper}>
-                    <Imagepath.CALENDAR_SVg width={30} height={30} />
+                   { colors?.currentTheme=='light' ?<Imagepath.CALENDAR_SVg width={30} height={30} /> : <Imagepath.CALENDAR_WHITE_SVG width={25} height={25}/>}
                   </View>
                 </TouchableOpacity>
 
@@ -179,7 +183,7 @@ const ScheduleForm: React.FC = () => {
                     editable={false}
                   />
                   <View style={styles.iconWrapper}>
-                    <Imagepath.CLOCK_SVG />
+                   { colors?.currentTheme=='light' ? <Imagepath.CLOCK_SVG width={25} height={25}/>  : <Imagepath.CLOCK_WHITE_SVG width={25} height={25}/>}
                   </View>
                 </TouchableOpacity>
 
@@ -192,7 +196,7 @@ const ScheduleForm: React.FC = () => {
                   isIconRight={true}
                 />
                 {touched.selectedVisitType && errors.selectedVisitType && (
-                  <BaseText style={{color: 'red'}}>
+                  <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
                     {errors.selectedVisitType}
                   </BaseText>
                 )}
@@ -207,7 +211,7 @@ const ScheduleForm: React.FC = () => {
                   onBlur={handleBlur('visitDetails')}
                 />
                 {touched.visitDetails && errors.visitDetails && (
-                  <BaseText style={{color: 'red'}}>
+                  <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
                     {errors.visitDetails}
                   </BaseText>
                 )}
@@ -320,27 +324,29 @@ const ScheduleForm: React.FC = () => {
 
 export default ScheduleForm;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor:colors.Light_Grey,
     flex: 1,
   },
   heading: {
     fontSize: RFValue(20),
     marginTop: 65,
     marginBottom: 8,
+    color:colors.text
   },
   subHeading: {
     fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Grey,
     marginBottom: 20,
+    color:colors.text2
   },
   label: {
     fontSize: RFValue(14),
     fontWeight: '600',
     marginTop: 12,
     marginBottom: 6,
+    color:colors.text
   },
   inputContainer: {
     position: 'relative',
@@ -352,9 +358,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 14,
     fontSize: RFValue(14),
-    backgroundColor: GlobalStyles.colors.Half_White,
+    backgroundColor: colors.Light_Grey,
     paddingRight: 50,
-    fontWeight:'400'
+    fontWeight:'400',
+    color:colors.text2
   },
   iconWrapper: {
     position: 'absolute',
@@ -369,8 +376,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginLeft: 20,
     marginRight: 20,
-    marginTop: 20,
-    marginBottom: 50,
+    marginTop: 60,
+    marginBottom: 70,
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
@@ -400,7 +407,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
   },
   dropdown: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.Light_Grey,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#D8D8D8',
@@ -408,5 +415,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 55,
     marginTop: '1%',
+    color:colors.text2
   },
 });

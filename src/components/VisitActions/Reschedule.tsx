@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -30,6 +30,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { RFValue } from "react-native-responsive-fontsize";
 import { RFC_2822 } from "moment";
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const propertyDetails: string[] = [
   "Ramky One Odyssey",
@@ -37,14 +38,24 @@ const propertyDetails: string[] = [
   "2 BHK",
 ];
 
-const GradientText = ({ text }: { text: string }) => (
-  <MaskedView
+const GradientText = ({ text }: { text: string }) => {
+  const { colors } = useContext(ThemeContext);
+  
+  if (colors.currentTheme === 'dark') {
+    return (
+      <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold", color: colors.text }}>
+        {text}
+      </BaseText>
+    );
+  }
+  return(
+    <MaskedView
     maskElement={
       <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
     }
   >
     <LinearGradient
-      colors={["#161324", "#1C144F", "#3426AD"]}
+      colors={GlobalStyles.colors.GradientColor2}
       start={{ x: 1, y: 2 }}
       end={{ x: 1, y: 0 }}
     >
@@ -53,7 +64,8 @@ const GradientText = ({ text }: { text: string }) => (
       </BaseText>
     </LinearGradient>
   </MaskedView>
-);
+  )
+}
 
 const Reschedule: React.FC = () => {
   const [showSuccessMessage, setShowSuccessMessage] = useState<boolean>(false);
@@ -63,6 +75,10 @@ const Reschedule: React.FC = () => {
   const dispatch = useAppDispatch();
   const { visits, userInfo } = useSelector((state: RootState) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   // Validation schema
   const validationSchema = Yup.object().shape({
@@ -109,8 +125,8 @@ const Reschedule: React.FC = () => {
       validateOnBlur
       validateOnChange
       enableReinitialize={false}
-      // Add Formik generics for better type safety
-      // @ts-ignore
+    // Add Formik generics for better type safety
+    // @ts-ignore
     >
       {({ handleChange, handleBlur, handleSubmit, values, errors, touched, setFieldValue, isSubmitting }) => (
         <View style={styles.container}>
@@ -140,12 +156,12 @@ const Reschedule: React.FC = () => {
                   </BaseTextBold>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
-                    <GradientText text={propertyDetails[1]} />
+                  { colors?.currentTheme=='light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />: <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon}/>}
+                    <GradientText text={propertyDetails[1]}  />
                   </View>
 
                   <View style={styles.iconRow}>
-                    <Imagepath.HOME_SVG style={styles.inlineIcon} />
+                     { colors?.currentTheme=='light' ?<Imagepath.HOME_SVG style={styles.inlineIcon} />:<Imagepath.HOME_ICON_SVG style={styles.inlineIcon}/>}
                     <GradientText text={propertyDetails[2]} />
                   </View>
                 </View>
@@ -167,7 +183,7 @@ const Reschedule: React.FC = () => {
                 editable={false}
               />
               <View style={styles.iconWrapper}>
-                <Imagepath.CALENDAR_SVg width={30} height={30} />
+                {colors?.currentTheme=='light' ?<Imagepath.CALENDAR_SVg width={30} height={30} />: <Imagepath.CALENDAR_WHITE_SVG width={25} height={25}/>}
               </View>
             </TouchableOpacity>
             {touched.date && typeof errors.date === 'string' && (
@@ -189,7 +205,7 @@ const Reschedule: React.FC = () => {
                 editable={false}
               />
               <View style={styles.iconWrapper}>
-                <Imagepath.CLOCK_SVG />
+                {colors?.currentTheme=='light' ?<Imagepath.CLOCK_SVG width={25} height={25} /> : <Imagepath.CLOCK_WHITE_SVG width={25} height={25}/>}
               </View>
             </TouchableOpacity>
 
@@ -239,7 +255,7 @@ const Reschedule: React.FC = () => {
               setShowSuccessMessage(false);
               navigation.goBack();
             }}
-            onPressBackDrop={() => {}}
+            onPressBackDrop={() => { }}
           >
             <FastImage
               source={Imagepath.EVENT_CALENDAR_GIF}
@@ -299,10 +315,10 @@ const Reschedule: React.FC = () => {
 
 export default Reschedule;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     paddingHorizontal: 16,
   },
   scrollContent: {
@@ -312,22 +328,26 @@ const styles = StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 70,
+    color: colors.text
   },
   paragraph: {
     fontSize: RFValue(12),
-    color: "#555",
+    color: colors.text2,
     marginBottom: 16,
   },
   subHeading: {
     fontSize: RFValue(14),
     marginTop: 16,
     marginBottom: 8,
+    color:colors.text2
   },
   whiteCard: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
+    borderColor:colors.card,
+    borderWidth:1,
   },
   row: {
     flexDirection: "row",
@@ -343,6 +363,7 @@ const styles = StyleSheet.create({
   detailBaseTextBold: {
     fontSize: RFValue(12),
     marginBottom: 6,
+    color:colors.text
   },
   inputContainer: {
     position: "relative",
@@ -351,12 +372,13 @@ const styles = StyleSheet.create({
   input: {
     borderRadius: 10,
     padding: 12,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.Light_Grey,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Grey,
     fontSize: RFValue(12),
     paddingVertical: 15,
     paddingRight: 40,
+    color:colors.text2
   },
   iconWrapper: {
     position: "absolute",
@@ -369,7 +391,7 @@ const styles = StyleSheet.create({
     bottom: 1,
     left: 0,
     right: 0,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor:colors.Light_Grey,
     padding: 16,
     borderTopWidth: 0.5,
     borderColor: GlobalStyles.colors.Dark_Grey,

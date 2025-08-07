@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,28 +17,31 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import EmptyList from '../ReusableComponents/EmptyList';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const notifications = [
-  // {
-  //   id: '1',
-  //   section: 'Today',
-  //   title: 'New Property Just Listed!',
-  //   message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
-  //   time: 'Today, 10:00 AM',
-  // },
-  // {
-  //   id: '2',
-  //   section: 'Yesterday',
-  //   title: 'New Property Just Listed!',
-  //   message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
-  //   time: '13 Apr, 2025, 10:00 PM',
-  // },
+  {
+    id: '1',
+    section: 'Today',
+    title: 'New Property Just Listed!',
+    message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
+    time: 'Today, 10:00 AM',
+  },
+  {
+    id: '2',
+    section: 'Yesterday',
+    title: 'New Property Just Listed!',
+    message: 'A 3BHK villa in Whitefield just hit the market—₹1.2 Cr · 2,100 sq.ft. · Garden facing.',
+    time: '13 Apr, 2025, 10:00 PM',
+  },
 ];
 
 const Notifications = () => {
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const { colors } = useContext(ThemeContext);
+    const styles = style(colors);
 
   const groupedData = notifications.reduce((acc, item) => {
     acc[item.section] = acc[item.section] || [];
@@ -88,10 +91,10 @@ const Notifications = () => {
 
 export default Notifications;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor:GlobalStyles.colors.Light_Grey,
+    backgroundColor:colors.background,
     padding: 16,
   },
   backRow: {
@@ -105,17 +108,18 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: RFValue(18),
-    marginTop:60
+    marginTop:60,
+    color:colors.text1
   },
   sectionTitle: {
     fontSize: RFValue(13),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text3,
     marginBottom: 8,
     marginTop: 6,
     paddingLeft: 4,
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 12,
     flexDirection: 'row',
     padding: 12,
@@ -138,15 +142,16 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(13),
     fontWeight: '600',
+    color:colors.text1
   },
   message: {
     fontSize: RFValue(11),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text4,
     marginTop: 4,
   },
   time: {
     fontSize: RFValue(10),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text3,
     marginTop: 6,
   },
 });

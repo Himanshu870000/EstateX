@@ -53,6 +53,15 @@ export interface UserInfo {
   id: string;
   name: string;
   email: string;
+  customerData?: {
+    matchedUser?: {
+      Email?: string;
+      Name?: string;
+      Phone?: string;
+    };
+    customerValidate?: string;
+    otp?: string;
+  };
 }
 
 export interface UserFacingIssue {

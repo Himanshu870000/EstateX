@@ -1,5 +1,5 @@
-import React, {useEffect} from 'react';
-import {View, StyleSheet, ScrollView, AppState} from 'react-native';
+import React, {useContext, useEffect} from 'react';
+import {View, StyleSheet, ScrollView, AppState, Image} from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
@@ -14,10 +14,13 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import SmartImage from '../../components/Common/SmartImage';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const BlogScreen = ({route}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const blogData = route?.params;
   const formatDate = (dateString: string) => {
@@ -32,7 +35,7 @@ const BlogScreen = ({route}) => {
   
 
   return (
-    <View>
+    <View style={{backgroundColor:colors.background,flex:1}}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
         <View style={styles.imageContainer}>
@@ -70,10 +73,10 @@ const BlogScreen = ({route}) => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   imageContainer: {
     alignItems: 'center',
@@ -87,15 +90,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: RFValue(11),
+    color:colors.text1
   },
   date: {
-    color: GlobalStyles.colors.Gray,
+     color:colors.text3,
     marginVertical: 4,
     fontSize: RFValue(11),
   },
   subtitle: {
     fontSize: RFValue(22),
     marginBottom: 12,
+     color:colors.text1
   },
   logoSection: {
     flexDirection: 'row',
@@ -107,11 +112,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
     fontSize: RFValue(13),
     right: 10,
+     color:colors.text1
   },
   content: {
     fontSize: RFValue(14),
     lineHeight: 20,
     marginBottom: 20,
+     color:colors.text3
   },
   footer: {
     flexDirection: 'row',

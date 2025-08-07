@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -22,6 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../../components/Common/BaseText';
 import {RFValue} from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 type DocumentItem = {
   id: string;
@@ -37,6 +38,8 @@ const DocumentListScreen = () => {
 
   const {documents} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   useEffect(() => {
     setLoading(true);
@@ -113,10 +116,10 @@ const DocumentListScreen = () => {
 
 export default DocumentListScreen;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Half_White,
+    backgroundColor: colors.background,
   },
   header: {
     paddingTop: 16,
@@ -126,6 +129,7 @@ const styles = StyleSheet.create({
   headerBaseText: {
     fontSize: RFValue(20),
     marginTop: 60,
+    color:colors.text1
   },
   scrollContent: {
     paddingHorizontal: 0,

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {View, StyleSheet, FlatList, ListRenderItem} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useDispatch, useSelector} from 'react-redux';
@@ -15,6 +15,7 @@ import BaseText from '../components/Common/BaseText';
 import EmptyList from '../ReusableComponents/EmptyList';
 import {RFValue} from 'react-native-responsive-fontsize';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const Bookings = () => {
   const navigation =
@@ -23,6 +24,9 @@ const Bookings = () => {
   const {userInfo, bookingData} = useSelector((state: any) => state?.user);
 
   const [loading, setLoading] = useState(true);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   useEffect(() => {
     fetchBookings({details: false});
@@ -77,7 +81,9 @@ const Bookings = () => {
           key={i}
           LinearGradient={LinearGradient}
           style={styles.shimmer}
-          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          shimmerColors={[GlobalStyles.colors.ShimmerColor,
+             GlobalStyles.colors.Half_White, 
+             GlobalStyles.colors.ShimmerColor]}
         />
       ))}
     </View>
@@ -119,15 +125,15 @@ const Bookings = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
     paddingTop: 10,
   },
   heading: {
     fontSize: RFValue(14),
-    color: '#212121',
+    color: colors.text1,
     marginLeft: '6%',
     marginBottom: 10,
   },
@@ -142,11 +148,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 40,
-  },
-  emptyText: {
-    fontSize: RFValue(12),
-    color: '#999',
-    marginBottom: 6,
   },
 });
 

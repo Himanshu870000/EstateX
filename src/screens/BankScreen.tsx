@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { JSX } from "react";
 import {
   View,
@@ -26,6 +26,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { RFValue } from "react-native-responsive-fontsize";
+import { ThemeContext } from "../theme/ThemeProvider";
 
 type Bank = {
   bank_type: string;
@@ -47,6 +48,8 @@ const BankScreen: React.FC = () => {
   const [selectedBank, setSelectedBank] = useState<any | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
 
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   useFocusEffect(
     React.useCallback(() => {
       dispatch(getBankPartners());
@@ -187,7 +190,10 @@ const BankScreen: React.FC = () => {
               style={styles.closeButton}
               onPress={() => setModalVisible(false)}
             >
+              {colors.currentTheme=='light' ?
               <Imagepath.CLOSE_ICON_SVG width={20} height={20} />
+              :<Imagepath.CLOSE_SVG width={20} height={20} />
+            }
             </TouchableOpacity>
 
             {selectedBank && (
@@ -208,18 +214,22 @@ const BankScreen: React.FC = () => {
                   <BaseText style={styles.modalRegion}>{selectedBank.bank_type}</BaseText>
                 </View>
 
-                <BaseText style={styles.detailsBaseText}>
-                  Bank Representative: {selectedBank.bank_rep_name}
-                </BaseText>
+                <BaseTextBold style={styles.detailsBaseText}>
+                  {'Bank Representative: '} <BaseText style={[styles.detailsBaseText,{color:colors.text3}]}>{selectedBank.bank_rep_name}</BaseText>
+                </BaseTextBold>
                 <View style={styles.contactRow}>
-                  <BaseText style={styles.detailsBaseText}>
-                    Contact: {selectedBank.bank_rep_phone_number}
-                  </BaseText>
-                  <TouchableOpacity onPress={() => {
+                  <BaseTextBold style={styles.detailsBaseText}>
+                    {'Contact:    '}
+                  </BaseTextBold>
+                  <TouchableOpacity style={{flexDirection:'row'}}
+                     onPress={() => {
                     if (selectedBank.bank_rep_phone_number) {
                       Linking.openURL(`tel:${selectedBank.bank_rep_phone_number}`);
                     }
                   }}>
+                    
+                    <BaseText style={[styles.detailsBaseText,{color:colors.text5}]}>{selectedBank.bank_rep_phone_number}
+                    </BaseText>
                     <Imagepath.CALL_ICON_SVG width={20} height={20} />
                   </TouchableOpacity>
                 </View>
@@ -258,16 +268,17 @@ interface Styles {
   noDataSubtitle: TextStyle;
 }
 
-const styles = StyleSheet.create<Styles>({
+const style = (colors: any) => StyleSheet.create<Styles>({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
   },
   title: {
     fontSize: RFValue(16),
     marginBottom: 30,
     marginTop: 60,
+    color:colors.text1
   },
   row: {
     flexDirection: "row",
@@ -288,25 +299,28 @@ const styles = StyleSheet.create<Styles>({
     fontSize: RFValue(14),
     marginTop: 8,
     textAlign: "center",
+    color: colors.text1,
   },
   region: {
     fontSize: RFValue(10),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
     textAlign: "left",
   },
   link: {
-    color: GlobalStyles.colors.Primary_Blue,
+    color: colors.ViewTextColor,
     marginTop: 8,
     textAlign: "center",
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
+    backgroundColor:GlobalStyles.colors.Black6,
     justifyContent: "center",
     alignItems: "center",
   },
   modalCard: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     padding: 20,
     borderRadius: 12,
     width: "85%",
@@ -324,27 +338,27 @@ const styles = StyleSheet.create<Styles>({
     gap: 8,
   },
   modalTitle: {
-    
+    color: colors.text1,
     fontSize: RFValue(14),
     marginLeft: 8,
     marginBottom:28
   },
   modalRegion: {
     fontSize: RFValue(10),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
     marginLeft: 55,
     bottom:20
   },
   detailsBaseText: {
     fontSize: RFValue(10),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     textAlign: "left",
   },
   contactRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    marginTop: 4,
+    // gap: 8,
+    // marginTop: 4,
   },
   bankHeaderRow: {
     flexDirection: "row",

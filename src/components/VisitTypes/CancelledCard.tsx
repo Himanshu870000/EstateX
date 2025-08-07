@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,14 +8,15 @@ import {
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/type';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
 import Imagepath from '../../Utils/imagepath';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import EmptyList from '../../ReusableComponents/EmptyList';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export type CancelledVisit = {
   visit_time: string;
@@ -45,6 +46,8 @@ const CancelledCard: React.FC<Props> = ({
     useNavigation<
       NativeStackNavigationProp<RootStackParamList, 'CancelledDetails'>
     >();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -58,12 +61,12 @@ const CancelledCard: React.FC<Props> = ({
 
   const formatTime = (timeStr: string) => {
     const date = new Date(`1970-01-01T${timeStr}`);
-    return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  const renderItem = ({item}: {item: CancelledVisit}) => (
+  const renderItem = ({ item }: { item: CancelledVisit }) => (
     <TouchableOpacity
-      onPress={() => onPressUpcoming({visit: item})}
+      onPress={() => onPressUpcoming({ visit: item })}
       activeOpacity={0.85}
       style={styles.touchable}
     >
@@ -118,7 +121,7 @@ const CancelledCard: React.FC<Props> = ({
 
   return (
     <FlatList
-      data={data|| []}
+      data={data || []}
       renderItem={renderItem}
       keyExtractor={(_, index) => index.toString()}
       showsVerticalScrollIndicator={false}
@@ -142,7 +145,7 @@ const CancelledCard: React.FC<Props> = ({
 
 export default CancelledCard;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   touchable: {
     marginBottom: 16,
   },
@@ -152,8 +155,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
-    elevation: 3,
-    backgroundColor: '#fff',
+    backgroundColor: colors.Visit_Card,
     padding: 20,
   },
   topRow: {
@@ -181,12 +183,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    color: '#222',
+    color: colors.text,
     marginBottom: 2,
   },
   subtitle: {
     fontSize: 14,
-    color: '#888',
+    color: colors.text2,
     marginBottom: 0,
   },
   detailsSection: {
@@ -200,12 +202,12 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 15,
-    color: '#222',
+    color: colors.text,
     fontWeight: 'bold',
   },
   value: {
     fontSize: 15,
-    color: '#222',
+    color: colors.text2,
     fontWeight: '400',
   },
   statusPillContainer: {

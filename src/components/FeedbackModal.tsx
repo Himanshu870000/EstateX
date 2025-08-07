@@ -83,7 +83,7 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
                   <TextInput
                     style={styles.input}
                     placeholder="Enter Email"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={GlobalStyles.colors.Cement_Gray}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -92,7 +92,7 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
                   <TextInput
                     style={styles.input}
                     placeholder="Enter mobile number"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={GlobalStyles.colors.Cement_Gray}
                     value={mobile}
                     onChangeText={setMobile}
                     keyboardType="phone-pad"
@@ -103,7 +103,7 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
                   <TextInput
                     style={[styles.input, styles.multilineInput]}
                     placeholder="Write"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={GlobalStyles.colors.Cement_Gray}
                     value={feedback}
                     onChangeText={setFeedback}
                     multiline
@@ -119,10 +119,10 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      style={[styles.button, styles.submitButton]}
+                      style={[styles.button, styles.backButton]}
                       onPress={handleSubmit}
                     >
-                      <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
+                      <BaseTextBold style={styles.backBaseText}>Submit</BaseTextBold>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -138,7 +138,7 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: GlobalStyles.colors.Black4,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'absolute',
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: RFValue(4),
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowColor: GlobalStyles.colors.Black3,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
@@ -188,21 +188,21 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: RFValue(15),
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowColor: GlobalStyles.colors.Black3,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: RFValue(25),
     paddingHorizontal: RFValue(18),
     paddingVertical: RFValue(12),
-    color: '#374151',
+    color: GlobalStyles.colors.Black,
     marginBottom: RFValue(12),
     width: '100%',
     fontWeight: 'bold',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: GlobalStyles.colors.BorderColor,
   },
   multilineInput: {
     height: RFValue(80),
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     marginBottom: RFValue(8),
     fontSize: RFValue(9),
     width: '100%',
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowColor: GlobalStyles.colors.Black3,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
@@ -232,21 +232,11 @@ const styles = StyleSheet.create({
   },
   backButton: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
-  },
-  submitButton: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.White,
   },
   backBaseText: {
-    color: '#3B82F6',
-    fontSize: RFValue(14),
-    fontWeight: 'bold',
-  },
-  submitBaseText: {
-    color: '#3B82F6',
+    color: GlobalStyles.colors.Dark_Blue,
     fontSize: RFValue(14),
     fontWeight: 'bold',
   },

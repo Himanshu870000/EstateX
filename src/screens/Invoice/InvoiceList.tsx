@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -31,6 +31,7 @@ import {
 } from 'react-native-responsive-screen';
 import EmptyList from '../../ReusableComponents/EmptyList';
 import CustomLoader from '../../components/Common/CustomLoader';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const InvoiceList = () => {
   const navigation =
@@ -40,6 +41,9 @@ const InvoiceList = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   useEffect(() => {
     const params = {
@@ -82,12 +86,14 @@ const InvoiceList = () => {
                 <BaseTextBold style={styles.viewDetails}>
                   View details
                 </BaseTextBold>
-                <Imagepath.RIGHT_ARROW_CIRCLE_SVG />
+                {colors.currentTheme=='light' ?
+                <Imagepath.RIGHT_ARROW_CIRCLE_SVG />:
+                <Imagepath.RightArrW/>}
               </TouchableOpacity>
             </View>
 
+            </View>
             <IconComponent width={82} height={82} style={styles.svgIcon} />
-          </View>
         </View>
     );
   };
@@ -117,17 +123,17 @@ const InvoiceList = () => {
 
 export default InvoiceList;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 4,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor:colors.Light_Grey,
     flex: 1,
   },
   heading: {
     fontSize: RFValue(20),
     marginTop: '20%',
     fontWeight: '700',
-    color: '#000',
+    color: colors.text1,
     marginLeft: '5%',
   },
   scrollContent: {
@@ -136,7 +142,9 @@ const styles = StyleSheet.create({
     marginHorizontal: '5%',
   },
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderWidth:1,
+    borderColor:colors.BorderColor,
     borderRadius: 16,
     padding: 16,
     marginBottom: 20,
@@ -161,12 +169,12 @@ const styles = StyleSheet.create({
   },
   projectName: {
     fontSize: RFValue(13),
-    color: '#000',
+    color: colors.text1,
     fontWeight: '700',
   },
   invoiceStatus: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
     marginVertical: 4,
   },
   detailsRow: {
@@ -176,14 +184,14 @@ const styles = StyleSheet.create({
   },
   viewDetails: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Blue,
+    color: colors.text5,
     fontWeight: '600',
     marginRight: 4,
   },
   svgIcon: {
     position: 'absolute',
     right: 5,
-    bottom: 5,
+    bottom: 0,
   },
   filterButton: {
     paddingVertical: 12,

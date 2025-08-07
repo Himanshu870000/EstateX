@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
+import { ThemeContext } from '../theme/ThemeProvider';
 
 type DocumentCardProps = {
   title: string;
@@ -19,6 +20,8 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
   onPress,
   imageType,
 }) => {
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   const renderImage = () => {
     if (imageType === 'doc1') {
       return <Imagepath.DOC_1_SVG style={styles.image} />;
@@ -37,7 +40,9 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
         {/* View details is clickable */}
         <TouchableOpacity onPress={onPress} style={styles.viewDetails}>
           <BaseTextBold style={styles.viewBaseText}>View details</BaseTextBold>
+          {colors.currentTheme=='light' ?
           <Imagepath.RIGHT_ARROW_CIRCLE_SVG style={styles.iconSpacing} />
+          :<Imagepath.RightArrW style={styles.iconSpacing} />}
         </TouchableOpacity>
       </View>
 
@@ -46,9 +51,9 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   cardContainer: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 12,
     padding: 16,
     marginVertical: 12,
@@ -68,10 +73,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     marginBottom: 4,
+    color:colors.text1
   },
   subtitle: {
     fontSize: RFValue(10),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text3,
     marginBottom: 10,
   },
   viewDetails: {
@@ -80,16 +86,11 @@ const styles = StyleSheet.create({
   },
   viewBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Blue,
-  },
-  arrow: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Blue,
-    marginLeft: 4,
+    color: colors.text5,
   },
   image: {
     position: 'absolute',
-    bottom: -8,
+    bottom: 0,
     right: 4,
     width: 104,
     height: 104,

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {View, TouchableOpacity, StyleSheet} from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {RFValue} from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 type BackButtonProps = {
   onPress: () => void;
@@ -11,19 +12,25 @@ type BackButtonProps = {
 };
 
 const BackButton: React.FC<BackButtonProps> = ({onPress, label = 'Back'}) => {
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   return (
     <View style={styles.backRow}>
       <TouchableOpacity
         onPress={onPress}
         style={styles.flexRow}>
+        {colors.currentTheme=='light' ? 
         <Imagepath.LEFT_ARROW_SVG width={22} height={22} />
+        :
+         <Imagepath.LeftArrow_D width={22} height={22} />}
         <BaseTextBold style={styles.backBaseText}>{label}</BaseTextBold>
       </TouchableOpacity>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+
+const style = (colors: any) => StyleSheet.create({
   backRow: {
     position: 'absolute',
     top: 0,
@@ -32,7 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.background,
     zIndex: 10,
     paddingBottom: 20,
   },
@@ -40,6 +47,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     marginLeft: 4,
     textAlignVertical: 'center',
+    color:colors.text1
   },
   flexRow: {flexDirection: 'row', alignItems: 'center'},
 });

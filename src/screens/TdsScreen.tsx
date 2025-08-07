@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -20,6 +20,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { ThemeContext } from '../theme/ThemeProvider';
+type StepProps = {
+  number: number;
+  description?: string;
+  ImageComponent: React.FC;
+};
+
 
 const TdsScreen: React.FC = () => {
   const openWebsite = () => {
@@ -28,9 +35,25 @@ const TdsScreen: React.FC = () => {
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
+  const Step: React.FC<StepProps> = ({number, description, ImageComponent}) => (
+  <View style={{marginBottom: 24}}>
+    {description && (
+      <BaseText style={styles.stepBaseText}>
+        <BaseTextBold style={styles.boldBaseText}>Step {number}:</BaseTextBold>{' '}
+        {description}
+      </BaseText>
+    )}
+    <View style={{marginTop: 10}}>
+      <ImageComponent />
+    </View>
+  </View>
+);
 
   return (
-    <View>
+    <View style={styles.container1}>
       <BackButton onPress={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.container}>
@@ -47,7 +70,7 @@ const TdsScreen: React.FC = () => {
           be followed:
         </BaseText>
 
-        <View style={{flexDirection: 'row'}}>
+        <View style={styles.stepContainer}>
           <BaseTextBold style={[styles.linkLabel, styles.boldBaseText]}>
             Website Link:{'  '}
           </BaseTextBold>
@@ -64,61 +87,77 @@ const TdsScreen: React.FC = () => {
             description="Log in to your account on the Income Tax e-filing portal. Select e-File > click on e-Pay Tax from the dropdown as shown below"
             ImageComponent={Imagepath.STEP1_SVG}
           />
-          <Step number={2} ImageComponent={Imagepath.STEP2_SVG} />
-          <Step number={3} ImageComponent={Imagepath.STEP3_SVG} />
-          <Step number={4} ImageComponent={Imagepath.STEP4_SVG} />
-          <Step number={5} ImageComponent={Imagepath.STEP5_SVG} />
-          <Step number={6} ImageComponent={Imagepath.STEP6_SVG} />
-          <Step number={7} ImageComponent={Imagepath.STEP7_SVG} />
+          <Step number={2}
+          description="Click on ‘+ New Payment’"
+          ImageComponent={Imagepath.STEP2_SVG} />
+          <Step number={3}
+          description="Click on the proceed button on the tab ‘26QB- TDS on Property’ as highlighted below"
+          ImageComponent={Imagepath.STEP3_SVG} />
+          <View style={{ paddingBottom: 20}}>
+      <BaseText style={styles.stepBaseText}>
+        <BaseText style={styles.stepBaseText}>Note:</BaseText> In the next few steps, you will have to add the following details:
+      </BaseText>
+
+      <View style={{ paddingLeft: 10 }}>
+        <BaseText style={styles.stepBaseText}>
+          • Add Buyer's Details
+        </BaseText>
+        <BaseText style={styles.stepBaseText}>
+          • Add Seller's Details
+        </BaseText>
+        <BaseText style={styles.stepBaseText}>
+          • Add Property Transferred Details
+        </BaseText>
+        <BaseText style={styles.stepBaseText}>
+          • Add Payment Details
+        </BaseText>
+      </View>
+    </View>
+          <Step number={4} 
+          description=" Add buyer’s details All your details will be auto-filled, but you can also change them if needed. After entering the details, click on ‘Continue’"
+          ImageComponent={Imagepath.STEP4_SVG} />
+          <Step number={5} 
+          description="Add Seller’s details Add all the details of the Seller like their PAN, address"
+          ImageComponent={Imagepath.STEP5_SVG} />
+          <Step number={6} 
+          description=" Add Property details Add all the property details like type, address and also the sale details like date of agreement, value etc. The tax amount will be calculated automatically. Once done, click on 'continue'"
+          ImageComponent={Imagepath.STEP6_SVG} />
+          <Step number={7} 
+          description="Add Payment details Select the payment mode and proceed to complete the payment. Once the payment is done, a challan will be generated."
+          ImageComponent={Imagepath.STEP7_SVG} />
         </Card>
       </ScrollView>
     </View>
   );
 };
 
-type StepProps = {
-  number: number;
-  description?: string;
-  ImageComponent: React.FC;
-};
-
-const Step: React.FC<StepProps> = ({number, description, ImageComponent}) => (
-  <View style={{marginBottom: 24}}>
-    {description && (
-      <BaseText style={styles.stepBaseText}>
-        <BaseTextBold style={styles.boldBaseText}>Step {number}:</BaseTextBold>{' '}
-        {description}
-      </BaseText>
-    )}
-    <View style={{marginTop: 10}}>
-      <ImageComponent />
-    </View>
-  </View>
-);
 
 export default TdsScreen;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 16,
     paddingBottom: 24,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
+  },
+  container1:{
+    backgroundColor:colors.background
   },
   heading: {
     fontSize: RFValue(18),
     marginBottom: 12,
     marginTop: 70,
+    color:colors.text1
   },
   paragraph: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text3,
     lineHeight: 20,
     marginBottom: 10,
   },
   linkLabel: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Gray,
-    marginBottom: 14,
+    color:colors.text3,
   },
   linkUrl: {
     fontSize: RFValue(11),
@@ -127,11 +166,17 @@ const styles = StyleSheet.create({
   },
   boldBaseText: {
     fontSize: RFValue(12),
+    color:colors.text1
   },
   stepBaseText: {
     fontSize: RFValue(12),
     lineHeight: 22,
     flexShrink: 1,
-    color: GlobalStyles.colors.Dark_Grey,
+    color:colors.text4
   },
+  stepContainer:{
+    flexDirection: 'row',
+    alignItems:'center',
+    marginBottom: 14,
+  }
 });

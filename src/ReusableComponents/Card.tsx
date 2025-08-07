@@ -1,6 +1,7 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useContext } from "react";
 import { View, StyleSheet, ViewStyle, StyleProp } from "react-native";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
+import { ThemeContext } from "../theme/ThemeProvider";
 
 type CardProps = {
   children: ReactNode;
@@ -8,17 +9,19 @@ type CardProps = {
 };
 
 const Card: React.FC<CardProps> = ({ children, style }) => {
+  const { colors } = useContext(ThemeContext);
+  const styles = styled(colors);
   return <View style={[styles.card, style]}>{children}</View>;
 };
 
-const styles = StyleSheet.create({
+const styled = (colors: any) => StyleSheet.create({
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     padding: 20,
     borderRadius: 20,
     marginBottom: 20,
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.Light_Grey,
+    //borderWidth: 1,
+    //borderColor: colors.BorderColor,
 
   }
 });

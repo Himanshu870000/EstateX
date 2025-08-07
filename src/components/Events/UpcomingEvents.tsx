@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -15,6 +15,7 @@ import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
 import EmptyList from '../../ReusableComponents/EmptyList';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 type Event = {
   id: string;
@@ -43,6 +44,8 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
   registerEventSuccess,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   useEffect(() => {
     if (registerEventSuccess) {
@@ -113,14 +116,14 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
                   alignItems: 'center',
                   marginBottom: 8,
                 }}>
-                <Imagepath.CALENDAR_SVg />
+                {colors.currentTheme=='light' ? <Imagepath.CALENDAR_SVg />: <Imagepath.Calendar_D />}
                 <BaseText style={styles.date}>
                   {formatDate(item.startDate)} {formatTime(item.start_time)} –{' '}
                   {formatTime(item.end_time)}
                 </BaseText>
               </View>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <Imagepath.LOCATION_EVENT_SVG />
+                {colors.currentTheme=='light' ?<Imagepath.LOCATION_EVENT_SVG />: <Imagepath.LocationEvent_D/>}
                 <BaseText style={styles.location}>{item.location}</BaseText>
               </View>
             </View>
@@ -129,7 +132,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
               onPress={() => onPressRegister(item.id)}
               disabled={registerEventLoading}>
               {registerEventLoading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color= {GlobalStyles.colors.White}/>
               ) : (
                 <BaseTextBold style={styles.buttonBaseText}>
                   Register Now
@@ -137,7 +140,7 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
               )}
             </TouchableOpacity>
             {registerEventError && (
-              <BaseText style={{color: 'red', textAlign: 'center'}}>
+              <BaseText style={{color: GlobalStyles.colors.Primary_Red, textAlign: 'center'}}>
                 {registerEventError}
               </BaseText>
             )}
@@ -180,10 +183,10 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
 
 export default UpcomingEvents;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   centered: {
     flex: 1,
@@ -191,7 +194,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   card: {
-    backgroundColor: '#fff',
     borderRadius: 20,
     padding: 16,
     marginBottom: 20,
@@ -208,36 +210,33 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: RFValue(16),
-    color: GlobalStyles.colors.Secondary_Blue,
+    color: colors.secondary,
     fontWeight: 'bold',
     marginBottom: 4,
   },
   description: {
     fontSize: RFValue(12),
-    color: '#585858',
+    color: colors.text3,
     marginBottom: 4,
   },
   dateBox: {
-    borderColor: '#E0E0E0',
     borderRadius: 10,
     padding: 10,
     marginTop: 16,
-    marginBottom: 16,
-    backgroundColor: '#fff',
+    marginBottom: 12,
   },
   date: {
     fontSize: RFValue(13),
-    color: '#222',
+    color: colors.text1,
     marginLeft: 8,
   },
   location: {
     fontSize: RFValue(13),
-    color: '#222',
+    color: colors.text1,
     marginLeft: 8,
-    marginBottom: 10,
   },
   button: {
-    backgroundColor: '#02468F',
+    backgroundColor: colors.Sky_Blue,
     height: 40,
     borderRadius: 90,
     alignSelf: 'stretch',
@@ -248,7 +247,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   buttonBaseText: {
-    color: '#fff',
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(15),
     fontWeight: 'bold',
   },
@@ -260,7 +259,7 @@ const styles = StyleSheet.create({
   modalBaseText: {
     fontSize: RFValue(13),
     marginBottom: 20,
-    color: '#585858',
+    color: GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
   },
   modalButton: {

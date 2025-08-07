@@ -52,7 +52,7 @@ const DashboardScreen = () => {
   const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
-  console.log('currentProjectId', currentProjectId, projects)
+  console.log('currentProjectId', currentProjectId, styles)
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
@@ -72,6 +72,7 @@ const DashboardScreen = () => {
 
 
 
+console.log(projects);
 
   // Restore cached indices on mount
   useEffect(() => {
@@ -86,7 +87,7 @@ const DashboardScreen = () => {
               offset: Number(savedActiveIndex) * SCREEN_WIDTH,
               animated: false,
             });
-            projects.length > 0 && chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
+            projects.length > 0 && projects[0]?.construction_status.length>0 && chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
           }, 100);
         }
       } catch (e) {
@@ -139,6 +140,43 @@ const DashboardScreen = () => {
       });
   }, [dispatch]);
 
+  // const renderProgressCard = (
+  //   title: string,
+  //   percent: string | number,
+  //   color: string,
+  //   subBaseText: string,
+  //   nav: keyof RootStackParamList | '',
+  // ) => {
+  //   const isPercentage = title === 'Payments' || title === 'Handover';
+  //   const displayValue = isPercentage ? `${percent}%` : percent;
+  //   const progressValue = isPercentage ? parseFloat(percent as string) / 100 : 0.5; // Default 50% for non-percentage cards
+    
+  //   return (
+  //     <TouchableOpacity
+  //       style={styles.progressCard}
+  //       onPress={() => {
+  //         if (nav) navigation.navigate(nav as any);
+  //       }}>
+  //       <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
+  //       <View style={styles.progressCircleContainer}>
+  //         <Progress.Circle
+  //           size={89}
+  //           progress={progressValue}
+  //           showsText={false}
+  //           thickness={15}
+  //           color={color}
+  //           unfilledColor="#f0f0f0"
+  //           borderWidth={0}
+  //         />
+  //         <View style={styles.progressBaseTextWrap}>
+  //           <BaseTextBold style={styles.progressLabel}>{displayValue}</BaseTextBold>
+  //           <BaseText style={styles.progressSubBaseText}>{subBaseText}</BaseText>
+  //         </View>
+  //       </View>
+  //     </TouchableOpacity>
+  //   );
+  // };
+
   const renderProgressCard = (
     title: string,
     percent: string | number,
@@ -148,7 +186,24 @@ const DashboardScreen = () => {
   ) => {
     const isPercentage = title === 'Payments' || title === 'Handover';
     const displayValue = isPercentage ? `${percent}%` : percent;
-    const progressValue = isPercentage ? parseFloat(percent as string) / 100 : 0.5; // Default 50% for non-percentage cards
+    
+    // Calculate progress value - ensure it's between 0 and 1
+    let progressValue = 0;
+    if (isPercentage) {
+      // For Payments and Handover cards, use the percentage directly
+      progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
+    } else {
+      // For non-percentage cards (Support, Refer & Earn), use a different calculation
+      if (title === 'Support') {
+        // Support card - use the number as a percentage (e.g., 65 becomes 65%)
+        progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
+      } else if (title === 'Refer & Earn') {
+        // Refer & Earn card - use the number as a percentage (e.g., 2 becomes 20%)
+        progressValue = Math.min(Math.max(parseFloat(percent as string) / 10, 0), 1);
+      } else {
+        progressValue = 0.5; // Default fallback
+      }
+    }
     
     return (
       <TouchableOpacity
@@ -175,7 +230,6 @@ const DashboardScreen = () => {
       </TouchableOpacity>
     );
   };
-
   const SHORTCUTS: {
     label: string;
     component?: React.FC<any>;
@@ -183,20 +237,22 @@ const DashboardScreen = () => {
   }[] = [
       {
         label: 'Bookings',
-        component: Imagepath.BOOKINGS_SVG,
+        component: colors?.currentTheme=='dark' ? Imagepath.Bookings_D : Imagepath.BOOKINGS_SVG,
         screen: 'Bookings',
       },
       {
         label: 'Payments',
-        component: Imagepath.PAYMENTS_SVG,
+        component: colors?.currentTheme=='dark' ? Imagepath.Payments_D :Imagepath.PAYMENTS_SVG,
         screen: 'InvoiceList',
       },
       {
         label: 'Unit Details',
-        component: Imagepath.UNIT_SVG,
+        component: colors?.currentTheme=='dark' ? Imagepath.Unit_D :Imagepath.UNIT_SVG,
         screen: 'UnitDetailList',
       },
-      { label: 'Banking Partners', component: Imagepath.BANK_SVG, screen: 'Bank' },
+      { label: 'Banking Partners', 
+        component: colors?.currentTheme=='dark' ? Imagepath.Bank_D : Imagepath.BANK_SVG,
+        screen: 'Bank' },
     ];
   console.log('currentProject', currentProject)
   return (
@@ -374,6 +430,27 @@ const DashboardScreen = () => {
           }}
           onMomentumScrollEnd={handleScroll}
         />
+        {console.log(projects)
+        }
+        {(projects.length == 0 || undefined || projects[0]?.construction_status?.length==0) &&
+          <View
+            style={{
+              width: SCREEN_WIDTH - 35, alignSelf: 'center', paddingVertical: 20,
+              borderRadius: 12, backgroundColor: colors.bgcard, flex: 1, justifyContent: 'center',elevation: 2,
+            }}>
+              <BaseTextBold style={{paddingLeft:wp('3'),fontSize:RFValue(14),color:colors.text1}}>Construction Status</BaseTextBold>
+            <View style={{
+              justifyContent: 'center',
+              width: '100%',
+              alignItems: 'center',
+              paddingHorizontal: 30,
+              gap: 20
+            }}>
+              <Imagepath.NoConstruction width={40} height={40} />
+              <BaseTextBold style={{ textAlign: 'center',color:colors.text1 }}>{'Construction Updates Coming Soon'}</BaseTextBold>
+              <BaseText style={{ textAlign: 'center', color:colors.text1 }}>{'We\'ll update this section once construction begins or data is shared.'}</BaseText>
+            </View>
+          </View>}
 
         <TouchableOpacity
           style={[styles.infoCard, { bottom: 5 }]}
@@ -488,14 +565,14 @@ const DashboardScreen = () => {
           <View style={styles.helpRow}>
             {[
               {
-                icon: <Imagepath.BLOGS_SVG />,
+                icon: colors?.currentTheme=='dark' ? <Imagepath.Blogs_D/> :<Imagepath.BLOGS_SVG />,
                 label: 'Blogs',
                 screen: 'BlogList',
               },
               // {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
               // {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
               {
-                icon: <Imagepath.SERVICE_HOME_SVG />,
+                icon: colors?.currentTheme=='dark' ? <Imagepath.Service_D/> :<Imagepath.SERVICE_HOME_SVG />,
                 label: 'Services',
                 screen: 'Service',
               },
@@ -533,19 +610,11 @@ const DashboardScreen = () => {
 export default DashboardScreen;
 
 const style = (colors: any) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: GlobalStyles.colors.White,
-    borderBottomWidth: 0.5,
-  },
-  logo: { width: 36, height: 36, resizeMode: 'contain', marginRight: 12 },
-  welcomeBaseText: { fontSize: RFValue(18), marginTop: 20, marginLeft: 10 },
+  container: { flex: 1, backgroundColor: colors.background },
+  welcomeBaseText: { fontSize: RFValue(18), marginTop: 20, marginLeft: 10,color:colors.text1 },
   dateBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text2,
     marginLeft: 10,
     marginTop: -25,
     marginBottom: 0,
@@ -553,7 +622,7 @@ const style = (colors: any) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: colors.background,
+    backgroundColor: colors.bgcard,
     paddingVertical: 16,
     marginBottom: 16,
     borderRadius: 16,
@@ -572,12 +641,15 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(11),
     textAlign: 'center',
     marginTop: 6,
+    color:colors.text1
   },
   infoCard: {
     marginHorizontal: 16,
     marginTop: 12,
     padding: 30,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -586,13 +658,14 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(12),
     fontWeight: '600',
     right: 20,
+    color:colors.text1
   },
   infoSub: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text1,
     marginTop: 4,
     width: width * 0.55,
     right: 20,
@@ -600,76 +673,42 @@ const style = (colors: any) => StyleSheet.create({
   progressGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     marginTop: 20,
-    marginHorizontal: 16,
-    gap: 12,
+    marginHorizontal: 10,
   },
   progressCard: {
-    width: (width - 56) / 2, // Perfect width for 2 cards per row
-    backgroundColor: GlobalStyles.colors.White,
-    borderRadius: 16,
-    paddingTop: 12,
-    paddingRight: 16,
-    paddingBottom: 16,
-    paddingLeft: 16,
+    width: width / 2.2,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
+    borderRadius: 12,
+    padding: 16,
     alignItems: 'center',
-    justifyContent: 'space-evenly',
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 4,
-  },
-  progressCircleContainer: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    // marginTop: 8,
-    width: '100%',
-    marginBottom: 8
-  },
-  progressTextContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 16,
+    elevation: 2,
   },
   progressBaseTextWrap: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    top: 60,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
   },
   progressLabel: {
-    fontSize: RFValue(11.48),
-    fontWeight: '500',
-    color: '#232323',
-    marginBottom: 4,
-    textAlign: 'center',
-    lineHeight: 17.23,
-    letterSpacing: 0,
+    fontSize: RFValue(8),
+    fontWeight: 'bold',
+    color: colors.text1,
+    marginTop: '35%',
   },
   progressSubBaseText: {
-    fontSize: RFValue(8.61),
-    fontWeight: '500',
-    color: '#232323',
-    textAlign: 'center',
-    lineHeight: 11.48,
-    letterSpacing: 0,
-   
+    fontSize: RFValue(9),
+    color: colors.text1,
   },
   progressTitle: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(11),
     fontWeight: '600',
-    marginBottom: 16,
-    color: '#232323',
-    textAlign: 'center',
-    width: '100%',
+    marginBottom: 10,
+    color:colors.text1
   },
   referralCard: {
     flexDirection: 'row',
@@ -686,34 +725,37 @@ const style = (colors: any) => StyleSheet.create({
     elevation: 4,
     height: 150,
   },
-
+ 
   referralBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
   },
-
+ 
   referralButton: {
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 14,
     alignSelf: 'flex-start',
     borderRadius: 50,
   },
-
+ 
   referralButtonBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Blue,
+    color: GlobalStyles.colors.Btn_Text,
     fontWeight: '600',
+    padding:3
   },
-
+ 
   referralImage: {
     marginLeft: 10,
   },
-
+ 
   faqCard: {
     flexDirection: 'row',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 16,
@@ -726,16 +768,19 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
+    color:colors.text1
   },
   faqSubtitle: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Black,
+    color:colors.text1,
     marginTop: 4,
     width: '60%',
     left: 8,
   },
   helpCard: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
+    borderColor:colors.BorderColor,
+    borderWidth:1,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 16,
@@ -746,6 +791,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
+    color:colors.text1
   },
   helpRow: {
     flexDirection: 'row',
@@ -757,7 +803,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   helpLabel: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors.text,
     marginTop: 6,
     textAlign: 'center',
   },

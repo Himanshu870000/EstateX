@@ -60,7 +60,7 @@ export default VerificationSuccessModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: GlobalStyles.colors.Black4,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'absolute',
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     marginBottom: RFValue(6),
     textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowColor: GlobalStyles.colors.Black3,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     lineHeight: RFValue(18),
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowColor: GlobalStyles.colors.Black3,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },

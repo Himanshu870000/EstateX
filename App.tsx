@@ -21,23 +21,31 @@ import GlobalImageLoader from './src/components/Common/GlobalImageLoader';
 LogBox.ignoreLogs([
   '`new NativeEventEmitter()` requires a non-null argument.',
   'Invariant Violation: `new NativeEventEmitter()` requires a non-null argument.',
+  'setLayoutAnimationEnabledExperimental is currently a no-op in the New Architecture.',
 ]);
 
 export default function App() {
   useEffect(() => {
     const getToken = async () => {
       try {
+        console.log('App: Starting token refresh...');
         await refreshAccessToken();
-        console.log('Access token refreshed on app start.');
+        console.log('App: Access token refreshed on app start.');
 
         const token = await AsyncStorage.getItem(SFDC_AUTH_TOKEN);
-        console.log('Retrieved token from AsyncStorage:', token);
+        console.log('App: Retrieved token from AsyncStorage:', token ? 'Token exists' : 'No token found');
       } catch (error) {
-        console.error('Error during token refresh or retrieval:', error);
+        console.error('App: Error during token refresh or retrieval:', error);
+        // Don't block the app if token refresh fails
       }
     };
 
-    getToken();
+    // Add a small delay to ensure the app is fully loaded
+    const timer = setTimeout(() => {
+      getToken();
+    }, 1000);
+
+    return () => clearTimeout(timer);
   }, []);
    const isDarkMode = useColorScheme() === 'dark';
 

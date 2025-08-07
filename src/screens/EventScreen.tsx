@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator} from 'react-native';
 import UpcomingEvents from '../components/Events/UpcomingEvents';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -13,6 +13,7 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { RFValue } from "react-native-responsive-fontsize";
 import CustomLoader from '../components/Common/CustomLoader';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const renderShimmer = () => (
   <View>
@@ -40,6 +41,9 @@ const EventScreen: React.FC = () => {
   const loading = useSelector((state: any) => state.user.loading);
   const [modalVisible, setModalVisible] = useState(false);
   const registering = useSelector((state: any) => state.user.registerEventLoading);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+  
 
   useFocusEffect(
     React.useCallback(() => {
@@ -115,10 +119,10 @@ const EventScreen: React.FC = () => {
 
 export default EventScreen;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     padding: 16,
   },
   heading: {
@@ -126,6 +130,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 12,
     marginTop: 30,
+    color:colors.text1
   },
   modalTitle: {
     fontSize: RFValue(18),

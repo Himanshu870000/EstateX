@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -22,6 +22,7 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {RFValue} from 'react-native-responsive-fontsize';
 import EmptyList from '../ReusableComponents/EmptyList';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const ServiceScreen = () => {
   const navigation =
@@ -30,6 +31,8 @@ const ServiceScreen = () => {
   const dispatch = useDispatch<AppDispatch>();
   const {services} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   useEffect(() => {
     dispatch(getServices())
@@ -97,7 +100,7 @@ const ServiceScreen = () => {
       <BackButton onPress={() => navigation.goBack()} />
 
       <FlatList
-        data={[]}
+        data={services?.services}
         keyExtractor={(item, index) => index.toString()}
         renderItem={renderItem}
         ListEmptyComponent={loading ? renderShimmer : renderEmptyComponent}
@@ -112,23 +115,26 @@ const ServiceScreen = () => {
 
 export default ServiceScreen;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     flexGrow: 1,
   },
   header: {
     fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
+    color:colors.text1
   },
   card: {
     padding: 16,
     marginBottom: 12,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.bgcard,
     borderRadius: 12,
     elevation: 3,
+    borderWidth:1,
+    borderColor:colors.BorderColor
   },
   iconTitleRow: {
     flexDirection: 'row',
@@ -138,21 +144,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     marginLeft: 8,
+    color:colors.text1
   },
   subtitle: {
     fontSize: RFValue(10),
     fontWeight: '600',
     marginBottom: 4,
     marginTop: 5,
+    color:colors.text1
   },
   address: {
     fontSize: RFValue(10),
     marginBottom: 4,
+    color:colors.text1
   },
   phone: {
     fontSize: RFValue(10),
     fontWeight: '500',
     marginTop: 4,
+    color:colors.text1
   },
   shimmerWrapper: {
     paddingHorizontal: 16,

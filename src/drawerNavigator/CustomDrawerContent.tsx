@@ -1,7 +1,6 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -16,10 +15,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logout } from '../redux/Slices/authSlice/authSlice';
 import { navigate } from '../navigation/RootNavigation';
 import { RFValue } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
+import BaseText from '../components/Common/BaseText';
 
 const CustomDrawerContent = (props: any) => {
   const [showDrawerModal, setShowDrawerModal] = useState(true);
     const {userInfo} = useSelector((state: any) => state.user);
+        const { colors } = useContext(ThemeContext);
+        const styles = style(colors);
     
     useEffect(()=>{
       if(!userInfo)
@@ -28,38 +31,44 @@ const CustomDrawerContent = (props: any) => {
       }
     },[userInfo])
 
+    const {currentTheme}=colors;
   const menuItems = [
     {
       label: 'Documents',
-      icon: Imagepath.DOCUMENTS_ICON_SVG,
+      icon: currentTheme=='dark' ? Imagepath.DocumentsIcon_D:Imagepath.DOCUMENTS_ICON_SVG,
       screen: 'DocumentListScreen',
     },
-    {label: 'Invoices', icon: Imagepath.INVOICES_SVG, screen: 'InvoiceList'},
+    {label: 'Invoices', 
+      icon: currentTheme=='dark' ? Imagepath.Invoices_D:Imagepath.INVOICES_SVG, 
+      screen: 'InvoiceList'},
     {
       label: 'How to pay TDS',
-      icon: Imagepath.TDS_ICON_SVG,
+      icon: currentTheme=='dark' ? Imagepath.Tds_D:Imagepath.TDS_ICON_SVG,
       screen: 'TdsScreen',
     },
     {
       label: 'Support',
-      icon: Imagepath.SUPPORT_ICON_SVG,
+      icon: currentTheme=='dark' ? Imagepath.Support_D:Imagepath.SUPPORT_ICON_SVG,
       screen: 'SupportScreen',
     },
     {
       label: 'Referrals',
-      icon: Imagepath.REFERRALS_ICON_SVG,
+      icon: currentTheme=='dark' ? Imagepath.Referrals_D:Imagepath.REFERRALS_ICON_SVG,
       screen: 'ReferralList',
     },
     // {label: 'Chat with us', icon: Imagepath.CHAT_SVG, screen: 'ChatScreen'},
     {
       label: 'Who we are',
-      icon: Imagepath.LINK_SVG,
+      icon: currentTheme=='dark' ? Imagepath.Link_D:Imagepath.LINK_SVG,
       url: 'https://www.ramkyestates.com/who-we-are/',
       screen: 'AboutUsScreen',
     },
-    {label: 'FAQ', icon: Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen'},
-    {label: 'Let’s Talk', icon: Imagepath.CONTACT_SVG, screen: 'ContactUs'},
-    {label: 'Logout', icon: Imagepath.LOGOUT_SVG, screen: 'Logout'},
+    {label: 'FAQ', 
+      icon: currentTheme=='dark' ? Imagepath.Faq_D:Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen'},
+    {label: 'Let’s Talk', 
+      icon: currentTheme=='dark' ? Imagepath.Contact_D:Imagepath.CONTACT_SVG, screen: 'ContactUs'},
+    {label: 'Logout', 
+      icon: currentTheme=='dark' ? Imagepath.Logout_D:Imagepath.LOGOUT_SVG, screen: 'Logout'},
   ];
 
   const handleItemPress = (screenOrUrl: string, isUrl: boolean = false) => {
@@ -85,7 +94,8 @@ const CustomDrawerContent = (props: any) => {
   };
 
   return (
-    <DrawerContentScrollView {...props} contentContainerStyle={{flexGrow: 1}}>
+    <DrawerContentScrollView {...props} 
+    contentContainerStyle={{flexGrow: 1,backgroundColor:colors.drawerBg}}>
       <BlurView
         // style={styles.blurView}
         blurType="light"
@@ -106,10 +116,10 @@ const CustomDrawerContent = (props: any) => {
       <View style={styles.header}>
         <Imagepath.PROFILE_ICON_SVG width={60} height={50} />
         <View>
-          <Text style={styles.username}>{userInfo?.customerData?.matchedUser?.Name}</Text>
+          <BaseText style={styles.username}>{userInfo?.customerData?.matchedUser?.Name}</BaseText>
           <TouchableOpacity
             onPress={() => props.navigation.navigate('ProfileScreen')}>
-            <Text style={styles.viewProfile}>View Profile</Text>
+            <BaseText style={styles.viewProfile}>View Profile</BaseText>
           </TouchableOpacity>
         </View>
       </View>
@@ -126,7 +136,7 @@ const CustomDrawerContent = (props: any) => {
             <View style={styles.iconWrapper}>
               {React.createElement(item.icon, {width: 22, height: 22})}
             </View>
-            <Text style={styles.menuLabel}>{item.label}</Text>
+            <BaseText style={styles.menuLabel}>{item.label}</BaseText>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -136,7 +146,7 @@ const CustomDrawerContent = (props: any) => {
 
 export default CustomDrawerContent;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     position: 'relative',
@@ -162,11 +172,12 @@ const styles = StyleSheet.create({
   username: {
     fontSize: RFValue(12),
     fontWeight: 'bold',
-    color: '#000',
+    color: colors.text1,
   },
   viewProfile: {
     fontSize: RFValue(10),
     marginTop: 2,
+    color:colors.text3
   },
   menuContainer: {
     borderTopWidth: 1,
@@ -188,7 +199,7 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     fontSize: RFValue(12),
-    color: '#333',
+    color: colors.text2,
   },
   blurView: {
     ...StyleSheet.absoluteFillObject,

@@ -39,11 +39,11 @@ export type RootStackParamList = {
   Bank: undefined;
   Service: undefined;
   UnitDetailList: undefined;
-  UnitDetailScreen: undefined;
+  UnitDetailScreen: { bookingId: string; userEmail: string } | undefined;
   BlogList: undefined;
-  BlogScreen: undefined;
+  BlogScreen: { blogData?: any } | undefined;
   ProjectScreen: undefined;
   ProjectList: undefined;
-  ProjectUpdates:undefined;
+  ProjectUpdates: { projectId: string } | undefined;
   UpcomingProjects:undefined;
 };

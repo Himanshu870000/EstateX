@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,6 +17,7 @@ import BaseTextBold from '../Common/BaseTextBold';
 import { RFValue } from "react-native-responsive-fontsize";
 import EmptyList from '../../ReusableComponents/EmptyList';
 import { useSelector } from 'react-redux';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export type VisitData = {
   visit_time: string;
@@ -36,8 +37,11 @@ const CompletedCard: React.FC<{
   onPressFeedback: any;
   refreshing: boolean;
   onRefresh: () => void;
-}> = ({ data, onPressUpcoming, onPressFeedback,refreshing,onRefresh }) => {
+}> = ({ data, onPressUpcoming, onPressFeedback, refreshing, onRefresh }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
+
 
   const formatTime = (time: string) => {
     const date = new Date(`1970-01-01T${time}`);
@@ -134,6 +138,7 @@ const CompletedCard: React.FC<{
           title="No Completed Visits Yet"
           description="Your completed site visits will appear here once you've visited any project."
           SvgIcon={Imagepath.CompletedVisit}
+        
         />
       }
       refreshControl={
@@ -150,7 +155,7 @@ const CompletedCard: React.FC<{
 
 export default CompletedCard;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   touchable: {
     marginBottom: 16,
   },
@@ -161,7 +166,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
-    backgroundColor: '#fff',
+    backgroundColor: colors.Visit_Card,
     padding: 20,
   },
   topRow: {
@@ -189,12 +194,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    color: '#222',
+    color: colors.text,
     // marginBottom: 2,
   },
   subtitle: {
     fontSize: 14,
-    color: '#888',
+    color: colors.text2,
     marginBottom: 0,
   },
   detailsSection: {
@@ -208,12 +213,12 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 15,
-    color: '#222',
+    color: colors.text,
     fontWeight: 'bold',
   },
   value: {
     fontSize: 15,
-    color: '#222',
+    color: colors.text2,
     fontWeight: '400',
   },
   statusPillContainer: {

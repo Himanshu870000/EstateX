@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -24,6 +24,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import SmartImage from '../../components/Common/SmartImage';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const BlogList = () => {
   const navigation =
@@ -31,6 +32,8 @@ const BlogList = () => {
   const dispatch = useDispatch<AppDispatch>();
   const {blogs} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
   console.log('blogs--->', blogs);
 
   const formatDate = (dateString: string) => {
@@ -114,7 +117,7 @@ const BlogList = () => {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey}}>
+    <View style={{flex: 1, backgroundColor: colors.background}}>
       <BackButton onPress={() => navigation.goBack()} />
 
       {loading ? (
@@ -139,16 +142,17 @@ const BlogList = () => {
 
 export default BlogList;
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   container: {
     padding: 16,
     paddingBottom: 40,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
   },
   heading: {
     fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
+    color:colors.text1
   },
   card: {
     marginBottom: 30,
@@ -181,8 +185,8 @@ const styles = StyleSheet.create({
   typeBaseText: {
     fontSize: RFValue(12),
     fontWeight: '600',
-    color: GlobalStyles.colors.White,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    color: colors.text1,
+    backgroundColor: GlobalStyles.colors.Black4,
     paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 8,
@@ -191,6 +195,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     textAlign: 'left',
     marginTop: -20,
+    color: colors.text1
   },
   row: {
     flexDirection: 'row',
@@ -200,12 +205,12 @@ const styles = StyleSheet.create({
   },
   date: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Gray,
+    color: colors.text3,
     marginBottom: 40,
   },
   readMore: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Primary_Blue,
+    color: colors.Sky_Blue,
   },
   shimmerWrapper: {
     padding: 16,
