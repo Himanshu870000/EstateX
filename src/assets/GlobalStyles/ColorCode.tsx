@@ -45,7 +45,7 @@ const GlobalStyles = {
         BlueCard:'#0074B7',
         OrangeCard:'#E77817',
         ShadowColor:'#000',
-        BorderColor1:'#D8D8D8',
+        BorderColor1:'#c7c4c4',
         Yellow:'#F1D01D',
         ShimmerColor:'#E0E0E0',
         GradientColor:['#0978ba', '#549ed5'],

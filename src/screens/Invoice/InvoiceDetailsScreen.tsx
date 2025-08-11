@@ -274,21 +274,21 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginTop: 60,
     fontWeight: '700',
-    color: '#000000',
+    color:colors.text1,
     marginBottom: 4,
   },
   bookingId: {
     fontSize: RFValue(14),
-    color: '#6B7280',
+    color: colors.text4,
     marginBottom: 20,
     fontWeight: '400',
   },
   dropdown: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor:colors.background,
     borderRadius: 12,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.BorderColor,
     marginBottom: 16,
     height: 48,
     justifyContent: 'center',
@@ -326,28 +326,28 @@ const style = (colors: any) => StyleSheet.create({
   paidTag: {
     color: GlobalStyles.colors.Primary_Green,
     borderColor: GlobalStyles.colors.Primary_Green,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.background,
     textAlign:'center'
   },
   overdueTag: {
     color: '#F59E0B',
     borderColor: '#F59E0B',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.background,
   },
   unpaidTag: {
-    color: '#EF4444',
-    borderColor: '#EF4444',
-    backgroundColor: '#FFFFFF',
+    color: GlobalStyles.colors.Primary_Red,
+    borderColor: GlobalStyles.colors.Primary_Red,
+    backgroundColor: colors.background,
   },
   comingSoonBanner: {
-    backgroundColor: '#FEF3C7',
-    padding: 12,
-    borderRadius: 8,
+    
+    backgroundColor: GlobalStyles.colors.Primary_Yellow,
+    padding: 8,
+    borderRadius: 6,
     textAlign: 'center',
-    marginVertical: 16,
-    fontSize: RFValue(12),
-    color: '#92400E',
-    fontWeight: '600',
+    marginVertical: 12,
+    fontSize: RFValue(11),
+    color: GlobalStyles.colors.Black,
   },
   card: {
     backgroundColor: colors.bgcard,
@@ -422,13 +422,13 @@ const style = (colors: any) => StyleSheet.create({
   viewTdsButton: {
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
-    backgroundColor:colors.secondary,
+    backgroundColor:GlobalStyles.colors.White,
     paddingHorizontal: 16,
     // paddingVertical: 6,
     borderRadius: 20,
   },
   viewTdsBaseText: {
-    color: colors.Sky_Blue,
+    color:GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
   uploadTdsButton: {
@@ -438,19 +438,19 @@ const style = (colors: any) => StyleSheet.create({
     // width: '48%'
   },
   selectedPaidStatusTag: {
-    backgroundColor: '#21B354',
-    borderColor: '#21B354',
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+    borderColor: GlobalStyles.colors.Primary_Green,
   },
   selectedOverdueStatusTag: {
-    backgroundColor: '#FF9500',
-    borderColor: '#FF9500',
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
+    borderColor: GlobalStyles.colors.White,
   },
   selectedUnpaidStatusTag: {
-    backgroundColor: '#F30000',
-    borderColor: '#F30000',
+    backgroundColor: GlobalStyles.colors.Primary_Red,
+    borderColor: GlobalStyles.colors.Primary_Red,
   },
   selectedStatusTagText: {
-    color: '#FFFFFF',
+    color: GlobalStyles.colors.White,
   },
 });
 

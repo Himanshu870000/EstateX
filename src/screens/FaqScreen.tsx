@@ -50,6 +50,9 @@ const FaqScreen: React.FC = () => {
     const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
+  console.log(selectedTab, loading, faqs, sortedKeys);
+  
+
   useEffect(() => {
     setLoading(true);
     dispatch(getFaqs()).finally(() => setLoading(false));

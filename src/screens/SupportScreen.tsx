@@ -27,7 +27,7 @@ const SupportScreen: React.FC = () => {
                 selected={selectedMonth}
                 onSelect={(val) => setSelectedMonth(val)}
             />
-            <SupportType/>
+            <SupportType filter={selectedMonth}/>
         </View>
     );
 };

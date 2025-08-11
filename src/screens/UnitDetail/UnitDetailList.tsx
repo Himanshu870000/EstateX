@@ -114,7 +114,7 @@ const UnitDetailList = () => {
 const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors.background,
     paddingHorizontal: 5,
     paddingTop: 20,
   },
@@ -123,6 +123,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 16,
     marginTop: 60,
     marginLeft: 10,
+    color:colors.text1
   },
   listContainer: {
     paddingBottom: 20,

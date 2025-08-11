@@ -222,8 +222,8 @@ const ReferralForm = () => {
                     source={{uri: 'https://flagcdn.com/w40/in.png'}}
                     style={styles.flag}
                   />
-                  <BaseText style={styles.countryCode}>91</BaseText>
-                  <Imagepath.DownArrow_D/>
+                  <BaseText style={styles.countryCode}>+91</BaseText>
+                  {/* <Imagepath.DownArrow_D/> */}
                   <TextInput
                     style={styles.phoneInput}
                     placeholder="Enter 10 Digit Number"
@@ -348,7 +348,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   dropdownBoldBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color: colors.text1,
     fontFamily: 'SF-Pro-Display-Medium',
   },
   input: {
@@ -359,7 +359,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color: colors.text1,
   },
   phoneInputContainer: {
     flexDirection: 'row',
@@ -384,7 +384,7 @@ const style = (colors: any) => StyleSheet.create({
   phoneInput: {
     flex: 1,
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Black,
+    color: colors.text1,
     paddingVertical: 12,
   },
   errorInput: {

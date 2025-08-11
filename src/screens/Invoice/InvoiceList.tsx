@@ -6,8 +6,9 @@ import {
   ScrollView,
   FlatList,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -32,6 +33,8 @@ import {
 import EmptyList from '../../ReusableComponents/EmptyList';
 import CustomLoader from '../../components/Common/CustomLoader';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 const InvoiceList = () => {
   const navigation =
@@ -44,27 +47,33 @@ const InvoiceList = () => {
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
+  console.log(loading);
 
-  useEffect(() => {
-    const params = {
+
+    useFocusEffect(
+      React.useCallback(() => {
+        const params = {
       userEmail: (currentUser as any)?.customerData?.matchedUser?.Email,
     };
-    dispatch(getInvoices(params))
-      .then(response => {
-        console.log('Invoices fetched successfully:', response);
-      })
-      .catch(error => {
-        console.error('Error fetching invoices:', error);
-      });
-  }, [dispatch, currentUser]);
+        dispatch(getInvoices(params))
+      }, [dispatch])
+    );
+
+
 
   const renderInvoiceItem = ({ item, index }: any) => {
     const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
 
     return (
-      loading ?
-        <CustomLoader visible={loading} />
-        :
+     loading ?
+        [...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={styles.shimmer}
+          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+        />
+      )):
         <View style={styles.card}>
           <View style={styles.cardContent}>
             <View style={styles.BaseTextContainer}>
@@ -205,5 +214,11 @@ const style = (colors: any) => StyleSheet.create({
     flex: 1,
     marginHorizontal: 4,
     height: 44,
+  },
+   shimmer: {
+    height: 120,
+    borderRadius: 12,
+    marginBottom: 20,
+    width: '100%',
   },
 });

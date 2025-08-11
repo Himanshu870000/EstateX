@@ -146,7 +146,9 @@ const ScheduleForm: React.FC = () => {
                 options={['Select -',...visits.projectName]}
                 selected={values.selectedProject}
                 onSelect={(val) => setFieldValue('selectedProject', val)}
-                TextStyle={{fontSize:16,fontWeight:'400'}}
+                TextStyle={{fontSize:16,fontWeight:'400',color:colors.text1}}
+                style={{backgroundColor:colors.background,borderColor:GlobalStyles.colors.Silver_Gray,
+    borderWidth:1}}
             />
                 {touched.selectedProject && errors.selectedProject && (
                   <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>

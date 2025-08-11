@@ -81,7 +81,7 @@ const styled = (colors: any) => StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.Light_Grey,
     paddingHorizontal: 12,
-    paddingVertical: 15,
+    paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.BorderColor,
@@ -92,7 +92,6 @@ const styled = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     color: colors.text1,
     marginLeft: 10,
-    color: '#222',
     // paddingHorizontal: 15,
   },
   dropdownCard: {

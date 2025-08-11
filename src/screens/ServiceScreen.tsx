@@ -49,7 +49,9 @@ const ServiceScreen = () => {
           key={i}
           LinearGradient={LinearGradient}
           style={styles.shimmer}
-          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+          shimmerColors={[GlobalStyles.colors.ShimmerColor,
+             GlobalStyles.colors.Half_White, 
+             GlobalStyles.colors.ShimmerColor]}
         />
       ))}
     </View>
@@ -168,9 +170,11 @@ const style = (colors: any) => StyleSheet.create({
     paddingHorizontal: 16,
   },
   shimmer: {
-    height: 100,
-    borderRadius: 12,
+    marginHorizontal: 20,
     marginBottom: 16,
+    height: 200,
+    borderRadius: 8,
+    width: '90%',
   },
   emptyContainer: {
     alignItems: 'center',

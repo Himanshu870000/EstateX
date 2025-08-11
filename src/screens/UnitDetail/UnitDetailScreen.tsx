@@ -136,7 +136,7 @@ const UnitDetailScreen = () => {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1,backgroundColor:colors.background }}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
 
@@ -236,7 +236,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   container: {
     padding: 20,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor:colors.background,
     paddingBottom: 80,
     // width: '95%',
   },

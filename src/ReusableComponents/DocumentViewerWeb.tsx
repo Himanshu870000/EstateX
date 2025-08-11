@@ -6,12 +6,13 @@ import {
   ActivityIndicator,
   Text,
   StyleSheet,
+  useWindowDimensions,
 } from "react-native";
 import WebView from "react-native-webview";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import Imagepath from "../Utils/imagepath";
 import { RFValue } from "react-native-responsive-fontsize";
-import { wp } from "../Utils/Responsive";
+import { hp, wp } from "../Utils/Responsive";
 
 interface DocumentViewerWebProps {
   modalVisible: boolean;
@@ -24,6 +25,7 @@ const DocumentViewerWeb: React.FC<DocumentViewerWebProps> = ({
   selectedDocumentUrl,
   onClose,
 }) => {
+  const {height}=useWindowDimensions();
   return (
     <Modal visible={modalVisible} transparent animationType="fade">
       <View style={styles.modalBackground}>
@@ -42,8 +44,8 @@ const DocumentViewerWeb: React.FC<DocumentViewerWebProps> = ({
                 renderLoading={() => (
                   <ActivityIndicator
                     size="large"
-                    color={GlobalStyles.primaryColor}
-                    style={{ marginTop: 20 }}
+                    color={GlobalStyles.colors.Primary_Blue}
+                    style={{ position:'absolute',top:'50%',left:'50%'}}
                   />
                 )}
                 renderError={(errorName) => (

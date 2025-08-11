@@ -185,7 +185,7 @@ console.log(projects);
     nav: keyof RootStackParamList | '',
   ) => {
     const isPercentage = title === 'Payments' || title === 'Handover';
-    const displayValue = isPercentage ? `${percent}%` : percent;
+    const displayValue = `${percent}%`;
     
     // Calculate progress value - ensure it's between 0 and 1
     let progressValue = 0;
@@ -199,7 +199,7 @@ console.log(projects);
         progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
       } else if (title === 'Refer & Earn') {
         // Refer & Earn card - use the number as a percentage (e.g., 2 becomes 20%)
-        progressValue = Math.min(Math.max(parseFloat(percent as string) / 10, 0), 1);
+        progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
       } else {
         progressValue = 0.5; // Default fallback
       }
@@ -212,12 +212,11 @@ console.log(projects);
           if (nav) navigation.navigate(nav as any);
         }}>
         <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
-        <View style={styles.progressCircleContainer}>
           <Progress.Circle
-            size={89}
+            size={110}
             progress={progressValue}
             showsText={false}
-            thickness={15}
+            thickness={18}
             color={color}
             unfilledColor="#f0f0f0"
             borderWidth={0}
@@ -226,7 +225,6 @@ console.log(projects);
             <BaseTextBold style={styles.progressLabel}>{displayValue}</BaseTextBold>
             <BaseText style={styles.progressSubBaseText}>{subBaseText}</BaseText>
           </View>
-        </View>
       </TouchableOpacity>
     );
   };

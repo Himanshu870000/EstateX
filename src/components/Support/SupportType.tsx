@@ -1,4 +1,4 @@
-import React, {useState, useCallback, useContext} from 'react';
+import React, { useState, useCallback, useContext } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,14 +17,14 @@ import FastImage from "react-native-fast-image";
 import BaseText from "../Common/BaseText";
 import BaseTextBold from "../Common/BaseTextBold";
 import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
-import {useDispatch, useSelector} from 'react-redux';
+import { heightPercentageToDP as hp, widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { useDispatch, useSelector } from 'react-redux';
 import {
   getSupportDetails,
   postSupportRating,
 } from '../../redux/Slices/authSlice/thunk';
-import {RootState, AppDispatch} from '../../redux/store';
-import {useFocusEffect} from '@react-navigation/native';
+import { RootState, AppDispatch } from '../../redux/store';
+import { useFocusEffect } from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -49,7 +49,7 @@ const renderShimmer = () => (
   </View>
 );
 
-const SupportType = () => {
+const SupportType = ({ filter }: any) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [showPreRateModal, setShowPreRateModal] = useState(false); // Only set to true on Rate us button click
@@ -70,11 +70,12 @@ const SupportType = () => {
     supportError,
     supportRating,
     supportRatingLoading,
+    userInfo
   } = useSelector((state: RootState) => state.user);
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getSupportDetails({userEmail: 'dhayalan2531@gmail.com'}));
+      dispatch(getSupportDetails({ userEmail: userInfo?.customerData?.matchedUser?.Email }));
     }, [dispatch]),
   );
 
@@ -83,6 +84,36 @@ const SupportType = () => {
 
   const complaints: import('../../redux/Slices/authSlice/thunk').Complaint[] =
     supportData?.supportDetails.complaints || [];
+
+  // inside SupportType component, after you define `complaints`
+  const filteredComplaints = complaints.filter((item) => {
+    if (!filter) return true;
+
+    const itemDate = new Date(item.created_date); // assuming format like '2025-08-10'
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    switch (filter) {
+      case 'This Month':
+        return (
+          itemDate.getMonth() === currentMonth &&
+          itemDate.getFullYear() === currentYear
+        );
+      case 'Last Month': {
+        const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+        const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+        return (
+          itemDate.getMonth() === lastMonth &&
+          itemDate.getFullYear() === lastMonthYear
+        );
+      }
+      case 'This Year':
+        return itemDate.getFullYear() === currentYear;
+      default:
+        return true;
+    }
+  });
 
   const handleStarPress = (index: number) => {
     setSelectedRating(index);
@@ -94,7 +125,7 @@ const SupportType = () => {
       {[1, 2, 3, 4, 5].map(star => (
         <TouchableOpacity key={star} onPress={() => handleStarPress(star)}>
           {selectedRating >= star ? (
-            <Imagepath.YELLOW_STAR height={10} width={10} style={styles.starIcon} />
+            <Imagepath.YELLOW_STAR style={styles.starIcon} />
           ) : (
             <Imagepath.STAR_SVG style={styles.starIcon} />
           )}
@@ -108,9 +139,9 @@ const SupportType = () => {
     <View style={styles.starsRow}>
       {[1, 2, 3, 4, 5].map(star =>
         rating >= star ? (
-          <Imagepath.YELLOW_STAR key={star} style={styles.starIcon} />
+          <Imagepath.YELLOW_STAR key={star} style={styles.starIcon} height={20} width={20} />
         ) : (
-          <Imagepath.STAR_SVG key={star} style={styles.starIcon} />
+          <Imagepath.STAR_SVG key={star} style={styles.starIcon} height={20} width={20} />
         ),
       )}
     </View>
@@ -139,11 +170,11 @@ const SupportType = () => {
   return (
     <View style={styles.container}>
       <FlatList
-        data={complaints}
+        data={filteredComplaints}
         showsVerticalScrollIndicator={false}
         keyExtractor={item => item.id.toString()}
-        contentContainerStyle={{paddingBottom: 100}}
-        renderItem={({item}) => {
+        contentContainerStyle={{ paddingBottom: 100 }}
+        renderItem={({ item }) => {
           const rating = Number((item as any).rating_given);
           return (
             <Card>
@@ -194,7 +225,7 @@ const SupportType = () => {
                 </TouchableOpacity>
               ) : null}
               {item.status === 'Closed' && rating > 0 ? (
-                <View style={{flexDirection: 'row',alignItems:'center'}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <BaseText style={styles.rateUsButtonText}>Ratings:-</BaseText>
                   {showCustomStars(rating)}
                 </View>
@@ -225,7 +256,7 @@ const SupportType = () => {
         onPressBackDrop={() => setShowPreRateModal(false)}>
         <TouchableOpacity
           onPress={() => setShowPreRateModal(false)}
-          style={{alignSelf: 'flex-end'}}>
+          style={{ alignSelf: 'flex-end' }}>
           <Imagepath.CLOSE_SVG height={20} width={20} />
         </TouchableOpacity>
 
@@ -266,7 +297,7 @@ const SupportType = () => {
         onPressBackDrop={() => setRatingModalVisible(false)}>
         {!showThankYou ? (
           <>
-            <View style={{width: '100%', alignItems: 'flex-end'}}>
+            <View style={{ width: '100%', alignItems: 'flex-end' }}>
               <TouchableOpacity onPress={() => setRatingModalVisible(false)}>
                 <Imagepath.CLOSE_SVG height={20} width={20} />
               </TouchableOpacity>
@@ -286,7 +317,7 @@ const SupportType = () => {
             </TouchableOpacity>
           </>
         ) : (
-          <>
+          supportRating &&<View style={{justifyContent:'center', alignItems:'center'}}>
             <FastImage
               source={Imagepath.THUMB_GIF}
               style={styles.thankGif}
@@ -305,7 +336,7 @@ const SupportType = () => {
                 Close
               </BaseTextBold>
             </TouchableOpacity>
-          </>
+          </View>
         )}
       </GlassmorphismEffect>
     </View>
@@ -336,7 +367,7 @@ const style = (colors: any) => StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     flex: 1,
-    color:colors.text1
+    color: colors.text1
   },
   id: {
     fontSize: RFValue(12),
@@ -352,16 +383,16 @@ const style = (colors: any) => StyleSheet.create({
   label: {
     fontSize: RFValue(12),
     fontWeight: "600",
-    color:colors.text2,
+    color: colors.text2,
   },
   description: {
-    fontSize:RFValue(12),
-    color:colors.text3,
+    fontSize: RFValue(12),
+    color: colors.text3,
     flex: 1,
   },
   date: {
     fontSize: RFValue(12),
-    color:colors.text3,
+    color: colors.text3,
   },
   statusBadge: {
     paddingHorizontal: 20,
@@ -411,7 +442,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
   },
   modalTitle: {
-    color:GlobalStyles.colors.White,
+    color: GlobalStyles.colors.White,
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "center",
@@ -482,6 +513,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     fontWeight: '600',
     marginBottom: 8,
+    textAlign:'center',
   },
   thankMessage: {
     color: GlobalStyles.colors.White,

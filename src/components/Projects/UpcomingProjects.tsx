@@ -71,7 +71,7 @@ const UpcomingProjects = () => {
           ) : (
             <View>
               <View style={styles.locationRow}>
-                <Imagepath.LOCATION_EVENT_SVG />
+                {colors.currentTheme=='light' ? <Imagepath.LOCATION_EVENT_SVG />: <Imagepath.LocationEvent_D />}
                 <BaseText style={styles.location}>{item.city}</BaseText>
               </View>
               <BaseText style={styles.description}>{item.description}</BaseText>
@@ -132,7 +132,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 8,
     padding: 14,
     borderRadius: 10,
-    backgroundColor:colors.Light_Grey,
+    backgroundColor:colors.bgcard,
     borderColor:colors.card,
     borderWidth:1
   },
@@ -169,7 +169,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   description: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Gray,
+    color: colors.text3,
     lineHeight: 20,
     marginTop: 4,
   },
