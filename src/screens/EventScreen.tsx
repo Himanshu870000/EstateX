@@ -37,8 +37,7 @@ const renderShimmer = () => (
 
 const EventScreen: React.FC = () => {
   const dispatch = useAppDispatch();
-  const events = useSelector((state: any) => state.user.events);
-  const loading = useSelector((state: any) => state.user.loading);
+  const {events, loading, userInfo} = useSelector((state: any) => state.user);
   const [modalVisible, setModalVisible] = useState(false);
   const registering = useSelector((state: any) => state.user.registerEventLoading);
   const { colors } = useContext(ThemeContext);
@@ -58,7 +57,7 @@ const EventScreen: React.FC = () => {
     dispatch(
       registerEvent({
         eventId: id,
-        userEmail: 'dhayalan2531@gmail.com',
+        userEmail: userInfo?.customerData?.matchedUser?.Email,
       }),
     )
       .unwrap()

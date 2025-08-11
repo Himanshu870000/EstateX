@@ -45,7 +45,7 @@ const ProjectList = () => {
   const styles = style(colors);
 
   useEffect(() => {
-    dispatch(getProjects());
+    dispatch(getProjects({userEmail:userInfo?.customerData?.matchedUser?.Email}));
     if (!projects) {
     }
   }, []);

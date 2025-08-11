@@ -51,7 +51,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   const actionsData = (route.params as any)?.actionsData || [];
   const action_name = (route.params as any)?.action_name || '';
   const status = (route.params as any)?.status || '';
-  const userEmail = (userInfo as any)?.customerData?.matchedUser?.Email || 'dhayalan2531@gmail.com';
+  const userEmail = (userInfo as any)?.customerData?.matchedUser?.Email ;
 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);

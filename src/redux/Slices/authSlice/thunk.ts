@@ -70,6 +70,7 @@ export interface UserFacingIssue {
 
 export interface DashboardData {}
 export interface Projects {}
+export interface ProjectsParams {userEmail:string}
 export interface BookingList {}
 export interface BookingDetails {}
 export interface Events {}
@@ -199,12 +200,12 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
-  void,
+  ProjectsParams,
   {rejectValue: any}
->(`${USER}/getProjects`, async (_, {rejectWithValue}) => {
+>(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/projects?userEmail=dhayalan2531@gmail.com`,
+      `apexrest/projects?userEmail=${params.userEmail}`,
     );
     return response.data as Projects;
   } catch (error: any) {
