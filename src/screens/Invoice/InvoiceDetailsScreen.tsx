@@ -7,7 +7,7 @@ import {
   ScrollView,
   Text,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import DropdownModal from '../../ReusableComponents/DropdownModal';
 import Imagepath from '../../Utils/imagepath';
@@ -22,6 +22,10 @@ import {
 } from 'react-native-responsive-screen';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { getInvoices } from '../../redux/Slices/authSlice/thunk';
+import { useAppDispatch } from '../SplashScreen';
 
 interface InvoiceCardProps {
   title: string;
@@ -50,8 +54,23 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const [showViewer, setShowViewer] = useState(false);
   const [selectedStatusFilter, setSelectedStatusFilter] =
     useState<string>('All');
+  const dispatch = useAppDispatch();
 
-  const { item, selectedFilter } = route.params;
+  const { selectedFilter } = route.params;
+  const { invoices, loading, userInfo } = useSelector((state: RootState) => state.user);
+  const item: any = invoices
+  useFocusEffect(
+    React.useCallback(() => {
+      const params = {
+        userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
+        filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
+      };
+      dispatch(getInvoices(params))
+    }, [dispatch, selectedMonth])
+  );
+
+  const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
+
 
   // Filter invoices based on selected status
   const filteredInvoices = useMemo(() => {
@@ -180,7 +199,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         {/* Filter + Status Tags */}
         <FilterDropdown
           style={styles.dropdown}
-          options={['This month', 'This Week', 'This Year']}
+          options={filterOptions}
           selected={selectedMonth}
           onSelect={val => setSelectedMonth(val)}
           isIconRight={false}

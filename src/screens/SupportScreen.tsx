@@ -12,7 +12,7 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { ThemeContext } from "../theme/ThemeProvider";
 
 const SupportScreen: React.FC = () => {
-    const [selectedMonth, setSelectedMonth] = useState("This Month");
+    
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
     const { colors } = useContext(ThemeContext);
@@ -22,12 +22,8 @@ const SupportScreen: React.FC = () => {
         <View style={styles.container}>
               <BackButton onPress={() => navigation.goBack()} />
             <BaseTextBold style={styles.header}>Support</BaseTextBold>
-            <Dropdown
-                options={["This Month", "Last Month", "This Year"]}
-                selected={selectedMonth}
-                onSelect={(val) => setSelectedMonth(val)}
-            />
-            <SupportType filter={selectedMonth}/>
+            
+            <SupportType/>
         </View>
     );
 };

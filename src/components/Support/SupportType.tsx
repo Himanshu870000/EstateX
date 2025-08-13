@@ -29,6 +29,7 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import EmptyList from '../../ReusableComponents/EmptyList';
+import Dropdown from '../../ReusableComponents/DropDown';
 
 const renderShimmer = () => (
   <View>
@@ -72,11 +73,15 @@ const SupportType = ({ filter }: any) => {
     supportRatingLoading,
     userInfo
   } = useSelector((state: RootState) => state.user);
+  const [selectedMonth, setSelectedMonth] = useState("This Month");
+
+  const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getSupportDetails({ userEmail: userInfo?.customerData?.matchedUser?.Email }));
-    }, [dispatch]),
+      dispatch(getSupportDetails({ userEmail: userInfo?.customerData?.matchedUser?.Email, filter: selectedMonth.toUpperCase()        // "THIS WEEK"
+    .replace(/\s+/g, '_') }));
+    }, [dispatch, selectedMonth]),
   );
 
   if (supportLoading) return renderShimmer();
@@ -85,35 +90,7 @@ const SupportType = ({ filter }: any) => {
   const complaints: import('../../redux/Slices/authSlice/thunk').Complaint[] =
     supportData?.supportDetails.complaints || [];
 
-  // inside SupportType component, after you define `complaints`
-  const filteredComplaints = complaints.filter((item) => {
-    if (!filter) return true;
 
-    const itemDate = new Date(item.created_date); // assuming format like '2025-08-10'
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-
-    switch (filter) {
-      case 'This Month':
-        return (
-          itemDate.getMonth() === currentMonth &&
-          itemDate.getFullYear() === currentYear
-        );
-      case 'Last Month': {
-        const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-        const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-        return (
-          itemDate.getMonth() === lastMonth &&
-          itemDate.getFullYear() === lastMonthYear
-        );
-      }
-      case 'This Year':
-        return itemDate.getFullYear() === currentYear;
-      default:
-        return true;
-    }
-  });
 
   const handleStarPress = (index: number) => {
     setSelectedRating(index);
@@ -169,8 +146,13 @@ const SupportType = ({ filter }: any) => {
 
   return (
     <View style={styles.container}>
+      <Dropdown
+        options={filterOptions}
+        selected={selectedMonth}
+        onSelect={(val) => setSelectedMonth(val)}
+      />
       <FlatList
-        data={filteredComplaints}
+        data={complaints}
         showsVerticalScrollIndicator={false}
         keyExtractor={item => item.id.toString()}
         contentContainerStyle={{ paddingBottom: 100 }}
@@ -317,7 +299,7 @@ const SupportType = ({ filter }: any) => {
             </TouchableOpacity>
           </>
         ) : (
-          supportRating &&<View style={{justifyContent:'center', alignItems:'center'}}>
+          supportRating && <View style={{ justifyContent: 'center', alignItems: 'center' }}>
             <FastImage
               source={Imagepath.THUMB_GIF}
               style={styles.thankGif}
@@ -513,7 +495,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     fontWeight: '600',
     marginBottom: 8,
-    textAlign:'center',
+    textAlign: 'center',
   },
   thankMessage: {
     color: GlobalStyles.colors.White,
