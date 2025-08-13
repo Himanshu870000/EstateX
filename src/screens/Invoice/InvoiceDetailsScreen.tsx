@@ -6,6 +6,7 @@ import {
   Image,
   ScrollView,
   Text,
+  Platform,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -363,8 +364,9 @@ const style = (colors: any) => StyleSheet.create({
   },
   cardTitle: {
     fontSize: RFValue(14),
-    marginBottom: 2,
-    color:colors.text1
+    marginBottom: Platform.OS === 'ios' ? 10 : 0,
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   cardSubTitle: {
     fontSize: RFValue(11),
@@ -422,9 +424,9 @@ const style = (colors: any) => StyleSheet.create({
   viewTdsButton: {
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
-    backgroundColor:colors.secondary,
+    backgroundColor:GlobalStyles.colors.White,
     paddingHorizontal: 16,
-    // paddingVertical: 6,
+    paddingVertical: Platform.OS === 'ios' ? 7 : 10,
     borderRadius: 20,
   },
   viewTdsBaseText: {
@@ -435,7 +437,6 @@ const style = (colors: any) => StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D8D8D8',
     flexDirection: 'row',
-    // width: '48%'
   },
   selectedPaidStatusTag: {
     backgroundColor: '#21B354',

@@ -9,6 +9,7 @@ import {
   Text,
   Dimensions,
   FlatList,
+  Platform,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
 import { useNavigation } from '@react-navigation/native';
@@ -301,7 +302,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(22),
     paddingBottom: 10,
     marginLeft: 20,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subTitle: {
     fontSize: RFValue(14),
@@ -340,7 +342,8 @@ const style = (colors: any) => StyleSheet.create({
   sectionTitle: {
     fontSize: RFValue(14),
     marginBottom: 8,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   modalBackground: {
     flex: 1,
@@ -375,8 +378,7 @@ const style = (colors: any) => StyleSheet.create({
 
   overlayText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
-
+    fontSize: RFValue(16)
   },
   imageRow: {
     flexDirection: 'row',

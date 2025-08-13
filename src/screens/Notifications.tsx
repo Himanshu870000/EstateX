@@ -5,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   ScrollView,
+  Platform,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
@@ -109,7 +110,8 @@ const style = (colors: any) => StyleSheet.create({
   header: {
     fontSize: RFValue(18),
     marginTop:60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   sectionTitle: {
     fontSize: RFValue(13),

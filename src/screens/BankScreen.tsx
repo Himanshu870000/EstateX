@@ -8,6 +8,7 @@ import {
   ViewStyle,
   TextStyle,
   Linking,
+  Platform,
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import Card from "../ReusableComponents/Card";
@@ -272,13 +273,14 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: colors.background,
+    backgroundColor: colors.Light_Grey,
   },
   title: {
     fontSize: RFValue(16),
     marginBottom: 30,
     marginTop: 60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   row: {
     flexDirection: "row",
@@ -310,6 +312,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
     color: colors.ViewTextColor,
     marginTop: 8,
     textAlign: "center",
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   modalBackground: {
     flex: 1,

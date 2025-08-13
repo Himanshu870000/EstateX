@@ -7,6 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Text,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -240,7 +241,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingBottom: 80,
     // width: '95%',
   },
-  heading: { fontSize: RFValue(16), marginTop: 60, color: colors.text1 },
+  heading: { fontSize: RFValue(16), marginTop: 60, color: colors.text1,fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',marginBottom: Platform.OS === 'ios' ? 10 : 0 },
   subHeading: { fontSize: RFValue(12), color: colors.text3, marginBottom: 20 },
   cardRow: {
     flexDirection: 'row',
@@ -341,13 +342,15 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     fontWeight: '500',
     flex: 1,
-    color:colors.text1
+    color:colors.text1,
+    marginTop: Platform.OS === 'ios' ? 10 : 0
   },
   value: {
     fontSize: RFValue(12),
     color:  colors.text3,
     flex: 1,
-    textAlign: 'right'
+    textAlign: 'right',
+     marginTop: Platform.OS === 'ios' ? 10 : 0
   },
 });
 

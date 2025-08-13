@@ -6,6 +6,7 @@ import {
   StatusBar,
   FlatList,
   AppState,
+  Platform,
 } from 'react-native';
 import DocumentCard from '../../components/DocumentCard';
 import {useNavigation} from '@react-navigation/native';
@@ -119,7 +120,7 @@ export default DocumentListScreen;
 const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.Light_Grey,
   },
   header: {
     paddingTop: 16,
@@ -129,7 +130,8 @@ const style = (colors: any) => StyleSheet.create({
   headerBaseText: {
     fontSize: RFValue(20),
     marginTop: 60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   scrollContent: {
     paddingHorizontal: 0,

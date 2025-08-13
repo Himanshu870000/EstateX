@@ -5,6 +5,7 @@ import {
   Linking,
   TouchableOpacity,
   ScrollView,
+  Platform,
 } from 'react-native';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
@@ -16,10 +17,6 @@ import {RootStackParamList} from '../navigation/type';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { ThemeContext } from '../theme/ThemeProvider';
 type StepProps = {
   number: number;
@@ -147,7 +144,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 12,
     marginTop: 70,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   paragraph: {
     fontSize: RFValue(12),
@@ -172,7 +170,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     lineHeight: 22,
     flexShrink: 1,
-    color:colors.text4
+    color:colors.text4,
   },
   stepContainer:{
     flexDirection: 'row',

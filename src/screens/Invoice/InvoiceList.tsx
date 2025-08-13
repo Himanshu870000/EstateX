@@ -87,8 +87,8 @@ const InvoiceList = () => {
                   View details
                 </BaseTextBold>
                 {colors.currentTheme=='light' ?
-                <Imagepath.RIGHT_ARROW_CIRCLE_SVG />:
-                <Imagepath.RightArrW/>}
+                <Imagepath.RIGHT_ARROW_CIRCLE_SVG  style={{top:6}}/>:
+                <Imagepath.RightArrW style={{top:6}}/>}
               </TouchableOpacity>
             </View>
 
@@ -187,6 +187,7 @@ const style = (colors: any) => StyleSheet.create({
     color: colors.text5,
     fontWeight: '600',
     marginRight: 4,
+    marginTop:10
   },
   svgIcon: {
     position: 'absolute',

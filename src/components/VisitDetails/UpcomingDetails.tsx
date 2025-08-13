@@ -6,6 +6,7 @@ import {
   Image,
   ScrollView,
   Linking,
+  Platform,
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
@@ -198,14 +199,16 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
     marginRight: 1,
-    marginTop: 50
+    marginTop:Platform.OS === 'ios' ? 10 : 25
   },
   title: {
     fontSize: RFValue(18),
     color: colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
+    
   },
   bookingId: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginBottom: 35,
     color: colors.text1,
     marginTop: -30
@@ -238,17 +241,19 @@ const style = (colors: any) => StyleSheet.create({
   },
   sectionTitle: {
     fontSize: RFValue(14),
-    color: colors.text
+    color: colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   upcomingButton: {
     backgroundColor: GlobalStyles.colors.Dark_Orange,
-    paddingVertical: 2,
+    paddingVertical: Platform.OS === 'android' ? 2 : 7,
     paddingHorizontal: 16,
     borderRadius: 50,
   },
   upcomingButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(12),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   fixedButtonContainer: {
     position: "absolute",
@@ -273,7 +278,8 @@ const style = (colors: any) => StyleSheet.create({
   },
   rescheduleButtonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(14)
+    fontSize: RFValue(14),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   cancelButton: {
     flex: 1,
@@ -287,6 +293,7 @@ const style = (colors: any) => StyleSheet.create({
   cancelButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: RFValue(14),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   centerRow: {
     flexDirection: 'row',
@@ -313,6 +320,7 @@ const style = (colors: any) => StyleSheet.create({
     fontFamily: 'SF Pro',
     color: colors.text5,
     marginBottom: 4,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'bold'
   },
   labelText: {
     fontSize: RFValue(12),

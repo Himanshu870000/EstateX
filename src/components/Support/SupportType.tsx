@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ScrollView,
   FlatList,
+  Platform,
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import Imagepath from "../../Utils/imagepath";
@@ -365,7 +366,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   statusBadge: {
     paddingHorizontal: 20,
-    paddingVertical: 1,
+    paddingVertical: Platform.OS === 'ios' ? 10 : 1,
     borderRadius: 50,
     alignSelf: 'flex-start',
   },
@@ -378,6 +379,7 @@ const style = (colors: any) => StyleSheet.create({
   statusBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(10),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
 
   },
   rateButton: {
@@ -401,7 +403,7 @@ const style = (colors: any) => StyleSheet.create({
     left: 1,
     right: 1,
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 8,
+    paddingVertical: Platform.OS === 'ios' ? 15 : 6,
     borderRadius: 50,
     alignItems: 'center',
     elevation: 5,
@@ -409,6 +411,7 @@ const style = (colors: any) => StyleSheet.create({
   buttonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   modalTitle: {
     color:GlobalStyles.colors.White,

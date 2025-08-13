@@ -26,7 +26,8 @@ export const lightTheme = {
   drawerBg:'rgba(255, 255, 255, 0.7)',
   currentTheme:'light',
   Visit_Card: colors.White,
-  Faq_Card:colors.Light_Blue
+  Faq_Card:colors.Light_Blue,
+  Cancel_card:colors.White
 };
 
 export const darkTheme = {
@@ -53,5 +54,6 @@ export const darkTheme = {
   drawerBg:'#3c3c3c',
   currentTheme:'dark',
   Visit_Card: colors.grayCard,
-  Faq_Card:colors.Light_Grey
-};
+  Faq_Card:colors.Light_Grey,
+  Cancel_card:colors.BlackBg
+}

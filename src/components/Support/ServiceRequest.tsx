@@ -257,7 +257,9 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(20),
     marginVertical: 20,
     marginTop: 60,
-    color:colors.text
+    color:colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
+    marginBottom: Platform.OS === 'ios' ? 30 : 20
   },
   label: {
     fontSize: RFValue(14),
@@ -309,7 +311,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   button: {
     backgroundColor: colors.Sky_Blue,
-    paddingVertical: 8,
+    paddingVertical: Platform.OS === 'ios' ? 15 : 6,
     borderRadius: 50,
     alignItems: 'center',
     elevation: 4,
@@ -317,6 +319,7 @@ const style = (colors: any) => StyleSheet.create({
   buttonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
 
   },
   successBaseText: {

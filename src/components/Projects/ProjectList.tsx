@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -143,6 +144,7 @@ const ProjectList = () => {
             left: 20,
             color: GlobalStyles.colors.White,
             fontSize: RFValue(12),
+            fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
           }}>
           Upcoming Projects
         </BaseTextBold>
@@ -202,7 +204,8 @@ const style = (colors: any) => StyleSheet.create({
     marginTop: 30,
     fontSize: RFValue(18),
     marginBottom: 20,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   upcomingCard: {
     flexDirection: 'row',
@@ -214,19 +217,21 @@ const style = (colors: any) => StyleSheet.create({
   },
   viewButton: {
     position: 'absolute',
-    right: 25,
-    top: 50,
+    right: Platform.OS === 'ios' ? 25 : 25,
+    top: Platform.OS === 'ios' ? 55 : 50,
     backgroundColor: 'transparent',
-    paddingHorizontal: 10,
+    paddingHorizontal: Platform.OS === 'ios' ? 15 : 10,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.White,
-    marginLeft: 60,
+    marginLeft: Platform.OS === 'ios' ? 80 : 60,
     zIndex: 1000,
+    paddingVertical:Platform.OS === 'ios' ? 10 : 0
   },
   viewButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(12),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   card: {
     borderRadius: 20,
@@ -290,10 +295,10 @@ const style = (colors: any) => StyleSheet.create({
   diagonalCut: {
     position: 'absolute',
     top: -150,
-    left: '50%',
+    left: '45%',
     width: 300,
     height: 300,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: Platform.OS === 'ios' ? GlobalStyles.colors. Blue_Color  : GlobalStyles.colors.White,
     transform: [{rotate: '45deg'}],
   },
 });

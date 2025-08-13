@@ -10,6 +10,7 @@ import {
   FlatList,
   TextInput,
   Alert,
+  Platform,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -621,6 +622,7 @@ const style = (colors: any) =>
       marginTop: 70,
       marginBottom: 10,
       color: colors.text1,
+      fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
     },
     bookingId: {
       fontSize: RFValue(10),
@@ -645,9 +647,9 @@ const style = (colors: any) =>
     },
     cardLabel: {
       fontSize: RFValue(12),
-      fontWeight: '600',
       marginBottom: 4,
       color: colors.text1,
+      fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
     },
     cardName: {
       fontSize: RFValue(12),
@@ -660,8 +662,9 @@ const style = (colors: any) =>
     },
     detailsLink: {
       fontSize: RFValue(9),
-      color: colors.text1,
+      color: GlobalStyles.colors.Dark_Blue,
       marginRight: 4,
+      fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
     },
     cardIcon: {
       width: 80,

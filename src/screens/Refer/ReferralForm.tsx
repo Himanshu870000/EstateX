@@ -322,7 +322,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginVertical: 10,
     marginTop: 60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   label: {
     fontSize: RFValue(12),
@@ -398,7 +399,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 10,
+    paddingVertical: Platform.OS === 'ios' ? 20 : 10,
     borderRadius: 30,
     alignItems: 'center',
     marginTop: 40,
@@ -406,6 +407,7 @@ const style = (colors: any) => StyleSheet.create({
   submitBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(13),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   fixedBottom: {
     position: 'absolute',

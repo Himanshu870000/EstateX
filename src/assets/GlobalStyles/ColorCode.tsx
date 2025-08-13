@@ -56,6 +56,7 @@ const GlobalStyles = {
         Black5:'rgba(0,0,0,0.5)',
         Black4:'rgba(0,0,0,0.4)',
         Black3:'rgba(0,0,0,0.3)',
+        Blue_Color:'#172ECC'
 
     }
 }

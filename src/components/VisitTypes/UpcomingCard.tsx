@@ -5,9 +5,9 @@ import {
   TouchableOpacity,
   FlatList,
   RefreshControl,
+  Platform
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
@@ -15,7 +15,6 @@ import Imagepath from "../../Utils/imagepath";
 import BaseTextBold from "../Common/BaseTextBold";
 import BaseText from "../Common/BaseText";
 import SmartImage from "../Common/SmartImage";
-import { RFValue } from "react-native-responsive-fontsize";
 import EmptyList from "../../ReusableComponents/EmptyList";
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -195,11 +194,13 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: 18,
     color: colors.text,
     marginBottom: 2,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subtitle: {
     fontSize: 14,
     color: colors.text2,
     marginBottom: 0,
+    marginTop:Platform.OS === 'ios' ? 10 : 0
   },
   detailsSection: {
     marginTop: 8,
@@ -214,11 +215,13 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: 15,
     color: colors.text,
     fontWeight: 'bold',
+    marginBottom:Platform.OS === 'ios' ? 10 : 0
   },
   value: {
     fontSize: 15,
     color: colors.text2,
     fontWeight: '400',
+        marginBottom:Platform.OS === 'ios' ? 10 : 0
   },
   statusPillContainer: {
     alignItems: 'center',

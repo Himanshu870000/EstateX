@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ScrollView,
   AppState,
+  Platform,
 } from 'react-native';
 import UpcomingCard from '../components/VisitTypes/UpcomingCard';
 import CompletedCard from '../components/VisitTypes/CompletedCard';
@@ -309,7 +310,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 20,
-    color: colors.text
+    color: colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   row: {
     flexDirection: 'row',
@@ -348,6 +350,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   scheduleButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
@@ -355,7 +358,7 @@ const style = (colors: any) => StyleSheet.create({
     bottom: 80,
     alignSelf: 'center',
     width: wp('100') - 32,
-    paddingVertical: 10,
+    paddingVertical: Platform.OS === 'ios' ? 15 : 10,
     borderRadius: 24,
     alignItems: 'center',
     zIndex: 1000

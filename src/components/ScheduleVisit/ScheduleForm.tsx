@@ -333,8 +333,9 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     fontSize: RFValue(20),
     marginTop: 65,
-    marginBottom: 8,
-    color:colors.text
+    marginBottom: Platform.OS === 'ios' ? 15 : 0,
+    color:colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subHeading: {
     fontSize: RFValue(14),
@@ -371,7 +372,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   button: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 8,
+    paddingVertical: Platform.OS === 'ios' ? 18 : 10,
     borderRadius: 50,
     alignItems: 'center',
     marginLeft: 20,
@@ -382,6 +383,7 @@ const style = (colors: any) => StyleSheet.create({
   buttonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   successBaseText: {
     fontSize: RFValue(18),

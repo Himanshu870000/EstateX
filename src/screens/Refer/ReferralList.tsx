@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Dimensions,
   FlatList,
+  Platform,
 } from 'react-native';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/type";
@@ -164,7 +165,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 30,
     marginTop:60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   dropdown: {
     flexDirection: 'row',
@@ -192,14 +194,14 @@ const style = (colors: any) => StyleSheet.create({
     bottom: 20,
     alignSelf: 'center',
     width: width - 32,
-    paddingVertical: 10,
+    paddingVertical: Platform.OS === 'ios' ? 15 : 10,
     borderRadius: 24,
     alignItems: 'center',
   },
   referButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(13),
-    fontWeight: '600',
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   card: {
     backgroundColor: colors.bgcard,
@@ -251,6 +253,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 20,
     marginTop: 10,
+    paddingVertical:Platform.OS === 'ios' ? 8 : 0
   },
   booked: {
     backgroundColor: GlobalStyles.colors.Primary_Red,

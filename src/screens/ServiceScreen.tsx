@@ -5,6 +5,7 @@ import {
   FlatList,
   Image,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
@@ -125,7 +126,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   card: {
     padding: 16,
@@ -144,7 +146,8 @@ const style = (colors: any) => StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     marginLeft: 8,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subtitle: {
     fontSize: RFValue(10),

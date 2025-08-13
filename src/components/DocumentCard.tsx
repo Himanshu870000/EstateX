@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import BaseText from './Common/BaseText';
@@ -72,8 +72,9 @@ const style = (colors: any) => StyleSheet.create({
   },
   title: {
     fontSize: RFValue(14),
-    marginBottom: 4,
-    color:colors.text1
+    marginBottom: Platform.OS === 'ios' ? 10 : 6,
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subtitle: {
     fontSize: RFValue(10),
@@ -87,6 +88,7 @@ const style = (colors: any) => StyleSheet.create({
   viewBaseText: {
     fontSize: RFValue(12),
     color: colors.text5,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   image: {
     position: 'absolute',

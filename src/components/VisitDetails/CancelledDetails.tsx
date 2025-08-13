@@ -5,7 +5,8 @@ import {
   ScrollView,
   Image,
   Linking,
-  TouchableOpacity
+  TouchableOpacity,
+  Platform
 } from "react-native";
 import Card from "../../ReusableComponents/Card";
 import BackButton from "../../ReusableComponents/BackButton";
@@ -157,6 +158,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     color: colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   titleRow: {
     flexDirection: "row",
@@ -164,10 +166,10 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
     marginRight: 1,
-    marginTop: 25,
+    marginTop: 55
   },
   bookingId: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     marginBottom: 35,
     color: colors.text1,
     marginTop: -30,
@@ -192,6 +194,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     color: colors.text2,
     marginTop: 6,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   headerRow: {
     flexDirection: "row",
@@ -202,16 +205,18 @@ const style = (colors: any) => StyleSheet.create({
   sectionTitle: {
     fontSize: RFValue(14),
     color:colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   cancelledBadge: {
     backgroundColor: GlobalStyles.colors.Primary_Red,
-    paddingVertical: 0,
+    paddingVertical: Platform.OS === 'ios' ? 10 : 0,
     paddingHorizontal: 16,
     borderRadius: 50,
   },
   cancelledBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(12),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   centerRow: {
     flexDirection: "row",
@@ -234,8 +239,9 @@ const style = (colors: any) => StyleSheet.create({
   },
   centeredValue: {
     color: colors.text5,
-    fontSize: RFValue(18),
+    fontSize: RFValue(14),
     textAlign: 'center',
+    marginBottom:Platform.OS === 'ios' ? 10 : 0
   },
   centeredLabel: {
     fontWeight: "normal",

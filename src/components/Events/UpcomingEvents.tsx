@@ -5,6 +5,7 @@ import {
   StyleSheet,
   FlatList,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
@@ -212,12 +213,13 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(16),
     color: colors.secondary,
     fontWeight: 'bold',
-    marginBottom: 4,
+    marginBottom: Platform.OS === 'ios' ? 10 : 0,
   },
   description: {
     fontSize: RFValue(12),
     color: colors.text3,
     marginBottom: 4,
+    
   },
   dateBox: {
     borderRadius: 10,
@@ -234,6 +236,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(13),
     color: colors.text1,
     marginLeft: 8,
+    marginTop: Platform.OS === 'ios' ? 10 : 0,
   },
   button: {
     backgroundColor: colors.Sky_Blue,

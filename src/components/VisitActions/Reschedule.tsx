@@ -8,6 +8,7 @@ import {
   Keyboard,
   Alert,
   AppState,
+  Platform,
 } from "react-native";
 import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
 import Imagepath from "../../Utils/imagepath";
@@ -326,9 +327,10 @@ const style = (colors: any) => StyleSheet.create({
   },
   heading: {
     fontSize: RFValue(18),
-    marginBottom: 8,
+    marginBottom: Platform.OS === 'ios' ? 15 : 8,
     marginTop: 70,
-    color: colors.text
+    color: colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   paragraph: {
     fontSize: RFValue(12),
@@ -339,7 +341,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     marginTop: 16,
     marginBottom: 8,
-    color:colors.text2
+    color:colors.text2,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   whiteCard: {
     backgroundColor: colors.background,
@@ -362,8 +365,9 @@ const style = (colors: any) => StyleSheet.create({
   },
   detailBaseTextBold: {
     fontSize: RFValue(12),
-    marginBottom: 6,
-    color:colors.text
+    marginBottom: Platform.OS === 'ios' ? 15 : 6,
+    color:colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   inputContainer: {
     position: "relative",
@@ -400,7 +404,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   confirmButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 10,
+    paddingVertical: Platform.OS === 'ios' ? 15 : 10,
     borderRadius: 50,
     alignItems: "center",
     borderColor: GlobalStyles.colors.Dark_Blue,
@@ -410,6 +414,7 @@ const style = (colors: any) => StyleSheet.create({
   confirmButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(12),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   modalTitle: {
     fontSize: RFValue(18),

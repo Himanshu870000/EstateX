@@ -1,4 +1,4 @@
-import React, {useState, useRef} from 'react';
+import React, { useState, useRef } from 'react';
 
 import {
   Modal,
@@ -21,7 +21,7 @@ import {
 
 import SmartImage from './Common/SmartImage';
 
-const {width} = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 interface ImageSliderModalProps {
   visible: boolean;
@@ -88,7 +88,7 @@ const ImageSliderModal: React.FC<ImageSliderModalProps> = ({
           showsHorizontalScrollIndicator={false}
           keyExtractor={(_, index) => index.toString()}
           onScroll={handleScroll}
-          renderItem={({item}) => (
+          renderItem={({ item }) => (
             <View
               style={{
                 justifyContent: 'center',
@@ -129,71 +129,47 @@ export default ImageSliderModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-
     backgroundColor: 'rgba(0,0,0,0.9)',
-
     justifyContent: 'center',
-
     alignItems: 'center',
   },
-
   image: {
     width: '90%',
-
     height: 400,
-
     borderRadius: 8,
+    marginLeft:12
   },
-
   closeButton: {
     position: 'absolute',
-
     top: 120,
-
     right: 20,
-
     zIndex: 10,
   },
-
   dotsContainer: {
     position: 'absolute',
-
     bottom: 120,
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     justifyContent: 'center',
   },
-
   dot: {
     width: 8,
-
     height: 8,
-
     borderRadius: 4,
-
     marginHorizontal: 4,
-
     backgroundColor: GlobalStyles.colors.Dark_Grey,
   },
-
   activeDot: {
     backgroundColor: GlobalStyles.colors.Dodger_blue,
-
     width: 10,
-
     height: 10,
   },
-
   emptyContainer: {
     marginTop: hp(10),
     padding: wp(5),
     backgroundColor: GlobalStyles.colors.Light_Grey,
     borderRadius: 8,
   },
-
   emptyText: {
     color: GlobalStyles.colors.Dark_Grey,
     fontSize: hp(2),

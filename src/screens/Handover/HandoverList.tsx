@@ -6,6 +6,7 @@ import {
     TouchableOpacity,
     ScrollView,
     FlatList,
+    Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -167,7 +168,8 @@ const style = (colors: any) => StyleSheet.create({
         fontSize: RFValue(18),
         marginBottom: 25,
         marginTop: 70,
-        color:colors.text1
+        color:colors.text1,
+        fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
     },
     projectCard: {
         flexDirection: 'row',

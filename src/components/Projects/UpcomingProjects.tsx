@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  Platform,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -126,7 +127,8 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 20,
     marginLeft: 4,
     fontSize: RFValue(18),
-    color:colors.text
+    color:colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   card: {
     marginBottom: 8,
@@ -138,8 +140,9 @@ const style = (colors: any) => StyleSheet.create({
   },
   title: {
     fontSize: RFValue(14),
-    marginTop: 12,
-    color:colors.text
+    marginTop: Platform.OS === 'ios' ? 15 : 12,
+    color:colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   locationAndReadMore: {
     flexDirection: "row",
@@ -152,16 +155,20 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    marginTop:Platform.OS === 'ios' ? 10 : 0
   },
   location: {
     fontSize: RFValue(12),
     color:colors.text2,
     marginLeft: 6,
+  
   },
   readToggle: {
     color: GlobalStyles.colors.Primary_Blue,
     fontSize: RFValue(12),
     paddingBottom: 1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
+    marginTop:Platform.OS === 'ios' ? 10 : 0
   },
   readToggleContainer: {
     alignItems: "flex-end",

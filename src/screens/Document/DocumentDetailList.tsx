@@ -8,6 +8,7 @@ import {
   Modal,
   Text,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -122,7 +123,8 @@ const style = (colors: any) => StyleSheet.create({
     marginVertical: 12,
     marginTop: 70,
     marginBottom: 30,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   tabRow: {
     flexDirection: 'row',
@@ -140,7 +142,8 @@ const style = (colors: any) => StyleSheet.create({
   tabBaseText: {
     fontSize: RFValue(14),
     color: GlobalStyles.colors.Cement_Gray,
-    textAlign:'center'
+    textAlign:'center',
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   activeTabBaseText: {
     color: colors.text5,

@@ -4,6 +4,7 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
@@ -152,7 +153,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   card: {
     marginBottom: 30,
@@ -185,7 +187,7 @@ const style = (colors: any) => StyleSheet.create({
   typeBaseText: {
     fontSize: RFValue(12),
     fontWeight: '600',
-    color: colors.text1,
+    color: GlobalStyles.colors.White,
     backgroundColor: GlobalStyles.colors.Black4,
     paddingHorizontal: 8,
     paddingVertical: 8,
@@ -194,8 +196,10 @@ const style = (colors: any) => StyleSheet.create({
   content: {
     fontSize: RFValue(14),
     textAlign: 'left',
-    marginTop: -20,
-    color: colors.text1
+    marginTop: 10,
+    color: colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
+    marginBottom: Platform.OS === 'ios' ? 10 : 0
   },
   row: {
     flexDirection: 'row',
@@ -207,10 +211,12 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     color: colors.text3,
     marginBottom: 40,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   readMore: {
     fontSize: RFValue(12),
     color: colors.Sky_Blue,
+        fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   shimmerWrapper: {
     padding: 16,

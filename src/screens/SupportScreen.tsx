@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { View, StyleSheet} from "react-native";
+import { View, StyleSheet, Platform} from "react-native";
 import Dropdown from "../ReusableComponents/DropDown";
 import SupportType from "../components/Support/SupportType";
 import BackButton from "../ReusableComponents/BackButton";
@@ -38,9 +38,10 @@ const style = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
         padding: 16,
-        backgroundColor: colors.background,
+        backgroundColor: colors.LightGrey,
     },
     header:{marginBottom:30,fontSize:RFValue(18),marginTop:60,
-        color:colors.text1
+        color:colors.text1,
+        fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
     }
 });

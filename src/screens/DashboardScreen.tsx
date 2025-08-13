@@ -8,6 +8,7 @@ import {
   AppState,
   FlatList,
   Image,
+  Platform
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import { useNavigation } from '@react-navigation/native';
@@ -610,11 +611,19 @@ console.log(projects);
 export default DashboardScreen;
 
 const style = (colors: any) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  welcomeBaseText: { fontSize: RFValue(18), marginTop: 20, marginLeft: 10,color:colors.text1 },
+  container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: GlobalStyles.colors.White,
+    borderBottomWidth: 0.5,
+  },
+  logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
+  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 10,fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'},
   dateBaseText: {
     fontSize: RFValue(12),
-    color: colors.text2,
+    color: GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
     marginTop: -25,
     marginBottom: 0,
@@ -622,14 +631,14 @@ const style = (colors: any) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: colors.bgcard,
+    backgroundColor: colors.background,
     paddingVertical: 16,
     marginBottom: 16,
     borderRadius: 16,
     marginHorizontal: 16,
     elevation: 4,
     shadowColor: GlobalStyles.colors.Black,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 8,
   },
@@ -641,15 +650,12 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(11),
     textAlign: 'center',
     marginTop: 6,
-    color:colors.text1
   },
   infoCard: {
     marginHorizontal: 16,
     marginTop: 12,
     padding: 30,
-    backgroundColor: colors.bgcard,
-    borderColor:colors.BorderColor,
-    borderWidth:1,
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -658,14 +664,13 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(11),
     fontWeight: '600',
     right: 20,
-    color:colors.text1
   },
   infoSub: {
     fontSize: RFValue(12),
-    color: colors.text1,
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
     right: 20,
@@ -679,9 +684,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   progressCard: {
     width: width / 2.2,
-    backgroundColor: colors.bgcard,
-    borderColor:colors.BorderColor,
-    borderWidth:1,
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -690,72 +693,76 @@ const style = (colors: any) => StyleSheet.create({
   },
   progressBaseTextWrap: {
     position: 'absolute',
-    top: 60,
+    top: 28,
     alignItems: 'center',
     justifyContent: 'center',
+
   },
-  progressLabel: {
-    fontSize: RFValue(8),
+    progressLabel: {
+    fontSize: RFValue(10),
     fontWeight: 'bold',
-    color: colors.text1,
-    marginTop: '35%',
+    color: GlobalStyles.colors.Dark_Grey,
+    marginLeft:25,
+    bottom:3
   },
   progressSubBaseText: {
-    fontSize: RFValue(9),
-    color: colors.text1,
+    fontSize: RFValue(8),
+    color: GlobalStyles.colors.Dark_Grey,
+    marginLeft:20,
+
   },
   progressTitle: {
     fontSize: RFValue(11),
     fontWeight: '600',
-    marginBottom: 10,
-    color:colors.text1
+    marginBottom: 20,
   },
   referralCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: 16,
-    padding: 20,
+    padding: Platform.OS == 'ios' ? -20 : 20,
     marginHorizontal: 16,
     marginTop: 20,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: {width: 0, height: 4},
     shadowOpacity: 0.1,
     shadowRadius: 6,
     elevation: 4,
     height: 150,
   },
- 
+
   referralBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
+    marginLeft: Platform.OS === 'ios' ? 20 : 0
   },
- 
   referralButton: {
     backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 14,
+    paddingVertical: Platform.OS === 'ios' ? 10 : 5,
     alignSelf: 'flex-start',
     borderRadius: 50,
+    marginLeft:Platform.OS === 'ios' ? 20 : 0,
+    marginTop:Platform.OS === 'ios' ? 10 : 0,
+    marginBottom:Platform.OS === 'android' ? 10 : 0
   },
- 
   referralButtonBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Btn_Text,
-    fontWeight: '600',
-    padding:3
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
   },
- 
+
   referralImage: {
     marginLeft: 10,
+    right:Platform.OS === 'ios' ? 10 : -10
   },
- 
+
   faqCard: {
     flexDirection: 'row',
-    backgroundColor: colors.bgcard,
-    borderColor:colors.BorderColor,
-    borderWidth:1,
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 16,
@@ -768,19 +775,16 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
-    color:colors.text1
   },
   faqSubtitle: {
     fontSize: RFValue(9),
-    color:colors.text1,
+    color: GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
     left: 8,
   },
   helpCard: {
-    backgroundColor: colors.bgcard,
-    borderColor:colors.BorderColor,
-    borderWidth:1,
+    backgroundColor: GlobalStyles.colors.White,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 16,
@@ -791,7 +795,6 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
-    color:colors.text1
   },
   helpRow: {
     flexDirection: 'row',
@@ -803,9 +806,10 @@ const style = (colors: any) => StyleSheet.create({
   },
   helpLabel: {
     fontSize: RFValue(9),
-    color: colors.text,
+    color: GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   hiEmoji: {
     width: 36,
@@ -833,14 +837,15 @@ const style = (colors: any) => StyleSheet.create({
     marginVertical: 8,
     marginBottom: 15,
   },
-  carouselBaseText: {
+   carouselBaseText: {
     position: 'absolute',
     bottom: 24,
     left: 40,
     color: colors.white,
     fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: { width: 1, height: 1 },
+    textShadowOffset: {width: 1, height: 1},
     textShadowRadius: 4,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
 });

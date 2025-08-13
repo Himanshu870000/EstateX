@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, Platform} from 'react-native';
 import UpcomingEvents from '../components/Events/UpcomingEvents';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {useSelector} from 'react-redux';
@@ -128,7 +128,7 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     fontSize: RFValue(18),
     fontWeight: 'bold',
-    marginBottom: 12,
+    marginBottom: Platform.OS === 'ios' ? 15 : 20,
     marginTop: 30,
     color:colors.text1
   },

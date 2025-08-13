@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   FlatList,
   RefreshControl,
+  Platform,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
@@ -184,7 +185,8 @@ const style = (colors: any) => StyleSheet.create({
   title: {
     fontSize: 18,
     color: colors.text,
-    marginBottom: 2,
+    marginBottom: Platform.OS === 'ios' ? 10 : -2,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subtitle: {
     fontSize: 14,
@@ -204,11 +206,13 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: 15,
     color: colors.text,
     fontWeight: 'bold',
+    marginBottom:Platform.OS === 'ios' ? 10 : 0
   },
   value: {
     fontSize: 15,
     color: colors.text2,
     fontWeight: '400',
+    marginBottom:Platform.OS === 'ios' ? 10 : 0
   },
   statusPillContainer: {
     alignItems: 'center',

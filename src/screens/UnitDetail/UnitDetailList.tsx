@@ -5,7 +5,8 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  ActivityIndicator
+  ActivityIndicator,
+  Platform
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -123,6 +124,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 16,
     marginTop: 60,
     marginLeft: 10,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   listContainer: {
     paddingBottom: 20,

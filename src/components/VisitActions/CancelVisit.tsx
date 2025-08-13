@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   AppState,
+  Platform,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
@@ -170,7 +171,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 8,
     marginTop: 60,
-    color: colors.text
+    color: colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' :'normal'
   },
   paragraph: {
     fontSize: RFValue(12),
@@ -181,7 +183,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     marginTop: 16,
     marginBottom: 8,
-    color: colors.text
+    color: colors.text,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   row: {
     flexDirection: 'row',
@@ -204,7 +207,8 @@ const style = (colors: any) => StyleSheet.create({
   detailBaseTextBold: {
     fontSize: RFValue(12),
     color: colors.text,
-    marginBottom: 6,
+    marginBottom: Platform.OS === 'ios' ? 10 : 6,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   iconRow: {
     flexDirection: 'row',
@@ -222,7 +226,7 @@ const style = (colors: any) => StyleSheet.create({
     padding: 12,
     marginTop: 8,
     textAlignVertical: 'top',
-    backgroundColor: colors.Light_Grey,
+    backgroundColor: colors.Cancel_card,
     height: 120,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Light_Grey,
@@ -236,7 +240,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   cancelButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 10,
+    paddingVertical: Platform.OS === 'ios' ? 15 : 10,
     borderRadius: 50,
     alignItems: 'center',
     borderColor: GlobalStyles.colors.Dark_Blue,
@@ -245,6 +249,7 @@ const style = (colors: any) => StyleSheet.create({
   cancelButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   modalTitle: {
     fontSize: RFValue(14),

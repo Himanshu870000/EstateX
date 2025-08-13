@@ -1,46 +1,35 @@
-import React, { useContext } from 'react';
-import {View, StyleSheet, Dimensions} from 'react-native';
+import React from 'react';
+import {View, StyleSheet, Dimensions,Platform} from 'react-native';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {RFValue} from 'react-native-responsive-fontsize';
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}: any) => {
-  const { colors } = useContext(ThemeContext);
-    const styles = style(colors);
-      if (!construction_status || construction_status.length === 0) {
-    return (
-      <View style={[styles.card, {bottom: 5}]}>
-        <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
-        <BaseText>No data available</BaseText>
-      </View>
-    );
-  }
-
-  // console.log('constructon chart-->', construction_status);
-
   return (
-    <View style={[styles.card, {bottom: 5, marginBottom: 10}]}>
+    <View style={[styles.card, {bottom: 5}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
 
       <View style={styles.chartWrapper}>
-        {/* Dotted horizontal grid lines */}
+        {/* Custom dotted grid lines */}
         {[...Array(GRID_LINE_COUNT)].map((_, i) => (
           <View
             key={i}
             style={[
-              styles.gridLine,
+              styles.dottedLineRow,
               {
                 top: (CHART_HEIGHT / GRID_LINE_COUNT) * i,
               },
-            ]}
-          />
+            ]}>
+            {[...Array(40)].map((_, dotIndex) => (
+              <View key={dotIndex} style={styles.dot} />
+            ))}
+          </View>
         ))}
 
         {/* Bars */}
@@ -60,7 +49,7 @@ const ConstructionChart = ({construction_status}: any) => {
 
                 {/* Bar */}
                 <LinearGradient
-                  colors={GlobalStyles.colors.GradientColor}
+                  colors={['#0978ba', '#549ed5']}
                   start={{x: 0.5, y: 0}}
                   end={{x: 0.5, y: 1}}
                   style={[
@@ -76,28 +65,25 @@ const ConstructionChart = ({construction_status}: any) => {
                   <View
                     style={{
                       position: 'absolute',
-                      top: -24, // enough room for both dot + line
+                      top: -24,
                       alignItems: 'center',
                     }}>
-                    {/* Line */}
                     <View
                       style={{
                         width: 10,
                         height: 10,
                         borderRadius: 5,
-                        backgroundColor: GlobalStyles.colors.Dark_Orange1,
-                        marginTop: -2, // tight join with the line
+                        backgroundColor: 'orange',
+                        marginTop: -2,
                       }}
                     />
                     <View
                       style={{
                         width: 1.5,
                         height: 16,
-                        backgroundColor: GlobalStyles.colors.Black,
+                        backgroundColor: 'black',
                       }}
                     />
-
-                    {/* Dot */}
                   </View>
                 )}
 
@@ -112,11 +98,9 @@ const ConstructionChart = ({construction_status}: any) => {
   );
 };
 
-const style = (colors: any) => StyleSheet.create({
+const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.bgcard,
-    borderColor:colors.BorderColor,
-    borderWidth:1,
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     margin: 16,
@@ -129,8 +113,7 @@ const style = (colors: any) => StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     fontWeight: '600',
-    marginBottom: 12,
-    color:colors.text1
+    marginBottom: Platform.OS === 'ios' ? 35 : 12,
   },
   chartWrapper: {
     height: CHART_HEIGHT,
@@ -142,22 +125,23 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'space-between',
     height: MAX_BAR_HEIGHT + 20,
     paddingHorizontal: 4,
-    marginTop: '5%',
+    marginTop: '7%',
   },
   barItem: {
     alignItems: 'center',
-    width: 40,
+    width:40,
     position: 'relative',
   },
   bar: {
     width: 30,
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
+    marginBottom:Platform.OS === 'ios' ? 7 : -3
   },
   barLabel: {
     marginTop: 18,
     fontSize: RFValue(9),
-    color: colors.text1,
+    color: GlobalStyles.colors.Bright_Grey,
     textAlign: 'center',
     fontWeight: '500',
   },
@@ -178,14 +162,22 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: GlobalStyles.colors.Black,
     marginBottom: 2,
   },
-  gridLine: {
+  dottedLineRow: {
     position: 'absolute',
     left: 0,
     right: 0,
-    borderBottomWidth: 1,
-    borderColor: GlobalStyles.colors.Grey,
-    borderStyle: 'dashed',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 4,
   },
+  dot: {
+  width: 6,            
+  height: 1,            
+  backgroundColor: '#B0B0B0',
+  borderRadius: 0,
+},
+
 });
 
 export default ConstructionChart;

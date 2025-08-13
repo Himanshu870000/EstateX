@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, ListRenderItem} from 'react-native';
+import {View, StyleSheet, FlatList, ListRenderItem, Platform} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useDispatch, useSelector} from 'react-redux';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -136,6 +136,7 @@ const style = (colors: any) => StyleSheet.create({
     color: colors.text1,
     marginLeft: '6%',
     marginBottom: 10,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   shimmer: {
     marginHorizontal: 20,

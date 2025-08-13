@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import {View, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Platform} from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -47,7 +47,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     marginLeft: 4,
     textAlignVertical: 'center',
-    color:colors.text1
+    color:colors.text1,
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   flexRow: {flexDirection: 'row', alignItems: 'center'},
 });
