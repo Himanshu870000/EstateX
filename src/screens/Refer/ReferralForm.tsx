@@ -430,7 +430,8 @@ const style = (colors: any) => StyleSheet.create({
   modalButton: {
     backgroundColor: GlobalStyles.colors.White,
     borderRadius: 20,
-    paddingHorizontal: 90,
+    // paddingHorizontal: 90,
+    width:wp('50'),
     paddingVertical: 5,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
@@ -438,5 +439,6 @@ const style = (colors: any) => StyleSheet.create({
   modalButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontSize: RFValue(13),
+    textAlign:'center'
   },
 });

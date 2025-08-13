@@ -103,13 +103,14 @@ const ProjectList = () => {
             {/* Project Name */}
             <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
             {/* Project Description */}
-            <BaseText style={styles.content} numberOfLines={2}>
+            <BaseText style={styles.content}>
               {item.description}
             </BaseText>
             {/* Arrow Button */}
           </View>
           <View style={styles.arrowContainer}>
-            <TouchableOpacity style={styles.arrowCircle}>
+            <TouchableOpacity style={styles.arrowCircle}
+              onPress={() => geProject_Updates(item.name)}>
               <Imagepath.RightArrW width={32} height={32} />
             </TouchableOpacity>
           </View>

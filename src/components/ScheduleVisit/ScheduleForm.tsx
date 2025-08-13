@@ -57,6 +57,8 @@ const ScheduleForm: React.FC = () => {
         value: item,
       }));
       setProjects(data);
+      console.log(visits?.projectName);
+      
     }
   }, [visits]);
 
@@ -88,7 +90,7 @@ const ScheduleForm: React.FC = () => {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Formik
             initialValues={{
-              selectedProject: 'Select -',
+              selectedProject: visits?.projectName.length==1 ? visits?.projectName[0] : 'Select -',
               selectedVisitType: 'Select -',
               visitDetails: '',
             }}
@@ -147,7 +149,7 @@ const ScheduleForm: React.FC = () => {
                 selected={values.selectedProject}
                 onSelect={(val) => setFieldValue('selectedProject', val)}
                 TextStyle={{fontSize:16,fontWeight:'400',color:colors.text1}}
-                style={{backgroundColor:colors.background,borderColor:GlobalStyles.colors.Silver_Gray,
+                style={{backgroundColor: colors.Light_Grey,borderColor:GlobalStyles.colors.Silver_Gray,
     borderWidth:1}}
             />
                 {touched.selectedProject && errors.selectedProject && (

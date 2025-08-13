@@ -73,7 +73,6 @@ const requestStoragePermission = async () => {
     return true; // iOS doesn't need explicit permission
 };
 
-<<<<<<< HEAD
 export const downloadFile = async (fileUrl: string, fileName: string) => {
     try {
         const hasPermission = await requestStoragePermission();
@@ -108,7 +107,3 @@ export const downloadFile = async (fileUrl: string, fileName: string) => {
         Alert.alert('Error', 'Failed to download file');
     }
 };
-=======
-
-
->>>>>>> origin/darkmode_changes

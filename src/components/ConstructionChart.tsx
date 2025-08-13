@@ -26,7 +26,7 @@ const ConstructionChart = ({construction_status}: any) => {
   // console.log('constructon chart-->', construction_status);
 
   return (
-    <View style={[styles.card, {bottom: 5, marginBottom: 10}]}>
+    <View style={[styles.card, {bottom: 5}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
 
       <View style={styles.chartWrapper}>

@@ -19,6 +19,7 @@ import EmptyList from "../../ReusableComponents/EmptyList";
 import { RFValue } from "react-native-responsive-fontsize";
 import { useSelector } from "react-redux";
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { openLocation } from "../../Utils/Helper";
 
 
 const UpcomingProjects = () => {
@@ -60,20 +61,20 @@ const UpcomingProjects = () => {
 
           {!isExpanded ? (
             <View style={styles.locationAndReadMore}>
-              <View style={styles.locationRow}>
+              <TouchableOpacity onPress={()=>openLocation('','',item?.city)} style={styles.locationRow}>
                 { colors?.currentTheme=='light' ?<Imagepath.LOCATION_EVENT_SVG />:<Imagepath.LOCATION_WHITE_SVG/>}
                 <BaseText style={styles.location}>{item?.city}</BaseText>
-              </View>
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => setExpandedIndex(index)}>
                 <BaseTextBold style={styles.readToggle}>Read More</BaseTextBold>
               </TouchableOpacity>
             </View>
           ) : (
             <View>
-              <View style={styles.locationRow}>
+              <TouchableOpacity onPress={()=>openLocation('','',item?.city)} style={styles.locationRow}>
                 {colors.currentTheme=='light' ? <Imagepath.LOCATION_EVENT_SVG />: <Imagepath.LocationEvent_D />}
                 <BaseText style={styles.location}>{item.city}</BaseText>
-              </View>
+              </TouchableOpacity>
               <BaseText style={styles.description}>{item.description}</BaseText>
               <View style={styles.readToggleContainer}>
                 <TouchableOpacity onPress={() => setExpandedIndex(null)}>

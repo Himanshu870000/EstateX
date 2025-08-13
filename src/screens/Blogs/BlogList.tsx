@@ -185,7 +185,7 @@ const style = (colors: any) => StyleSheet.create({
   typeBaseText: {
     fontSize: RFValue(12),
     fontWeight: '600',
-    color: colors.text1,
+    color: GlobalStyles.colors.White,
     backgroundColor: GlobalStyles.colors.Black4,
     paddingHorizontal: 8,
     paddingVertical: 8,
@@ -194,14 +194,13 @@ const style = (colors: any) => StyleSheet.create({
   content: {
     fontSize: RFValue(14),
     textAlign: 'left',
-    marginTop: -20,
     color: colors.text1
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignSelf: 'stretch',
-    marginTop: 8,
+    marginTop: 5,
   },
   date: {
     fontSize: RFValue(12),

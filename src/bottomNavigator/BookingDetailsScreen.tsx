@@ -244,13 +244,15 @@ const BookingDetailsScreen = ({ route }) => {
     const num = parseFloat(amountStr.replace(/,/g, ''));
 
     if (isNaN(num)) return amountStr;
+    console.log(amountStr);
+    
 
-    if (num >= 1_00_00_000) {
-      return `${(num / 1_00_00_000).toFixed(2)} Cr`;
-    } else if (num >= 1_00_000) {
-      return `${(num / 1_00_000).toFixed(2)} L`;
-    } else if (num >= 1_000) {
-      return `${(num / 1_000).toFixed(2)} K`;
+    if (num >= 10000000) {
+      return `${(num / 10000000).toFixed(2)} Cr`;
+    } else if (num >= 100000) {
+      return `${(num / 100000).toFixed(2)} L`;
+    } else if (num >= 1000) {
+      return `${(num / 1000).toFixed(2)} K`;
     } else {
       return num.toString();
     }
@@ -507,10 +509,9 @@ const BookingDetailsScreen = ({ route }) => {
                   ]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
-                    {formatIndianAmount(
+                    {
                       bookingDetails?.booking_data?.payment_plan
-                        ?.payment_summary?.total,
-                    ) || '0'}
+                        ?.payment_summary?.total || '0'}
                   </BaseTextBold>
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
@@ -522,10 +523,10 @@ const BookingDetailsScreen = ({ route }) => {
                   ]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
-                    {formatIndianAmount(
+                    {
                       bookingDetails?.booking_data?.payment_plan
-                        ?.payment_summary?.amount_due,
-                    ) || '0'}
+                        ?.payment_summary?.amount_due
+                     || '0'}
                   </BaseTextBold>
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
@@ -537,10 +538,10 @@ const BookingDetailsScreen = ({ route }) => {
                   ]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
-                    {formatIndianAmount(
+                    {
                       bookingDetails?.booking_data?.payment_plan
-                        ?.payment_summary?.amount_paid,
-                    ) || '0'}
+                        ?.payment_summary?.amount_paid
+                     || '0'}
                   </BaseTextBold>
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Amount Paid</BaseText>

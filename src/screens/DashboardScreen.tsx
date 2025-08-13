@@ -359,7 +359,7 @@ console.log(projects);
           nestedScrollEnabled
           keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
           contentContainerStyle={{ marginHorizontal: 0, marginTop: 0 }}
-          style={{ height: 300, marginBottom: 20 }}
+          // style={{ height: 300, marginBottom: 20 }}
           getItemLayout={(_, index) => ({
             length: wp(100),
             offset: wp(100) * index,
@@ -622,7 +622,7 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'space-around',
     backgroundColor: colors.bgcard,
     paddingVertical: 16,
-    marginBottom: 16,
+    marginBottom: 10,
     borderRadius: 16,
     marginHorizontal: 16,
     elevation: 4,
@@ -643,7 +643,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   infoCard: {
     marginHorizontal: 16,
-    marginTop: 12,
+    // marginTop: 12,
     padding: 30,
     backgroundColor: colors.bgcard,
     borderColor:colors.BorderColor,
