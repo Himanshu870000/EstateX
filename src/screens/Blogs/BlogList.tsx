@@ -205,7 +205,7 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignSelf: 'stretch',
-    marginTop: 8,
+    marginTop: 5,
   },
   date: {
     fontSize: RFValue(12),

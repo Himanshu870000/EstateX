@@ -59,7 +59,7 @@ const UnitDetailScreen = () => {
 
   const project = unitDetails?.current_project;
   const account = project?.account_statement;
-  const tran = project?.transaction_details;
+  const transaction = project?.transaction_details;
   const extra = project?.additional_charges;
 
 
@@ -83,13 +83,8 @@ const UnitDetailScreen = () => {
           <BaseTextBold style={[styles.accordionTitle, expanded && styles.accordionTitleActive]}>
             {title}
           </BaseTextBold>
-          {/* <Icon
-          name={expanded ? 'chevron-up' : 'chevron-down'}
-          size={20}
-          color={expanded ? '#0c4ca3' : '#000'}
-        /> */}
           {colors.currentTheme === 'light' ? (
-            expanded ? <Imagepath.DOWN_ARROW_SVG /> : <Imagepath.DownArrowBlue />
+            expanded ? <Imagepath.DownArrowBlue /> :<Imagepath.DOWN_ARROW_SVG />
           ) : (
             expanded ? <Imagepath.DOWN_ARROW_WHITE_SVG/> : <Imagepath.DownArrow_D  height={25} width={25}/>
           )}
@@ -137,7 +132,7 @@ const UnitDetailScreen = () => {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1,backgroundColor:colors.background }}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
 
@@ -177,36 +172,47 @@ const UnitDetailScreen = () => {
         {/* Accordions */}
         <Accordion title="Statement of Account">
           {renderDetailRows([
-            ['Total Sale Value', `₹${account?.total_sale_value ?? '-'}`],
-            ['GST Value', `${account?.gst_value ?? '-'}%`],
-            ['Sale Date', account?.sale_date ?? '-'],
-            ['Unit Number', `${account?.unit_number ?? '-'}`],
-            ['Total Area (sq.ft)', `${account?.total_area_sq_ft ?? '-'}`],
-            ['Co-applicant', account?.co_applicant ?? '-'],
-            ['Customer Name', account?.customer_name ?? '-'],
+            ['Project Name:', account?.project_name ?? '-'],
+            ['Customer Name:', account?.customer_name ?? '-'],
+            ['Co-applicant:', account?.co_applicant ?? '-'],
+            ['Date of Statement:', account?.date_of_statement ?? '-'],
+            ['Unit Number:', account?.unit_number ?? '-'],
+            ['Area in Sq. Ft:', account?.total_area_sq_ft ?? '-'],
+            ['Agreement of Sale Date:', account?.agreement_of_sale_date ?? '-'],
+            ['Agreement of Sale Value:', `₹${account?.agreement_of_sale_value ?? '-'}`],
+            ['GST on AOS Value:', `${account?.gst_value ?? '-'}%`],
+            ['Total Sale Value with GST (A):', `₹${account?.total_sale_value ?? '-'}`],
           ])}
         </Accordion>
+
 
         <Accordion title="Additional Charges">
           {renderDetailRows([
-            ['Total Additional Charges', `₹${extra?.total_additional_charges ?? '-'}`],
-            ['Transfer Fee', `₹${extra?.transfer_fee ?? '-'}`],
-            ['Interest Payable', `₹${extra?.interest_payable ?? '-'}`],
-            ['Legal Charges', `₹${extra?.legal_charges ?? '-'}`],
-            ['Modification Charges', `₹${extra?.modification_charges ?? '-'}`],
-            ['Advance Maintenance', `₹${extra?.advance_maintenance ?? '-'}`],
-            ['Corpus Fund', `₹${extra?.corpus_fund ?? '-'}`],
+            ['Corpus fund:', `₹${extra?.corpus_fund ?? '-'}`],
+            ['Advance Maintenance + GST:', `₹${extra?.advance_maintenance ?? '-'}`],
+            ['Legal Charges + GST:', `₹${extra?.legal_charges ?? '-'}`],
+            ['Modification Charges + GST:', `₹${extra?.modification_charges ?? '-'}`],
+            ['Interest Payable + GST:', `₹${extra?.interest_payable ?? '-'}`],
+            ['Transfer Fee + GST:', `₹${extra?.transfer_fee ?? '-'}`],
+            ['Additional Charges Total (B)', `₹${extra?.total_additional_charges ?? '-'}`],
+            [
+              'Total Cost (Net Value)\nIncluding Additional Chrges (A):',
+              `₹${extra?.total_charges ?? '-'}`,
+            ],
           ])}
         </Accordion>
 
+
         <Accordion title="Transaction Details">
           {renderDetailRows([
-            ['Total Due Payable', `₹${tran?.due_payable ?? '-'}`],
-            ['Received Amount', `₹${tran?.received_amount ?? '-'}`],
-            ['Transaction Amount', `₹${tran?.transaction_amount ?? '-'}`],
-            ['Interest Paid', `₹${tran?.interest_paid ?? '-'}`],
+            ['Transaction Amount (Annexure I):', `₹${transaction?.transaction_amount ?? '-'}`],
+            ['Received Amount (Annexure II):', `₹${transaction?.received_amount ?? '-'}`],
+            ['Due payable as per invoiced amount (D):', `₹${transaction?.due_payable ?? '-'}`],
+            ['Interest Paid:', `₹${transaction?.interest_paid ?? '-'}`],
+            ['Total Due Payable (F):', `₹${transaction?.total_due ?? '-'}`],
           ])}
         </Accordion>
+
       </ScrollView>
 
       {/* <View style={styles.fixedButtonWrapper}>
@@ -237,7 +243,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   container: {
     padding: 20,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor:colors.background,
     paddingBottom: 80,
     // width: '95%',
   },

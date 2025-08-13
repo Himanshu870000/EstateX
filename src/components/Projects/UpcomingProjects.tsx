@@ -20,6 +20,7 @@ import EmptyList from "../../ReusableComponents/EmptyList";
 import { RFValue } from "react-native-responsive-fontsize";
 import { useSelector } from "react-redux";
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { openLocation } from "../../Utils/Helper";
 
 
 const UpcomingProjects = () => {
@@ -61,20 +62,20 @@ const UpcomingProjects = () => {
 
           {!isExpanded ? (
             <View style={styles.locationAndReadMore}>
-              <View style={styles.locationRow}>
+              <TouchableOpacity onPress={()=>openLocation('','',item?.city)} style={styles.locationRow}>
                 { colors?.currentTheme=='light' ?<Imagepath.LOCATION_EVENT_SVG />:<Imagepath.LOCATION_WHITE_SVG/>}
                 <BaseText style={styles.location}>{item?.city}</BaseText>
-              </View>
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => setExpandedIndex(index)}>
                 <BaseTextBold style={styles.readToggle}>Read More</BaseTextBold>
               </TouchableOpacity>
             </View>
           ) : (
             <View>
-              <View style={styles.locationRow}>
-                <Imagepath.LOCATION_EVENT_SVG />
+              <TouchableOpacity onPress={()=>openLocation('','',item?.city)} style={styles.locationRow}>
+                {colors.currentTheme=='light' ? <Imagepath.LOCATION_EVENT_SVG />: <Imagepath.LocationEvent_D />}
                 <BaseText style={styles.location}>{item.city}</BaseText>
-              </View>
+              </TouchableOpacity>
               <BaseText style={styles.description}>{item.description}</BaseText>
               <View style={styles.readToggleContainer}>
                 <TouchableOpacity onPress={() => setExpandedIndex(null)}>
@@ -134,7 +135,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 8,
     padding: 14,
     borderRadius: 10,
-    backgroundColor:colors.Light_Grey,
+    backgroundColor:colors.bgcard,
     borderColor:colors.card,
     borderWidth:1
   },
@@ -176,7 +177,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   description: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Gray,
+    color: colors.text3,
     lineHeight: 20,
     marginTop: 4,
   },

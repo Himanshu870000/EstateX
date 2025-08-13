@@ -186,7 +186,16 @@ console.log(projects);
     nav: keyof RootStackParamList | '',
   ) => {
     const isPercentage = title === 'Payments' || title === 'Handover';
-    const displayValue = isPercentage ? `${percent}%` : percent;
+    
+    // Determine display value based on card type
+    let displayValue: string;
+    if (isPercentage) {
+      // For Payments and Handover cards, show percentage
+      displayValue = `${percent}%`;
+    } else {
+      // For Support and Refer & Earn cards, show just the number without %
+      displayValue = `${percent}`;
+    }
     
     // Calculate progress value - ensure it's between 0 and 1
     let progressValue = 0;
@@ -200,7 +209,7 @@ console.log(projects);
         progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
       } else if (title === 'Refer & Earn') {
         // Refer & Earn card - use the number as a percentage (e.g., 2 becomes 20%)
-        progressValue = Math.min(Math.max(parseFloat(percent as string) / 10, 0), 1);
+        progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
       } else {
         progressValue = 0.5; // Default fallback
       }
@@ -215,10 +224,10 @@ console.log(projects);
         <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
         <View style={styles.progressCircleContainer}>
           <Progress.Circle
-            size={89}
+            size={Platform.OS === 'ios' ? 100 : 110}
             progress={progressValue}
             showsText={false}
-            thickness={15}
+            thickness={Platform.OS === 'ios' ? 16 : 18}
             color={color}
             unfilledColor="#f0f0f0"
             borderWidth={0}
@@ -362,7 +371,7 @@ console.log(projects);
           nestedScrollEnabled
           keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
           contentContainerStyle={{ marginHorizontal: 0, marginTop: 0 }}
-          style={{ height: 300, marginBottom: 20 }}
+          // style={{ height: 300, marginBottom: 20 }}
           getItemLayout={(_, index) => ({
             length: wp(100),
             offset: wp(100) * index,
@@ -633,7 +642,7 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'space-around',
     backgroundColor: colors.background,
     paddingVertical: 16,
-    marginBottom: 16,
+    marginBottom: 10,
     borderRadius: 16,
     marginHorizontal: 16,
     elevation: 4,
@@ -653,7 +662,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   infoCard: {
     marginHorizontal: 16,
-    marginTop: 12,
+    // marginTop: 12,
     padding: 30,
     backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
@@ -680,36 +689,45 @@ const style = (colors: any) => StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-around',
     marginTop: 20,
-    marginHorizontal: 10,
+    marginHorizontal: Platform.OS === 'ios' ? 9 : 10,
+    paddingHorizontal: 0,
   },
   progressCard: {
     width: width / 2.2,
     backgroundColor: GlobalStyles.colors.White,
     borderRadius: 12,
-    padding: 16,
+    padding: Platform.OS === 'ios' ? 15 : 16,
     alignItems: 'center',
     marginBottom: 16,
     elevation: 2,
+    shadowColor: Platform.OS === 'ios' ? GlobalStyles.colors.Black : undefined,
+    shadowOffset: Platform.OS === 'ios' ? {width: 0, height: 2} : undefined,
+    shadowOpacity: Platform.OS === 'ios' ? 0.1 : undefined,
+    shadowRadius: Platform.OS === 'ios' ? 4 : undefined,
+  },
+  progressCircleContainer: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 8,
   },
   progressBaseTextWrap: {
     position: 'absolute',
     top: 28,
     alignItems: 'center',
     justifyContent: 'center',
-
   },
     progressLabel: {
     fontSize: RFValue(10),
     fontWeight: 'bold',
     color: GlobalStyles.colors.Dark_Grey,
-    marginLeft:25,
-    bottom:3
+    textAlign: 'center',
+    marginBottom: Platform.OS === 'ios' ? 2 : 3,
   },
   progressSubBaseText: {
     fontSize: RFValue(8),
     color: GlobalStyles.colors.Dark_Grey,
-    marginLeft:20,
-
+    textAlign: 'center',
   },
   progressTitle: {
     fontSize: RFValue(11),

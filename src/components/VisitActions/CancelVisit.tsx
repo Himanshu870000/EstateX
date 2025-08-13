@@ -24,6 +24,7 @@ import { cancelVisit, getVisits } from '../../redux/Slices/authSlice/thunk';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { useSelector } from 'react-redux';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import CustomLoader from '../Common/CustomLoader';
 
 const propertyDetails: string[] = [
   'Ramky One Odyssey',
@@ -39,7 +40,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
   const styles = style(colors);
   const [cancellationText, setCancellationText] = useState('');
   const visitParam = route?.params;
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const {userInfo,loading} = useSelector((state: AppState) => state.user);
   const dispatch = useAppDispatch();
 
   const handleCancel = (): void => {
@@ -47,10 +48,10 @@ const CancelVisit: React.FC = ({ route }: any) => {
       visitId: visitParam?.visit_id,
       reason_Cancellation: cancellationText,
     };
-    dispatch(cancelVisit(param)).then(() => {
+    dispatch(cancelVisit(param)).then((res:any) => {
       const param = {
         visitId: '',
-        userEmail: currentUser?.customerData?.matchedUser?.Email,
+        userEmail: userInfo?.customerData?.matchedUser?.Email,
       };
       dispatch(getVisits(param));
     });
@@ -59,11 +60,13 @@ const CancelVisit: React.FC = ({ route }: any) => {
 
   const handleContinue = (): void => {
     setModalVisible(false);
+    navigation.navigate('VisitScreen')
   };
 
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
+        {loading ? <CustomLoader visible={loading}/> :
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
@@ -119,6 +122,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
           </>
         )}
       </ScrollView>
+      }
 
       {!modalVisible && (
         <View style={styles.fixedButtonContainer}>

@@ -41,7 +41,7 @@ const propertyDetails: string[] = [
 
 const GradientText = ({ text }: { text: string }) => {
   const { colors } = useContext(ThemeContext);
-  
+
   if (colors.currentTheme === 'dark') {
     return (
       <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold", color: colors.text }}>
@@ -49,22 +49,22 @@ const GradientText = ({ text }: { text: string }) => {
       </BaseText>
     );
   }
-  return(
+  return (
     <MaskedView
-    maskElement={
-      <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
-    }
-  >
-    <LinearGradient
-      colors={GlobalStyles.colors.GradientColor2}
-      start={{ x: 1, y: 2 }}
-      end={{ x: 1, y: 0 }}
+      maskElement={
+        <BaseText style={{ fontSize: RFValue(11), fontWeight: "bold" }}>{text}</BaseText>
+      }
     >
-      <BaseText style={{ fontSize: RFValue(12), fontWeight: "400", opacity: 0 }}>
-        {text}
-      </BaseText>
-    </LinearGradient>
-  </MaskedView>
+      <LinearGradient
+        colors={GlobalStyles.colors.GradientColor2}
+        start={{ x: 1, y: 2 }}
+        end={{ x: 1, y: 0 }}
+      >
+        <BaseText style={{ fontSize: RFValue(12), fontWeight: "400", opacity: 0 }}>
+          {text}
+        </BaseText>
+      </LinearGradient>
+    </MaskedView>
   )
 }
 
@@ -72,7 +72,7 @@ const Reschedule: React.FC = () => {
   const [showSuccessMessage, setShowSuccessMessage] = useState<boolean>(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [tempDate, setTempDate] = useState<Date>(new Date());
+  const [date, setDate] = useState<Date>(new Date());
   const dispatch = useAppDispatch();
   const { visits, userInfo } = useSelector((state: RootState) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -157,12 +157,12 @@ const Reschedule: React.FC = () => {
                   </BaseTextBold>
 
                   <View style={styles.iconRow}>
-                  { colors?.currentTheme=='light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />: <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon}/>}
-                    <GradientText text={propertyDetails[1]}  />
+                    {colors?.currentTheme == 'light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} /> : <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon} />}
+                    <GradientText text={propertyDetails[1]} />
                   </View>
 
                   <View style={styles.iconRow}>
-                     { colors?.currentTheme=='light' ?<Imagepath.HOME_SVG style={styles.inlineIcon} />:<Imagepath.HOME_ICON_SVG style={styles.inlineIcon}/>}
+                    {colors?.currentTheme == 'light' ? <Imagepath.HOME_SVG style={styles.inlineIcon} /> : <Imagepath.HOME_ICON_SVG style={styles.inlineIcon} />}
                     <GradientText text={propertyDetails[2]} />
                   </View>
                 </View>
@@ -172,7 +172,7 @@ const Reschedule: React.FC = () => {
             <BaseText style={styles.subHeading}>Date Of Visit</BaseText>
             <TouchableOpacity
               onPress={() => {
-                setTempDate(values.date);
+                setDate(values.date);
                 setShowDatePicker(true);
               }}
               style={styles.inputContainer}
@@ -180,11 +180,11 @@ const Reschedule: React.FC = () => {
               <TextInput
                 style={styles.input}
                 placeholder="Select Date Of Visit"
-                value={values.date.toDateString()}
+                value={date.toDateString()}
                 editable={false}
               />
               <View style={styles.iconWrapper}>
-                {colors?.currentTheme=='light' ?<Imagepath.CALENDAR_SVg width={30} height={30} />: <Imagepath.CALENDAR_WHITE_SVG width={25} height={25}/>}
+                {colors?.currentTheme == 'light' ? <Imagepath.CALENDAR_SVg width={30} height={30} /> : <Imagepath.CALENDAR_WHITE_SVG width={25} height={25} />}
               </View>
             </TouchableOpacity>
             {touched.date && typeof errors.date === 'string' && (
@@ -194,7 +194,7 @@ const Reschedule: React.FC = () => {
             <BaseText style={styles.subHeading}>Time Of Visit</BaseText>
             <TouchableOpacity
               onPress={() => {
-                setTempDate(values.date);
+                setDate(values.date);
                 setShowTimePicker(true);
               }}
               style={styles.inputContainer}
@@ -202,11 +202,11 @@ const Reschedule: React.FC = () => {
               <TextInput
                 style={styles.input}
                 placeholder="Select Time Of Visit"
-                value={values.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                value={date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 editable={false}
               />
               <View style={styles.iconWrapper}>
-                {colors?.currentTheme=='light' ?<Imagepath.CLOCK_SVG width={25} height={25} /> : <Imagepath.CLOCK_WHITE_SVG width={25} height={25}/>}
+                {colors?.currentTheme == 'light' ? <Imagepath.CLOCK_SVG width={25} height={25} /> : <Imagepath.CLOCK_WHITE_SVG width={25} height={25} />}
               </View>
             </TouchableOpacity>
 
@@ -277,7 +277,7 @@ const Reschedule: React.FC = () => {
               style={styles.continueButton}
               onPress={() => {
                 setShowSuccessMessage(false);
-                navigation.goBack();
+                navigation.navigate('DrawerNavigator', { screen: 'Visits' });
               }}
             >
               <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
@@ -286,12 +286,13 @@ const Reschedule: React.FC = () => {
 
           <DatePicker
             modal
+            minimumDate={new Date()}
             open={showDatePicker}
-            date={tempDate}
+            date={date}
             mode="date"
-            onConfirm={(selectedDate) => {
+            onConfirm={selectedDate => {
               setShowDatePicker(false);
-              setFieldValue('date', selectedDate);
+              setDate(selectedDate);
             }}
             onCancel={() => setShowDatePicker(false)}
           />
@@ -300,11 +301,22 @@ const Reschedule: React.FC = () => {
           <DatePicker
             modal
             open={showTimePicker}
-            date={tempDate}
+            date={date}
             mode="time"
-            onConfirm={(selectedTime) => {
+            onConfirm={selectedTime => {
+              const now = new Date();
+              const selectedDateTime = new Date(date);
+              selectedDateTime.setHours(selectedTime.getHours());
+              selectedDateTime.setMinutes(selectedTime.getMinutes());
+
+              if (selectedDateTime < now) {
+                Alert.alert('Please select a valid future time.');
+                setShowTimePicker(false);
+                return;
+              }
+
               setShowTimePicker(false);
-              setFieldValue('date', selectedTime);
+              setDate(selectedDateTime);
             }}
             onCancel={() => setShowTimePicker(false)}
           />
@@ -341,7 +353,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     marginTop: 16,
     marginBottom: 8,
-    color:colors.text2,
+    color: colors.text2,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   whiteCard: {
@@ -349,8 +361,8 @@ const style = (colors: any) => StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    borderColor:colors.card,
-    borderWidth:1,
+    borderColor: colors.card,
+    borderWidth: 1,
   },
   row: {
     flexDirection: "row",
@@ -366,7 +378,7 @@ const style = (colors: any) => StyleSheet.create({
   detailBaseTextBold: {
     fontSize: RFValue(12),
     marginBottom: Platform.OS === 'ios' ? 15 : 6,
-    color:colors.text,
+    color: colors.text,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   inputContainer: {
@@ -382,7 +394,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     paddingVertical: 15,
     paddingRight: 40,
-    color:colors.text2
+    color: colors.text2
   },
   iconWrapper: {
     position: "absolute",
@@ -395,7 +407,7 @@ const style = (colors: any) => StyleSheet.create({
     bottom: 1,
     left: 0,
     right: 0,
-    backgroundColor:colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     padding: 16,
     borderTopWidth: 0.5,
     borderColor: GlobalStyles.colors.Dark_Grey,

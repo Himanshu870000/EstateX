@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../SplashScreen';
 import { getReferrals, Referral } from '../../redux/Slices/authSlice/thunk';
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -45,14 +45,6 @@ const renderShimmer = () => (
 );
 
 
-// Filter mapping between UI display and API values
-const filterMapping = {
-  'Today': 'TODAY',
-  'This Week': 'THIS_WEEK', 
-  'This Month': 'THIS_MONTH',
-  'This Year': 'THIS_YEAR'
-};
-
 const ReferralList = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
@@ -61,6 +53,10 @@ const ReferralList = () => {
   const userInfo = useSelector((state: any) => state.user.userInfo);
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
+  const [filterMapping,setFiltermapping] = useState([
+  'Today',
+  'This Week', 
+]);
 
   // Filter state management
   const [selectedFilter, setSelectedFilter] = useState('This Month');
@@ -73,10 +69,19 @@ const ReferralList = () => {
       const apiFilterValue = filterMapping[filterValue as keyof typeof filterMapping];
       dispatch(getReferrals({ 
         userEmail: userInfo.customerData.matchedUser.Email,
-        filter: apiFilterValue 
+        filter: selectedFilter.toUpperCase().replace(/\s+/g, '_') 
       }));
     }
   };
+  useEffect(() => {
+    const formattedArr = referralsData.MonthFilter.map((item: any) =>
+      item.toLowerCase()                  // make lowercase
+        .replace(/_/g, ' ')              // replace underscores with spaces
+        .replace(/\b\w/g, (c: any) => c.toUpperCase()) // capitalize each word
+    );
+    setFiltermapping(formattedArr)
+
+  }, [])
 
   useFocusEffect(
     React.useCallback(() => {
@@ -97,7 +102,7 @@ const ReferralList = () => {
       <BaseTextBold style={styles.heading}>Refer & Earn</BaseTextBold>
 
       <Dropdown
-        options={filterOptions}
+        options={filterMapping}
         selected={selectedFilter}
         onSelect={handleFilterSelect}
       />

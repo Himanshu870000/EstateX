@@ -70,6 +70,7 @@ export interface UserFacingIssue {
 
 export interface DashboardData {}
 export interface Projects {}
+export interface ProjectsParams {userEmail:string}
 export interface BookingList {}
 export interface BookingDetails {}
 export interface Events {}
@@ -199,12 +200,12 @@ export const getDashboardData = createAsyncThunk<
 // ✅ Get Projects List
 export const getProjects = createAsyncThunk<
   Projects, // Returned value
-  void,
+  ProjectsParams,
   {rejectValue: any}
->(`${USER}/getProjects`, async (_, {rejectWithValue}) => {
+>(`${USER}/getProjects`, async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/projects?userEmail=dhayalan2531@gmail.com`,
+      `apexrest/projects?userEmail=${params.userEmail}`,
     );
     return response.data as Projects;
   } catch (error: any) {
@@ -392,7 +393,7 @@ export const getReferrals = createAsyncThunk<
   {rejectValue: any}
 >(`${USER}/getReferrals`, async (params, {rejectWithValue}) => {
   try {
-    const filterParam = params.filter ? `&filter=${params.filter}` : '';
+    const filterParam = params.filter ? `&monthFilter=${params.filter}` : '';
     const response = await SF_APIS.get(
       `apexrest/referalDetails?userEmail=${params.userEmail}${filterParam}`,
     );
@@ -494,12 +495,12 @@ export interface SupportApiResponse {
 // Fetch Support Details and Categories
 export const getSupportDetails = createAsyncThunk<
   SupportApiResponse,
-  {userEmail: string},
+  {userEmail: string,filter:string},
   {rejectValue: any}
 >('user/getSupportDetails', async (params, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(
-      `apexrest/services?userEmail=${params.userEmail}`,
+      `apexrest/services?userEmail=${params.userEmail}&monthFilter=${params.filter}`,
     );
     return response.data as SupportApiResponse;
   } catch (error: any) {

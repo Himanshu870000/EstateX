@@ -1,4 +1,4 @@
-import React, {useContext, useState, useMemo} from 'react';
+import React, { useContext, useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,7 +8,7 @@ import {
   Text,
   Platform,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import DropdownModal from '../../ReusableComponents/DropdownModal';
 import Imagepath from '../../Utils/imagepath';
@@ -16,12 +16,17 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import FilterDropdown from '../../ReusableComponents/FilterDropdown';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { getInvoices } from '../../redux/Slices/authSlice/thunk';
+import { useAppDispatch } from '../SplashScreen';
 
 interface InvoiceCardProps {
   title: string;
@@ -35,6 +40,7 @@ interface InvoiceCardProps {
   daysOverdue: string;
   status: string;
   tdsStatus: string;
+  document_url: string;
 }
 
 interface RouteParams {
@@ -42,14 +48,30 @@ interface RouteParams {
   selectedFilter?: string;
 }
 
-const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
+const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => {
   const navigation = useNavigation();
   const [selectedMonth, setSelectedMonth] = useState('This Month');
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
+  const [selectedDoc, setSelectedDoc] = useState<string | null>('');
+  const [showViewer, setShowViewer] = useState(false);
   const [selectedStatusFilter, setSelectedStatusFilter] =
     useState<string>('All');
+  const dispatch = useAppDispatch();
 
-  const {item, selectedFilter} = route.params;
+  const { selectedFilter } = route.params;
+  const { invoices, loading, userInfo } = useSelector((state: RootState) => state.user);
+  const item: any = invoices
+  useFocusEffect(
+    React.useCallback(() => {
+      const params = {
+        userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
+        filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
+      };
+      dispatch(getInvoices(params))
+    }, [dispatch, selectedMonth])
+  );
+
+  const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
+
 
   // Filter invoices based on selected status
   const filteredInvoices = useMemo(() => {
@@ -68,6 +90,11 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
+  const handleViewButton=(document_url:string)=>{
+    setSelectedDoc(document_url);
+    setShowViewer(true)
+  }
+
   const InvoiceCard = ({
     title,
     invoiceNo,
@@ -80,6 +107,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
     daysOverdue,
     status,
     tdsStatus,
+    document_url
   }: InvoiceCardProps) => {
     return (
       <View style={styles.card}>
@@ -117,18 +145,18 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
             style={
               [
                 styles.tagPaid,
-                status === 'Unpaid' && {backgroundColor: 'red'},
-                status === 'Overdue' && {backgroundColor: '#f59e0b'},
+                status === 'Unpaid' && { backgroundColor: 'red' },
+                status === 'Overdue' && { backgroundColor: '#f59e0b' },
               ] as any
             }>
             {status}
           </BaseTextBold>
           <BaseTextBold style={styles.tagApproved}>{tdsStatus}</BaseTextBold>
-          <TouchableOpacity style={styles.viewTdsButton}>
+          {/* <TouchableOpacity style={styles.viewTdsButton}>
             <BaseTextBold style={styles.viewTdsBaseText}>
               {tdsSubmission ? 'View TDS' : 'Upload TDS'}
             </BaseTextBold>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
 
         <View style={styles.actionRow}>
@@ -139,7 +167,8 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
               width: 100,
               marginRight: 10,
             }}>
-            <TouchableOpacity style={styles.iconCircle}>
+            <TouchableOpacity onPress={() => handleViewButton(document_url)}
+              style={styles.iconCircle}>
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconCircle}>
@@ -154,9 +183,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
   const handleStatusFilter = (status: string) => {
     setSelectedStatusFilter(status);
   };
-  const onSelectTag=(status:string)=>{
-    setSelectedStatus(status)
-  }
+
 
   return (
     <>
@@ -173,7 +200,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
         {/* Filter + Status Tags */}
         <FilterDropdown
           style={styles.dropdown}
-          options={['This month', 'This Week', 'This Year']}
+          options={filterOptions}
           selected={selectedMonth}
           onSelect={val => setSelectedMonth(val)}
           isIconRight={false}
@@ -203,7 +230,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
               styles.statusTag,
               styles.overdueTag,
               selectedStatusFilter === 'Overdue' &&
-                styles.selectedOverdueStatusTag,
+              styles.selectedOverdueStatusTag,
             ]}
             onPress={() => handleStatusFilter('Overdue')}>
             <Text
@@ -222,7 +249,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
               styles.statusTag,
               styles.unpaidTag,
               selectedStatusFilter === 'Unpaid' &&
-                styles.selectedUnpaidStatusTag,
+              styles.selectedUnpaidStatusTag,
             ]}
             onPress={() => handleStatusFilter('Unpaid')}>
             <Text
@@ -258,9 +285,15 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
             daysOverdue={invoice.days_overdue}
             status={invoice.status?.[0] || 'N/A'}
             tdsStatus={invoice.status?.[1] || 'TDS Not Submitted'}
+            document_url={invoice.document_url}
           />
         ))}
       </ScrollView>
+      <DocumentViewerWeb
+        modalVisible={showViewer}
+        selectedDocumentUrl={selectedDoc}
+        onClose={() => setShowViewer(false)}
+      />
     </>
   );
 };
@@ -275,21 +308,21 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginTop: 60,
     fontWeight: '700',
-    color: '#000000',
+    color: colors.text1,
     marginBottom: 4,
   },
   bookingId: {
     fontSize: RFValue(14),
-    color: '#6B7280',
+    color: colors.text4,
     marginBottom: 20,
     fontWeight: '400',
   },
   dropdown: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.background,
     borderRadius: 12,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.BorderColor,
     marginBottom: 16,
     height: 48,
     justifyContent: 'center',
@@ -327,33 +360,33 @@ const style = (colors: any) => StyleSheet.create({
   paidTag: {
     color: GlobalStyles.colors.Primary_Green,
     borderColor: GlobalStyles.colors.Primary_Green,
-    backgroundColor: '#FFFFFF',
-    textAlign:'center'
+    backgroundColor: colors.background,
+    textAlign: 'center'
   },
   overdueTag: {
     color: '#F59E0B',
     borderColor: '#F59E0B',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.background,
   },
   unpaidTag: {
-    color: '#EF4444',
-    borderColor: '#EF4444',
-    backgroundColor: '#FFFFFF',
+    color: GlobalStyles.colors.Primary_Red,
+    borderColor: GlobalStyles.colors.Primary_Red,
+    backgroundColor: colors.background,
   },
   comingSoonBanner: {
-    backgroundColor: '#FEF3C7',
-    padding: 12,
-    borderRadius: 8,
+
+    backgroundColor: GlobalStyles.colors.Primary_Yellow,
+    padding: 8,
+    borderRadius: 6,
     textAlign: 'center',
-    marginVertical: 16,
-    fontSize: RFValue(12),
-    color: '#92400E',
-    fontWeight: '600',
+    marginVertical: 12,
+    fontSize: RFValue(11),
+    color: GlobalStyles.colors.Black,
   },
   card: {
     backgroundColor: colors.bgcard,
-    borderWidth:1,
-    borderColor:colors.BorderColor,
+    borderWidth: 1,
+    borderColor: colors.BorderColor,
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
@@ -365,22 +398,22 @@ const style = (colors: any) => StyleSheet.create({
   cardTitle: {
     fontSize: RFValue(14),
     marginBottom: Platform.OS === 'ios' ? 10 : 0,
-    color:colors.text1,
+    color: colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   cardSubTitle: {
     fontSize: RFValue(11),
-    color:colors.text1,
+    color: colors.text1,
     marginBottom: 12,
   },
   line: {
     fontSize: RFValue(12),
     marginBottom: 6,
-    color:colors.text1,
+    color: colors.text1,
   },
   value: {
     fontWeight: '600',
-    color:colors.text4
+    color: colors.text4
   },
   cardTags: {
     flexDirection: 'row',
@@ -419,18 +452,18 @@ const style = (colors: any) => StyleSheet.create({
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor:colors.Sky_Blue
+    backgroundColor: colors.Sky_Blue
   },
   viewTdsButton: {
     borderWidth: 1,
     borderColor: GlobalStyles.colors.Dark_Blue,
-    backgroundColor:GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.White,
     paddingHorizontal: 16,
     paddingVertical: Platform.OS === 'ios' ? 7 : 10,
     borderRadius: 20,
   },
   viewTdsBaseText: {
-    color: colors.Sky_Blue,
+    color: GlobalStyles.colors.Dark_Blue,
     fontWeight: '600',
   },
   uploadTdsButton: {
@@ -439,19 +472,19 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
   },
   selectedPaidStatusTag: {
-    backgroundColor: '#21B354',
-    borderColor: '#21B354',
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+    borderColor: GlobalStyles.colors.Primary_Green,
   },
   selectedOverdueStatusTag: {
-    backgroundColor: '#FF9500',
-    borderColor: '#FF9500',
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
+    borderColor: GlobalStyles.colors.White,
   },
   selectedUnpaidStatusTag: {
-    backgroundColor: '#F30000',
-    borderColor: '#F30000',
+    backgroundColor: GlobalStyles.colors.Primary_Red,
+    borderColor: GlobalStyles.colors.Primary_Red,
   },
   selectedStatusTagText: {
-    color: '#FFFFFF',
+    color: GlobalStyles.colors.White,
   },
 });
 

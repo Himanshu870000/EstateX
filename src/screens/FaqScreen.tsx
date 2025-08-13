@@ -44,11 +44,16 @@ const FaqScreen: React.FC = () => {
   const faq = useSelector((state: any) => state.user?.faqs);
   const faqs = faq?.faqCategories || {};
   const sortedKeys = Object.keys(faqs).sort();
-  const [selectedTab, setSelectedTab] = useState<string>(sortedKeys[0] || '');
+  const [selectedTab, setSelectedTab] = useState<string>("");
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
     const { colors } = useContext(ThemeContext);
   const styles = style(colors);
+
+  useEffect(()=>{
+    setSelectedTab(sortedKeys[0])
+  }, [faq])
+  
 
   useEffect(() => {
     setLoading(true);
@@ -149,7 +154,7 @@ const FaqScreen: React.FC = () => {
 
       <FlatList
         key={selectedTab}
-        data={loading ? [] : faqs[selectedTab] || []}
+        data={faqs[selectedTab] || []}
         renderItem={renderFaqItem}
         keyExtractor={(item, index) => `faq-${index}`}
         ListHeaderComponent={

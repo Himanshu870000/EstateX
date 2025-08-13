@@ -34,7 +34,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ServiceRequest: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
-  const { supportCase, loading, supportData, supportLoading } = useSelector((state: RootState) => state.user);
+  const { supportCase, loading, supportData, supportLoading, userInfo } = useSelector((state: RootState) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [showSuccess, setShowSuccess] = React.useState(false);
@@ -46,7 +46,7 @@ const ServiceRequest: React.FC = () => {
       supportCategory: '',
       supportSubject: '',
       supportDescription: '',
-      userEmail: 'dhayalan2531@gmail.com',
+      userEmail: userInfo?.customerData?.matchedUser?.Email,
     },
     validationSchema: Yup.object({
       supportCategory: Yup.string().required('Please select an issue.'),

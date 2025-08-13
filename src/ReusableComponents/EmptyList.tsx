@@ -14,6 +14,8 @@ interface EmptyListProps {
   SvgIcon: React.FC<SvgProps>; // Pass SVG component directly
   width?: number;
   height?: number;
+  titleFont?: number;
+  subTitleFont?: number;
 }
 
 const EmptyList: React.FC<EmptyListProps> = ({
@@ -22,9 +24,10 @@ const EmptyList: React.FC<EmptyListProps> = ({
   SvgIcon,
   width = 127,
   height = 127,
+  titleFont=16, subTitleFont=16
 }) => {
   const {colors} = useContext(ThemeContext);
-  const styles = style(colors);
+  const styles = style(colors,titleFont, subTitleFont);
 
   const renderSvgIcon = () => {
     if (!SvgIcon) return null;
@@ -55,7 +58,7 @@ const EmptyList: React.FC<EmptyListProps> = ({
 export default EmptyList;
 
 
-const style = (colors: any) => StyleSheet.create({
+const style = (colors: any,titleFont:number, subTitleFont:number) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -64,7 +67,7 @@ const style = (colors: any) => StyleSheet.create({
     marginTop: 40,
   },
   title: {
-    fontSize: RFValue(16),
+    fontSize: RFValue(titleFont),
     fontWeight: '700',
     color: colors.text1,
     marginTop: 20,
@@ -74,7 +77,7 @@ const style = (colors: any) => StyleSheet.create({
 
   },
   description: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(subTitleFont),
     color: colors.text1,
     textAlign: 'center',
     lineHeight: 20,

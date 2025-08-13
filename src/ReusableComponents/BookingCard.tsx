@@ -48,7 +48,7 @@ const BookingCard: React.FC<BookingCardProps> = ({
           <BaseText style={styles.cardSubtitle}>{subtitle}</BaseText>
         </View>
         <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
-          <Imagepath.RightArr_D height={30} width={30}/>
+          <Imagepath.RightArrW height={33} width={33}/>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -97,9 +97,8 @@ const style = (colors: any) => StyleSheet.create({
   },
   iconContainer: {
     position: 'absolute',
-    bottom: 16,
-    right: 16,
-    backgroundColor:'#fff',borderRadius:50
+    bottom: 20,
+    right: 20,borderRadius:50
   },
 });
 
