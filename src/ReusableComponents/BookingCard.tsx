@@ -45,7 +45,7 @@ const BookingCard: React.FC<BookingCardProps> = ({
       <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
         <View style={styles.cardContent}>
           <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
-          <BaseText style={styles.cardSubtitle}>{subtitle}</BaseText>
+          <BaseText numberOfLines={2} style={styles.cardSubtitle}>{subtitle}</BaseText>
         </View>
         <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
           <Imagepath.RightArrW height={33} width={33}/>

@@ -226,7 +226,7 @@ const ServiceRequest: React.FC = () => {
           style={{ width: 80, height: 80, alignSelf: 'center', marginBottom: 20 }}
         />
         <BaseTextBold style={styles.successBaseText}>
-          {supportCase?.message || 'Your request has been raised successfully!'}
+          {'Your request has been raised successfully!'}
         </BaseTextBold>
         <BaseText style={styles.modalDescription}>
           We have received your service request and it is now being reviewed by our team.

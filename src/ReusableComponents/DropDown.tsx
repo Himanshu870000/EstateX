@@ -54,7 +54,7 @@ const Dropdown: React.FC<DropdownProps> = ({
 
       {visible && (
         <View style={styles.dropdownCard}>
-          {options.map(item => (
+          {options?.map(item => (
             <TouchableOpacity
               key={item}
               onPress={() => handleSelect(item)}

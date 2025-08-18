@@ -104,7 +104,7 @@ const ProjectList = () => {
             {/* Project Name */}
             <BaseTextBold style={styles.title}>{item.name}</BaseTextBold>
             {/* Project Description */}
-            <BaseText style={styles.content}>
+            <BaseText numberOfLines={2} style={styles.content}>
               {item.description}
             </BaseText>
             {/* Arrow Button */}

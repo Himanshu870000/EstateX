@@ -451,7 +451,7 @@ export interface CreateReferralLeadRequest {
   LeadName: string;
   phone: string;
   userEmail: string;
-  company: string;
+  // company: string;
 }
 
 export interface CreateReferralLeadResponse {

@@ -43,7 +43,6 @@ const validationSchema = Yup.object().shape({
   phone: Yup.string()
     .required('Phone number is required')
     .matches(/^[0-9]{10}$/, 'Phone number must be 10 digits'),
-  company: Yup.string().required('Company name is required'),
 });
 
 const ReferralForm = () => {
@@ -70,7 +69,6 @@ const ReferralForm = () => {
         LeadName: values.name,
         phone: values.phone,
         userEmail,
-        company: values.company,
       }),
     )
       .unwrap()
@@ -109,7 +107,6 @@ const ReferralForm = () => {
             property: '',
             name: '',
             phone: '',
-            company: '',
           }}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}>
@@ -239,22 +236,6 @@ const ReferralForm = () => {
                   <BaseText style={styles.errorText}>{errors.phone}</BaseText>
                 )}
 
-                {/* Company */}
-                <BaseText style={styles.label}>Company</BaseText>
-                <TextInput
-                  style={[
-                    styles.input,
-                    errors.company && touched.company && styles.errorInput,
-                  ]}
-                  placeholder="Enter company name"
-                  value={values.company}
-                  onChangeText={handleChange('company')}
-                  onBlur={handleBlur('company')}
-                  placeholderTextColor="#aaa"
-                />
-                {errors.company && touched.company && (
-                  <BaseText style={styles.errorText}>{errors.company}</BaseText>
-                )}
               </ScrollView>
 
               {/* Fixed Submit Button */}

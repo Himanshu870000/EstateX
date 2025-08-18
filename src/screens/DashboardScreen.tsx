@@ -268,7 +268,7 @@ console.log(projects);
   return (
     <View style={styles.container}>
               <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
-        <View style={{ padding: 12 }}>
+        <View style={{ padding: 12, paddingTop: -10 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <BaseTextBold style={styles.welcomeBaseText}>
               Welcome {currentUser?.customerData?.matchedUser?.Name}
@@ -292,7 +292,7 @@ console.log(projects);
           <View
             style={{
               width: SCREEN_WIDTH - 40, alignSelf: 'center', paddingVertical: 30,
-              borderRadius: 12, backgroundColor: GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
+              borderRadius: 12, backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
             }}>
 
             <View style={{
@@ -349,18 +349,22 @@ console.log(projects);
           ))}
         </View>
 
-        <View style={styles.card}>
-          {SHORTCUTS.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.item}
-              onPress={() => {
-                if (item.screen) navigation.navigate(item.screen as any);
-              }}>
-              {item.component && <item.component width={30} height={30} />}
-              <BaseText style={styles.label}>{item.label}</BaseText>
-            </TouchableOpacity>
-          ))}
+        <View style={styles.shortcutsWrapper}>
+          <View style={styles.shortcutsContainer}>
+            {SHORTCUTS.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.shortcutItem}
+                onPress={() => {
+                  if (item.screen) navigation.navigate(item.screen as any);
+                }}>
+                <View style={styles.iconContainer}>
+                  {item.component && <item.component width={36} height={36} />}
+                </View>
+                <BaseText style={styles.shortcutLabel}>{item.label}</BaseText>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
         {/* Construction Charts - Horizontal Scroll */}
         <FlatList
@@ -393,22 +397,24 @@ console.log(projects);
                     width: SCREEN_WIDTH - 40, 
                     alignSelf: 'center', 
                     paddingVertical: 30,
+                    // marginBottom: 20,
                     borderRadius: 16, 
-                    backgroundColor: GlobalStyles.colors.White, 
+                    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White, 
                     elevation: 4,
-                    shadowColor: GlobalStyles.colors.Black,
-                    shadowOpacity: 0.1,
+                    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+                    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
                     shadowOffset: {width: 0, height: 2},
                     shadowRadius: 6,
                   }}>
-                    <BaseTextBold style={{
-                      fontSize: RFValue(16), 
-                      fontWeight: '600', 
-                      marginBottom: 20,
-                      textAlign: 'center'
-                    }}>
-                      Construction Status
-                    </BaseTextBold>
+                                          <BaseTextBold style={{
+                        fontSize: RFValue(16), 
+                        fontWeight: '600', 
+                        marginBottom: 20,
+                        textAlign: 'center',
+                        color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
+                      }}>
+                        Construction Status
+                      </BaseTextBold>
                     <View style={{
                       justifyContent: 'center',
                       width: '100%',
@@ -420,14 +426,15 @@ console.log(projects);
                       <BaseTextBold style={{ 
                         textAlign: 'center', 
                         fontSize: RFValue(14),
-                        marginBottom: 8
+                        marginBottom: 8,
+                        color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
                       }}>
                         Construction Updates Coming Soon
                       </BaseTextBold>
                       <BaseText style={{ 
                         textAlign: 'center', 
                         fontSize: RFValue(12),
-                        color: GlobalStyles.colors.Dark_Grey,
+                        color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
                         lineHeight: 18
                       }}>
                         We'll update this section once construction begins or data is shared.
@@ -442,25 +449,6 @@ console.log(projects);
         />
         {console.log(projects)
         }
-        {(projects.length == 0 || undefined || projects[0]?.construction_status?.length==0) &&
-          <View
-            style={{
-              width: SCREEN_WIDTH - 35, alignSelf: 'center', paddingVertical: 20,
-              borderRadius: 12, backgroundColor: colors.bgcard, flex: 1, justifyContent: 'center',elevation: 2,
-            }}>
-              <BaseTextBold style={{paddingLeft:wp('3'),fontSize:RFValue(14),color:colors.text1}}>Construction Status</BaseTextBold>
-            <View style={{
-              justifyContent: 'center',
-              width: '100%',
-              alignItems: 'center',
-              paddingHorizontal: 30,
-              gap: 20
-            }}>
-              <Imagepath.NoConstruction width={40} height={40} />
-              <BaseTextBold style={{ textAlign: 'center',color:colors.text1 }}>{'Construction Updates Coming Soon'}</BaseTextBold>
-              <BaseText style={{ textAlign: 'center', color:colors.text1 }}>{'We\'ll update this section once construction begins or data is shared.'}</BaseText>
-            </View>
-          </View>}
 
         <TouchableOpacity
           style={[styles.infoCard, { bottom: 5 }]}
@@ -477,7 +465,7 @@ console.log(projects);
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.infoCard}
+          style={[styles.infoCard,{marginBottom: 0}]}
           onPress={() => navigation.navigate('TdsScreen')}>
           <View style={{ marginLeft: '2%' }}>
             <BaseTextBold style={styles.infoTitle}>
@@ -620,7 +608,7 @@ console.log(projects);
 export default DashboardScreen;
 
 const style = (colors: any) => StyleSheet.create({
-  container: {flex: 1, backgroundColor: GlobalStyles.colors.Light_Grey},
+  container: {flex: 1, backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey},
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -629,10 +617,16 @@ const style = (colors: any) => StyleSheet.create({
     borderBottomWidth: 0.5,
   },
   logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {fontSize: RFValue(18), marginTop: 20, marginLeft: 10,fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'},
+  welcomeBaseText: {
+    fontSize: RFValue(18), 
+    marginTop: 20, 
+    marginLeft: 10,
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+  },
   dateBaseText: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
     marginTop: -25,
     marginBottom: 0,
@@ -640,16 +634,59 @@ const style = (colors: any) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: colors.background,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : colors.background,
     paddingVertical: 16,
     marginBottom: 10,
     borderRadius: 16,
     marginHorizontal: 16,
-    elevation: 4,
-    shadowColor: GlobalStyles.colors.Black,
+    elevation: 2,
+    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
     shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.1,
+    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
     shadowRadius: 8,
+  },
+  shortcutsWrapper: {
+    alignItems: 'center',
+  },
+  shortcutsIndicator: {
+    width: 40,
+    height: 6,
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    borderRadius: 3,
+    marginBottom: 8,
+  },
+  shortcutsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    paddingVertical: 24,
+    marginBottom: 10,
+    borderRadius: 20,
+    marginHorizontal: 16,
+    elevation: 4,
+    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.15,
+    shadowRadius: 12,
+  },
+  shortcutItem: {
+    alignItems: 'center',
+    flex: 1,
+    paddingHorizontal: 8,
+    minHeight: 80,
+  },
+  iconContainer: {
+    marginBottom: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shortcutLabel: {
+    fontSize: RFValue(12),
+    textAlign: 'center',
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    fontWeight: '500',
+    lineHeight: 16,
+    maxWidth: 80,
   },
   item: {
     alignItems: 'center',
@@ -659,12 +696,13 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(11),
     textAlign: 'center',
     marginTop: 6,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   infoCard: {
     marginHorizontal: 16,
     // marginTop: 12,
     padding: 30,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -676,10 +714,11 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(11),
     fontWeight: '600',
     right: 20,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   infoSub: {
     fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     marginTop: 4,
     width: width * 0.55,
     right: 20,
@@ -689,20 +728,21 @@ const style = (colors: any) => StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-around',
     marginTop: 20,
+    marginBottom: 10,
     marginHorizontal: Platform.OS === 'ios' ? 9 : 10,
     paddingHorizontal: 0,
   },
   progressCard: {
     width: width / 2.2,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
     borderRadius: 12,
     padding: Platform.OS === 'ios' ? 15 : 16,
     alignItems: 'center',
     marginBottom: 16,
     elevation: 2,
-    shadowColor: Platform.OS === 'ios' ? GlobalStyles.colors.Black : undefined,
+    shadowColor: Platform.OS === 'ios' ? (colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black) : undefined,
     shadowOffset: Platform.OS === 'ios' ? {width: 0, height: 2} : undefined,
-    shadowOpacity: Platform.OS === 'ios' ? 0.1 : undefined,
+    shadowOpacity: Platform.OS === 'ios' ? (colors?.currentTheme === 'dark' ? 0.1 : 0.1) : undefined,
     shadowRadius: Platform.OS === 'ios' ? 4 : undefined,
   },
   progressCircleContainer: {
@@ -720,19 +760,20 @@ const style = (colors: any) => StyleSheet.create({
     progressLabel: {
     fontSize: RFValue(10),
     fontWeight: 'bold',
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
     marginBottom: Platform.OS === 'ios' ? 2 : 3,
   },
   progressSubBaseText: {
     fontSize: RFValue(8),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
   },
   progressTitle: {
     fontSize: RFValue(11),
     fontWeight: '600',
     marginBottom: 20,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   referralCard: {
     flexDirection: 'row',
@@ -741,24 +782,26 @@ const style = (colors: any) => StyleSheet.create({
     borderRadius: 16,
     padding: Platform.OS == 'ios' ? -20 : 20,
     marginHorizontal: 16,
-    marginTop: 20,
-    shadowColor: '#000',
+    // marginTop: 20,
+    marginBottom: 10,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : '#000',
     shadowOffset: {width: 0, height: 4},
-    shadowOpacity: 0.1,
+    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
     shadowRadius: 6,
     elevation: 4,
     height: 150,
   },
 
   referralBaseText: {
-    color: GlobalStyles.colors.White,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
     fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
     marginLeft: Platform.OS === 'ios' ? 20 : 0
   },
   referralButton: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.White,
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 10 : 5,
     alignSelf: 'flex-start',
@@ -780,10 +823,11 @@ const style = (colors: any) => StyleSheet.create({
 
   faqCard: {
     flexDirection: 'row',
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
     borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 16,
+    // marginBottom: 10,
     padding: 8,
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -793,18 +837,20 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   faqSubtitle: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Black,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
     left: 8,
   },
   helpCard: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
     marginHorizontal: 16,
     marginTop: 16,
+    marginBottom: 10,
     padding: 16,
     borderRadius: 16,
     elevation: 2,
@@ -813,6 +859,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   helpRow: {
     flexDirection: 'row',
@@ -824,7 +871,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   helpLabel: {
     fontSize: RFValue(9),
-    color: GlobalStyles.colors.Dark_Grey,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
@@ -859,7 +906,7 @@ const style = (colors: any) => StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     left: 40,
-    color: colors.white,
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},

@@ -74,7 +74,7 @@ const ReferralList = () => {
     }
   };
   useEffect(() => {
-    const formattedArr = referralsData.MonthFilter.map((item: any) =>
+    const formattedArr = referralsData?.MonthFilter?.map((item: any) =>
       item.toLowerCase()                  // make lowercase
         .replace(/_/g, ' ')              // replace underscores with spaces
         .replace(/\b\w/g, (c: any) => c.toUpperCase()) // capitalize each word
