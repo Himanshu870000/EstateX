@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -8,20 +8,20 @@ import {
   AppState,
   FlatList,
   Image,
-  Platform
+  Platform,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import ConstructionChart from '../components/ConstructionChart';
 import ReferImage from '../assets/SVGImages/refer.svg';
 import FaqMsg from '../assets/SVGImages/faqMsg.svg';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigation/type';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
-import { useDispatch, useSelector } from 'react-redux';
-import { getDashboardData } from '../redux/Slices/authSlice/thunk';
+import {useDispatch, useSelector} from 'react-redux';
+import {getDashboardData} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
@@ -29,57 +29,58 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { setCurrentProjectId } from '../redux/Slices/authSlice/authSlice';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {setCurrentProjectId} from '../redux/Slices/authSlice/authSlice';
+import {ThemeContext} from '../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EmptyList from '../ReusableComponents/EmptyList';
 import SmartImage from '../components/Common/SmartImage';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 const DashboardScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
-
 
   const dispatch = useDispatch();
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
   const currentUser = useSelector((state: any) => state.user?.userInfo);
-  const currentProjectId = useSelector((state: any) => state.user.currentProjectId);
+  const currentProjectId = useSelector(
+    (state: any) => state.user.currentProjectId,
+  );
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
-  console.log('currentProjectId', currentProjectId, styles)
+  console.log('currentProjectId', currentProjectId, styles);
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
   const isProgrammaticScroll = useRef(false);
 
-
-
   // Set initial currentProjectId on mount or when projects change
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {
-      console.log('Dashborad setting project id', projects[0].propertyId, projects[0])
-      dispatch(setCurrentProjectId(projects[0].propertyId
-      ));
+      console.log(
+        'Dashborad setting project id',
+        projects[0].propertyId,
+        projects[0],
+      );
+      dispatch(setCurrentProjectId(projects[0].propertyId));
     }
   }, [projects, currentProjectId, dispatch]);
 
-
-
-
-console.log(projects);
+  console.log(projects);
 
   // Restore cached indices on mount
   useEffect(() => {
     const restoreIndices = async () => {
       try {
-        const savedActiveIndex = await AsyncStorage.getItem('dashboard_active_index');
+        const savedActiveIndex = await AsyncStorage.getItem(
+          'dashboard_active_index',
+        );
         if (savedActiveIndex !== null && !isNaN(Number(savedActiveIndex))) {
           setActiveIndex(Number(savedActiveIndex));
           // Scroll to the saved index for banner
@@ -88,7 +89,12 @@ console.log(projects);
               offset: Number(savedActiveIndex) * SCREEN_WIDTH,
               animated: false,
             });
-            projects.length > 0 && projects[0]?.construction_status.length>0 && chartRef.current?.scrollToIndex?.({ index: Number(savedActiveIndex), animated: false });
+            projects.length > 0 &&
+              projects[0]?.construction_status.length > 0 &&
+              chartRef.current?.scrollToIndex?.({
+                index: Number(savedActiveIndex),
+                animated: false,
+              });
           }, 100);
         }
       } catch (e) {
@@ -114,9 +120,12 @@ console.log(projects);
     setActiveIndex(index);
     // Sync construction chart scroll
     isProgrammaticScroll.current = true;
-    projects && chartRef.current?.scrollToIndex({ index, animated: true });
+    projects && chartRef.current?.scrollToIndex({index, animated: true});
     isProgrammaticScroll.current = true;
-    scrollRef.current?.scrollToOffset({ offset: index * SCREEN_WIDTH, animated: true });
+    scrollRef.current?.scrollToOffset({
+      offset: index * SCREEN_WIDTH,
+      animated: true,
+    });
     if (projects[index]?.propertyId) {
       dispatch(setCurrentProjectId(projects[index].propertyId));
     }
@@ -124,7 +133,8 @@ console.log(projects);
   };
 
   // Find the current project object (sync by propertyId)
-  const currentProject = projects.find((p: any) => p.propertyId === currentProjectId) || projects[0];
+  const currentProject =
+    projects.find((p: any) => p.propertyId === currentProjectId) || projects[0];
 
   useEffect(() => {
     const params = {
@@ -151,7 +161,7 @@ console.log(projects);
   //   const isPercentage = title === 'Payments' || title === 'Handover';
   //   const displayValue = isPercentage ? `${percent}%` : percent;
   //   const progressValue = isPercentage ? parseFloat(percent as string) / 100 : 0.5; // Default 50% for non-percentage cards
-    
+
   //   return (
   //     <TouchableOpacity
   //       style={styles.progressCard}
@@ -186,85 +196,119 @@ console.log(projects);
     nav: keyof RootStackParamList | '',
   ) => {
     const isPercentage = title === 'Payments' || title === 'Handover';
-    
-    // Determine display value based on card type
+
+    // Determine display value
     let displayValue: string;
     if (isPercentage) {
-      // For Payments and Handover cards, show percentage
       displayValue = `${percent}%`;
     } else {
-      // For Support and Refer & Earn cards, show just the number without %
       displayValue = `${percent}`;
     }
-    
-    // Calculate progress value - ensure it's between 0 and 1
+
+    // Calculate progress value
     let progressValue = 0;
     if (isPercentage) {
-      // For Payments and Handover cards, use the percentage directly
-      progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
+      progressValue = Math.min(
+        Math.max(parseFloat(percent as string) / 100, 0),
+        1,
+      );
+    } else if (title === 'Support' || title === 'Refer & Earn') {
+      progressValue = Math.min(
+        Math.max(parseFloat(percent as string) / 100, 0),
+        1,
+      );
     } else {
-      // For non-percentage cards (Support, Refer & Earn), use a different calculation
-      if (title === 'Support') {
-        // Support card - use the number as a percentage (e.g., 65 becomes 65%)
-        progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
-      } else if (title === 'Refer & Earn') {
-        // Refer & Earn card - use the number as a percentage (e.g., 2 becomes 20%)
-        progressValue = Math.min(Math.max(parseFloat(percent as string) / 100, 0), 1);
-      } else {
-        progressValue = 0.5; // Default fallback
-      }
+      progressValue = 0.5; // fallback
     }
-    
+
+    // ✅ Disable card if Handover is 0
+    const isDisabled = title === 'Handover' && Number(percent) === 0;
+
     return (
       <TouchableOpacity
-        style={styles.progressCard}
+        style={[
+          styles.progressCard,
+          isDisabled && {backgroundColor: '#e0e0e0', opacity: 0.3}, // gray background
+        ]}
+        activeOpacity={isDisabled ? 1 : 0.7} // no press effect if disabled
         onPress={() => {
-          if (nav) navigation.navigate(nav as any);
-        }}>
-        <BaseTextBold style={styles.progressTitle}>{title}</BaseTextBold>
+          if (!isDisabled && nav) {
+            navigation.navigate(nav as any);
+          }
+        }}
+        disabled={isDisabled} // disables click entirely
+      >
+        <BaseTextBold
+          style={[
+            styles.progressTitle,
+            isDisabled && {color: '#999'}, // gray text
+          ]}>
+          {title}
+        </BaseTextBold>
+
         <View style={styles.progressCircleContainer}>
           <Progress.Circle
             size={Platform.OS === 'ios' ? 100 : 110}
             progress={progressValue}
             showsText={false}
             thickness={Platform.OS === 'ios' ? 16 : 18}
-            color={color}
+            color={isDisabled ? '#aaa' : color} // gray progress if disabled
             unfilledColor="#f0f0f0"
             borderWidth={0}
           />
           <View style={styles.progressBaseTextWrap}>
-            <BaseTextBold style={styles.progressLabel}>{displayValue}</BaseTextBold>
-            <BaseText style={styles.progressSubBaseText}>{subBaseText}</BaseText>
+            <BaseTextBold
+              style={[styles.progressLabel, isDisabled && {color: '#999'}]}>
+              {displayValue}
+            </BaseTextBold>
+            <BaseText
+              style={[
+                styles.progressSubBaseText,
+                isDisabled && {color: '#aaa'},
+              ]}>
+              {subBaseText}
+            </BaseText>
           </View>
         </View>
       </TouchableOpacity>
     );
   };
+
   const SHORTCUTS: {
     label: string;
     component?: React.FC<any>;
     screen?: keyof RootStackParamList;
   }[] = [
-      {
-        label: 'Bookings',
-        component: colors?.currentTheme=='dark' ? Imagepath.Bookings_D : Imagepath.BOOKINGS_SVG,
-        screen: 'Bookings',
-      },
-      {
-        label: 'Payments',
-        component: colors?.currentTheme=='dark' ? Imagepath.Payments_D :Imagepath.PAYMENTS_SVG,
-        screen: 'InvoiceList',
-      },
-      {
-        label: 'Unit Details',
-        component: colors?.currentTheme=='dark' ? Imagepath.Unit_D :Imagepath.UNIT_SVG,
-        screen: 'UnitDetailList',
-      },
-      { label: 'Banking Partners', 
-        component: colors?.currentTheme=='dark' ? Imagepath.Bank_D : Imagepath.BANK_SVG,
-        screen: 'Bank' },
-    ];
-  console.log('currentProject', currentProject)
+    {
+      label: 'Bookings',
+      component:
+        colors?.currentTheme == 'dark'
+          ? Imagepath.Bookings_D
+          : Imagepath.BOOKINGS_SVG,
+      screen: 'Bookings',
+    },
+    {
+      label: 'Payments',
+      component:
+        colors?.currentTheme == 'dark'
+          ? Imagepath.Payments_D
+          : Imagepath.PAYMENTS_SVG,
+      screen: 'InvoiceList',
+    },
+    {
+      label: 'Unit Details',
+      component:
+        colors?.currentTheme == 'dark' ? Imagepath.Unit_D : Imagepath.UNIT_SVG,
+      screen: 'UnitDetailList',
+    },
+    {
+      label: 'Banking Partners',
+      component:
+        colors?.currentTheme == 'dark' ? Imagepath.Bank_D : Imagepath.BANK_SVG,
+      screen: 'Bank',
+    },
+  ];
+  console.log('currentProject', currentProject);
   return (
     <View style={styles.container}>
               <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
@@ -275,7 +319,7 @@ console.log(projects);
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{ width: 80, height: 80, marginBottom: 0 }}
+              style={{width: 80, height: 80, marginBottom: 0}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -288,25 +332,36 @@ console.log(projects);
         </View>
 
         {/* Project Banner - Horizontal FlatList instead of ScrollView */}
-        {(projects.length == 0 || undefined) &&
+        {(projects.length == 0 || undefined) && (
           <View
             style={{
-              width: SCREEN_WIDTH - 40, alignSelf: 'center', paddingVertical: 30,
-              borderRadius: 12, backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White, flex: 1, justifyContent: 'center',elevation: 2,
-            }}>
-
-            <View style={{
+              width: SCREEN_WIDTH - 40,
+              alignSelf: 'center',
+              paddingVertical: 30,
+              borderRadius: 12,
+              flex: 1,
               justifyContent: 'center',
-              width: '100%',
-              alignItems: 'center',
-              paddingHorizontal: 30,
-              gap: 20
+              elevation: 2,
+              backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White
             }}>
+            <View
+              style={{
+                justifyContent: 'center',
+                width: '100%',
+                alignItems: 'center',
+                paddingHorizontal: 30,
+                gap: 20,
+              }}>
               <Imagepath.NoProject width={40} height={40} />
-              <BaseTextBold style={{ textAlign: 'center' }}>{'No Projects Yet'}</BaseTextBold>
-              <BaseText style={{ textAlign: 'center' }}>{'We’ll list your projects here once they’re assigned to you.'}</BaseText>
+              <BaseTextBold style={{textAlign: 'center'}}>
+                {'No Projects Yet'}
+              </BaseTextBold>
+              <BaseText style={{textAlign: 'center'}}>
+                {'We’ll list your projects here once they’re assigned to you.'}
+              </BaseText>
             </View>
-          </View>}
+          </View>
+        )}
         <FlatList
           ref={scrollRef}
           data={projects}
@@ -317,10 +372,10 @@ console.log(projects);
           scrollEventThrottle={16}
           nestedScrollEnabled
           keyExtractor={(_, index) => `banner-${index}`}
-          renderItem={({ item, index }) => (
+          renderItem={({item, index}) => (
             <View
               key={index}
-              style={{ width: SCREEN_WIDTH, paddingHorizontal: 20 }}>
+              style={{width: SCREEN_WIDTH, paddingHorizontal: 20}}>
               <SmartImage
                 source={item.image_url || ''}
                 style={{
@@ -332,7 +387,9 @@ console.log(projects);
                 showLoader={true}
                 loaderColor={GlobalStyles.colors.Dark_Blue}
                 onLoad={() => console.log('Banner image loaded successfully')}
-                onError={(error) => console.error('Banner image failed to load:', error)}
+                onError={error =>
+                  console.error('Banner image failed to load:', error)
+                }
               />
               <BaseTextBold style={styles.carouselBaseText}>
                 {item.project_name}
@@ -373,15 +430,17 @@ console.log(projects);
           horizontal
           showsHorizontalScrollIndicator={false}
           nestedScrollEnabled
-          keyExtractor={(item: any, index: number) => `chart-${item.project_id}-${index}`}
-          contentContainerStyle={{ marginHorizontal: 0, marginTop: 0 }}
+          keyExtractor={(item: any, index: number) =>
+            `chart-${item.project_id}-${index}`
+          }
+          contentContainerStyle={{marginHorizontal: 0, marginTop: 0}}
           // style={{ height: 300, marginBottom: 20 }}
           getItemLayout={(_, index) => ({
             length: wp(100),
             offset: wp(100) * index,
             index,
           })}
-          renderItem={({ item }: { item: any }) => {
+          renderItem={({item}: {item: any}) => {
             const mappedData = item.construction_status?.map((status: any) => ({
               ...status,
               value: parseFloat(status.value),
@@ -451,23 +510,23 @@ console.log(projects);
         }
 
         <TouchableOpacity
-          style={[styles.infoCard, { bottom: 5 }]}
+          style={[styles.infoCard, {marginBottom: '5%'}]}
           onPress={() => navigation.navigate('DocumentListScreen')}>
-          <View style={{ marginLeft: '2%' }}>
+          <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>Documents</BaseTextBold>
             <BaseText style={styles.infoSub}>
               My Documents, Project Documents
             </BaseText>
           </View>
           <Imagepath.DOCUMENTS_SVG
-            style={{ position: 'absolute', bottom: 0, right: 10 }}
+            style={{position: 'absolute', bottom: 0, right: 10}}
           />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.infoCard,{marginBottom: 0}]}
           onPress={() => navigation.navigate('TdsScreen')}>
-          <View style={{ marginLeft: '2%' }}>
+          <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>
               How to pay TDS?
             </BaseTextBold>
@@ -476,7 +535,7 @@ console.log(projects);
             </BaseText>
           </View>
           <Imagepath.TDS_SVG
-            style={{ position: 'absolute', bottom: 0, right: 10 }}
+            style={{position: 'absolute', bottom: 0, right: 10}}
           />
         </TouchableOpacity>
 
@@ -516,11 +575,11 @@ console.log(projects);
         {/* Refer & Earn */}
         <LinearGradient
           colors={['#1C2E7C', '#0051A2']} // dark blue to rich blue
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 0}}
           style={styles.referralCard}>
           {/* Left side content */}
-          <View style={{ flex: 1, paddingRight: 10 }}>
+          <View style={{flex: 1, paddingRight: 10}}>
             <BaseTextBold style={styles.referralBaseText}>
               You love Ramky, your friends are going to love us too.
             </BaseTextBold>
@@ -551,7 +610,7 @@ console.log(projects);
           <FaqMsg
             width={90}
             height={100}
-            style={[styles.referralImage, { top: 20, right: 20 }]}
+            style={[styles.referralImage, {top: 20, right: 20}]}
           />
         </TouchableOpacity>
 
@@ -563,14 +622,24 @@ console.log(projects);
           <View style={styles.helpRow}>
             {[
               {
-                icon: colors?.currentTheme=='dark' ? <Imagepath.Blogs_D/> :<Imagepath.BLOGS_SVG />,
+                icon:
+                  colors?.currentTheme == 'dark' ? (
+                    <Imagepath.Blogs_D />
+                  ) : (
+                    <Imagepath.BLOGS_SVG />
+                  ),
                 label: 'Blogs',
                 screen: 'BlogList',
               },
               // {icon: <Imagepath.CALENDAR_HOME_SVG />, label: 'Calendar'},
               // {icon: <Imagepath.SCAN_SVG />, label: 'Scan N Pay'},
               {
-                icon: colors?.currentTheme=='dark' ? <Imagepath.Service_D/> :<Imagepath.SERVICE_HOME_SVG />,
+                icon:
+                  colors?.currentTheme == 'dark' ? (
+                    <Imagepath.Service_D />
+                  ) : (
+                    <Imagepath.SERVICE_HOME_SVG />
+                  ),
                 label: 'Services',
                 screen: 'Service',
               },
@@ -618,10 +687,10 @@ const style = (colors: any) => StyleSheet.create({
   },
   logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
   welcomeBaseText: {
-    fontSize: RFValue(18), 
-    marginTop: 20, 
+    fontSize: RFValue(18),
+    marginTop: 20,
     marginLeft: 10,
-    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   dateBaseText: {
@@ -633,17 +702,17 @@ const style = (colors: any) => StyleSheet.create({
   },
   card: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : colors.background,
-    paddingVertical: 16,
-    marginBottom: 10,
-    borderRadius: 16,
-    marginHorizontal: 16,
-    elevation: 2,
-    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
-    shadowRadius: 8,
+      justifyContent: 'space-around',
+      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : colors.background,
+      paddingVertical: 16,
+      marginBottom: '5%',
+      borderRadius: 16,
+      marginHorizontal: 16,
+      elevation: 4,
+      shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      shadowOffset: {width: 0, height: 2},
+       shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
+      shadowRadius: 8,
   },
   shortcutsWrapper: {
     alignItems: 'center',
@@ -714,7 +783,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(11),
     fontWeight: '600',
     right: 20,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
   },
   infoSub: {
     fontSize: RFValue(12),
@@ -724,13 +793,12 @@ const style = (colors: any) => StyleSheet.create({
     right: 20,
   },
   progressGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    marginTop: 20,
-    marginBottom: 10,
-    marginHorizontal: Platform.OS === 'ios' ? 9 : 10,
-    paddingHorizontal: 0,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-around',
+      marginTop: 20,
+      marginHorizontal: Platform.OS === 'ios' ? 9 : 10,
+      paddingHorizontal: 0,
   },
   progressCard: {
     width: width / 2.2,
@@ -738,7 +806,7 @@ const style = (colors: any) => StyleSheet.create({
     borderRadius: 12,
     padding: Platform.OS === 'ios' ? 15 : 16,
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
     elevation: 2,
     shadowColor: Platform.OS === 'ios' ? (colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black) : undefined,
     shadowOffset: Platform.OS === 'ios' ? {width: 0, height: 2} : undefined,
@@ -776,22 +844,21 @@ const style = (colors: any) => StyleSheet.create({
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
   },
   referralCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 16,
-    padding: Platform.OS == 'ios' ? -20 : 20,
-    marginHorizontal: 16,
-    // marginTop: 20,
-    marginBottom: 10,
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
-    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : '#000',
-    shadowOffset: {width: 0, height: 4},
-    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
-    shadowRadius: 6,
-    elevation: 4,
-    height: 150,
-  },
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      borderRadius: 16,
+      padding: Platform.OS == 'ios' ? -20 : 20,
+      marginHorizontal: 16,
+       backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+      marginTop: 0,
+      shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : '#000',
+      shadowOffset: {width: 0, height: 4},
+      shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
+      shadowRadius: 6,
+      elevation: 4,
+      height: 150,
+    },
 
   referralBaseText: {
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
@@ -816,18 +883,17 @@ const style = (colors: any) => StyleSheet.create({
     fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
   },
 
-  referralImage: {
-    marginLeft: 10,
-    right:Platform.OS === 'ios' ? 10 : -10
-  },
+    referralImage: {
+      marginLeft: 10,
+      right: Platform.OS === 'ios' ? 10 : -10,
+    },
 
   faqCard: {
     flexDirection: 'row',
     backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
     borderRadius: 16,
     marginHorizontal: 16,
-    marginTop: 16,
-    // marginBottom: 10,
+    marginTop: 20,
     padding: 8,
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -837,7 +903,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '700',
     left: 8,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
   },
   faqSubtitle: {
     fontSize: RFValue(9),
@@ -850,7 +916,6 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
     marginHorizontal: 16,
     marginTop: 16,
-    marginBottom: 10,
     padding: 16,
     borderRadius: 16,
     elevation: 2,
@@ -859,7 +924,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(9),
     fontWeight: '600',
     marginBottom: 16,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
   },
   helpRow: {
     flexDirection: 'row',
@@ -906,7 +971,7 @@ const style = (colors: any) => StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     left: 40,
-    color: GlobalStyles.colors.White,
+    color: colors.white,
     fontSize: RFValue(20),
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 1, height: 1},

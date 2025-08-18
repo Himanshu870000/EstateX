@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useContext } from 'react';
+import React, {useState, useCallback, useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -6,29 +6,32 @@ import {
   ScrollView,
   FlatList,
   Platform,
-} from "react-native";
-import Card from "../../ReusableComponents/Card";
-import Imagepath from "../../Utils/imagepath";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import GlassmorphismEffect from "../../ReusableComponents/GlassmorphismEffect";
-import FastImage from "react-native-fast-image";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp, widthPercentageToDP as wp } from "react-native-responsive-screen";
-import { useDispatch, useSelector } from 'react-redux';
+} from 'react-native';
+import Card from '../../ReusableComponents/Card';
+import Imagepath from '../../Utils/imagepath';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import FastImage from 'react-native-fast-image';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import {useDispatch, useSelector} from 'react-redux';
 import {
   getSupportDetails,
   postSupportRating,
 } from '../../redux/Slices/authSlice/thunk';
-import { RootState, AppDispatch } from '../../redux/store';
-import { useFocusEffect } from '@react-navigation/native';
+import {RootState, AppDispatch} from '../../redux/store';
+import {useFocusEffect} from '@react-navigation/native';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import {ThemeContext} from '../../theme/ThemeProvider';
 import EmptyList from '../../ReusableComponents/EmptyList';
 import Dropdown from '../../ReusableComponents/DropDown';
 
@@ -51,7 +54,7 @@ const renderShimmer = () => (
   </View>
 );
 
-const SupportType = ({ filter }: any) => {
+const SupportType = ({filter}: any) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [showPreRateModal, setShowPreRateModal] = useState(false); // Only set to true on Rate us button click
@@ -62,7 +65,7 @@ const SupportType = ({ filter }: any) => {
     import('../../redux/Slices/authSlice/thunk').Complaint | null
   >(null);
   const [ratingModalVisible, setRatingModalVisible] = useState(false);
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const dispatch: AppDispatch = useDispatch();
@@ -72,16 +75,22 @@ const SupportType = ({ filter }: any) => {
     supportError,
     supportRating,
     supportRatingLoading,
-    userInfo
+    userInfo,
   } = useSelector((state: RootState) => state.user);
-  const [selectedMonth, setSelectedMonth] = useState("This Month");
+  const [selectedMonth, setSelectedMonth] = useState('This Month');
 
   const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getSupportDetails({ userEmail: userInfo?.customerData?.matchedUser?.Email, filter: selectedMonth.toUpperCase()        // "THIS WEEK"
-    .replace(/\s+/g, '_') }));
+      dispatch(
+        getSupportDetails({
+          userEmail: userInfo?.customerData?.matchedUser?.Email,
+          filter: selectedMonth
+            .toUpperCase() // "THIS WEEK"
+            .replace(/\s+/g, '_'),
+        }),
+      );
     }, [dispatch, selectedMonth]),
   );
 
@@ -90,8 +99,6 @@ const SupportType = ({ filter }: any) => {
 
   const complaints: import('../../redux/Slices/authSlice/thunk').Complaint[] =
     supportData?.supportDetails.complaints || [];
-
-
 
   const handleStarPress = (index: number) => {
     setSelectedRating(index);
@@ -117,9 +124,19 @@ const SupportType = ({ filter }: any) => {
     <View style={styles.starsRow}>
       {[1, 2, 3, 4, 5].map(star =>
         rating >= star ? (
-          <Imagepath.YELLOW_STAR key={star} style={styles.starIcon} height={20} width={20} />
+          <Imagepath.YELLOW_STAR
+            key={star}
+            style={styles.starIcon}
+            height={20}
+            width={20}
+          />
         ) : (
-          <Imagepath.STAR_SVG key={star} style={styles.starIcon} height={20} width={20} />
+          <Imagepath.STAR_SVG
+            key={star}
+            style={styles.starIcon}
+            height={20}
+            width={20}
+          />
         ),
       )}
     </View>
@@ -150,14 +167,14 @@ const SupportType = ({ filter }: any) => {
       <Dropdown
         options={filterOptions}
         selected={selectedMonth}
-        onSelect={(val) => setSelectedMonth(val)}
+        onSelect={val => setSelectedMonth(val)}
       />
       <FlatList
         data={complaints}
         showsVerticalScrollIndicator={false}
         keyExtractor={item => item.id.toString()}
-        contentContainerStyle={{ paddingBottom: 100 }}
-        renderItem={({ item }) => {
+        contentContainerStyle={{paddingVertical: 20}} // padding instead of margin
+        renderItem={({item}) => {
           const rating = Number((item as any).rating_given);
           return (
             <Card>
@@ -168,11 +185,10 @@ const SupportType = ({ filter }: any) => {
                     <BaseTextBold style={styles.title}>
                       {item.type}
                     </BaseTextBold>
-                    {/* Intentionally checking for string values from API */}
                     <View
                       style={[
                         styles.statusBadge,
-                        item.status === 'Resolved' || item.status === 'Closed' // eslint-disable-line @typescript-eslint/no-unnecessary-condition
+                        item.status === 'Resolved' || item.status === 'Closed'
                           ? styles.resolved
                           : styles.pending,
                       ]}>
@@ -207,8 +223,9 @@ const SupportType = ({ filter }: any) => {
                   </BaseTextBold>
                 </TouchableOpacity>
               ) : null}
+
               {item.status === 'Closed' && rating > 0 ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
                   <BaseText style={styles.rateUsButtonText}>Ratings:-</BaseText>
                   {showCustomStars(rating)}
                 </View>
@@ -216,10 +233,12 @@ const SupportType = ({ filter }: any) => {
             </Card>
           );
         }}
+        // ✅ This adds spacing between cards
+        ItemSeparatorComponent={() => <View style={{height: 16}} />}
         ListEmptyComponent={
           <EmptyList
             title="No Support Requests Yet"
-            description={`Need help with bookings or documents? Raise a request.`}
+            description="Need help with bookings or documents? Raise a request."
             SvgIcon={Imagepath.SUPPORT_NO_DATA}
           />
         }
@@ -228,9 +247,7 @@ const SupportType = ({ filter }: any) => {
       <TouchableOpacity
         style={styles.button}
         onPress={() => navigation.navigate('ServiceRequest')}>
-        <BaseTextBold style={styles.buttonBaseText}>
-          Create New Request
-        </BaseTextBold>
+        <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
       </TouchableOpacity>
 
       <GlassmorphismEffect
@@ -239,7 +256,7 @@ const SupportType = ({ filter }: any) => {
         onPressBackDrop={() => setShowPreRateModal(false)}>
         <TouchableOpacity
           onPress={() => setShowPreRateModal(false)}
-          style={{ alignSelf: 'flex-end' }}>
+          style={{alignSelf: 'flex-end'}}>
           <Imagepath.CLOSE_SVG height={20} width={20} />
         </TouchableOpacity>
 
@@ -280,7 +297,7 @@ const SupportType = ({ filter }: any) => {
         onPressBackDrop={() => setRatingModalVisible(false)}>
         {!showThankYou ? (
           <>
-            <View style={{ width: '100%', alignItems: 'flex-end' }}>
+            <View style={{width: '100%', alignItems: 'flex-end'}}>
               <TouchableOpacity onPress={() => setRatingModalVisible(false)}>
                 <Imagepath.CLOSE_SVG height={20} width={20} />
               </TouchableOpacity>
@@ -300,26 +317,28 @@ const SupportType = ({ filter }: any) => {
             </TouchableOpacity>
           </>
         ) : (
-          supportRating && <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-            <FastImage
-              source={Imagepath.THUMB_GIF}
-              style={styles.thankGif}
-              resizeMode={FastImage.resizeMode.contain}
-            />
-            <BaseText style={styles.thankTitle}>
-              {supportRating?.message || 'Thank you for rating us!'}
-            </BaseText>
-            <BaseText style={styles.thankMessage}>
-              We appreciate you taking the time to share your thoughts.
-            </BaseText>
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setRatingModalVisible(false)}>
-              <BaseTextBold style={styles.closeButtonBaseText}>
-                Close
-              </BaseTextBold>
-            </TouchableOpacity>
-          </View>
+          supportRating && (
+            <View style={{justifyContent: 'center', alignItems: 'center'}}>
+              <FastImage
+                source={Imagepath.THUMB_GIF}
+                style={styles.thankGif}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+              <BaseText style={styles.thankTitle}>
+                {supportRating?.message || 'Thank you for rating us!'}
+              </BaseText>
+              <BaseText style={styles.thankMessage}>
+                We appreciate you taking the time to share your thoughts.
+              </BaseText>
+              <TouchableOpacity
+                style={styles.closeButton}
+                onPress={() => setRatingModalVisible(false)}>
+                <BaseTextBold style={styles.closeButtonBaseText}>
+                  Close
+                </BaseTextBold>
+              </TouchableOpacity>
+            </View>
+          )
         )}
       </GlassmorphismEffect>
     </View>
@@ -328,233 +347,233 @@ const SupportType = ({ filter }: any) => {
 
 export default SupportType;
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 12,
-  },
-  titleContainer: {
-    marginLeft: 12,
-    flex: 1,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: RFValue(14),
-    flex: 1,
-    color: colors.text1
-  },
-  id: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginTop: 4,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 6,
-    flexWrap: 'wrap',
-  },
-  label: {
-    fontSize: RFValue(12),
-    fontWeight: "600",
-    color: colors.text2,
-  },
-  description: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    flex: 1,
-  },
-  date: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-  },
-  statusBadge: {
-    paddingHorizontal: 20,
-    paddingVertical: Platform.OS === 'ios' ? 10 : 1,
-    borderRadius: 50,
-    alignSelf: 'flex-start',
-  },
-  resolved: {
-    backgroundColor: "#22c55e",
-  },
-  pending: {
-    backgroundColor: "#f97316",
-  },
-  statusBaseText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(10),
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-
-  },
-  rateButton: {
-    marginTop: 12,
-    alignSelf: 'center',
-    backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 8,
-    paddingHorizontal: 110,
-    borderRadius: 50,
-    borderColor: GlobalStyles.colors.Dark_Blue,
-    borderWidth: 1,
-  },
-  rateButtonBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(12),
-    fontWeight: "600",
-  },
-  button: {
-    position: 'absolute',
-    bottom: 1,
-    left: 1,
-    right: 1,
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: Platform.OS === 'ios' ? 15 : 6,
-    borderRadius: 50,
-    alignItems: 'center',
-    elevation: 5,
-  },
-  buttonBaseText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  modalTitle: {
-    color: GlobalStyles.colors.White,
-    fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  modalSubtitle: {
-    color: GlobalStyles.colors.grayCard,
-    fontSize: RFValue(12),
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  modalNote: {
-    color: GlobalStyles.colors.grayCard,
-    fontSize: RFValue(14),
-    marginBottom: 12,
-  },
-  actionRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  actionButton: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: 5,
-  },
-  blueButton: {
-    backgroundColor: colors.Sky_Blue,
-    paddingHorizontal: 90,
-    paddingVertical: 10,
-    borderRadius: 50,
-    marginTop: 30,
-  },
-  whiteButton: {
-    backgroundColor: GlobalStyles.colors.White,
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.Dark_Blue,
-  },
-  blueBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(14),
-    fontWeight: '600',
-  },
-  whiteBaseText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(10),
-    fontWeight: '600',
-  },
-  starsRow: {
-    flexDirection: 'row',
-    // marginVertical: 10,
-    justifyContent: 'center',
-  },
-  starIcon: {
-    marginHorizontal: 6,
-  },
-  thankGif: {
-    width: 80,
-    height: 80,
-    marginBottom: 20,
-  },
-  thankTitle: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(18),
-    fontWeight: '600',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  thankMessage: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(12),
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  closeButton: {
-    backgroundColor: GlobalStyles.colors.White,
-    paddingHorizontal: 80,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  closeButtonBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontWeight: 'bold',
-  },
-  continueButton: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingHorizontal: 30,
-    paddingVertical: 10,
-    borderRadius: 50,
-    left: 10,
-    top: 30,
-    marginBottom: 30,
-  },
-  raiseButton: {
-    backgroundColor: GlobalStyles.colors.White,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 50,
-    right: 10,
-    top: 30,
-    marginBottom: 30,
-  },
-  rateUsButton: {
-    marginTop: 16,
-    alignSelf: 'center',
-    backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 8,
-    borderRadius: 24,
-    borderColor: colors.text5,
-    borderWidth: 1,
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: 0,
-    justifyContent: 'center',
-    minHeight: 40,
-  },
-  rateUsButtonText: {
-    color: colors.Sky_Blue,
-    fontSize: RFValue(12),
-    fontWeight: '700',
-    textAlign: 'center',
-    fontFamily: 'SF Pro', // If available in your project
-    lineHeight: 20,
-    letterSpacing: 0,
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      // backgroundColor: 'gray',
+    },
+    headerRow: {
+      flexDirection: 'row',
+      // alignItems: 'flex-start',
+      marginBottom: 12,
+    },
+    titleContainer: {
+      marginLeft: 12,
+      flex: 1,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    title: {
+      fontSize: RFValue(14),
+      flex: 1,
+      color: colors.text1,
+    },
+    id: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginTop: 4,
+    },
+    infoRow: {
+      flexDirection: 'row',
+      // alignItems: 'flex-start',
+      marginBottom: 6,
+      // flexWrap: 'wrap',
+    },
+    label: {
+      fontSize: RFValue(12),
+      fontWeight: '600',
+      color: colors.text2,
+    },
+    description: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      flex: 1,
+    },
+    date: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+    },
+    statusBadge: {
+      paddingHorizontal: 20,
+      paddingVertical: Platform.OS === 'ios' ? 10 : 1,
+      borderRadius: 50,
+      alignSelf: 'flex-start',
+    },
+    resolved: {
+      backgroundColor: '#22c55e',
+    },
+    pending: {
+      backgroundColor: '#f97316',
+    },
+    statusBaseText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(10),
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    rateButton: {
+      marginTop: 12,
+      alignSelf: 'center',
+      backgroundColor: GlobalStyles.colors.White,
+      paddingVertical: 8,
+      paddingHorizontal: 110,
+      borderRadius: 50,
+      borderColor: GlobalStyles.colors.Dark_Blue,
+      borderWidth: 1,
+    },
+    rateButtonBaseText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontSize: RFValue(12),
+      fontWeight: '600',
+    },
+    button: {
+      position: 'absolute',
+      bottom: 1,
+      left: 1,
+      right: 1,
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      paddingVertical: Platform.OS === 'ios' ? 15 : 10,
+      borderRadius: 50,
+      alignItems: 'center',
+      elevation: 5,
+    },
+    buttonBaseText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    modalTitle: {
+      color: GlobalStyles.colors.White,
+      fontSize: 20,
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginBottom: 10,
+    },
+    modalSubtitle: {
+      color: GlobalStyles.colors.grayCard,
+      fontSize: RFValue(12),
+      marginBottom: 10,
+      textAlign: 'center',
+    },
+    modalNote: {
+      color: GlobalStyles.colors.grayCard,
+      fontSize: RFValue(14),
+      marginBottom: 12,
+    },
+    actionRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 10,
+    },
+    actionButton: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginHorizontal: 5,
+    },
+    blueButton: {
+      backgroundColor: colors.Sky_Blue,
+      paddingHorizontal: 90,
+      paddingVertical: 10,
+      borderRadius: 50,
+      marginTop: 30,
+    },
+    whiteButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      borderWidth: 1,
+      borderColor: GlobalStyles.colors.Dark_Blue,
+    },
+    blueBaseText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontSize: RFValue(14),
+      fontWeight: '600',
+    },
+    whiteBaseText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(10),
+      fontWeight: '600',
+    },
+    starsRow: {
+      flexDirection: 'row',
+      // marginVertical: 10,
+      justifyContent: 'center',
+    },
+    starIcon: {
+      marginHorizontal: 6,
+    },
+    thankGif: {
+      width: 80,
+      height: 80,
+      marginBottom: 20,
+    },
+    thankTitle: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(18),
+      fontWeight: '600',
+      marginBottom: 8,
+      textAlign: 'center',
+    },
+    thankMessage: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(12),
+      textAlign: 'center',
+      marginBottom: 20,
+    },
+    closeButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      paddingHorizontal: 80,
+      paddingVertical: 10,
+      borderRadius: 20,
+    },
+    closeButtonBaseText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontWeight: 'bold',
+    },
+    continueButton: {
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      paddingHorizontal: 30,
+      paddingVertical: 10,
+      borderRadius: 50,
+      left: 10,
+      top: 30,
+      marginBottom: 30,
+    },
+    raiseButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 50,
+      right: 10,
+      top: 30,
+      marginBottom: 30,
+    },
+    rateUsButton: {
+      marginTop: 16,
+      alignSelf: 'center',
+      backgroundColor: GlobalStyles.colors.White,
+      paddingVertical: 8,
+      borderRadius: 24,
+      borderColor: colors.text5,
+      borderWidth: 1,
+      width: '100%',
+      alignItems: 'center',
+      marginBottom: 0,
+      justifyContent: 'center',
+      minHeight: 40,
+    },
+    rateUsButtonText: {
+      color: colors.Sky_Blue,
+      fontSize: RFValue(12),
+      fontWeight: '700',
+      textAlign: 'center',
+      fontFamily: 'SF Pro', // If available in your project
+      lineHeight: 20,
+      letterSpacing: 0,
+    },
+  });
