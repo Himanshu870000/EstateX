@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, {useContext, useEffect} from 'react';
 import {
   View,
   StyleSheet,
@@ -10,50 +10,53 @@ import {
   Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/type';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { useAppDispatch } from '../SplashScreen';
-import { useSelector } from 'react-redux';
-import { getUnitDetails } from '../../redux/Slices/authSlice/thunk';
+import {useNavigation, useRoute} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {useAppDispatch} from '../SplashScreen';
+import {useSelector} from 'react-redux';
+import {getUnitDetails} from '../../redux/Slices/authSlice/thunk';
 import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import {ThemeContext} from '../../theme/ThemeProvider';
 
 // Reusable Components
 
-
 const UnitDetailScreen = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const dispatch = useAppDispatch();
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
-
   // Get params with proper typing
-  const { bookingId, userEmail } = route.params as {
+  const {bookingId, userEmail} = route.params as {
     bookingId: string;
     userEmail?: string;
   };
 
   // Selector with proper typing
-  const { unitDetails, unitDetailsLoading, unitDetailsError } = useSelector((state) => ({
-    unitDetails: state?.user?.unitDetails,
-    unitDetailsLoading: state?.user?.unitDetailsLoading,
-    unitDetailsError: state?.user?.unitDetailsError
-  }));
+  const {unitDetails, unitDetailsLoading, unitDetailsError} = useSelector(
+    state => ({
+      unitDetails: state?.user?.unitDetails,
+      unitDetailsLoading: state?.user?.unitDetailsLoading,
+      unitDetailsError: state?.user?.unitDetailsError,
+    }),
+  );
 
   useEffect(() => {
     if (bookingId && userEmail) {
-      dispatch(getUnitDetails({
-        userEmail,
-        booking_Id: bookingId,
-      }));
+      dispatch(
+        getUnitDetails({
+          userEmail,
+          booking_Id: bookingId,
+        }),
+      );
     }
   }, [dispatch, bookingId, userEmail]);
 
@@ -62,8 +65,7 @@ const UnitDetailScreen = () => {
   const transaction = project?.transaction_details;
   const extra = project?.additional_charges;
 
-
-  const InfoCard = ({ icon, title, children }) => (
+  const InfoCard = ({icon, title, children}) => (
     <View style={styles.infoCard}>
       <View style={styles.titleRow}>
         <View style={styles.iconCircle}>{icon}</View>
@@ -73,22 +75,31 @@ const UnitDetailScreen = () => {
     </View>
   );
 
-  const Accordion = ({ title, children }) => {
+  const Accordion = ({title, children}) => {
     const [expanded, setExpanded] = React.useState(false);
     return (
       <View style={styles.accordion}>
         <TouchableOpacity
           style={styles.accordionHeader}
           onPress={() => setExpanded(!expanded)}>
-          <BaseTextBold style={[styles.accordionTitle, expanded && styles.accordionTitleActive]}>
+          <BaseTextBold
+            style={[
+              styles.accordionTitle,
+              expanded && styles.accordionTitleActive,
+            ]}>
             {title}
           </BaseTextBold>
           {colors.currentTheme === 'light' ? (
-            expanded ? <Imagepath.DownArrowBlue /> :<Imagepath.DOWN_ARROW_SVG />
+            expanded ? (
+              <Imagepath.DownArrowBlue />
+            ) : (
+              <Imagepath.DOWN_ARROW_SVG />
+            )
+          ) : expanded ? (
+            <Imagepath.DOWN_ARROW_WHITE_SVG />
           ) : (
-            expanded ? <Imagepath.DOWN_ARROW_WHITE_SVG/> : <Imagepath.DownArrow_D  height={25} width={25}/>
+            <Imagepath.DownArrow_D height={25} width={25} />
           )}
-
         </TouchableOpacity>
         {expanded && <View style={styles.accordionContent}>{children}</View>}
       </View>
@@ -132,7 +143,7 @@ const UnitDetailScreen = () => {
   }
 
   return (
-    <View style={{ flex: 1,backgroundColor:colors.background }}>
+    <View style={{flex: 1, backgroundColor: colors.background}}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
 
@@ -163,7 +174,9 @@ const UnitDetailScreen = () => {
           <InfoCard icon={<Imagepath.WEBSITE_SVG />} title="Website">
             <BaseText
               style={styles.linkBaseText}
-              onPress={() => Linking.openURL(project?.website ?? 'https://example.com')}>
+              onPress={() =>
+                Linking.openURL(project?.website ?? 'https://example.com')
+              }>
               {project?.website ?? 'Visit Website'}
             </BaseText>
           </InfoCard>
@@ -172,29 +185,40 @@ const UnitDetailScreen = () => {
         {/* Accordions */}
         <Accordion title="Statement of Account">
           {renderDetailRows([
-            ['Project Name:', account?.project_name ?? '-'],
+            ['Project Name:', project?.project_name ?? '-'],
             ['Customer Name:', account?.customer_name ?? '-'],
             ['Co-applicant:', account?.co_applicant ?? '-'],
             ['Date of Statement:', account?.date_of_statement ?? '-'],
             ['Unit Number:', account?.unit_number ?? '-'],
             ['Area in Sq. Ft:', account?.total_area_sq_ft ?? '-'],
-            ['Agreement of Sale Date:', account?.agreement_of_sale_date ?? '-'],
-            ['Agreement of Sale Value:', `₹${account?.agreement_of_sale_value ?? '-'}`],
+            ['Agreement of Sale Date:', account?.sale_date ?? '-'],
+            ['Agreement of Sale Value:', `₹${account?.sale_value ?? '-'}`],
             ['GST on AOS Value:', `${account?.gst_value ?? '-'}%`],
-            ['Total Sale Value with GST (A):', `₹${account?.total_sale_value ?? '-'}`],
+            [
+              'Total Sale Value with GST (A):',
+              `₹${account?.total_sale_value ?? '-'}`,
+            ],
           ])}
         </Accordion>
-
 
         <Accordion title="Additional Charges">
           {renderDetailRows([
             ['Corpus fund:', `₹${extra?.corpus_fund ?? '-'}`],
-            ['Advance Maintenance + GST:', `₹${extra?.advance_maintenance ?? '-'}`],
+            [
+              'Advance Maintenance + GST:',
+              `₹${extra?.advance_maintenance ?? '-'}`,
+            ],
             ['Legal Charges + GST:', `₹${extra?.legal_charges ?? '-'}`],
-            ['Modification Charges + GST:', `₹${extra?.modification_charges ?? '-'}`],
+            [
+              'Modification Charges + GST:',
+              `₹${extra?.modification_charges ?? '-'}`,
+            ],
             ['Interest Payable + GST:', `₹${extra?.interest_payable ?? '-'}`],
             ['Transfer Fee + GST:', `₹${extra?.transfer_fee ?? '-'}`],
-            ['Additional Charges Total (B)', `₹${extra?.total_additional_charges ?? '-'}`],
+            [
+              'Additional Charges Total (B)',
+              `₹${extra?.total_additional_charges ?? '-'}`,
+            ],
             [
               'Total Cost (Net Value)\nIncluding Additional Chrges (A):',
               `₹${extra?.total_charges ?? '-'}`,
@@ -202,17 +226,24 @@ const UnitDetailScreen = () => {
           ])}
         </Accordion>
 
-
         <Accordion title="Transaction Details">
           {renderDetailRows([
-            ['Transaction Amount (Annexure I):', `₹${transaction?.transaction_amount ?? '-'}`],
-            ['Received Amount (Annexure II):', `₹${transaction?.received_amount ?? '-'}`],
-            ['Due payable as per invoiced amount (D):', `₹${transaction?.due_payable ?? '-'}`],
+            [
+              'Transaction Amount (Annexure I):',
+              `₹${transaction?.transaction_amount ?? '-'}`,
+            ],
+            [
+              'Received Amount (Annexure II):',
+              `₹${transaction?.received_amount ?? '-'}`,
+            ],
+            [
+              'Due payable as per invoiced amount (D):',
+              `₹${transaction?.due_payable ?? '-'}`,
+            ],
             ['Interest Paid:', `₹${transaction?.interest_paid ?? '-'}`],
             ['Total Due Payable (F):', `₹${transaction?.total_due ?? '-'}`],
           ])}
         </Accordion>
-
       </ScrollView>
 
       {/* <View style={styles.fixedButtonWrapper}>
@@ -228,136 +259,142 @@ const UnitDetailScreen = () => {
   );
 };
 
-
-const style = (colors: any) => StyleSheet.create({
-  loaderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.Light_Grey,
-  },
-  errorText: {
-    color: 'red',
-    fontSize: RFValue(16),
-    textAlign: 'center',
-  },
-  container: {
-    padding: 20,
-    backgroundColor:colors.background,
-    paddingBottom: 80,
-    // width: '95%',
-  },
-  heading: { fontSize: RFValue(16), marginTop: 60, color: colors.text1,fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',marginBottom: Platform.OS === 'ios' ? 10 : 0 },
-  subHeading: { fontSize: RFValue(12), color: colors.text3, marginBottom: 20 },
-  cardRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 16
-  },
-  infoCard: {
-    flex: 1,
-    backgroundColor: colors.bgcard,
-    borderWidth: 1,
-    borderColor: colors.BorderColor,
-    borderRadius: 14,
-    padding: 14,
-    minWidth: '45%',
-    elevation: 2,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 8
-  },
-  iconCircle: {
-    backgroundColor: colors.Sky_Blue,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  infoTitle: {
-    fontWeight: '600',
-    fontSize: RFValue(12),
-    color: colors.text1
-  },
-  cardContent: {
-    fontSize: RFValue(10),
-    color: colors.text2
-  },
-  linkBaseText: {
-    fontSize: RFValue(10),
-    color: '#007AFF',
-    textDecorationLine: 'underline',
-  },
-  accordion: {
-    backgroundColor: colors.bgcard,
-    borderWidth: 1,
-    borderColor: colors.BorderColor,
-    borderRadius: 14,
-    marginVertical: 6,
-    padding: 10,
-    elevation: 1,
-    marginBottom: 30
-  },
-  accordionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-  },
-  accordionTitle: {
-    fontSize: RFValue(13),
-    fontWeight: '600',
-    color: colors.text1
-  },
-  accordionTitleActive: {
-    color: colors.text5
-  },
-  accordionContent: {
-    marginTop: 10,
-    paddingLeft: 10
-  },
-  downloadBtn: {
-    backgroundColor: '#0c4ca3',
-    paddingVertical: 16,
-    borderRadius: 30,
-    alignItems: 'center',
-    marginTop: 30,
-  },
-  downloadBaseText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-  },
-  fixedButtonWrapper: {
-    position: 'absolute',
-    bottom: 20,
-    left: 20,
-    right: 20,
-    zIndex: 10,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 6
-  },
-  label: {
-    fontSize: RFValue(12),
-    fontWeight: '500',
-    flex: 1,
-    color:colors.text1,
-    marginTop: Platform.OS === 'ios' ? 10 : 0
-  },
-  value: {
-    fontSize: RFValue(12),
-    color:  colors.text3,
-    flex: 1,
-    textAlign: 'right',
-     marginTop: Platform.OS === 'ios' ? 10 : 0
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    loaderContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: GlobalStyles.colors.Light_Grey,
+    },
+    errorText: {
+      color: 'red',
+      fontSize: RFValue(16),
+      textAlign: 'center',
+    },
+    container: {
+      padding: 20,
+      backgroundColor: colors.background,
+      paddingBottom: 80,
+      // width: '95%',
+    },
+    heading: {
+      fontSize: RFValue(16),
+      marginTop: 60,
+      color: colors.text1,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+      marginBottom: Platform.OS === 'ios' ? 10 : 0,
+    },
+    subHeading: {fontSize: RFValue(12), color: colors.text3, marginBottom: 20},
+    cardRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 12,
+      marginBottom: 16,
+    },
+    infoCard: {
+      flex: 1,
+      backgroundColor: colors.bgcard,
+      borderWidth: 1,
+      borderColor: colors.BorderColor,
+      borderRadius: 14,
+      padding: 14,
+      minWidth: '45%',
+      elevation: 2,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 8,
+    },
+    iconCircle: {
+      backgroundColor: colors.Sky_Blue,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    infoTitle: {
+      fontWeight: '600',
+      fontSize: RFValue(12),
+      color: colors.text1,
+    },
+    cardContent: {
+      fontSize: RFValue(10),
+      color: colors.text2,
+    },
+    linkBaseText: {
+      fontSize: RFValue(10),
+      color: '#007AFF',
+      textDecorationLine: 'underline',
+    },
+    accordion: {
+      backgroundColor: colors.bgcard,
+      borderWidth: 1,
+      borderColor: colors.BorderColor,
+      borderRadius: 14,
+      marginVertical: 6,
+      padding: 10,
+      elevation: 1,
+      marginBottom: 30,
+    },
+    accordionHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 10,
+    },
+    accordionTitle: {
+      fontSize: RFValue(13),
+      fontWeight: '600',
+      color: colors.text1,
+    },
+    accordionTitleActive: {
+      color: colors.text5,
+    },
+    accordionContent: {
+      marginTop: 10,
+      paddingLeft: 10,
+    },
+    downloadBtn: {
+      backgroundColor: '#0c4ca3',
+      paddingVertical: 16,
+      borderRadius: 30,
+      alignItems: 'center',
+      marginTop: 30,
+    },
+    downloadBaseText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+    },
+    fixedButtonWrapper: {
+      position: 'absolute',
+      bottom: 20,
+      left: 20,
+      right: 20,
+      zIndex: 10,
+    },
+    detailRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: 6,
+    },
+    label: {
+      fontSize: RFValue(12),
+      fontWeight: '500',
+      flex: 1,
+      color: colors.text1,
+      marginTop: Platform.OS === 'ios' ? 10 : 0,
+    },
+    value: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      flex: 1,
+      textAlign: 'right',
+      marginTop: Platform.OS === 'ios' ? 10 : 0,
+    },
+  });
 
 export default UnitDetailScreen;

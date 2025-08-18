@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import {useNavigation} from '@react-navigation/native';
+import React, {useContext, useEffect, useMemo, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -21,21 +21,21 @@ import BackButton from '../ReusableComponents/BackButton';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BaseText from '../components/Common/BaseText';
 import SmartImage from '../components/Common/SmartImage';
-import { useSelector, useDispatch } from 'react-redux';
+import {useSelector, useDispatch} from 'react-redux';
 import {
   getBookingList,
   getBookingListDetails,
 } from '../redux/Slices/authSlice/thunk';
 import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
-import { downloadFile } from '../Utils/Helper';
+import {downloadFile} from '../Utils/Helper';
 import EmptyList from '../ReusableComponents/EmptyList';
-import { RFValue } from 'react-native-responsive-fontsize';
+import {RFValue} from 'react-native-responsive-fontsize';
 import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
-import { ThemeContext } from '../theme/ThemeProvider';
-import { wp } from '../Utils/Responsive';
+import {ThemeContext} from '../theme/ThemeProvider';
+import {wp} from '../Utils/Responsive';
 
-const BookingDetailsScreen = ({ route }) => {
+const BookingDetailsScreen = ({route}) => {
   const [activeTab, setActiveTab] = useState('Booking Details');
   const [showViewer, setShowViewer] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -45,10 +45,10 @@ const BookingDetailsScreen = ({ route }) => {
   const [receiptUri, setReceiptUri] = useState('');
 
   const dispatch = useDispatch();
-  const { userInfo, bookingDetails } = useSelector(
+  const {userInfo, bookingDetails} = useSelector(
     (state: AppState) => state?.user,
   );
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
   const booking_details = bookingDetails?.booking_data.booking_details;
 
@@ -74,7 +74,7 @@ const BookingDetailsScreen = ({ route }) => {
 
   const navigation = useNavigation();
 
-  const ApplicantCard = ({ label, name, data, icon }: any) => {
+  const ApplicantCard = ({label, name, data, icon}: any) => {
     const navigation: any = useNavigation();
     const IconComponent = icon;
 
@@ -86,7 +86,7 @@ const BookingDetailsScreen = ({ route }) => {
           <TouchableOpacity
             style={styles.detailsRow}
             onPress={() =>
-              navigation.navigate('ApplicantDetailsScreen', { data: data })
+              navigation.navigate('ApplicantDetailsScreen', {data: data})
             }>
             <BaseTextBold style={styles.detailsLink}>View details</BaseTextBold>
             {colors.currentTheme == 'dark' ? (
@@ -96,8 +96,8 @@ const BookingDetailsScreen = ({ route }) => {
             )}
           </TouchableOpacity>
         </View>
-        <View style={[styles.iconContainer, { marginTop: -25 }]}>
-          <View style={{ width: 60, height: 80 }}>
+        <View style={[styles.iconContainer, {marginTop: -25}]}>
+          <View style={{width: 60, height: 80}}>
             <IconComponent width="120%" height="170%" />
           </View>
         </View>
@@ -149,7 +149,7 @@ const BookingDetailsScreen = ({ route }) => {
     </TouchableOpacity>
   );
 
-  const renderItem = ({ item, index }) => (
+  const renderItem = ({item, index}) => (
     <View style={styles.paymentCard} key={`pay_${index}`}>
       <BaseTextBold
         style={styles.paymentTitle}
@@ -167,24 +167,24 @@ const BookingDetailsScreen = ({ route }) => {
         style={[
           styles.statusBadge,
           item.payment_status === 'Paid'
-            ? { backgroundColor: GlobalStyles.colors.Primary_Green }
+            ? {backgroundColor: GlobalStyles.colors.Primary_Green}
             : item.status === 'Partial Paid'
-              ? { backgroundColor: GlobalStyles.colors.Blue }
-              : { backgroundColor: GlobalStyles.colors.Dark_Orange },
+            ? {backgroundColor: GlobalStyles.colors.Blue}
+            : {backgroundColor: GlobalStyles.colors.Dark_Orange},
         ]}>
         <BaseText style={styles.statusBaseText}>
-          {item?.payment_status || '-'}
+          {item?.payment_status || ''}
         </BaseText>
       </View>
 
       <BaseText style={styles.alignment}>
-        Amount: {item?.amount || '-'}
+        Amount: {item?.amount || '0'}
       </BaseText>
       <BaseText style={styles.alignment}>
-        Due Date: {item?.due_date || '-'}
+        Due Date: {item?.due_date || ''}
       </BaseText>
       <BaseText style={styles.alignment}>
-        Unpaid Amount: {item?.unpaid_amount || '-'}
+        Unpaid Amount: {item?.unpaid_amount || '0'}
       </BaseText>
 
       <View style={styles.paymentActions}>
@@ -246,7 +246,6 @@ const BookingDetailsScreen = ({ route }) => {
 
     if (isNaN(num)) return amountStr;
     console.log(amountStr);
-    
 
     if (num >= 10000000) {
       return `${(num / 10000000).toFixed(2)} Cr`;
@@ -260,7 +259,7 @@ const BookingDetailsScreen = ({ route }) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{flex: 1}}>
       <BackButton onPress={() => navigation.goBack()} />
       <DocumentViewerWeb
         modalVisible={showViewer}
@@ -279,25 +278,25 @@ const BookingDetailsScreen = ({ route }) => {
         {/* Project/Unit Image */}
         {(bookingDetails?.booking_data?.project_image_url ||
           bookingDetails?.booking_data?.unit_image_url) && (
-            <View style={styles.projectImageContainer}>
-              <SmartImage
-                source={
-                  bookingDetails?.booking_data?.project_image_url ||
-                  bookingDetails?.booking_data?.unit_image_url ||
-                  ''
-                }
-                style={styles.projectImage}
-                showLoader={true}
-                useDataUrl={false}
-                onLoad={() =>
-                  console.log('Project/Unit image loaded successfully')
-                }
-                onError={error =>
-                  console.error('Project/Unit image failed to load:', error)
-                }
-              />
-            </View>
-          )}
+          <View style={styles.projectImageContainer}>
+            <SmartImage
+              source={
+                bookingDetails?.booking_data?.project_image_url ||
+                bookingDetails?.booking_data?.unit_image_url ||
+                ''
+              }
+              style={styles.projectImage}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() =>
+                console.log('Project/Unit image loaded successfully')
+              }
+              onError={error =>
+                console.error('Project/Unit image failed to load:', error)
+              }
+            />
+          </View>
+        )}
 
         {applicantDataArray.map((applicant, index) => (
           <ApplicantCard
@@ -449,41 +448,40 @@ const BookingDetailsScreen = ({ route }) => {
 
           {activeTab === 'Documents' && (
             <View style={styles.detailsContainer}>
-              {
-                documents.length == 0 ?
-                  <EmptyList
-                    title="No Documents Yet"
-                    description="Your documents will appear here once available."
-                    SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
-                    titleFont={14}
-                    subTitleFont={12}
-                  />
-                  :
-                  documents.map((doc:any, index:any) => (
-                    <View key={index} style={styles.docRow}>
-                      <BaseText style={styles.docTitle}>
-                        {doc?.document_title}
-                      </BaseText>
+              {documents.length == 0 ? (
+                <EmptyList
+                  title="No Documents Yet"
+                  description="Your documents will appear here once available."
+                  SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+                  titleFont={14}
+                  subTitleFont={12}
+                />
+              ) : (
+                documents.map((doc: any, index: any) => (
+                  <View key={index} style={styles.docRow}>
+                    <BaseText style={styles.docTitle}>
+                      {doc?.document_title}
+                    </BaseText>
 
-                      <View style={styles.docIcons}>
-                        {/* View icon */}
-                        {colors.currentTheme == 'light' ? (
-                          <Imagepath.ATTACHMENT_SVG
-                            onPress={() => {
-                              setDocumentUri(doc?.document_url);
-                              setShowViewer(true);
-                            }}
-                          />
-                        ) : (
-                          <Imagepath.Eye_D
-                            onPress={() => {
-                              setDocumentUri(doc?.document_url);
-                              setShowViewer(true);
-                            }}
-                          />
-                        )}
-                        {/* Download icon */}
-                        {/* <Imagepath.DownloadIcon
+                    <View style={styles.docIcons}>
+                      {/* View icon */}
+                      {colors.currentTheme == 'light' ? (
+                        <Imagepath.ATTACHMENT_SVG
+                          onPress={() => {
+                            setDocumentUri(doc?.document_url);
+                            setShowViewer(true);
+                          }}
+                        />
+                      ) : (
+                        <Imagepath.Eye_D
+                          onPress={() => {
+                            setDocumentUri(doc?.document_url);
+                            setShowViewer(true);
+                          }}
+                        />
+                      )}
+                      {/* Download icon */}
+                      {/* <Imagepath.DownloadIcon
                       onPress={() => {
                         setDocumentUri(doc?.document_url);
                         setShowViewer(true);
@@ -494,9 +492,10 @@ const BookingDetailsScreen = ({ route }) => {
                         // )
                       }
                     /> */}
-                      </View>
                     </View>
-                  ))}
+                  </View>
+                ))
+              )}
             </View>
           )}
           {activeTab === 'Payment Plan' && (
@@ -506,13 +505,12 @@ const BookingDetailsScreen = ({ route }) => {
                 <View
                   style={[
                     styles.summaryBox,
-                    { backgroundColor: GlobalStyles.colors.BlueCard },
+                    {backgroundColor: GlobalStyles.colors.BlueCard},
                   ]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
-                    {
-                      bookingDetails?.booking_data?.payment_plan
-                        ?.payment_summary?.total || '0'}
+                    {bookingDetails?.booking_data?.payment_plan?.payment_summary
+                      ?.total || '0'}
                   </BaseTextBold>
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
@@ -520,14 +518,12 @@ const BookingDetailsScreen = ({ route }) => {
                 <View
                   style={[
                     styles.summaryBox,
-                    { backgroundColor: GlobalStyles.colors.OrangeCard },
+                    {backgroundColor: GlobalStyles.colors.OrangeCard},
                   ]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
-                    {
-                      bookingDetails?.booking_data?.payment_plan
-                        ?.payment_summary?.amount_due
-                     || '0'}
+                    {bookingDetails?.booking_data?.payment_plan?.payment_summary
+                      ?.amount_due || '0'}
                   </BaseTextBold>
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
@@ -535,14 +531,12 @@ const BookingDetailsScreen = ({ route }) => {
                 <View
                   style={[
                     styles.summaryBox,
-                    { backgroundColor: GlobalStyles.colors.Primary_Green },
+                    {backgroundColor: GlobalStyles.colors.Primary_Green},
                   ]}>
                   <BaseTextBold style={styles.summaryAmount}>
                     ₹
-                    {
-                      bookingDetails?.booking_data?.payment_plan
-                        ?.payment_summary?.amount_paid
-                     || '0'}
+                    {bookingDetails?.booking_data?.payment_plan?.payment_summary
+                      ?.amount_paid || '0'}
                   </BaseTextBold>
                   <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                   <BaseText style={styles.summaryLabel}>Amount Paid</BaseText>
@@ -635,7 +629,7 @@ const style = (colors: any) =>
       marginTop: 70,
       marginBottom: 10,
       color: colors.text1,
-      fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     bookingId: {
       fontSize: RFValue(10),
@@ -656,13 +650,13 @@ const style = (colors: any) =>
       shadowColor: GlobalStyles.colors.ShadowColor,
       shadowOpacity: 0.05,
       shadowRadius: 4,
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: {width: 0, height: 2},
     },
     cardLabel: {
       fontSize: RFValue(12),
       marginBottom: 4,
       color: colors.text1,
-      fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     cardName: {
       fontSize: RFValue(12),
@@ -677,7 +671,7 @@ const style = (colors: any) =>
       fontSize: RFValue(9),
       color: GlobalStyles.colors.Dark_Blue,
       marginRight: 4,
-      fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     cardIcon: {
       width: 80,
@@ -786,7 +780,7 @@ const style = (colors: any) =>
       borderWidth: 1,
       borderColor: colors.BorderColor,
       flexDirection: 'row',
-      width: 150,
+      paddingRight: '30%',
       height: 45,
       marginTop: '7%',
     },
@@ -925,7 +919,7 @@ const style = (colors: any) =>
       shadowColor: GlobalStyles.colors.ShadowColor,
       shadowOpacity: 0.05,
       shadowRadius: 4,
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: {width: 0, height: 2},
     },
     alignment: {
       marginTop: 7,
@@ -951,7 +945,7 @@ const style = (colors: any) =>
       shadowColor: '#000',
       shadowOpacity: 0.05,
       shadowRadius: 4,
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: {width: 0, height: 2},
     },
     projectImage: {
       width: '100%',
