@@ -196,7 +196,6 @@ const style = (colors: any) => StyleSheet.create({
   content: {
     fontSize: RFValue(14),
     textAlign: 'left',
-    marginTop: 10,
     color: colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
     marginBottom: Platform.OS === 'ios' ? 10 : 0
@@ -205,7 +204,6 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignSelf: 'stretch',
-    marginTop: 5,
   },
   date: {
     fontSize: RFValue(12),

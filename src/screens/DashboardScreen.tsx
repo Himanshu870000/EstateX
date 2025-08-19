@@ -780,7 +780,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 10,
   },
   infoTitle: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(14),
     fontWeight: '600',
     right: 20,
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
@@ -788,7 +788,6 @@ const style = (colors: any) => StyleSheet.create({
   infoSub: {
     fontSize: RFValue(12),
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-    marginTop: 4,
     width: width * 0.55,
     right: 20,
   },
@@ -838,7 +837,7 @@ const style = (colors: any) => StyleSheet.create({
     textAlign: 'center',
   },
   progressTitle: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 20,
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
@@ -861,7 +860,7 @@ const style = (colors: any) => StyleSheet.create({
     },
 
   referralBaseText: {
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.White,
     fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
@@ -906,7 +905,7 @@ const style = (colors: any) => StyleSheet.create({
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
   },
   faqSubtitle: {
-    fontSize: RFValue(9),
+    fontSize: RFValue(12),
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
     marginTop: 4,
     width: '60%',
@@ -921,7 +920,7 @@ const style = (colors: any) => StyleSheet.create({
     elevation: 2,
   },
   helpTitle: {
-    fontSize: RFValue(9),
+    fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 16,
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
@@ -935,7 +934,7 @@ const style = (colors: any) => StyleSheet.create({
     width: 60,
   },
   helpLabel: {
-    fontSize: RFValue(9),
+    fontSize: RFValue(10),
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     marginTop: 6,
     textAlign: 'center',

@@ -72,12 +72,12 @@ const style = (colors: any) => StyleSheet.create({
   },
   title: {
     fontSize: RFValue(14),
-    marginBottom: Platform.OS === 'ios' ? 10 : 6,
+    marginBottom: Platform.OS === 'ios' ? 6 : 0,
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subtitle: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(12),
     color: colors.text3,
     marginBottom: 10,
   },

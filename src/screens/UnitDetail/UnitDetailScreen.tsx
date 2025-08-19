@@ -109,7 +109,7 @@ const UnitDetailScreen = () => {
   const renderDetailRows = (items: [string, string][]) => {
     return items.map(([label, value], i) => (
       <View style={styles.detailRow} key={`${label}-${i}`}>
-        <BaseText style={styles.label}>{label}</BaseText>
+        <BaseTextBold style={styles.label}>{label}</BaseTextBold>
         <BaseText style={styles.value}>{value}</BaseText>
       </View>
     ));
@@ -322,11 +322,11 @@ const style = (colors: any) =>
       color: colors.text1,
     },
     cardContent: {
-      fontSize: RFValue(10),
+      fontSize: RFValue(12),
       color: colors.text2,
     },
     linkBaseText: {
-      fontSize: RFValue(10),
+      fontSize: RFValue(12),
       color: '#007AFF',
       textDecorationLine: 'underline',
     },

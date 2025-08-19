@@ -119,12 +119,12 @@ const ReferralList = () => {
                   </BaseText>
                 </View>
               </View>
-              <BaseText style={styles.info}>
+              {/* <BaseText style={styles.info}>
                 Email ID:{' '}
                 <BaseText style={styles.infoValue}>
                   {item.email || '-'}
                 </BaseText>
-              </BaseText>
+              </BaseText> */}
               <BaseText style={styles.info}>
                 Phone Number:{' '}
                 <BaseText style={styles.infoValue}>{item.phone}</BaseText>

@@ -94,6 +94,7 @@ const style = (colors: any) => StyleSheet.create({
   cardSubtitle: {
     fontSize: RFValue(12),
     color: colors.text3,
+    lineHeight:20
   },
   iconContainer: {
     position: 'absolute',

@@ -88,7 +88,7 @@ const ConstructionChart = ({construction_status}: any) => {
                 )}
 
                 {/* Label */}
-                <BaseText style={styles.barLabel}>{bar.month}</BaseText>
+                <BaseTextBold style={styles.barLabel}>{bar.month}</BaseTextBold>
               </View>
             );
           })}
