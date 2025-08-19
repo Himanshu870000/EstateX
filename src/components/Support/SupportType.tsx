@@ -85,7 +85,7 @@ const SupportType = ({filter}: any) => {
     useCallback(() => {
       dispatch(
         getSupportDetails({
-          userEmail: userInfo?.customerData?.matchedUser?.Email,
+          userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
           filter: selectedMonth
             .toUpperCase() // "THIS WEEK"
             .replace(/\s+/g, '_'),
@@ -351,7 +351,7 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      // backgroundColor: 'gray',
+      backgroundColor: colors.background,
     },
     headerRow: {
       flexDirection: 'row',
@@ -395,7 +395,10 @@ const style = (colors: any) =>
     },
     date: {
       fontSize: RFValue(12),
-      color: colors.text3,
+      color: colors?.currentTheme === 'dark' ? '#EBEAEA' : colors.text3,
+      fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
+      lineHeight: 16,
+      letterSpacing: 0,
     },
     statusBadge: {
       paddingHorizontal: 20,
@@ -410,7 +413,7 @@ const style = (colors: any) =>
       backgroundColor: '#f97316',
     },
     statusBaseText: {
-      color: GlobalStyles.colors.White,
+      color: colors.white,
       fontSize: RFValue(10),
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
@@ -434,32 +437,32 @@ const style = (colors: any) =>
       bottom: 1,
       left: 1,
       right: 1,
-      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      backgroundColor: colors.primary,
       paddingVertical: Platform.OS === 'ios' ? 15 : 10,
       borderRadius: 50,
       alignItems: 'center',
       elevation: 5,
     },
     buttonBaseText: {
-      color: GlobalStyles.colors.White,
+      color: colors.white,
       fontSize: RFValue(14),
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     modalTitle: {
-      color: GlobalStyles.colors.White,
+      color: colors.text1,
       fontSize: 20,
       fontWeight: 'bold',
       textAlign: 'center',
       marginBottom: 10,
     },
     modalSubtitle: {
-      color: GlobalStyles.colors.grayCard,
+      color: colors.text3,
       fontSize: RFValue(12),
       marginBottom: 10,
       textAlign: 'center',
     },
     modalNote: {
-      color: GlobalStyles.colors.grayCard,
+      color: colors.text3,
       fontSize: RFValue(14),
       marginBottom: 12,
     },
@@ -478,24 +481,24 @@ const style = (colors: any) =>
       marginHorizontal: 5,
     },
     blueButton: {
-      backgroundColor: colors.Sky_Blue,
+      backgroundColor: colors.primary,
       paddingHorizontal: 90,
       paddingVertical: 10,
       borderRadius: 50,
       marginTop: 30,
     },
     whiteButton: {
-      backgroundColor: GlobalStyles.colors.White,
+      backgroundColor: colors.bgcard,
       borderWidth: 1,
-      borderColor: GlobalStyles.colors.Dark_Blue,
+      borderColor: colors.primary,
     },
     blueBaseText: {
-      color: GlobalStyles.colors.Dark_Blue,
+      color: colors.primary,
       fontSize: RFValue(14),
       fontWeight: '600',
     },
     whiteBaseText: {
-      color: GlobalStyles.colors.White,
+      color: colors.white,
       fontSize: RFValue(10),
       fontWeight: '600',
     },
@@ -513,30 +516,30 @@ const style = (colors: any) =>
       marginBottom: 20,
     },
     thankTitle: {
-      color: GlobalStyles.colors.White,
+      color: colors.text1,
       fontSize: RFValue(18),
       fontWeight: '600',
       marginBottom: 8,
       textAlign: 'center',
     },
     thankMessage: {
-      color: GlobalStyles.colors.White,
+      color: colors.text3,
       fontSize: RFValue(12),
       textAlign: 'center',
       marginBottom: 20,
     },
     closeButton: {
-      backgroundColor: GlobalStyles.colors.White,
+      backgroundColor: colors.bgcard,
       paddingHorizontal: 80,
       paddingVertical: 10,
       borderRadius: 20,
     },
     closeButtonBaseText: {
-      color: GlobalStyles.colors.Dark_Blue,
+      color: colors.primary,
       fontWeight: 'bold',
     },
     continueButton: {
-      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      backgroundColor: colors.primary,
       paddingHorizontal: 30,
       paddingVertical: 10,
       borderRadius: 50,
@@ -545,7 +548,7 @@ const style = (colors: any) =>
       marginBottom: 30,
     },
     raiseButton: {
-      backgroundColor: GlobalStyles.colors.White,
+      backgroundColor: colors.bgcard,
       paddingHorizontal: 20,
       paddingVertical: 10,
       borderRadius: 50,
@@ -556,10 +559,10 @@ const style = (colors: any) =>
     rateUsButton: {
       marginTop: 16,
       alignSelf: 'center',
-      backgroundColor: GlobalStyles.colors.White,
+      backgroundColor: colors.bgcard,
       paddingVertical: 8,
       borderRadius: 24,
-      borderColor: colors.text5,
+      borderColor: colors.BorderColor,
       borderWidth: 1,
       width: '100%',
       alignItems: 'center',
@@ -572,7 +575,7 @@ const style = (colors: any) =>
       fontSize: RFValue(12),
       fontWeight: '700',
       textAlign: 'center',
-      fontFamily: 'SF Pro', // If available in your project
+      fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
       lineHeight: 20,
       letterSpacing: 0,
     },

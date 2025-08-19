@@ -330,13 +330,13 @@ export default ScheduleForm;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
     backgroundColor:colors.Light_Grey,
     flex: 1,
   },
   heading: {
     fontSize: RFValue(20),
-    marginTop: 65,
+    marginTop: '10%',
     marginBottom: Platform.OS === 'ios' ? 15 : 0,
     color:colors.text,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'

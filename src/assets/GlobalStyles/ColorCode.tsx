@@ -4,7 +4,7 @@ const GlobalStyles = {
         Dark_Blue:'#02468f',
         Sky_Blue:'#0062CB',
         White:'#FFFFFF',
-        Light_Grey:'#f4f4f4',
+        Light_Grey:'#f5f5f5',
         Dark_Orange:'#ff9500',
         Dark_Orange1:'#FF7E1A',
         Cement_Gray:'#ababab',

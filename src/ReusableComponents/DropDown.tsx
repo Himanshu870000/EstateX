@@ -18,7 +18,7 @@ type DropdownProps = {
   selected: string;
   onSelect: (value: string) => void;
   style?: ViewStyle;
-  TextStyle?: BaseTextStyle;
+  TextStyle?: TextStyle;
 };
 
 const Dropdown: React.FC<DropdownProps> = ({
@@ -47,7 +47,7 @@ const Dropdown: React.FC<DropdownProps> = ({
         ) : (
           <Imagepath.DownArrow_D />
         )}
-        <BaseTextBold style={[styles.cardBaseText, TextStyle]}>
+        <BaseTextBold style={[styles.cardBaseText, TextStyle as any]}>
           {selected}
         </BaseTextBold>
       </TouchableOpacity>
@@ -79,7 +79,7 @@ const styled = (colors: any) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.Light_Grey,
+    backgroundColor: colors.bgcard,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 10,
@@ -99,14 +99,14 @@ const styled = (colors: any) => StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: colors.Light_Grey,
+    backgroundColor: colors.bgcard,
     borderWidth:1,
     borderColor:colors.BorderColor,
     borderRadius: 8,
     marginTop: 6,
     paddingVertical: 4,
     elevation: 4,
-    shadowColor: GlobalStyles.colors.Black,
+    shadowColor: GlobalStyles.colors.ShadowColor,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 4,

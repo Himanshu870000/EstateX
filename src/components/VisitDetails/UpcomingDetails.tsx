@@ -189,8 +189,8 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: colors.Light_Grey,
   },
   scrollContainer: {
-    padding: 16,
-    marginTop: 20,
+    paddingHorizontal: 16,
+    marginTop: -5,
     paddingBottom: 120,
   },
   titleRow: {

@@ -59,7 +59,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   const { selectedFilter } = route.params;
   const { invoices, loading, userInfo } = useSelector((state: RootState) => state.user);
-  const item: any = invoices
+  
+  // Extract the correct data structure from the API response
+  const item: any = useMemo(() => {
+    console.log('Raw invoices data:', invoices);
+    if (invoices?.invoices && Array.isArray(invoices.invoices) && invoices.invoices.length > 0) {
+      console.log('First invoice item:', invoices.invoices[0]);
+      return invoices.invoices[0]; // Get the first item from the invoices array
+    }
+    console.log('No invoices data found');
+    return {};
+  }, [invoices]);
+
   useFocusEffect(
     React.useCallback(() => {
       const params = {
@@ -75,7 +86,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   // Filter invoices based on selected status
   const filteredInvoices = useMemo(() => {
-    if (!item.details?.invoices) return [];
+    console.log('Item details:', item?.details);
+    console.log('Item invoices:', item?.details?.invoices);
+    if (!item?.details?.invoices) return [];
 
     if (selectedStatusFilter === 'All') {
       return item.details.invoices;
@@ -85,7 +98,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       const status = invoice.status?.[0] || '';
       return status.toLowerCase() === selectedStatusFilter.toLowerCase();
     });
-  }, [item.details?.invoices, selectedStatusFilter]);
+  }, [item?.details?.invoices, selectedStatusFilter]);
 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
@@ -189,105 +202,124 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     <>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Project Info */}
-        <BaseTextBold style={styles.projectName}>
-          {item.details?.project_name || 'N/A'}
-        </BaseTextBold>
-        <BaseText style={styles.bookingId}>
-          Booking ID: {item.details?.booking_id || 'N/A'}
-        </BaseText>
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <BaseTextBold style={styles.loadingText}>Loading invoices...</BaseTextBold>
+          </View>
+        ) : !item?.details ? (
+          <View style={styles.noDataContainer}>
+            <BaseTextBold style={styles.noDataText}>No invoice data available</BaseTextBold>
+            <BaseText style={styles.noDataSubText}>Please check your filter selection or try again later.</BaseText>
+          </View>
+        ) : (
+          <>
+            {/* Project Info */}
+            <BaseTextBold style={styles.projectName}>
+              {item.details?.project_name || 'N/A'}
+            </BaseTextBold>
+            <BaseText style={styles.bookingId}>
+              Booking ID: {item.details?.booking_id || 'N/A'}
+            </BaseText>
 
-        {/* Filter + Status Tags */}
-        <FilterDropdown
-          style={styles.dropdown}
-          options={filterOptions}
-          selected={selectedMonth}
-          onSelect={val => setSelectedMonth(val)}
-          isIconRight={false}
-        />
+            {/* Filter + Status Tags */}
+            <FilterDropdown
+              style={styles.dropdown}
+              options={filterOptions}
+              selected={selectedMonth}
+              onSelect={val => setSelectedMonth(val)}
+              isIconRight={false}
+            />
 
-        <View style={styles.statusRow}>
-          <TouchableOpacity
-            style={[
-              styles.statusTag,
-              styles.paidTag,
-              selectedStatusFilter === 'Paid' && styles.selectedPaidStatusTag,
-            ]}
-            onPress={() => handleStatusFilter('Paid')}>
-            <Text
-              style={[
-                styles.statusTagText,
-                {
-                  color:
-                    selectedStatusFilter === 'Paid' ? '#FFFFFF' : '#21B354',
-                },
-              ]}>
-              Paid
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.statusTag,
-              styles.overdueTag,
-              selectedStatusFilter === 'Overdue' &&
-              styles.selectedOverdueStatusTag,
-            ]}
-            onPress={() => handleStatusFilter('Overdue')}>
-            <Text
-              style={[
-                styles.statusTagText,
-                {
-                  color:
-                    selectedStatusFilter === 'Overdue' ? '#FFFFFF' : '#F59E0B',
-                },
-              ]}>
-              Overdue
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.statusTag,
-              styles.unpaidTag,
-              selectedStatusFilter === 'Unpaid' &&
-              styles.selectedUnpaidStatusTag,
-            ]}
-            onPress={() => handleStatusFilter('Unpaid')}>
-            <Text
-              style={[
-                styles.statusTagText,
-                {
-                  color:
-                    selectedStatusFilter === 'Unpaid' ? '#FFFFFF' : '#EF4444',
-                },
-              ]}>
-              Unpaid
-            </Text>
-          </TouchableOpacity>
-        </View>
+            <View style={styles.statusRow}>
+              <TouchableOpacity
+                style={[
+                  styles.statusTag,
+                  styles.paidTag,
+                  selectedStatusFilter === 'Paid' && styles.selectedPaidStatusTag,
+                ]}
+                onPress={() => handleStatusFilter('Paid')}>
+                <Text
+                  style={[
+                    styles.statusTagText,
+                    {
+                      color:
+                        selectedStatusFilter === 'Paid' ? '#FFFFFF' : '#21B354',
+                    },
+                  ]}>
+                  Paid
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.statusTag,
+                  styles.overdueTag,
+                  selectedStatusFilter === 'Overdue' &&
+                  styles.selectedOverdueStatusTag,
+                ]}
+                onPress={() => handleStatusFilter('Overdue')}>
+                <Text
+                  style={[
+                    styles.statusTagText,
+                    {
+                      color:
+                        selectedStatusFilter === 'Overdue' ? '#FFFFFF' : '#F59E0B',
+                    },
+                  ]}>
+                  Overdue
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.statusTag,
+                  styles.unpaidTag,
+                  selectedStatusFilter === 'Unpaid' &&
+                  styles.selectedUnpaidStatusTag,
+                ]}
+                onPress={() => handleStatusFilter('Unpaid')}>
+                <Text
+                  style={[
+                    styles.statusTagText,
+                    {
+                      color:
+                        selectedStatusFilter === 'Unpaid' ? '#FFFFFF' : '#EF4444',
+                    },
+                  ]}>
+                  Unpaid
+                </Text>
+              </TouchableOpacity>
+            </View>
 
-        <BaseTextBold style={styles.comingSoonBanner}>
-          Payment gateway "{item.details?.payment_gateway_note || 'COMING SOON'}
-          "
-        </BaseTextBold>
+            <BaseTextBold style={styles.comingSoonBanner}>
+              Payment gateway "{item.details?.payment_gateway_note || 'COMING SOON'}
+              "
+            </BaseTextBold>
 
-        {/* Render Filtered Invoice Cards */}
-        {filteredInvoices.map((invoice: any, index: number) => (
-          <InvoiceCard
-            key={index}
-            title={invoice.title}
-            invoiceNo={invoice.invoice_no}
-            receiptNo={invoice.receipt_no}
-            amount={invoice.amount}
-            invoiceDate={invoice.invoice_date}
-            paymentDate={invoice.payment_date}
-            unpaidAmount={invoice.unpaid_amount}
-            tdsSubmission={invoice.tds_submission}
-            daysOverdue={invoice.days_overdue}
-            status={invoice.status?.[0] || 'N/A'}
-            tdsStatus={invoice.status?.[1] || 'TDS Not Submitted'}
-            document_url={invoice.document_url}
-          />
-        ))}
+            {/* Render Filtered Invoice Cards */}
+            {filteredInvoices.length > 0 ? (
+              filteredInvoices.map((invoice: any, index: number) => (
+                <InvoiceCard
+                  key={index}
+                  title={invoice.title}
+                  invoiceNo={invoice.invoice_no}
+                  receiptNo={invoice.receipt_no}
+                  amount={invoice.amount}
+                  invoiceDate={invoice.invoice_date}
+                  paymentDate={invoice.payment_date}
+                  unpaidAmount={invoice.unpaid_amount}
+                  tdsSubmission={invoice.tds_submission}
+                  daysOverdue={invoice.days_overdue}
+                  status={invoice.status?.[0] || 'N/A'}
+                  tdsStatus={invoice.status?.[1] || 'TDS Not Submitted'}
+                  document_url={invoice.document_url}
+                />
+              ))
+            ) : (
+              <View style={styles.noInvoicesContainer}>
+                <BaseText style={styles.noInvoicesText}>No invoices found for the selected filter.</BaseText>
+              </View>
+            )}
+          </>
+        )}
       </ScrollView>
       <DocumentViewerWeb
         modalVisible={showViewer}
@@ -301,7 +333,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 const style = (colors: any) => StyleSheet.create({
   container: {
     backgroundColor: colors.background,
-    padding: 16,
+    paddingHorizontal: 16,
     flex: 1,
   },
   projectName: {
@@ -485,6 +517,47 @@ const style = (colors: any) => StyleSheet.create({
   },
   selectedStatusTagText: {
     color: GlobalStyles.colors.White,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    marginTop: 100,
+  },
+  loadingText: {
+    fontSize: RFValue(16),
+    color: colors.text1,
+  },
+  noDataContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    marginTop: 100,
+  },
+  noDataText: {
+    fontSize: RFValue(16),
+    color: colors.text1,
+    textAlign: 'center',
+  },
+  noDataSubText: {
+    fontSize: RFValue(12),
+    color: colors.text4,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  noInvoicesContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    marginTop: 20,
+  },
+  noInvoicesText: {
+    fontSize: RFValue(16),
+    color: colors.text1,
+    textAlign: 'center',
   },
 });
 

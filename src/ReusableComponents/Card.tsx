@@ -20,9 +20,13 @@ const styled = (colors: any) => StyleSheet.create({
     padding: 20,
     borderRadius: 20,
     marginBottom: 20,
-    //borderWidth: 1,
-    //borderColor: colors.BorderColor,
-
+    borderWidth: 1,
+    borderColor: colors.BorderColor,
+    shadowColor: GlobalStyles.colors.ShadowColor,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   }
 });
 

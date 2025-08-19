@@ -128,7 +128,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     fontWeight: 'bold',
     marginBottom: Platform.OS === 'ios' ? 15 : 20,
-    marginTop: 30,
+    marginTop: -10,
     color:colors.text1
   },
   modalTitle: {

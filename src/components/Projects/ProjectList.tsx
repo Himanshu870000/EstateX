@@ -199,12 +199,12 @@ const style = (colors: any) => StyleSheet.create({
   container: {
     height: '100%', 
     paddingHorizontal: wp('3'),
-    backgroundColor:colors.background
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey
   },
   heading: {
-    marginTop: 30,
+    marginTop: -10,
     fontSize: RFValue(18),
-    marginBottom: 20,
+    marginBottom: 15,
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
@@ -299,7 +299,7 @@ const style = (colors: any) => StyleSheet.create({
     left: '45%',
     width: 300,
     height: 300,
-    backgroundColor: Platform.OS === 'ios' ? GlobalStyles.colors. Blue_Color  : GlobalStyles.colors.White,
+    backgroundColor: Platform.OS === 'ios' ? GlobalStyles.colors.Blue_Color  : GlobalStyles.colors.White,
     transform: [{rotate: '45deg'}],
   },
 });

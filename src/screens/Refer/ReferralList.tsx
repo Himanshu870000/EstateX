@@ -144,16 +144,11 @@ const ReferralList = () => {
             <View style={{alignItems: 'center', marginTop: 60}}>
               <Imagepath.REFERRAL_NO_DATA />
               <BaseTextBold
-                style={{fontSize: 20, marginBottom: 8, textAlign: 'center'}}>
+                style={styles.empty_title}>
                 No Referrals Yet
               </BaseTextBold>
               <BaseText
-                style={{
-                  fontSize: 16,
-                  color: '#555',
-                  textAlign: 'center',
-                  maxWidth: 328,
-                }}>
+                style={styles.empty_sub_title}>
                 Refer your friends and earn exciting rewards when they book a
                 property.
               </BaseText>
@@ -289,4 +284,16 @@ const style = (colors: any) =>
       color: GlobalStyles.colors.White,
       fontWeight: '600',
     },
+    empty_title: {
+      fontSize: 20, 
+      marginBottom: 8, 
+      textAlign: 'center',
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+    },
+    empty_sub_title: {
+      fontSize: 16,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      textAlign: 'center',
+      maxWidth: 328,
+    }
   });

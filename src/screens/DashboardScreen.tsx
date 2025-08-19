@@ -312,14 +312,14 @@ const DashboardScreen = () => {
   return (
     <View style={styles.container}>
               <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
-        <View style={{ padding: 12, paddingTop: -10 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ padding: 12, paddingTop: -10,  }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -5 }}>
             <BaseTextBold style={styles.welcomeBaseText}>
               Welcome {currentUser?.customerData?.matchedUser?.Name}
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{width: 80, height: 80, marginBottom: 0}}
+              style={{width: 60, height: 60, marginBottom: 0, marginLeft: -10}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -677,7 +677,10 @@ const DashboardScreen = () => {
 export default DashboardScreen;
 
 const style = (colors: any) => StyleSheet.create({
-  container: {flex: 1, backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey},
+  container: {
+    flex: 1, 
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

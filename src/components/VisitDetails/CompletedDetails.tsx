@@ -241,6 +241,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   scrollContainer: {
     padding: 16,
+    marginTop: -5,
     paddingBottom: 100,
   },
   title: {

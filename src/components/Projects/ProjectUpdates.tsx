@@ -298,7 +298,7 @@ const style = (colors: any) => StyleSheet.create({
   container:{
     flex: 1, backgroundColor: colors.background },
   title: {
-    marginTop: 80,
+    marginTop: '10%',
     fontSize: RFValue(22),
     paddingBottom: 10,
     marginLeft: 20,

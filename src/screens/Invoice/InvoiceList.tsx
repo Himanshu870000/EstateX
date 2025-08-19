@@ -140,7 +140,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   heading: {
     fontSize: RFValue(20),
-    marginTop: '20%',
+    marginTop: '10%',
     fontWeight: '700',
     color: colors.text1,
     marginLeft: '5%',

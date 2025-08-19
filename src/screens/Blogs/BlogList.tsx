@@ -61,33 +61,38 @@ const BlogList = () => {
     return (
       <TouchableOpacity
         onPress={() => handleCardClick(item)}
-        style={styles.card}>
-        <View style={styles.imageWrapper}>
-          <SmartImage
-            source={item?.image_url || ''}
-            style={styles.image}
-            showLoader={true}
-            useDataUrl={false}
-            onLoad={() => console.log('Blog image loaded successfully:', item?.title)}
-            onError={(error) => console.error('Blog image failed to load:', item?.title, error)}
-          />
-          <View style={styles.typeRow}>
-            <BaseText style={styles.typeBaseText}>
-              {item.title || 'Real Estate'}
-            </BaseText>
+        style={styles.cardContainer}>
+        <View style={styles.card}>
+          <View style={styles.imageWrapper}>
+            <SmartImage
+              source={item?.image_url || ''}
+              style={styles.image}
+              showLoader={true}
+              useDataUrl={false}
+              onLoad={() => console.log('Blog image loaded successfully:', item?.title)}
+              onError={(error) => console.error('Blog image failed to load:', item?.title, error)}
+            />
+            <View style={styles.typeRow}>
+              <BaseText style={styles.typeBaseText}>
+                {item.title || 'Real Estate'}
+              </BaseText>
+            </View>
+            <View style={styles.bookmarkIcon}>
+              <Imagepath.BOOKMARK_SVG width={20} height={20} fill={colors.text} />
+            </View>
           </View>
-        </View>
 
-        <BaseTextBold style={styles.content}>{item?.subtitle}</BaseTextBold>
+          <BaseTextBold style={styles.content}>{item?.subtitle}</BaseTextBold>
 
-        <View style={styles.row}>
-          <BaseTextBold style={styles.date}>
-            {formatDate(item?.createdDate)}
-          </BaseTextBold>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('BlogScreen', {blogData: item})}>
-            <BaseTextBold style={styles.readMore}>Read more</BaseTextBold>
-          </TouchableOpacity>
+          <View style={styles.row}>
+            <BaseTextBold style={styles.date}>
+              {formatDate(item?.createdDate)}
+            </BaseTextBold>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('BlogScreen', {blogData: item})}>
+              <BaseTextBold style={styles.readMore}>Read more</BaseTextBold>
+            </TouchableOpacity>
+          </View>
         </View>
       </TouchableOpacity>
     );
@@ -153,11 +158,23 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(18),
     marginBottom: 30,
     marginTop: 60,
-    color:colors.text1,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    color: colors.text1,
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
+  },
+  cardContainer: {
+    marginBottom: 20,
   },
   card: {
-    marginBottom: 30,
+    backgroundColor: 'transparent',
+    borderRadius: 16,
+    padding: 12,
+    // shadowColor: GlobalStyles.colors.ShadowColor,
+    // shadowOffset: { width: 0, height: 2 },
+    // shadowOpacity: 0.08,
+    // shadowRadius: 6,
+    // elevation: 2,
+    // borderWidth: 1,
+    // borderColor: colors.grey,
   },
   imageWrapper: {
     position: 'relative',
@@ -170,53 +187,56 @@ const style = (colors: any) => StyleSheet.create({
     height: '100%',
     borderRadius: 12,
     resizeMode: 'cover',
-    backgroundColor: '#e0e0e0', // fallback background
+    backgroundColor: colors.grey,
   },
   typeRow: {
     position: 'absolute',
     top: 15,
     left: 10,
-    right: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
   },
   typeBaseText: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(11),
     fontWeight: '600',
     color: GlobalStyles.colors.White,
-    backgroundColor: GlobalStyles.colors.Black4,
+    backgroundColor: '#00000066',
     paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  bookmarkIcon: {
+    position: 'absolute',
+    top: 20,
+    right: 10,
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(15),
     textAlign: 'left',
-    marginTop: 10,
+    marginBottom: 8,
     color: colors.text1,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
-    marginBottom: Platform.OS === 'ios' ? 10 : 0
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    lineHeight: 20,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignSelf: 'stretch',
-    marginTop: 5,
+    alignItems: 'stretch',
   },
   date: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginBottom: 40,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    fontSize: RFValue(11),
+    color: '#EBEAEA',
+    fontWeight: '400',
+    fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
+    lineHeight: 16,
+    letterSpacing: 0,
   },
   readMore: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(13),
     color: colors.Sky_Blue,
-        fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   shimmerWrapper: {
     padding: 16,

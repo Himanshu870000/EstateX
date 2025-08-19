@@ -1,16 +1,19 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {View, StyleSheet, Dimensions,Platform} from 'react-native';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {RFValue} from 'react-native-responsive-fontsize';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
 const GRID_LINE_COUNT = 5;
 
 const ConstructionChart = ({construction_status}: any) => {
+  const {colors} = useContext(ThemeContext);
+  const styles = style(colors);
   return (
     <View style={[styles.card, {bottom: 5}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
@@ -98,14 +101,14 @@ const ConstructionChart = ({construction_status}: any) => {
   );
 };
 
-const styles = StyleSheet.create({
+const style = (colors: any) => StyleSheet.create({
   card: {
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.BlackBg : GlobalStyles.colors.White,
     borderRadius: 16,
     padding: 16,
     margin: 16,
     elevation: 4,
-    shadowColor: GlobalStyles.colors.Black,
+    shadowColor: GlobalStyles.colors.Black3,
     shadowOpacity: 0.1,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 6,
@@ -113,6 +116,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: RFValue(14),
     fontWeight: '600',
+    color:  colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
     marginBottom: Platform.OS === 'ios' ? 35 : 12,
   },
   chartWrapper: {

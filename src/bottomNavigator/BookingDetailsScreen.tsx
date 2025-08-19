@@ -612,7 +612,7 @@ const style = (colors: any) =>
       flex: 1,
       backgroundColor: colors.background,
       paddingHorizontal: 16,
-      paddingTop: 12,
+      // paddingTop: -12,
     },
     backButton: {
       flexDirection: 'row',
@@ -626,7 +626,7 @@ const style = (colors: any) =>
     },
     projectTitle: {
       fontSize: RFValue(14),
-      marginTop: 70,
+      marginTop: '10%',
       marginBottom: 10,
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',

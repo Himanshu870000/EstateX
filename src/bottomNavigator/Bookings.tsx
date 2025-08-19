@@ -128,13 +128,14 @@ const Bookings = () => {
 const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     paddingTop: 10,
   },
   heading: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(18),
     color: colors.text1,
     marginLeft: '6%',
+    marginTop: -15,
     marginBottom: 10,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },

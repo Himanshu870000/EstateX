@@ -34,10 +34,13 @@ const style = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
         padding: 16,
-        backgroundColor: colors.LightGrey,
+        backgroundColor: colors.background,
     },
-    header:{marginBottom:30,fontSize:RFValue(18),marginTop:60,
-        color:colors.text1,
-        fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    header:{
+        marginBottom: 30,
+        fontSize: RFValue(18),
+        marginTop: 60,
+        color: colors.text1,
+        fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     }
 });
