@@ -96,9 +96,9 @@ const BookingDetailsScreen = ({route}) => {
             )}
           </TouchableOpacity>
         </View>
-        <View style={[styles.iconContainer, {marginTop: -25}]}>
+        <View style={[styles.iconContainer,]}>
           <View style={{width: 60, height: 80}}>
-            <IconComponent width="120%" height="170%" />
+            <IconComponent width="120%" height="165%" />
           </View>
         </View>
       </View>
@@ -159,7 +159,7 @@ const BookingDetailsScreen = ({route}) => {
       </BaseTextBold>
 
       <BaseText style={styles.paymentSub}>
-        Receipt No: {item?.reciept_no || '-'}
+        Receipt No:  {item?.reciept_no || '-'}
       </BaseText>
 
       {/* Status Badge */}
@@ -178,13 +178,13 @@ const BookingDetailsScreen = ({route}) => {
       </View>
 
       <BaseText style={styles.alignment}>
-        Amount: {item?.amount || '0'}
+        Amount:  ₹{item?.amount || '0'}
       </BaseText>
       <BaseText style={styles.alignment}>
-        Due Date: {item?.due_date || ''}
+        Due Date:  {item?.due_date || ''}
       </BaseText>
       <BaseText style={styles.alignment}>
-        Unpaid Amount: {item?.unpaid_amount || '0'}
+        Unpaid Amount:  ₹{item?.unpaid_amount || '0'}
       </BaseText>
 
       <View style={styles.paymentActions}>
@@ -302,8 +302,8 @@ const BookingDetailsScreen = ({route}) => {
           <ApplicantCard
             key={index}
             data={applicant}
-            label={`Applicant ${index + 1}`}
-            name={applicant.name ? applicant.name : '-'}
+            label={applicant?.role}
+            name={applicant?.name ? applicant?.name : '-'}
             icon={
               index % 2 === 0
                 ? Imagepath.BLUE_PERSON_SVG
@@ -693,7 +693,7 @@ const style = (colors: any) =>
       flex: 1,
       paddingVertical: 14,
       alignItems: 'center',
-      borderBottomWidth: 1,
+      borderBottomWidth: 0.4,
       // borderColor: '#eee',
       borderColor: colors.text2,
     },
@@ -724,7 +724,7 @@ const style = (colors: any) =>
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingVertical: 18,
-      borderBottomWidth: 1,
+      borderBottomWidth: 0.7,
       borderBottomColor: GlobalStyles.colors.GrayShadow1,
     },
     docTitle: {
@@ -772,7 +772,7 @@ const style = (colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: 12,
+      marginBottom: 0,
     },
     dropdown: {
       backgroundColor: colors.bgcard,
@@ -821,12 +821,12 @@ const style = (colors: any) =>
       borderColor: colors.BorderColor,
     },
     paymentTitle: {
-      fontSize: RFValue(11),
+      fontSize: RFValue(14),
       marginBottom: 4,
       color: colors.text1,
     },
     paymentSub: {
-      fontSize: RFValue(9),
+      fontSize: RFValue(12),
       color: colors.text1,
       marginBottom: 6,
       top: 5,

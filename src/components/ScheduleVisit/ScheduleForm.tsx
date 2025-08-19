@@ -145,7 +145,7 @@ const ScheduleForm: React.FC = () => {
                   style={styles.dropdown}
                 /> */}
                 <Dropdown
-                options={['Select -',...visits.projectName]}
+                options={[...visits.projectName]}
                 selected={values.selectedProject}
                 onSelect={(val) => setFieldValue('selectedProject', val)}
                 TextStyle={{fontSize:16,fontWeight:'400',color:colors.text1}}
@@ -194,10 +194,10 @@ const ScheduleForm: React.FC = () => {
                 <BaseText style={styles.label}>Visit Type</BaseText>
                 <FilterDropdown
                   style={styles.dropdown}
-                  options={['Select -', 'Site Office', 'Corporate Office']}
+                  options={[ 'Site Office', 'Corporate Office']}
                   selected={values.selectedVisitType}
                   onSelect={val => setFieldValue('selectedVisitType', val)}
-                  isIconRight={true}
+                  // isIconRight={true}
                 />
                 {touched.selectedVisitType && errors.selectedVisitType && (
                   <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>

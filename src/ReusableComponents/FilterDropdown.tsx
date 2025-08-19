@@ -86,7 +86,7 @@ const styled = (colors: any) => StyleSheet.create({
   },
   cardBaseText: {
     flex: 1,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     color: colors.text2,
     marginLeft: 10,
   },

@@ -144,7 +144,7 @@ const ProjectList = () => {
             top: 100,
             left: 20,
             color: GlobalStyles.colors.White,
-            fontSize: RFValue(12),
+            fontSize: RFValue(14),
             fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
           }}>
           Upcoming Projects
@@ -212,9 +212,10 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 12,
     overflow: 'hidden',
-    marginBottom: 30,
+    marginBottom: 25,
     height: 140,
     position: 'relative',
+    marginHorizontal:5
   },
   viewButton: {
     position: 'absolute',
@@ -243,6 +244,7 @@ const style = (colors: any) => StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
+    marginHorizontal:5
   },
   imageWrapper: {
     padding: 16,
@@ -267,6 +269,7 @@ const style = (colors: any) => StyleSheet.create({
     color: colors.text1,
     marginHorizontal: 16,
     marginBottom: 20,
+    lineHeight: RFValue(17),
   },
   arrowContainer: {
     flexDirection: 'row',

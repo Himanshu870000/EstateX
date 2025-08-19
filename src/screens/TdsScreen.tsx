@@ -148,7 +148,7 @@ const style = (colors: any) => StyleSheet.create({
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   paragraph: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(13),
     color:colors.text3,
     lineHeight: 20,
     marginBottom: 10,
@@ -158,7 +158,7 @@ const style = (colors: any) => StyleSheet.create({
     color:colors.text3,
   },
   linkUrl: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.Light_blue,
     textDecorationLine: 'none',
   },
@@ -167,7 +167,7 @@ const style = (colors: any) => StyleSheet.create({
     color:colors.text1
   },
   stepBaseText: {
-    fontSize: RFValue(12),
+    fontSize: RFValue(13),
     lineHeight: 22,
     flexShrink: 1,
     color:colors.text4,

@@ -108,6 +108,8 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     setShowViewer(true)
   }
 
+  console.log("filteredInvoices---->", filteredInvoices)
+
   const InvoiceCard = ({
     title,
     invoiceNo,

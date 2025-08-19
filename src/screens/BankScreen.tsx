@@ -216,7 +216,7 @@ const BankScreen: React.FC = () => {
                 </View>
 
                 <BaseTextBold style={styles.detailsBaseText}>
-                  {'Bank Representative: '} <BaseText style={[styles.detailsBaseText,{color:colors.text3}]}>{selectedBank.bank_rep_name}</BaseText>
+                  {'Bank Representative:   '} <BaseText style={[styles.detailsBaseText,{color:colors.text3}]}>{selectedBank.bank_rep_name}</BaseText>
                 </BaseTextBold>
                 <View style={styles.contactRow}>
                   <BaseTextBold style={styles.detailsBaseText}>
@@ -293,7 +293,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   card: {
     flex: 1,
     maxWidth: "48%",
-    marginHorizontal: 4,
+    marginHorizontal: 10,
     alignItems: "center",
     padding: 16,
   },
@@ -304,13 +304,12 @@ const style = (colors: any) => StyleSheet.create<Styles>({
     color: colors.text1,
   },
   region: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(12),
     color: colors.text3,
     textAlign: "left",
   },
   link: {
     color: colors.ViewTextColor,
-    marginTop: 8,
     textAlign: "center",
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
@@ -347,13 +346,13 @@ const style = (colors: any) => StyleSheet.create<Styles>({
     marginBottom:28
   },
   modalRegion: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(12),
     color: colors.text3,
-    marginLeft: 55,
+    marginLeft: '20%',
     bottom:20
   },
   detailsBaseText: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(12),
     color: colors.text1,
     textAlign: "left",
   },
