@@ -73,16 +73,18 @@ const SplashScreen = () => {
     }, 1000);
   }, []);
 
+  const [loading, setLoading] = useState(false);
+
+
   const handleGetOtp = (userEmail: string) => {
-    const params = {
-      user_email: userEmail,
-    };
+    const params = { user_email: userEmail };
+    setLoading(true); 
+  
     dispatch(getOtp(params))
       .unwrap()
       .then((response: any) => {
         console.log('response---->', response);
         if (response?.customerData?.customerValidate == 'Customer Found') {
-          // Close login modal and open OTP modal
           setCurrentModal('otp');
           setTempMail(userEmail);
         } else {
@@ -91,6 +93,9 @@ const SplashScreen = () => {
       })
       .catch(error => {
         console.error('Error fetching user info:', error);
+      })
+      .finally(() => {
+        setLoading(false); 
       });
   };
 
@@ -183,6 +188,7 @@ const SplashScreen = () => {
         visible={currentModal === 'login'}
         onPressGetOtp={onPressGetOtp}
         onPressFaceIssue={openFeedbackModal}
+        loading={loading} 
       />
 
       {/* OTP Modal */}

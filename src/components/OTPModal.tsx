@@ -32,21 +32,21 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
     }
   };
 
-  useEffect(() => {
-    setOtpValue()
-  }, [visible, currentUser]);
+  // useEffect(() => {
+  //   setOtpValue()
+  // }, [visible, currentUser]);
 
-  const setOtpValue=()=>{
-    if (visible) {
-      const timer = setTimeout(() => {
-        const autoFill = otp.split('');
-        setOtp(autoFill);
-        inputs.current[5]?.focus();
-      }, 1000);
+  // const setOtpValue=()=>{
+  //   if (visible) {
+  //     const timer = setTimeout(() => {
+  //       const autoFill = otp.split('');
+  //       setOtp(autoFill);
+  //       inputs.current[5]?.focus();
+  //     }, 1000);
 
-      return () => clearTimeout(timer);
-    }
-  }
+  //     return () => clearTimeout(timer);
+  //   }
+  // }
 
   return (
     <Modal
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginVertical: RFValue(15),
     alignSelf: 'center',
-    width: '100%',
+    width: '110%',
     // flex: 1,
     alignItems: 'center',
   },

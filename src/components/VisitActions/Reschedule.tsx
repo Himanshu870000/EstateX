@@ -286,7 +286,7 @@ const Reschedule: React.FC = () => {
               Your upcoming visit {"\n"}has been rescheduled!
             </BaseTextBold>
             <BaseText style={styles.modalBaseText}>
-              Your site visit to Ramky One North has been rescheduled. We look forward to showing you the property on the new date.
+              Your site visit to Ramky One North has been rescheduled to {date}. We look forward to showing you the property on the new date.
             </BaseText>
             <TouchableOpacity
               style={styles.continueButton}
@@ -362,7 +362,8 @@ const style = (colors: any) => StyleSheet.create({
   paragraph: {
     fontSize: RFValue(12),
     color: colors.text2,
-    marginBottom: 16,
+    marginBottom: 10,
+    marginTop:-10
   },
   subHeading: {
     fontSize: RFValue(14),

@@ -267,10 +267,10 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: 'center',
   },
   bookingId: {
-    fontSize: RFValue(14),
-    marginBottom: 35,
+    fontSize: RFValue(11),
+    marginBottom: 30,
     color: colors.text1,
-    marginTop: -25,
+    marginTop: -20,
   },
   cardContent: {
     padding: 8,
@@ -279,9 +279,7 @@ const style = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 15,
     marginRight: 1,
-    marginTop: 20,
   },
   row: {
     flexDirection: 'row',
@@ -340,7 +338,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   centeredValue: {
     color: colors.text5,
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
   },
   centeredLabel: {
     fontWeight: 'normal',
@@ -353,7 +351,7 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: 'center',
     backgroundColor: GlobalStyles.colors.Dark_Blue,
     borderRadius: 50,
-    paddingHorizontal: 110,
+    paddingHorizontal: 60,
   },
   viewFeedbackButton: {
     backgroundColor: GlobalStyles.colors.Primary_Green,

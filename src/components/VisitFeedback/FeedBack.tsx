@@ -407,12 +407,12 @@ const style = (colors: any) =>StyleSheet.create({
     fontSize: RFValue(14),
   },
   thankHeading: {
-    fontSize: RFValue(17),
-    marginBottom: 12,
+    fontSize: RFValue(15),
+    marginBottom: 0,
     color: GlobalStyles.colors.White,
   },
   thankSubBaseText: {
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     textAlign: 'center',
     color: GlobalStyles.colors.White,
     marginBottom: 20,

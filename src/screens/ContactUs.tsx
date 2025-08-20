@@ -144,16 +144,16 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     marginBottom: 16,
     paddingHorizontal: 4,
-    marginTop: 70,
+    marginTop: 55,
   },
   header: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(16),
     color:colors.text1
   },
   subBaseText: {
     fontSize: RFValue(12),
     color:colors.text3,
-    marginBottom: 20,
+    marginBottom: 10,
   },
   dropdownStyle: {
     backgroundColor: colors.bgcard,

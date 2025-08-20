@@ -379,9 +379,6 @@ const style = (colors: any) =>
     },
     infoRow: {
       flexDirection: 'row',
-      // alignItems: 'flex-start',
-      marginBottom: 6,
-      // flexWrap: 'wrap',
     },
     label: {
       fontSize: RFValue(12),
@@ -391,14 +388,14 @@ const style = (colors: any) =>
     description: {
       fontSize: RFValue(12),
       color: colors.text3,
-      flex: 1,
+
     },
     date: {
       fontSize: RFValue(12),
       color: colors?.currentTheme === 'dark' ? '#EBEAEA' : colors.text3,
       fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
-      lineHeight: 16,
-      letterSpacing: 0,
+      marginTop:'1%'
+
     },
     statusBadge: {
       paddingHorizontal: 20,
