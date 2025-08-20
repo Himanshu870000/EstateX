@@ -134,8 +134,8 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     fontSize: RFValue(18),
     color: colors.text1,
-    marginLeft: '6%',
-    marginTop: -15,
+    marginLeft: '3%',
+    marginTop: -5,
     marginBottom: 10,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },

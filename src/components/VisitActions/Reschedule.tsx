@@ -32,12 +32,7 @@ import * as Yup from 'yup';
 import { RFValue } from "react-native-responsive-fontsize";
 import { RFC_2822 } from "moment";
 import { ThemeContext } from '../../theme/ThemeProvider';
-
-const propertyDetails: string[] = [
-  "Ramky One Odyssey",
-  "2nd Phase, 4th cross, 16th Main Rd, KSRTC Layout, Karnataka 560009",
-  "2 BHK",
-];
+import { wp } from "../../Utils/Responsive";
 
 const GradientText = ({ text }: { text: string }) => {
   const { colors } = useContext(ThemeContext);
@@ -80,7 +75,27 @@ const Reschedule: React.FC = () => {
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
-
+  // Get current visit details from Redux store
+  const currentVisit = visits?.current_visit;
+  
+  // Get the actual visit data from upcoming visits array
+  // Based on Redux store structure: state.user.visits.visits.visits.upcoming (three levels deep!)
+  const upcomingVisits = visits?.visits?.visits?.upcoming || [];
+  const currentVisitData = upcomingVisits.find((visit: any) => 
+    visit.visit_id === currentVisit?.visit_details?.visit_info?.visit_id
+  );
+  
+  // Create dynamic property details from visit data
+  // Prioritize address from upcoming visits, fallback to coordinates
+  const propertyDetails = [
+    currentVisit?.visit_details?.property_name || 'Property Name Not Available',
+    currentVisitData?.address || currentVisit?.visit_details?.address || 
+    (currentVisit?.visit_details?.location?.latitude && currentVisit?.visit_details?.location?.longitude 
+      ? `${currentVisit.visit_details.location.latitude}, ${currentVisit.visit_details.location.longitude}`
+      : 'Address Not Available'),
+    currentVisit?.visit_details?.unit_details?.type || 'Unit Type Not Available',
+  ];
+  
   // Validation schema
   const validationSchema = Yup.object().shape({
     date: Yup.date().required('Date is required'),
@@ -97,22 +112,22 @@ const Reschedule: React.FC = () => {
       }}
       validationSchema={validationSchema}
       onSubmit={async (values, { setSubmitting, resetForm }) => {
-        const visitId = visits?.current_visit?.visit_details?.visit_info?.visit_id;
-        let userEmail: string | undefined = undefined;
-        if (userInfo && typeof userInfo === 'object') {
-          // @ts-ignore
-          userEmail = userInfo.customerData?.matchedUser?.Email || userInfo.email;
-        }
-        const visitDate = values.date.toISOString().split('T')[0];
-        const visitTime = values.date.toISOString().split('T')[1];
-        const formData = {
-          visitId,
-          visit_Date: visitDate,
-          Visit_Time: visitTime,
-          reasonReschedule: values.reason.trim(),
-          visit_Detail: values.visitDetails.trim(),
-        };
         try {
+          const visitId = currentVisitData?.visit_id || currentVisit?.visit_details?.visit_info?.visit_id;
+          let userEmail: string | undefined = undefined;
+          if (userInfo && typeof userInfo === 'object') {
+            // @ts-ignore
+            userEmail = userInfo.customerData?.matchedUser?.Email || userInfo.email;
+          }
+          const visitDate = values.date.toISOString().split('T')[0];
+          const visitTime = values.date.toISOString().split('T')[1];
+          const formData = {
+            visitId,
+            visit_Date: visitDate,
+            Visit_Time: visitTime,
+            reasonReschedule: values.reason.trim(),
+            visit_Detail: values.visitDetails.trim(),
+          };
           await dispatch(reScheduleVisit(formData));
           if (visitId && userEmail) {
             await dispatch(getVisits({ visitId, userEmail }));
@@ -340,7 +355,7 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     fontSize: RFValue(18),
     marginBottom: Platform.OS === 'ios' ? 15 : 8,
-    marginTop: 70,
+    marginTop: wp('8'),
     color: colors.text,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },

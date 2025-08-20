@@ -202,7 +202,7 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey
   },
   heading: {
-    marginTop: -10,
+    marginTop: 0,
     fontSize: RFValue(18),
     marginBottom: 15,
     color:colors.text1,

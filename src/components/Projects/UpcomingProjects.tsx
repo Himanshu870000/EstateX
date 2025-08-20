@@ -117,22 +117,22 @@ export default UpcomingProjects;
 const style = (colors: any) => StyleSheet.create({
   fullScreen: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey
   },
   container: {
     paddingHorizontal: 12,
     paddingBottom: 20,
   },
   heading: {
-    marginTop: 80,
-    marginBottom: 20,
+    marginTop: '12%',
+    marginBottom: 10,
     marginLeft: 4,
     fontSize: RFValue(18),
     color:colors.text,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   card: {
-    marginBottom: 8,
+    marginBottom: 16,
     padding: 14,
     borderRadius: 10,
     backgroundColor:colors.bgcard,

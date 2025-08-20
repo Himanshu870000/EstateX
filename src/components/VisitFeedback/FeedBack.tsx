@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -27,43 +27,7 @@ import {getVisits, visitFeedback} from '../../redux/Slices/authSlice/thunk';
 import {useAppDispatch} from '../../screens/SplashScreen';
 import {updateCurrentFeedbackStatus, setActiveVisitTab} from '../../redux/Slices/authSlice/authSlice';
 import CustomLoader from '../Common/CustomLoader';
-
-const propertyDetails: string[] = [
-  'Ramky One Odyssey',
-  '2nd Phase, 4th cross, 16th Main Rd, KSRTC Layout, Karnataka 560009',
-  '2 BHK',
-];
-
-type QueryItem = {
-  label: number;
-  value: string;
-};
-
-const query: QueryItem[] = [
-  {
-    label: 1,
-    value:
-      'How would you rate the overall condition and appearance of the property?',
-  },
-  {
-    label: 2,
-    value: 'Did the property meet your expectations based on the listing?',
-  },
-  {
-    label: 3,
-    value: 'Were you satisfied with the location and neighborhood?',
-  },
-  {
-    label: 4,
-    value:
-      'Were your questions and concerns addressed adequately during the visit?',
-  },
-  {
-    label: 5,
-    value:
-      'How likely are you to consider this property further or recommend it to others based on your visit experience?',
-  },
-];
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const FeedBack: React.FC = () => {
   const [ratings, setRatings] = useState<{[key: number]: string}>({});
@@ -77,25 +41,25 @@ const FeedBack: React.FC = () => {
   const dispatch = useAppDispatch();
   const currentUser = useSelector((state: any) => state.user?.userInfo);
   const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
-
+  const {colors} = useContext(ThemeContext);
+  const styles = style(colors);
+  
+  // Get upcoming visits to access the address
+  const upcomingVisits = useSelector((state: any) => state.user.visits?.visits?.visits?.upcoming);
+  
+  // Get the address from upcoming visits by matching the current visit ID
+  const currentVisitData = upcomingVisits?.find((visit: any) => 
+    visit.visit_id === visits?.current_visit?.visit_details?.visit_info?.visit_id
+  );
+  
   // Use feedBackStatus directly from current_visit instead of Redux state
   const feedbackStatus = visits?.current_visit?.visit_details?.visit_info?.feedBackStatus ?? false;
   
-  console.log('🔍 FeedBack - currentFeedbackStatus from Redux:', currentFeedbackStatus);
-  console.log('🔍 FeedBack - feedBackStatus from current_visit:', feedbackStatus);
-  console.log('🔍 FeedBack - visits data:', visits);
-
   // Get current visit ID for existing feedback lookup
   const currentVisitId = visits?.current_visit?.visit_details?.visit_info?.visit_id;
-  console.log('🔍 FeedBack - currentVisitId:', currentVisitId);
 
   // Check for existing feedback when visits data changes
   useEffect(() => {
-    console.log('🔍 FeedBack - useEffect triggered');
-    console.log('🔍 FeedBack - visits?.submittedFeedBack:', visits?.submittedFeedBack);
-    console.log('🔍 FeedBack - currentVisitId:', currentVisitId);
-    console.log('🔍 FeedBack - feedbackStatus:', feedbackStatus);
-    
     if (
       visits?.submittedFeedBack &&
       currentVisitId
@@ -103,10 +67,8 @@ const FeedBack: React.FC = () => {
       const existingFeedbackData = visits.submittedFeedBack.find(
         (feedback: any) => feedback.visit_Id === currentVisitId
       );
-      console.log('🔍 FeedBack - existingFeedbackData found:', existingFeedbackData);
 
       if (existingFeedbackData && feedbackStatus) {
-        console.log('🔍 FeedBack - setting existing feedback ratings');
         setExistingFeedback(existingFeedbackData);
         // Pre-populate ratings with existing feedback
         const existingRatings: { [key: number]: string } = {};
@@ -116,14 +78,10 @@ const FeedBack: React.FC = () => {
         existingRatings[4] = existingFeedbackData.rated_4?.toString() || '0';
         existingRatings[5] = existingFeedbackData.rated_5?.toString() || '0';
         setRatings(existingRatings);
-        console.log('🔍 FeedBack - existing ratings set:', existingRatings);
       } else {
-        console.log('🔍 FeedBack - no existing feedback or feedbackStatus is false');
         setExistingFeedback(null);
         setRatings({});
       }
-    } else {
-      console.log('🔍 FeedBack - no submittedFeedBack or currentVisitId');
     }
   }, [visits, feedbackStatus, currentVisitId]);
 
@@ -134,10 +92,6 @@ const FeedBack: React.FC = () => {
   };
 
   const handleSubmit = () => {
-    console.log('🔍 FeedBack - handleSubmit called');
-    console.log('🔍 FeedBack - ratings submitted:', ratings);
-    console.log('🔍 FeedBack - visit_id:', visits?.current_visit?.visit_details?.visit_info?.visit_id);
-    
     const param: any = {
       Question_1_Rating__c: ratings[1] ? ratings[1] : '0',
       Rating_2__c: ratings[2] ? ratings[2] : '0',
@@ -146,10 +100,8 @@ const FeedBack: React.FC = () => {
       Rating_5__c: ratings[5] ? ratings[5] : '0',
       visitId: visits?.current_visit?.visit_details?.visit_info?.visit_id,
     };
-    console.log('🔍 FeedBack - API params:', param);
     
     dispatch(visitFeedback(param)).then(() => {
-      console.log('🔍 FeedBack - feedback submitted successfully, updating status to true');
       dispatch(updateCurrentFeedbackStatus(true));
       const param = {
         visitId: '',
@@ -161,7 +113,6 @@ const FeedBack: React.FC = () => {
   };
 
   const handleContinue = () => {
-    console.log('🔍 FeedBack - handleContinue called, navigating back to visits screen');
     setIsSubmitted(false);
     
     // Set active tab to Completed
@@ -189,11 +140,11 @@ const FeedBack: React.FC = () => {
           <BaseTextBold style={styles.heading}>
             {feedbackStatus ? 'Your Feedback' : 'Feedback Form'}
           </BaseTextBold>
-          {feedbackStatus && (
+          {/* {feedbackStatus && (
             <View style={styles.submittedBadge}>
               <BaseTextBold style={styles.submittedBadgeText}>Submitted</BaseTextBold>
             </View>
-          )}
+          )} */}
         </View>
         <BaseText style={styles.paragraph}>
           {feedbackStatus
@@ -214,7 +165,7 @@ const FeedBack: React.FC = () => {
               <View style={styles.iconRow}>
                 <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
                 <BaseText style={styles.detailBaseText}>
-                  {propertyDetails[1]}
+                  {currentVisitData?.address || visits?.current_visit?.visit_details?.address || 'Address Not Available'}
                 </BaseText>
               </View>
 
@@ -325,10 +276,10 @@ const FeedBack: React.FC = () => {
 
 export default FeedBack;
 
-const styles = StyleSheet.create({
+const style = (colors: any) =>StyleSheet.create({
   mainContainer: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.Light_Grey,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
   },
   container: {
     padding: 16,
@@ -338,7 +289,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 50,
+    marginTop: wp('8'),
     marginBottom: 8,
   },
   heading: {

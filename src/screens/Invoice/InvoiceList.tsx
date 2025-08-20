@@ -134,13 +134,13 @@ export default InvoiceList;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
-    padding: 4,
+    padding: 2,
     backgroundColor:colors.Light_Grey,
     flex: 1,
   },
   heading: {
     fontSize: RFValue(20),
-    marginTop: '10%',
+    marginTop: '12%',
     fontWeight: '700',
     color: colors.text1,
     marginLeft: '5%',
@@ -155,7 +155,7 @@ const style = (colors: any) => StyleSheet.create({
     borderWidth:1,
     borderColor:colors.BorderColor,
     borderRadius: 16,
-    padding: 16,
+    padding: 18,
     marginBottom: 20,
     shadowColor: '#000',
     shadowOffset: {
@@ -171,6 +171,7 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     position: 'relative',
+    paddingBottom: 10,
   },
   BaseTextContainer: {
     flex: 1,
@@ -189,7 +190,7 @@ const style = (colors: any) => StyleSheet.create({
   detailsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: -10,
   },
   viewDetails: {
     fontSize: RFValue(12),

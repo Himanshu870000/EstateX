@@ -31,6 +31,7 @@ import * as Yup from 'yup';
 import {Picker} from '@react-native-picker/picker';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {ThemeContext} from '../../theme/ThemeProvider';
+import { wp } from '../../Utils/Responsive';
 
 const ServiceRequest: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -275,22 +276,22 @@ const style = (colors: any) =>
   StyleSheet.create({
     wrapper: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     },
     container: {
-      padding: 16,
+      paddingHorizontal: 16,
     },
     heading: {
       fontSize: RFValue(20),
       marginVertical: 20,
-      marginTop: 60,
+      marginTop: wp('12'),
       color: colors.text,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
       marginBottom: Platform.OS === 'ios' ? 30 : 20,
     },
     label: {
       fontSize: RFValue(14),
-      fontWeight: '600',
+      fontWeight: '500',
       marginBottom: 10,
       color: colors.text,
     },
@@ -299,7 +300,7 @@ const style = (colors: any) =>
       borderColor: colors.border,
       borderRadius: 10,
       padding: 14,
-      fontSize: RFValue(14),
+      fontSize: RFValue(12),
       backgroundColor: colors.bgcard,
       color: colors.text1,
       marginBottom: 10,

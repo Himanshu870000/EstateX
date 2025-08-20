@@ -25,6 +25,7 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import { useSelector } from 'react-redux';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import CustomLoader from '../Common/CustomLoader';
+import { wp } from '../../Utils/Responsive';
 
 const propertyDetails: string[] = [
   'Ramky One Odyssey',
@@ -40,7 +41,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
   const styles = style(colors);
   const [cancellationText, setCancellationText] = useState('');
   const visitParam = route?.params;
-  const {userInfo,loading} = useSelector((state: AppState) => state.user);
+  const {userInfo,loading} = useSelector((state: any) => state.user);
   const dispatch = useAppDispatch();
 
   const handleCancel = (): void => {
@@ -95,14 +96,14 @@ const CancelVisit: React.FC = ({ route }: any) => {
                   <View style={styles.iconRow}>
                     {colors?.currentTheme == 'light' ? <Imagepath.LOCATION_01_svg style={styles.inlineIcon} /> : <Imagepath.LOCATION_WHITE_SVG style={styles.inlineIcon} />}
                     <BaseText style={styles.detailBaseText}>
-                      {propertyDetails[1]}
+                      {visitParam?.address || propertyDetails[1]}
                     </BaseText>
                   </View>
 
                   <View style={styles.iconRow}>
                     {colors?.currentTheme == 'light' ? <Imagepath.HOME_SVG style={styles.inlineIcon} /> : <Imagepath.HOME_ICON_SVG style={styles.inlineIcon} />}
                     <BaseText style={styles.detailBaseText}>
-                      {visitParam?.type}
+                      {visitParam?.type || propertyDetails[2]}
                     </BaseText>
                   </View>
                 </View>
@@ -145,7 +146,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
           Your upcoming visit has been{'\n'} cancelled successfully!
         </BaseTextBold>
         <BaseText style={styles.modalParagraph}>
-          Your site visit to Ramky One Odyssey has been cancelled.We apologize
+          Your site visit to {visitParam?.property_name || 'Ramky One Odyssey'} has been cancelled.We apologize
           if any inconvenience caused.
         </BaseText>
         <TouchableOpacity
@@ -166,15 +167,15 @@ const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    backgroundColor: colors.Light_Grey,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
   },
   scrollContent: {
     paddingVertical: 16,
   },
   heading: {
     fontSize: RFValue(18),
-    marginBottom: 8,
-    marginTop: 60,
+    // marginBottom: 8,
+    marginTop: wp('8'),
     color: colors.text,
     fontWeight:Platform.OS === 'ios' ? 'bold' :'normal'
   },

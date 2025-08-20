@@ -10,6 +10,7 @@ import BaseTextBold from "../components/Common/BaseTextBold";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
 import { RFValue } from "react-native-responsive-fontsize";
 import { ThemeContext } from "../theme/ThemeProvider";
+import { wp } from "../Utils/Responsive";
 
 const SupportScreen: React.FC = () => {
     
@@ -33,13 +34,13 @@ export default SupportScreen;
 const style = (colors: any) => StyleSheet.create({
     container: {
         flex: 1,
-        padding: 16,
-        backgroundColor: colors.background,
+        paddingHorizontal: 16,
+        backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     },
     header:{
-        marginBottom: 30,
+        marginBottom: 10,
         fontSize: RFValue(18),
-        marginTop: 60,
+        marginTop: wp('12'),
         color: colors.text1,
         fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     }

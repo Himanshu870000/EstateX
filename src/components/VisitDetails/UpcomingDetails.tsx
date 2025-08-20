@@ -1,26 +1,26 @@
-import React,{useContext} from "react";
+import React, {useState, useContext} from 'react';
 import {
   View,
   StyleSheet,
   TouchableOpacity,
-  Image,
   ScrollView,
+  Image,
   Linking,
   Platform,
-} from "react-native";
-import Card from "../../ReusableComponents/Card";
-import GlobalStyles from "../../assets/GlobalStyles/ColorCode";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../navigation/type";
-import BackButton from "../../ReusableComponents/BackButton";
-import BaseText from "../Common/BaseText";
-import BaseTextBold from "../Common/BaseTextBold";
-import { useSelector } from "react-redux";
-import { RFValue } from "react-native-responsive-fontsize";
-import { openLocation } from "../../Utils/Helper";
-import Imagepath from "../../Utils/imagepath";
+} from 'react-native';
+import BackButton from '../../ReusableComponents/BackButton';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/type';
+import Imagepath from '../../Utils/imagepath';
+import Card from '../../ReusableComponents/Card';
+import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
+import BaseText from '../Common/BaseText';
+import BaseTextBold from '../Common/BaseTextBold';
+import { RFValue } from 'react-native-responsive-fontsize';
+import { useSelector, useDispatch } from 'react-redux';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { setCurrentVisit } from '../../redux/Slices/authSlice/authSlice';
 
 type DetailItem = {
   label: string;
@@ -41,8 +41,12 @@ const data: DetailItem[] = [
 const UpcomingDetails: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useDispatch();
 
   const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
+  // Based on actual Redux store structure: state.user.visits.visits.visits.upcoming (three levels deep!)
+  const visitsData = useSelector((state: any) => state.user.visits);
+  const upcomingVisits = visitsData?.visits?.visits?.upcoming;
 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
@@ -61,12 +65,139 @@ const UpcomingDetails: React.FC = () => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
   const onPressCancel = () => {
+    // Check if current_visit has data, if not, we need to set it first
+    if (!visit_details && upcomingVisits && upcomingVisits.length > 0) {
+      // No current visit set, use the first upcoming visit
+      const firstVisit = upcomingVisits[0];
+      
+      // Set the current visit with the first upcoming visit data
+      const currentVisitData = {
+        visit_details: {
+          visit_info: {
+            visit_id: firstVisit.visit_id,
+            visit_time: firstVisit.visit_time,
+            visit_date: firstVisit.visit_date,
+            status: firstVisit.status,
+            crm_person: firstVisit.crm_person,
+            feedBackStatus: firstVisit.feedBackStatus,
+          },
+          property_name: firstVisit.property_name,
+          address: firstVisit.address,
+          city: firstVisit.city,
+          location: {
+            latitude: firstVisit.latitude,
+            longitude: firstVisit.longitude,
+          },
+          unit_details: {
+            unit_number: firstVisit.unit_number,
+            type: firstVisit.type,
+            super_built_up_area: firstVisit.super_built_up_area,
+            customer_id: firstVisit.customer_id,
+          },
+          booking_id: firstVisit.booking_id,
+        }
+      };
+      
+      dispatch(setCurrentVisit(currentVisitData));
+      
+      // Navigate to CancelVisit with the data
+      const param: any = {
+        visit_id: firstVisit.visit_id,
+        property_name: firstVisit.property_name,
+        type: firstVisit.type,
+        address: firstVisit.address
+      }
+      navigation.navigate("CancelVisit", param);
+      return;
+    }
+    
+    // Get the current visit ID from visit_details
+    const currentVisitId = visit_details?.visit_info?.visit_id;
+    
+    // Find the current visit from upcoming visits
+    const currentVisit = upcomingVisits?.find((visit: any) => 
+      visit.visit_id === currentVisitId
+    );
+    
+    if (currentVisit) {
+      // Create the proper current_visit structure with address
+      const currentVisitData = {
+        visit_details: {
+          visit_info: {
+            visit_id: currentVisit.visit_id,
+            visit_time: currentVisit.visit_time,
+            visit_date: currentVisit.visit_date,
+            status: currentVisit.status,
+            crm_person: currentVisit.crm_person,
+            feedBackStatus: currentVisit.feedBackStatus,
+          },
+          property_name: currentVisit.property_name,
+          address: currentVisit.address, // Use the address directly from upcoming visit
+          city: currentVisit.city,
+          location: {
+            latitude: currentVisit.latitude,
+            longitude: currentVisit.longitude,
+          },
+          unit_details: {
+            unit_number: currentVisit.unit_number,
+            type: currentVisit.type,
+            super_built_up_area: currentVisit.super_built_up_area,
+            customer_id: currentVisit.customer_id,
+          },
+          booking_id: currentVisit.booking_id,
+        }
+      };
+      
+      dispatch(setCurrentVisit(currentVisitData));
+      
+      const param: any = {
+        visit_id: currentVisit.visit_id,
+        property_name: currentVisit.property_name,
+        type: currentVisit.type,
+        address: currentVisit.address
+      }
+      navigation.navigate("CancelVisit", param)
+    } else {
+      // If we can't find the visit in upcoming array, try to add address to existing current_visit
+      if (visit_details && upcomingVisits && upcomingVisits.length > 0) {
+        // Try to find any visit with matching property name as fallback
+        const matchingVisit = upcomingVisits.find((visit: any) => 
+          visit.property_name === visit_details.property_name
+        );
+        
+        if (matchingVisit) {
+          // Update the current visit with address information
+          const updatedCurrentVisit = {
+            visit_details: {
+              ...visit_details,
+              address: matchingVisit.address || 'Address Not Available'
+            }
+          };
+          
+          dispatch(setCurrentVisit(updatedCurrentVisit));
+        } else {
+          // Last resort: use the first upcoming visit's address structure
+          const firstUpcomingVisit = upcomingVisits[0];
+          if (firstUpcomingVisit && firstUpcomingVisit.address) {
+            const updatedCurrentVisit = {
+              visit_details: {
+                ...visit_details,
+                address: firstUpcomingVisit.address
+              }
+            };
+            
+            dispatch(setCurrentVisit(updatedCurrentVisit));
+          }
+        }
+      }
+      
     const param: any = {
       visit_id: visit_details?.visit_info?.visit_id,
       property_name: visit_details?.property_name,
       type: visit_details?.unit_details?.type
     }
     navigation.navigate("CancelVisit", param)
+    }
   }
 
 
@@ -172,7 +303,123 @@ const UpcomingDetails: React.FC = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.rescheduleButton}
-          onPress={() => navigation.navigate("Reschedule")}
+          onPress={() => {
+            // Check if current_visit has data, if not, we need to set it first
+            if (!visit_details && upcomingVisits && upcomingVisits.length > 0) {
+              // No current visit set, use the first upcoming visit
+              const firstVisit = upcomingVisits[0];
+              
+              // Set the current visit with the first upcoming visit data
+              const currentVisitData = {
+                visit_details: {
+                  visit_info: {
+                    visit_id: firstVisit.visit_id,
+                    visit_time: firstVisit.visit_time,
+                    visit_date: firstVisit.visit_date,
+                    status: firstVisit.status,
+                    crm_person: firstVisit.crm_person,
+                    feedBackStatus: firstVisit.feedBackStatus,
+                  },
+                  property_name: firstVisit.property_name,
+                  address: firstVisit.address,
+                  city: firstVisit.city,
+                  location: {
+                    latitude: firstVisit.latitude,
+                    longitude: firstVisit.longitude,
+                  },
+                  unit_details: {
+                    unit_number: firstVisit.unit_number,
+                    type: firstVisit.type,
+                    super_built_up_area: firstVisit.super_built_up_area,
+                    customer_id: firstVisit.customer_id,
+                  },
+                  booking_id: firstVisit.booking_id,
+                }
+              };
+              
+              dispatch(setCurrentVisit(currentVisitData));
+              
+              // Navigate to Reschedule with the data
+              navigation.navigate("Reschedule");
+              return;
+            }
+            
+            // Get the current visit ID from visit_details
+            const currentVisitId = visit_details?.visit_info?.visit_id;
+            
+            // Find the matching visit in upcoming array
+            const currentVisit = upcomingVisits?.find((visit: any) => 
+              visit.visit_id === currentVisitId
+            );
+            
+            if (currentVisit) {
+              // Create the proper current_visit structure with address
+              const currentVisitData = {
+                visit_details: {
+                  visit_info: {
+                    visit_id: currentVisit.visit_id,
+                    visit_time: currentVisit.visit_time,
+                    visit_date: currentVisit.visit_date,
+                    status: currentVisit.status,
+                    crm_person: currentVisit.crm_person,
+                    feedBackStatus: currentVisit.feedBackStatus,
+                  },
+                  property_name: currentVisit.property_name,
+                  address: currentVisit.address, // Use the address directly from upcoming visit
+                  city: currentVisit.city,
+                  location: {
+                    latitude: currentVisit.latitude,
+                    longitude: currentVisit.longitude,
+                  },
+                  unit_details: {
+                    unit_number: currentVisit.unit_number,
+                    type: currentVisit.type,
+                    super_built_up_area: currentVisit.super_built_up_area,
+                    customer_id: currentVisit.customer_id,
+                  },
+                  booking_id: currentVisit.booking_id,
+                }
+              };
+              
+              dispatch(setCurrentVisit(currentVisitData));
+              navigation.navigate("Reschedule");
+            } else {
+              // If we can't find the visit in upcoming array, try to add address to existing current_visit
+              if (visit_details && upcomingVisits && upcomingVisits.length > 0) {
+                // Try to find any visit with matching property name as fallback
+                const matchingVisit = upcomingVisits.find((visit: any) => 
+                  visit.property_name === visit_details.property_name
+                );
+                
+                if (matchingVisit) {
+                  // Update the current visit with address information
+                  const updatedCurrentVisit = {
+                    visit_details: {
+                      ...visit_details,
+                      address: matchingVisit.address || 'Address Not Available'
+                    }
+                  };
+                  
+                  dispatch(setCurrentVisit(updatedCurrentVisit));
+                } else {
+                  // Last resort: use the first upcoming visit's address structure
+                  const firstUpcomingVisit = upcomingVisits[0];
+                  if (firstUpcomingVisit && firstUpcomingVisit.address) {
+                    const updatedCurrentVisit = {
+                      visit_details: {
+                        ...visit_details,
+                        address: firstUpcomingVisit.address
+                      }
+                    };
+                    
+                    dispatch(setCurrentVisit(updatedCurrentVisit));
+                  }
+                }
+              }
+              
+              navigation.navigate("Reschedule");
+            }
+          }}
         >
           <BaseTextBold style={styles.rescheduleButtonBaseText}>Reschedule</BaseTextBold>
         </TouchableOpacity>

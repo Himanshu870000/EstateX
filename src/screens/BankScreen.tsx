@@ -143,7 +143,7 @@ const BankScreen: React.FC = () => {
                 <Card key={bank.bank_name + idx} style={styles.card as ViewStyle}>
                   <SmartImage
                     source={bank.bank_image_url}
-                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 4 }}
                     resizeMode="contain"
                     showLoader={true}
                     useDataUrl={false}
@@ -164,7 +164,7 @@ const BankScreen: React.FC = () => {
                 <Card style={styles.card as ViewStyle}>
                   <SmartImage
                     source={bankDetails[2].bank_image_url}
-                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 4 }}
                     resizeMode="contain"
                     showLoader={true}
                     useDataUrl={false}
@@ -203,26 +203,29 @@ const BankScreen: React.FC = () => {
                   <View style={styles.bankHeaderRow}>
                     <SmartImage
                       source={selectedBank.bank_image_url}
-                      style={{ width: 40, height: 40, borderRadius: 8, marginRight: 8 }}
+                      style={{ width: 40, height: 40, borderRadius: 8}}
                       resizeMode="contain"
                       showLoader={true}
                       useDataUrl={false}
                       onLoad={() => console.log('Modal bank image loaded successfully:', selectedBank.bank_name)}
                       onError={(error) => console.error('Modal bank image failed to load:', selectedBank.bank_name, error)}
                     />
+                    <View>
                     <BaseTextBold style={styles.modalTitle}>{selectedBank.bank_name}</BaseTextBold>
+                    <BaseText style={styles.modalRegion}>{selectedBank.bank_type}</BaseText>
+                    </View>
                   </View>
-                  <BaseText style={styles.modalRegion}>{selectedBank.bank_type}</BaseText>
+                  
                 </View>
 
                 <BaseTextBold style={styles.detailsBaseText}>
-                  {'Bank Representative:   '} <BaseText style={[styles.detailsBaseText,{color:colors.text3}]}>{selectedBank.bank_rep_name}</BaseText>
+                  {'Bank Representative: '} <BaseText style={[styles.detailsBaseText,{color:colors.text3}]}>{selectedBank.bank_rep_name}</BaseText>
                 </BaseTextBold>
                 <View style={styles.contactRow}>
                   <BaseTextBold style={styles.detailsBaseText}>
-                    {'Contact:    '}
+                    {'Contact: '}
                   </BaseTextBold>
-                  <TouchableOpacity style={{flexDirection:'row'}}
+                  <TouchableOpacity style={{flexDirection:'row', marginLeft: 8}}
                      onPress={() => {
                     if (selectedBank.bank_rep_phone_number) {
                       Linking.openURL(`tel:${selectedBank.bank_rep_phone_number}`);
@@ -231,7 +234,7 @@ const BankScreen: React.FC = () => {
                     
                     <BaseText style={[styles.detailsBaseText,{color:colors.text5}]}>{selectedBank.bank_rep_phone_number}
                     </BaseText>
-                    <Imagepath.CALL_ICON_SVG width={20} height={20} />
+                    <Imagepath.CALL_ICON_SVG width={20} height={20} style={{marginLeft: 4}} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -277,15 +280,15 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   },
   title: {
     fontSize: RFValue(16),
-    marginBottom: 30,
-    marginTop: 60,
+    marginBottom: 20,
+    marginTop: 40,
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 16,
+    marginBottom: 12,
   },
   centeredRow: {
     flexDirection: "row",
@@ -295,23 +298,26 @@ const style = (colors: any) => StyleSheet.create<Styles>({
     maxWidth: "48%",
     marginHorizontal: 10,
     alignItems: "center",
-    padding: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
   },
   bankName: {
     fontSize: RFValue(14),
-    marginTop: 8,
+    marginTop: 4,
     textAlign: "center",
     color: colors.text1,
   },
   region: {
     fontSize: RFValue(12),
     color: colors.text3,
-    textAlign: "left",
+    textAlign: "center",
+    marginTop: 0,
   },
   link: {
     color: colors.ViewTextColor,
     textAlign: "center",
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
+    marginTop: -4,
   },
   modalBackground: {
     flex: 1,
@@ -323,7 +329,8 @@ const style = (colors: any) => StyleSheet.create<Styles>({
     backgroundColor: colors.bgcard,
     borderWidth:1,
     borderColor:colors.BorderColor,
-    padding: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 12,
     width: "85%",
     position: "relative",
@@ -338,18 +345,18 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   modalContent: {
     alignItems: "flex-start",
     gap: 8,
+    marginTop: 4,
   },
   modalTitle: {
     color: colors.text1,
-    fontSize: RFValue(14),
-    marginLeft: 8,
-    marginBottom:28
+    fontSize: RFValue(16),
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
   },
   modalRegion: {
     fontSize: RFValue(12),
     color: colors.text3,
-    marginLeft: '20%',
-    bottom:20
+    marginLeft: 10,
+    marginTop: 2,
   },
   detailsBaseText: {
     fontSize: RFValue(12),
@@ -359,8 +366,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   contactRow: {
     flexDirection: "row",
     alignItems: "center",
-    // gap: 8,
-    // marginTop: 4,
+    marginTop: 8,
   },
   bankHeaderRow: {
     flexDirection: "row",
@@ -369,7 +375,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   },
   bankHeaderColumn: {
     alignItems: "flex-start",
-    marginBottom: 6,
+    marginBottom: 4,
   },
   noDataContainer: {
     alignItems: 'center',

@@ -124,12 +124,12 @@ const style = (colors: any) => StyleSheet.create({
   },
   header: {
     paddingTop: 16,
-    paddingBottom: 8,
+    // paddingBottom: 8,
     paddingHorizontal: 20,
   },
   headerBaseText: {
     fontSize: RFValue(20),
-    marginTop: 60,
+    marginTop: '6%',
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },

@@ -115,14 +115,14 @@ const UnitDetailList = () => {
 const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     paddingHorizontal: 5,
     paddingTop: 20,
   },
   heading: {
     fontSize: RFValue(18),
     marginBottom: 16,
-    marginTop: 15,
+    marginTop: '5%',
     marginLeft: 10,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
     color:colors.text1

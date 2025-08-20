@@ -403,14 +403,16 @@ const style = (colors: any) => StyleSheet.create({
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 8,
+    // 
     paddingHorizontal: 85,
     borderRadius: 50,
     alignSelf: 'center',
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
+    width: '100%',
     fontSize: RFValue(14),
+    paddingVertical: 8,
   },
   dropdown: {
     backgroundColor: colors.Light_Grey,

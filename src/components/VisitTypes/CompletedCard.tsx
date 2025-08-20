@@ -249,6 +249,7 @@ const style = (colors: any) => StyleSheet.create({
   viewFeedbackButton: {
     borderColor: GlobalStyles.colors.Primary_Green,
     backgroundColor: GlobalStyles.colors.Primary_Green,
+    width: '100%',
   },
   feedbackButtonBaseText: {
     color: '#003366',

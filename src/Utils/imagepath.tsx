@@ -171,7 +171,8 @@ import Clock_White from "../assets/SVGImages/dark_mode_icons/clock.svg"
 import Location_White from "../assets/SVGImages/dark_mode_icons/location.svg"
 import DOWN_ARROW_WHITE from "../assets/SVGImages/dark_mode_icons/downArrow.svg"
 import HOME_WHITE from '../assets/SVGImages/dark_mode_icons/Home.svg'
-
+import UP_ARROW_WHITE from '../assets/SVGImages/Arrow/Up_Arrow_White.svg'
+import UP_ARROW_BLACK from '../assets/SVGImages/Arrow/Up_Arrow_black.svg'
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -370,7 +371,9 @@ const Imagepath = {
   Visit_Logo_D:Visit_Logo_D,
   LOCATION_WHITE_SVG:Location_White,
   DOWN_ARROW_ICON_SVG:DOWN_ARROW_WHITE,
-  HOME_ICON_SVG:HOME_WHITE
+  HOME_ICON_SVG:HOME_WHITE,
+  UP_ARROW_WHITE: UP_ARROW_WHITE,
+  UP_ARROW_BLACK: UP_ARROW_BLACK,
 };
 
 export default Imagepath;

@@ -273,14 +273,14 @@ const style = (colors: any) =>
       textAlign: 'center',
     },
     container: {
-      padding: 20,
-      backgroundColor: colors.background,
+      paddingHorizontal: 20,
+      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
       paddingBottom: 80,
       // width: '95%',
     },
     heading: {
       fontSize: RFValue(16),
-      marginTop: 60,
+      marginTop: '12%',
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
       marginBottom: Platform.OS === 'ios' ? 10 : 0,

@@ -620,20 +620,20 @@ const style = (colors: any) =>
       marginBottom: 12,
     },
     backBaseText: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(14),
       marginLeft: 6,
       color: GlobalStyles.colors.Black,
     },
     projectTitle: {
-      fontSize: RFValue(14),
-      marginTop: '10%',
-      marginBottom: 10,
+      fontSize: RFValue(16),
+      marginTop: wp('12'),
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     bookingId: {
-      fontSize: RFValue(10),
-      marginBottom: 25,
+      fontSize: RFValue(12),
+      marginBottom: 20,
+      marginTop: -5,
       color: colors.text1,
     },
     card: {
@@ -654,7 +654,7 @@ const style = (colors: any) =>
     },
     cardLabel: {
       fontSize: RFValue(12),
-      marginBottom: 4,
+      // marginBottom: 4,
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
@@ -662,6 +662,7 @@ const style = (colors: any) =>
       fontSize: RFValue(12),
       color: colors.text3,
       marginBottom: 8,
+      marginTop: -wp('1.5')
     },
     detailsRow: {
       flexDirection: 'row',
@@ -670,7 +671,7 @@ const style = (colors: any) =>
     detailsLink: {
       fontSize: RFValue(9),
       color: GlobalStyles.colors.Dark_Blue,
-      marginRight: 4,
+      marginRight: 8,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     cardIcon: {
@@ -751,18 +752,18 @@ const style = (colors: any) =>
       marginHorizontal: 4,
     },
     summaryAmount: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(14),
       color: GlobalStyles.colors.White,
       left: 7,
     },
     summarySubBaseText: {
-      fontSize: RFValue(8),
+      fontSize: RFValue(10),
       color: GlobalStyles.colors.White,
       left: 7,
       top: 4,
     },
     summaryLabel: {
-      fontSize: RFValue(8),
+      fontSize: RFValue(10),
       color: GlobalStyles.colors.White,
       marginTop: 4,
       top: 8,
@@ -799,7 +800,7 @@ const style = (colors: any) =>
       flex: 1,
       padding: 0,
       color: colors.text1,
-      fontSize: RFValue(14),
+      fontSize: RFValue(16),
     },
     comingSoonBanner: {
       backgroundColor: GlobalStyles.colors.Yellow,
@@ -821,12 +822,12 @@ const style = (colors: any) =>
       borderColor: colors.BorderColor,
     },
     paymentTitle: {
-      fontSize: RFValue(14),
+      fontSize: RFValue(16),
       marginBottom: 4,
       color: colors.text1,
     },
     paymentSub: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(14),
       color: colors.text1,
       marginBottom: 6,
       top: 5,
@@ -850,7 +851,7 @@ const style = (colors: any) =>
       marginBottom: 6,
     },
     statusBaseText: {
-      fontSize: RFValue(8),
+      fontSize: RFValue(10),
       color: GlobalStyles.colors.White,
       paddingHorizontal: wp('2'),
     },
@@ -896,12 +897,12 @@ const style = (colors: any) =>
       paddingRight: 4,
     },
     label: {
-      fontSize: RFValue(10),
+      fontSize: RFValue(12),
       color: colors.text1,
       fontWeight: '500',
     },
     value: {
-      fontSize: RFValue(10),
+      fontSize: RFValue(12),
       fontWeight: '400',
       color: colors.text3,
       marginTop: 2,
@@ -920,6 +921,7 @@ const style = (colors: any) =>
       shadowOpacity: 0.05,
       shadowRadius: 4,
       shadowOffset: {width: 0, height: 2},
+      marginTop: wp('2')
     },
     alignment: {
       marginTop: 7,

@@ -173,7 +173,7 @@ const SupportType = ({filter}: any) => {
         data={complaints}
         showsVerticalScrollIndicator={false}
         keyExtractor={item => item.id.toString()}
-        contentContainerStyle={{paddingVertical: 20}} // padding instead of margin
+        contentContainerStyle={{paddingVertical: 20, paddingTop: 20,}} // padding instead of margin
         renderItem={({item}) => {
           const rating = Number((item as any).rating_given);
           return (
@@ -351,7 +351,7 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     },
     headerRow: {
       flexDirection: 'row',
@@ -437,7 +437,7 @@ const style = (colors: any) =>
       bottom: 1,
       left: 1,
       right: 1,
-      backgroundColor: colors.primary,
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
       paddingVertical: Platform.OS === 'ios' ? 15 : 10,
       borderRadius: 50,
       alignItems: 'center',

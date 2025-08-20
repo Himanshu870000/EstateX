@@ -24,6 +24,7 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {ThemeContext} from '../../theme/ThemeProvider';
+import { wp } from '../../Utils/Responsive';
 
 const renderShimmer = () => (
   <View>
@@ -176,13 +177,13 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.Light_Grey,
-      padding: 16,
+      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
+      paddingHorizontal: 16,
     },
     heading: {
       fontSize: RFValue(18),
-      marginBottom: 30,
-      marginTop: 60,
+      marginBottom: 10,
+      marginTop: wp('12'),
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
@@ -205,6 +206,7 @@ const style = (colors: any) =>
     },
     scrollContent: {
       paddingBottom: 120,
+      paddingTop: 20,
     },
     referButton: {
       backgroundColor: colors.Sky_Blue,

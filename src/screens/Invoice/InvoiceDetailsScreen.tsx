@@ -334,13 +334,14 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
 const style = (colors: any) => StyleSheet.create({
   container: {
-    backgroundColor: colors.background,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     paddingHorizontal: 16,
+    // paddingVertical: -5,
     flex: 1,
   },
   projectName: {
     fontSize: RFValue(18),
-    marginTop: 60,
+    marginTop: '12%',
     fontWeight: '700',
     color: colors.text1,
     marginBottom: 4,
@@ -369,12 +370,12 @@ const style = (colors: any) => StyleSheet.create({
   statusRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginVertical: 16,
+    marginBottom: 4,
     paddingHorizontal: 4,
   },
   statusTag: {
     marginHorizontal: 4,
-    paddingVertical: 12,
+    paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: 90,
     fontWeight: '400',
@@ -410,11 +411,15 @@ const style = (colors: any) => StyleSheet.create({
   comingSoonBanner: {
 
     backgroundColor: GlobalStyles.colors.Primary_Yellow,
-    padding: 8,
+    // padding: 8,
     borderRadius: 6,
     textAlign: 'center',
-    marginVertical: 12,
+    marginTop: 12,
+    marginBottom: 20,
     fontSize: RFValue(11),
+    fontWeight: '700',
+    fontStyle: "italic",
+    paddingVertical: 4,
     color: GlobalStyles.colors.Black,
   },
   card: {

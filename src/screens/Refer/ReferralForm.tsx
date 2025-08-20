@@ -133,6 +133,7 @@ const ReferralForm = () => {
                 <BaseTextBold style={styles.title}>Refer & Earn</BaseTextBold>
 
                 {/* Property Dropdown */}
+                <View style={{marginTop: -20}}>
                 <BaseText style={styles.label}>Property Name</BaseText>
                 <TouchableOpacity
                   style={[
@@ -158,6 +159,7 @@ const ReferralForm = () => {
                     {errors.property}
                   </BaseText>
                 )}
+                </View>
 
                 <Modal
                   visible={dropdownVisible}
@@ -319,13 +321,13 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      padding: 20,
-      backgroundColor: colors.Light_Grey,
+      paddingHorizontal: 16,
+      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
     },
     title: {
       fontSize: RFValue(18),
       marginVertical: 10,
-      marginTop: 60,
+      marginTop: wp('5'),
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },

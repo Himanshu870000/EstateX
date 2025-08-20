@@ -111,7 +111,7 @@ const DocumentDetailList = ({route}) => {
 const style = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.Light_Grey,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
   },
   scrollContent: {
     paddingTop: 10,
@@ -121,8 +121,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(20),
     paddingHorizontal: 16,
     marginVertical: 12,
-    marginTop: 70,
-    marginBottom: 30,
+    marginTop: wp('12'),
+    marginBottom: 5,
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },

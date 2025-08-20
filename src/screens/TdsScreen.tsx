@@ -133,7 +133,7 @@ export default TdsScreen;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
     paddingBottom: 24,
     backgroundColor: colors.background,
   },
@@ -143,7 +143,7 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     fontSize: RFValue(18),
     marginBottom: 12,
-    marginTop: 70,
+    marginTop: '10%',
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
