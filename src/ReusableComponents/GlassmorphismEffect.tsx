@@ -62,7 +62,7 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
           onPress={onPressBackDrop}>
           <View style={styles.modalContainer}>
             <ImageBackground
-              source={Imagepath.SMALL_MODAL_BACKGROUND}
+              source={Imagepath.MODAL_BACKGROUND}
               style={[styles.backgroundImage]}
               resizeMode="contain">
               <View style={styles.innerContainer}>{children}</View>
