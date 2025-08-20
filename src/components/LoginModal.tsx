@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ImageBackground,
+  ActivityIndicator,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -27,6 +28,7 @@ const LoginModal = ({
   onPressGetOtp,
   onPressFaceIssue,
   onPressBackDrop,
+  loading,
 }: any) => {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -108,8 +110,12 @@ const LoginModal = ({
                   </View>
 
                   <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
-                    <Text style={styles.otpText}>{'Get OTP'}</Text>
-                  </TouchableOpacity>
+                  {loading ? (
+                <ActivityIndicator size="small" color="#000" />
+              ) : (
+                <Text style={styles.otpText}>{'Get OTP'}</Text>
+              )}                  
+              </TouchableOpacity>
 
                   <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
                     <BaseText style={styles.helpText}>Facing an issue?</BaseText>
@@ -234,7 +240,7 @@ const styles = StyleSheet.create({
   helpText: {
     fontSize: RFValue(13),
     fontWeight: '600',
-    color: GlobalStyles.colors.Cement_Gray,
+    color: '#fff',
     textDecorationLine: 'underline',
     textAlign: 'center',
   },

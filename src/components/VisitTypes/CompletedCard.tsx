@@ -258,7 +258,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   viewFeedbackButtonText: {
     color: GlobalStyles.colors.White,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
   },

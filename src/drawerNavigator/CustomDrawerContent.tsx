@@ -63,7 +63,7 @@ const CustomDrawerContent = (props: any) => {
       url: 'https://www.ramkyestates.com/who-we-are/',
       screen: 'AboutUsScreen',
     },
-    {label: 'FAQ', 
+    {label: 'FAQs', 
       icon: currentTheme=='dark' ? Imagepath.Faq_D:Imagepath.FAQ_ICON_SVG, screen: 'FaqScreen'},
     {label: 'Let’s Talk', 
       icon: currentTheme=='dark' ? Imagepath.Contact_D:Imagepath.CONTACT_SVG, screen: 'ContactUs'},

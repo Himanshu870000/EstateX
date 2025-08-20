@@ -264,7 +264,7 @@ const DashboardScreen = () => {
             <BaseText
               style={[
                 styles.progressSubBaseText,
-                isDisabled && {color: '#aaa'},
+                isDisabled && {color: '#000'},
               ]}>
               {subBaseText}
             </BaseText>
@@ -700,7 +700,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     marginLeft: 10,
-    marginTop: -25,
+    marginTop: -5,
     marginBottom: 0,
   },
   card: {
@@ -835,7 +835,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: Platform.OS === 'ios' ? 2 : 3,
   },
   progressSubBaseText: {
-    fontSize: RFValue(8),
+    fontSize: RFValue(9),
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
   },

@@ -223,15 +223,13 @@ const style = (colors: any) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'stretch',
   },
   date: {
     fontSize: RFValue(11),
-    color: '#EBEAEA',
+    color: 'gray',
     fontWeight: '400',
     fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
-    lineHeight: 16,
-    letterSpacing: 0,
+    marginTop:'3%'
   },
   readMore: {
     fontSize: RFValue(13),

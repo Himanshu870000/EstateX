@@ -9,6 +9,8 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useAppDispatch } from '../screens/SplashScreen';
@@ -24,32 +26,42 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
   const [mobile, setMobile] = useState('');
   const [feedback, setFeedback] = useState('');
   const dispatch = useAppDispatch();
+  const [loading, setLoading] = useState(false);
+
 
   const handleSubmit = () => {
-    console.log({ email, mobile, feedback });
-    const params = {
-      "email": email,
-      "phone": mobile,
-      "description": feedback
-    }
-
-    dispatch(postFaceIssue(params) as any)
-      .unwrap()
-      .then(response => {
-        console.log('response---->', response);
-        // if (response?.customerData?.customerValidate == "Customer Found") {
-        //   setShowOTP(true);
-        //   setShowLoginModal(false);
-        // }
-        // else {
-        //   Alert.alert(response?.customerData?.customerValidate)
-        // }
-      })
-      .catch(error => {
-        console.error('Error fetching user info:', error);
-      });
-    onClose();
+  console.log({ email, mobile, feedback });
+  const params = {
+    email: email,
+    phone: mobile,
+    description: feedback,
   };
+
+  setLoading(true); // start loader
+
+  dispatch(postFaceIssue(params))
+    .unwrap()
+    .then(response => {
+      console.log('response---->', response);
+
+      setEmail("");
+      setMobile("");
+      setFeedback("");
+
+      Alert.alert(
+        "Submitted Successfully",
+        "Please wait while our executive will connect with you"
+      );
+    })
+    .catch(error => {
+      console.error('Error posting user info:', error);
+    })
+    .finally(() => {
+      setLoading(false); // stop loader
+      onClose();
+    });
+};
+
 
   return (
     <Modal
@@ -94,6 +106,7 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
                     placeholder="Enter mobile number"
                     placeholderTextColor={GlobalStyles.colors.Cement_Gray}
                     value={mobile}
+                    maxLength={10}
                     onChangeText={setMobile}
                     keyboardType="phone-pad"
                   />
@@ -121,9 +134,15 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
                     <TouchableOpacity
                       style={[styles.button, styles.backButton]}
                       onPress={handleSubmit}
+                      disabled={loading} // disable button while API is running
                     >
-                      <BaseTextBold style={styles.backBaseText}>Submit</BaseTextBold>
+                      {loading ? (
+                        <ActivityIndicator size="small" color="#000" />
+                      ) : (
+                        <BaseTextBold style={styles.backBaseText}>Submit</BaseTextBold>
+                      )}
                     </TouchableOpacity>
+
                   </View>
                 </View>
               </TouchableOpacity>

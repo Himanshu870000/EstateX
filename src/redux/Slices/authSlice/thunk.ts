@@ -169,17 +169,21 @@ export const getOtp = createAsyncThunk<
 
 // ✅ Post issue user is facing during login
 export const postFaceIssue = createAsyncThunk<
-  UserFacingIssue, // Returned value
-  void, // No parameters expected here
-  {rejectValue: any}
->(`${USER}/postFaceIssue`, async (_, {rejectWithValue}) => {
-  try {
-    const response = await SF_APIS.post(`apexrest/userLogin`);
-    return response.data as UserFacingIssue;
-  } catch (error: any) {
-    return rejectWithValue(error);
+  UserFacingIssue,       // ✅ Returned value type
+  { email: string; phone: string; description: string }, 
+  { rejectValue: any }
+>(
+  `${USER}/postFaceIssue`,
+  async (params, { rejectWithValue }) => {
+    try {
+      const response = await SF_APIS.post(`apexrest/userLogin`, params);
+      return response.data as UserFacingIssue;
+    } catch (error: any) {
+      return rejectWithValue(error);
+    }
   }
-});
+);
+
 
 // ✅ Get Dashboard Data
 export const getDashboardData = createAsyncThunk<

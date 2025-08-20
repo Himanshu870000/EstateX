@@ -283,7 +283,7 @@ const style = (colors: any) =>
     heading: {
       fontSize: RFValue(20),
       marginVertical: 20,
-      marginTop: 60,
+      marginTop: 40,
       color: colors.text,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
       marginBottom: Platform.OS === 'ios' ? 30 : 20,
@@ -327,10 +327,11 @@ const style = (colors: any) =>
       textAlignVertical: 'top',
     },
     fixedButtonContainer: {
-      position: 'absolute',
-      bottom: 20,
-      left: 20,
-      right: 20,
+      position: 'relative',
+     width:'90%',
+     justifyContent:'center',
+     alignSelf:'center',
+     marginTop:'35%'
     },
     subtitle: {
       bottom: 20,
