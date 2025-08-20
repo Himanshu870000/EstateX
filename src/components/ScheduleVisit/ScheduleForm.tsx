@@ -38,6 +38,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import CustomLoader from '../Common/CustomLoader';
 import Dropdown from '../../ReusableComponents/DropDown';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { wp, hp } from '../../Utils/Responsive';
 
 type ProjectOption = {label: string; value: string};
 
@@ -79,15 +80,20 @@ const ScheduleForm: React.FC = () => {
   });
 
   return (
-    <View>
-      <CustomLoader
-        visible={useSelector((state: any) => state.user.loading)}
-      />
-      <BackButton onPress={() => navigation.goBack()} />
-      <ScrollView>
-        <KeyboardAvoidingView
+    <KeyboardAvoidingView
+      style={{flex: 1}}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+      <View style={styles.container}>
+        <CustomLoader
+          visible={useSelector((state: any) => state.user.loading)}
+        />
+        <BackButton onPress={() => navigation.goBack()} />
+        <ScrollView
           style={{flex: 1}}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled">
           <Formik
             initialValues={{
               selectedProject: visits?.projectName.length==1 ? visits?.projectName[0] : 'Select -',
@@ -126,7 +132,7 @@ const ScheduleForm: React.FC = () => {
               setFieldValue,
               isSubmitting,
             }) => (
-              <View style={styles.container}>
+              <View style={styles.formContainer}>
                 <BaseTextBold style={styles.heading}>
                   Schedule a Visit
                 </BaseTextBold>
@@ -135,15 +141,6 @@ const ScheduleForm: React.FC = () => {
                 </BaseText>
 
                 <BaseText style={styles.label}>Select Property</BaseText>
-                {/* <DropdownModal
-                  data={projects}
-                  placeholder="Select Project"
-                  onSelect={(item: ProjectOption) =>
-                    setFieldValue('selectedProject', item)
-                  }
-                  selected={values.selectedProject}
-                  style={styles.dropdown}
-                /> */}
                 <Dropdown
                 options={[...visits.projectName]}
                 selected={values.selectedProject}
@@ -154,7 +151,7 @@ const ScheduleForm: React.FC = () => {
             />
                 {touched.selectedProject && errors.selectedProject && (
                   <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
-                    {errors.selectedProject}
+                    {typeof errors.selectedProject === 'string' ? errors.selectedProject : 'Project is required'}
                   </BaseText>
                 )}
 
@@ -197,11 +194,11 @@ const ScheduleForm: React.FC = () => {
                   options={[ 'Site Office', 'Corporate Office']}
                   selected={values.selectedVisitType}
                   onSelect={val => setFieldValue('selectedVisitType', val)}
-                  // isIconRight={true}
+                  isIconRight={true}
                 />
                 {touched.selectedVisitType && errors.selectedVisitType && (
                   <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
-                    {errors.selectedVisitType}
+                    {typeof errors.selectedVisitType === 'string' ? errors.selectedVisitType : 'Visit type is required'}
                   </BaseText>
                 )}
 
@@ -213,6 +210,9 @@ const ScheduleForm: React.FC = () => {
                   value={values.visitDetails}
                   onChangeText={handleChange('visitDetails')}
                   onBlur={handleBlur('visitDetails')}
+                  multiline={true}
+                  numberOfLines={4}
+                  textAlignVertical="top"
                 />
                 {touched.visitDetails && errors.visitDetails && (
                   <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
@@ -268,26 +268,27 @@ const ScheduleForm: React.FC = () => {
                 />
                 <GlassmorphismEffect
                   showModal={showSuccess}
-                  modalHandler={() => {
+                  onPressBackDrop={() => {
                     setShowSuccess(false);
                     navigation.goBack();
                   }}
-                  onPressBackDrop={() => {}}>
+                  modalWidth={wp('100')}
+                  modalHeight={wp('120')}>
                   <FastImage
                     source={Imagepath.EVENT_CALENDAR_GIF}
                     style={{
-                      width: 80,
-                      height: 80,
+                      width: RFValue(70),
+                      height: RFValue(70),
                       alignSelf: 'center',
-                      marginBottom: 20,
+                      marginBottom: RFValue(24),
                     }}
                   />
                   <BaseTextBold style={styles.successBaseText}>
                     Your visit has been {'\n'}scheduled!
                   </BaseTextBold>
                   <BaseText style={styles.modalDescription}>
-                    Your site visit to Ramky One North has been scheduled for{' '}
-                    {date.toDateString()} at{' '}
+                    Your site visit to {values.selectedProject !== 'Select -' ? values.selectedProject : 'the selected property'} has been scheduled for{' '}
+                    {date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} at{' '}
                     {date.toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -320,9 +321,9 @@ const ScheduleForm: React.FC = () => {
               </View>
             )}
           </Formik>
-        </KeyboardAvoidingView>
-      </ScrollView>
-    </View>
+        </ScrollView>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -330,28 +331,36 @@ export default ScheduleForm;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
+    flex: 1,
+    backgroundColor: colors.Light_Grey,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 100, // Add bottom padding for button
+  },
+  formContainer: {
     paddingHorizontal: 16,
-    backgroundColor:colors.Light_Grey,
+    backgroundColor: colors.Light_Grey,
     flex: 1,
   },
   heading: {
     fontSize: RFValue(20),
     marginTop: '10%',
     marginBottom: Platform.OS === 'ios' ? 15 : 0,
-    color:colors.text,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    color: colors.text,
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   subHeading: {
     fontSize: RFValue(14),
     marginBottom: 20,
-    color:colors.text2
+    color: colors.text2
   },
   label: {
     fontSize: RFValue(14),
     fontWeight: '600',
     marginTop: 12,
     marginBottom: 6,
-    color:colors.text
+    color: colors.text
   },
   inputContainer: {
     position: 'relative',
@@ -365,8 +374,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     backgroundColor: colors.Light_Grey,
     paddingRight: 50,
-    fontWeight:'400',
-    color:colors.text2
+    fontWeight: '400',
+    color: colors.text2
   },
   iconWrapper: {
     position: 'absolute',
@@ -376,43 +385,73 @@ const style = (colors: any) => StyleSheet.create({
   },
   button: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: Platform.OS === 'ios' ? 18 : 10,
-    borderRadius: 50,
+    paddingVertical: RFValue(16),
+    paddingHorizontal: RFValue(16),
+    borderRadius: RFValue(20),
     alignItems: 'center',
-    marginLeft: 20,
-    marginRight: 20,
-    marginTop: 60,
-    marginBottom: 70,
+    justifyContent: 'center',
+    // width: '100%',
+    marginTop: RFValue(20),
+    marginBottom: RFValue(25),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    fontSize: RFValue(16),
+    textAlign: 'center',
+    // width: '100%',
+    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
   },
   successBaseText: {
-    fontSize: RFValue(18),
+    fontSize: RFValue(20),
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: RFValue(16),
     color: GlobalStyles.colors.White,
+    width: '100%',
+    fontWeight: 'bold',
+    lineHeight: RFValue(28),
   },
   modalDescription: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(13),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: RFValue(24),
+    // width: '100%',
+    lineHeight: RFValue(20),
+    paddingHorizontal: RFValue(15),
+    opacity: 0.95,
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
-    // 
-    paddingHorizontal: 85,
-    borderRadius: 50,
+    paddingVertical: RFValue(14),
+    paddingHorizontal: RFValue(20),
+    borderRadius: RFValue(25),
     alignSelf: 'center',
+    // width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: RFValue(15),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    elevation: 8,
   },
   continueButtonBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
-    width: '100%',
+    // width: '100%',
     fontSize: RFValue(14),
-    paddingVertical: 8,
+    textAlign: 'center',
   },
   dropdown: {
     backgroundColor: colors.Light_Grey,
@@ -420,9 +459,9 @@ const style = (colors: any) => StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D8D8D8',
     flexDirection: 'row',
-    width: '100%',
+    // width: '100%',
     height: 55,
     marginTop: '1%',
-    color:colors.text2
+    color: colors.text2
   },
 });

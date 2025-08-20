@@ -63,8 +63,14 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
-              style={[styles.backgroundImage]}
-              resizeMode="contain">
+              style={[
+                styles.backgroundImage, 
+                { 
+                  width: typeof modalWidth === 'number' ? modalWidth : undefined,
+                  height: typeof modalHeight === 'number' ? modalHeight : undefined
+                }
+              ]}
+              resizeMode="cover">
               <View style={styles.innerContainer}>{children}</View>
             </ImageBackground>
           </View>
@@ -106,29 +112,24 @@ const styles = StyleSheet.create({
   },
 
   innerContainer: {
-    flex: 1,
-
     padding: 20,
-
     alignItems: 'center',
-
     justifyContent: 'center',
+    minHeight: 200,
   },
 
   backgroundImage: {
-    flex: 1,
-
+    width: '100%',
+    height: '100%',
     borderRadius: 18,
-
     overflow: 'hidden',
   },
 
   modalContainer: {
-    // width: RFValue(328 * 0.9),
-
-    // height: RFValue(449 * 0.9),
-
-    padding: -20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    maxWidth: '90%',
+    maxHeight: '80%',
   },
 });
 
