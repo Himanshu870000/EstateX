@@ -61,8 +61,9 @@ const CancelVisit: React.FC = ({ route }: any) => {
 
   const handleContinue = (): void => {
     setModalVisible(false);
-    navigation.navigate('VisitScreen')
-  };
+  // Navigate back to drawer navigator with Visits screen
+  navigation.navigate('DrawerNavigator', { screen: 'Visits' });
+};
 
   return (
     <View style={styles.container}>
@@ -111,7 +112,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
             </Card>
 
             <BaseTextBold style={styles.subHeading}>
-              Reason for cancellation
+              Reason for cancellati
             </BaseTextBold>
             <TextInput
               style={styles.input}

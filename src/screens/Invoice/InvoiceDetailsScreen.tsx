@@ -186,9 +186,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               style={styles.iconCircle}>
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconCircle}>
+            {/* <TouchableOpacity style={styles.iconCircle}>
               <Imagepath.DownloadIconWhite />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </View>
       </View>
