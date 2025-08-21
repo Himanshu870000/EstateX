@@ -112,7 +112,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
             </Card>
 
             <BaseTextBold style={styles.subHeading}>
-              Reason for cancellati
+              Reason for cancellation
             </BaseTextBold>
             <TextInput
               style={styles.input}

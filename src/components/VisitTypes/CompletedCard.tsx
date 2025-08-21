@@ -253,7 +253,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   feedbackButtonBaseText: {
     color: '#003366',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
   },

@@ -133,7 +133,7 @@ const CancelledDetails: React.FC = () => {
             </View>
 
             <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-              <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.remarks}</BaseTextBold>
+              <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.cancelReason}</BaseTextBold>
               <BaseText style={[styles.label, styles.centeredLabel]}>Reason for cancellation</BaseText>
             </View>
           </View>

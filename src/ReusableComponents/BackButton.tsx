@@ -38,6 +38,7 @@ const style = (colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: 12,
+      paddingVertical:5,
       backgroundColor:  colors?.currentTheme === 'dark' ? GlobalStyles.colors.BlackBg : GlobalStyles.colors.White,
       // borderColor: 'red',
       // borderWidth:  5,
