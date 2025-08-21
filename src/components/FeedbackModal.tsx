@@ -21,7 +21,15 @@ import { RFValue } from "react-native-responsive-fontsize";
 import { heightPercentageToDP as hp,widthPercentageToDP,widthPercentageToDP as wp } from "react-native-responsive-screen";
 import Imagepath from '../Utils/imagepath';
 const {width} = Dimensions.get('window')
-const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: () => void }) => {
+const FeedbackModal = ({ 
+  isVisible, 
+  onClose, 
+  onOpenLoginModal 
+}: { 
+  isVisible: boolean; 
+  onClose: () => void;
+  onOpenLoginModal?: () => void;
+}) => {
   const [email, setEmail] = useState('');
   const [mobile, setMobile] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -68,84 +76,96 @@ const FeedbackModal = ({ isVisible, onClose }: { isVisible: boolean; onClose: ()
       visible={isVisible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={() => {
+        onClose(); // Close FeedbackModal
+        // onOpenLoginModal?.(); // Open LoginModal if provided
+      }}
       statusBarTranslucent={true}
       presentationStyle="overFullScreen"
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
         <View style={styles.overlay}>
+          {/* Invisible backdrop that covers the entire screen */}
+          <TouchableOpacity 
+            style={styles.backdrop} 
+            activeOpacity={1}
+            onPress={() => {
+              onClose(); // Close FeedbackModal
+              onOpenLoginModal?.(); // Open LoginModal if provided
+            }} 
+          />
+          
+          {/* Modal content */}
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
               style={styles.backgroundImage}
               resizeMode="cover"
             >
-              <TouchableOpacity 
-                style={styles.contentTouchable}
-                activeOpacity={1} 
-                onPress={() => {}} // Prevent touch event from bubbling up
-              >
-                <View style={styles.contentContainer}>
-                  <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
-                  <BaseTextBold style={styles.subtitle}>Tell us the issue you're facing</BaseTextBold>
+              <View style={styles.contentContainer}>
+                <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
+                <BaseTextBold style={styles.subtitle}>Tell us the issue you're facing</BaseTextBold>
 
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Enter Email"
-                    placeholderTextColor={GlobalStyles.colors.Cement_Gray}
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                  />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter Email"
+                  placeholderTextColor={GlobalStyles.colors.Cement_Gray}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                />
 
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Enter mobile number"
-                    placeholderTextColor={GlobalStyles.colors.Cement_Gray}
-                    value={mobile}
-                    maxLength={10}
-                    onChangeText={setMobile}
-                    keyboardType="phone-pad"
-                  />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter mobile number"
+                  placeholderTextColor={GlobalStyles.colors.Cement_Gray}
+                  value={mobile}
+                  maxLength={10}
+                  onChangeText={setMobile}
+                  keyboardType="phone-pad"
+                />
 
-                  <BaseTextBold style={styles.label}>Please let us know where we went wrong.</BaseTextBold>
+                <BaseTextBold style={styles.label}>Please let us know where we went wrong.</BaseTextBold>
 
-                  <TextInput
-                    style={[styles.input, styles.multilineInput]}
-                    placeholder="Write"
-                    placeholderTextColor={GlobalStyles.colors.Cement_Gray}
-                    value={feedback}
-                    onChangeText={setFeedback}
-                    multiline
-                    numberOfLines={4}
-                  />
+                <TextInput
+                  style={[styles.input, styles.multilineInput]}
+                  placeholder="Write"
+                  placeholderTextColor={GlobalStyles.colors.Cement_Gray}
+                  value={feedback}
+                  onChangeText={setFeedback}
+                  multiline
+                  numberOfLines={4}
+                />
 
-                  <View style={styles.buttonContainer}>
-                    <TouchableOpacity
-                      style={[styles.button, styles.backButton]}
-                      onPress={onClose}
-                    >
-                      <BaseTextBold style={styles.backBaseText}>Back</BaseTextBold>
-                    </TouchableOpacity>
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity
+                    style={[styles.button, styles.backButton]}
+                    onPress={() => {
+                      onClose(); // Close FeedbackModal
+                      onOpenLoginModal?.(); // Open LoginModal if provided
+                    }}
+                  >
+                    <BaseTextBold style={styles.backBaseText}>Back</BaseTextBold>
+                  </TouchableOpacity>
 
-                    <TouchableOpacity
-                      style={[styles.button, styles.backButton]}
-                      onPress={handleSubmit}
-                      disabled={loading} // disable button while API is running
-                    >
-                      {loading ? (
-                        <ActivityIndicator size="small" color="#000" />
-                      ) : (
-                        <BaseTextBold style={styles.backBaseText}>Submit</BaseTextBold>
-                      )}
-                    </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.button, styles.backButton]}
+                    onPress={handleSubmit}
+                    disabled={loading} // disable button while API is running
+                  >
+                    {loading ? (
+                      <ActivityIndicator size="small" color="#000" />
+                    ) : (
+                      <BaseTextBold style={styles.backBaseText}>Submit</BaseTextBold>
+                    )}
+                  </TouchableOpacity>
 
-                  </View>
                 </View>
-              </TouchableOpacity>
+              </View>
             </ImageBackground>
           </View>
         </View>
@@ -166,6 +186,14 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'transparent',
+  },
   modalContainer: {
     width: wp('88%'), // 85% of screen width
     height: hp('70%'), // 70% of screen height (larger for feedback form)
@@ -181,9 +209,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
-  contentTouchable: {
-    flex: 1,
-  },
+
   contentContainer: {
     flex: 0.9,
     borderRadius: RFValue(18),

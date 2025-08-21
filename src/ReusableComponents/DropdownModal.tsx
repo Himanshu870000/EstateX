@@ -8,6 +8,8 @@ import {
   StyleSheet,
   TouchableWithoutFeedback,
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
@@ -57,30 +59,34 @@ const DropdownModal = ({
           <View style={styles.modalOverlay} />
         </TouchableWithoutFeedback>
 
-        <View style={styles.bottomSheet}>
-          {/* Search Input */}
-          <TextInput
-            placeholder="Search..."
-            style={styles.searchInput}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+          <View style={styles.bottomSheet}>
+            {/* Search Input */}
+            <TextInput
+              placeholder="Search..."
+              style={styles.searchInput}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
 
-          <FlatList
-            data={filteredData}
-            keyExtractor={item => item?.value?.toString()}
-            renderItem={({item}) => (
-              <TouchableOpacity
-                style={styles.item}
-                onPress={() => handleSelect(item)}>
-                <BaseText style={styles.itemBaseText}>{item?.label}</BaseText>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={
-              <BaseText style={styles.emptyBaseText}>No items found</BaseText>
-            }
-          />
-        </View>
+            <FlatList
+              data={filteredData}
+              keyExtractor={item => item?.value?.toString()}
+              renderItem={({item}) => (
+                <TouchableOpacity
+                  style={styles.item}
+                  onPress={() => handleSelect(item)}>
+                  <BaseText style={styles.itemBaseText}>{item?.label}</BaseText>
+                </TouchableOpacity>
+              )}
+              ListEmptyComponent={
+                <BaseText style={styles.emptyBaseText}>No items found</BaseText>
+              }
+            />
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

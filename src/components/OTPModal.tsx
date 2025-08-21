@@ -60,6 +60,7 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
         <View style={styles.overlay}>
           <View style={styles.modalContainer}>

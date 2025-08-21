@@ -1,3 +1,4 @@
+
 import {useNavigation} from '@react-navigation/native';
 import React, {useContext, useEffect, useMemo, useState} from 'react';
 import {
@@ -11,6 +12,7 @@ import {
   TextInput,
   Alert,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -259,350 +261,359 @@ const BookingDetailsScreen = ({route}) => {
   };
 
   return (
-    <View style={{flex: 1}}>
-      <BackButton onPress={() => navigation.goBack()} />
-      <DocumentViewerWeb
-        modalVisible={showViewer}
-        selectedDocumentUrl={documentUri}
-        onClose={() => setShowViewer(false)}
-      />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      style={{flex: 1}}>
+      <View style={{flex: 1}}>
+        <BackButton onPress={() => navigation.goBack()} />
+        <DocumentViewerWeb
+          modalVisible={showViewer}
+          selectedDocumentUrl={documentUri}
+          onClose={() => setShowViewer(false)}
+        />
 
-      <ScrollView style={styles.container}>
-        <BaseTextBold style={styles.projectTitle}>
-          {bookingDetails?.booking_data?.project}
-        </BaseTextBold>
-        <BaseText style={styles.bookingId}>
-          Booking ID: {bookingDetails?.booking_data?.booking_id}
-        </BaseText>
+        <ScrollView 
+          style={styles.container}
+          contentContainerStyle={{paddingBottom: 100}}
+          showsVerticalScrollIndicator={true}
+          keyboardShouldPersistTaps="handled">
+          <BaseTextBold style={styles.projectTitle}>
+            {bookingDetails?.booking_data?.project}
+          </BaseTextBold>
+          <BaseText style={styles.bookingId}>
+            Booking ID: {bookingDetails?.booking_data?.booking_id}
+          </BaseText>
 
-        {/* Project/Unit Image */}
-        {(bookingDetails?.booking_data?.project_image_url ||
-          bookingDetails?.booking_data?.unit_image_url) && (
-          <View style={styles.projectImageContainer}>
-            <SmartImage
-              source={
-                bookingDetails?.booking_data?.project_image_url ||
-                bookingDetails?.booking_data?.unit_image_url ||
-                ''
-              }
-              style={styles.projectImage}
-              showLoader={true}
-              useDataUrl={false}
-              onLoad={() =>
-                console.log('Project/Unit image loaded successfully')
-              }
-              onError={error =>
-                console.error('Project/Unit image failed to load:', error)
-              }
-            />
-          </View>
-        )}
-
-        {applicantDataArray.map((applicant, index) => (
-          <ApplicantCard
-            key={index}
-            data={applicant}
-            label={applicant?.role}
-            name={applicant?.name ? applicant?.name : '-'}
-            icon={
-              index % 2 === 0
-                ? Imagepath.BLUE_PERSON_SVG
-                : Imagepath.ORANGE_PERSON_SVG
-            }
-          />
-        ))}
-        <View style={styles.infoCard}>
-          <View style={styles.tabsContainer}>
-            {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
-          </View>
-
-          {activeTab === 'Booking Details' && (
-            <View style={styles.detailsContainer}>
-              <View style={styles.row}>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>
-                    Booking Date:
-                  </BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.booking_date
-                      ? booking_details?.booking_date
-                      : '-'}
-                  </BaseText>
-                </View>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>
-                    No. of car parks:
-                  </BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.number_of_car_parks
-                      ? booking_details?.number_of_car_parks
-                      : '-'}
-                  </BaseText>
-                </View>
-              </View>
-
-              <View style={styles.row}>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>Flat/Villa:</BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.flat_or_villa
-                      ? booking_details?.flat_or_villa
-                      : '-'}
-                  </BaseText>
-                </View>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>
-                    Property Value (GST Ex.):
-                  </BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.property_value_gst_excluded
-                      ? booking_details?.property_value_gst_excluded
-                      : '-'}
-                  </BaseText>
-                </View>
-              </View>
-
-              <View style={styles.row}>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>
-                    Tower/Block/Villa:
-                  </BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.tower_block_villa
-                      ? booking_details?.tower_block_villa
-                      : '-'}
-                  </BaseText>
-                </View>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>
-                    Other Charges (GST Ex.):
-                  </BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.other_charges_gst_excluded
-                      ? booking_details?.other_charges_gst_excluded
-                      : '-'}
-                  </BaseText>
-                </View>
-              </View>
-
-              <View style={styles.row}>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>Unit Type:</BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.unit_type
-                      ? booking_details?.unit_type
-                      : '-'}
-                  </BaseText>
-                </View>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>Maintenance:</BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.maintenance
-                      ? booking_details?.maintenance
-                      : '-'}
-                  </BaseText>
-                </View>
-              </View>
-
-              <View style={styles.row}>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>Unit Number:</BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.unit_number
-                      ? booking_details?.unit_number
-                      : '-'}
-                  </BaseText>
-                </View>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>Corpus Fund:</BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.corpus_fund
-                      ? booking_details?.corpus_fund
-                      : '-'}
-                  </BaseText>
-                </View>
-              </View>
-
-              <View style={styles.row}>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>Square Feet:</BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.square_feet
-                      ? booking_details?.square_feet
-                      : '-'}
-                  </BaseText>
-                </View>
-                <View style={styles.column}>
-                  <BaseTextBold style={styles.label}>
-                    Legal & Documentation Charges:
-                  </BaseTextBold>
-                  <BaseText style={styles.value}>
-                    {booking_details?.legal_documnetation_charges
-                      ? booking_details?.legal_documnetation_charges
-                      : '-'}
-                  </BaseText>
-                </View>
-              </View>
-            </View>
-          )}
-
-          {activeTab === 'Documents' && (
-            <View style={styles.detailsContainer}>
-              {documents.length == 0 ? (
-                <EmptyList
-                  title="No Documents Yet"
-                  description="Your documents will appear here once available."
-                  SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
-                  titleFont={14}
-                  subTitleFont={12}
-                />
-              ) : (
-                documents.map((doc: any, index: any) => (
-                  <View key={index} style={styles.docRow}>
-                    <BaseText style={styles.docTitle}>
-                      {doc?.document_title}
-                    </BaseText>
-
-                    <View style={styles.docIcons}>
-                      {/* View icon */}
-                      {colors.currentTheme == 'light' ? (
-                        <Imagepath.ATTACHMENT_SVG
-                          onPress={() => {
-                            setDocumentUri(doc?.document_url);
-                            setShowViewer(true);
-                          }}
-                        />
-                      ) : (
-                        <Imagepath.Eye_D
-                          onPress={() => {
-                            setDocumentUri(doc?.document_url);
-                            setShowViewer(true);
-                          }}
-                        />
-                      )}
-                      {/* Download icon */}
-                      {/* <Imagepath.DownloadIcon
-                      onPress={() => {
-                        setDocumentUri(doc?.document_url);
-                        setShowViewer(true);
-                      }
-                        // downloadDoc(
-                        //   doc?.document_url,
-                        //   `${doc?.document_title}.pdf`,
-                        // )
-                      }
-                    /> */}
-                    </View>
-                  </View>
-                ))
-              )}
-            </View>
-          )}
-          {activeTab === 'Payment Plan' && (
-            <View style={styles.detailsContainer}>
-              {/* Top 3 summary boxes */}
-              <View style={styles.summaryRow}>
-                <View
-                  style={[
-                    styles.summaryBox,
-                    {backgroundColor: GlobalStyles.colors.BlueCard},
-                  ]}>
-                  <BaseTextBold style={styles.summaryAmount}>
-                    ₹
-                    {bookingDetails?.booking_data?.payment_plan?.payment_summary
-                      ?.total || '0'}
-                  </BaseTextBold>
-                  <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
-                  <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
-                </View>
-                <View
-                  style={[
-                    styles.summaryBox,
-                    {backgroundColor: GlobalStyles.colors.OrangeCard},
-                  ]}>
-                  <BaseTextBold style={styles.summaryAmount}>
-                    ₹
-                    {bookingDetails?.booking_data?.payment_plan?.payment_summary
-                      ?.amount_due || '0'}
-                  </BaseTextBold>
-                  <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
-                  <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
-                </View>
-                <View
-                  style={[
-                    styles.summaryBox,
-                    {backgroundColor: GlobalStyles.colors.Primary_Green},
-                  ]}>
-                  <BaseTextBold style={styles.summaryAmount}>
-                    ₹
-                    {bookingDetails?.booking_data?.payment_plan?.payment_summary
-                      ?.amount_paid || '0'}
-                  </BaseTextBold>
-                  <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
-                  <BaseText style={styles.summaryLabel}>Amount Paid</BaseText>
-                </View>
-              </View>
-
-              {/* Filters */}
-              <View style={styles.filterRow}>
-                <FilterDropdown
-                  style={styles.dropdown}
-                  options={['All', 'Paid', 'Partial Paid', 'Unpaid']}
-                  selected={selectedMonth}
-                  onSelect={val => setSelectedMonth(val)}
-                  isIconRight={false}
-                />
-                <View style={styles.searchBox}>
-                  {colors.currentTheme == 'dark' ? (
-                    <Imagepath.Search_D />
-                  ) : (
-                    <Imagepath.SEARCH_SVG />
-                  )}
-                  <TextInput
-                    placeholder="Search"
-                    placeholderTextColor={GlobalStyles.colors.Dark_Grey}
-                    style={styles.searchInput}
-                    value={searchText}
-                    onChangeText={Text => setSearchText(Text)}
-                  />
-                </View>
-              </View>
-
-              {/* Coming Soon */}
-              <View style={styles.comingSoonBanner}>
-                <BaseTextBold style={styles.comingSoonBaseText}>
-                  Payment gateway “COMING SOON”
-                </BaseTextBold>
-              </View>
-
-              <FlatList
-                data={filteredPayments}
-                renderItem={renderItem}
-                keyExtractor={(item, index) => `pay_${index}`}
-                contentContainerStyle={[
-                  styles.listContainer,
-                  filteredPayments.length === 0 && styles.emptyListContainer,
-                ]}
-                ListEmptyComponent={
-                  <EmptyList
-                    title="No PaymentPlan Yet"
-                    description="Your payment plan will appear here once available."
-                    SvgIcon={Imagepath.PaymentInvoice}
-                    titleFont={14}
-                    subTitleFont={12}
-                  />
+          {/* Project/Unit Image */}
+          {(bookingDetails?.booking_data?.project_image_url ||
+            bookingDetails?.booking_data?.unit_image_url) && (
+            <View style={styles.projectImageContainer}>
+              <SmartImage
+                source={
+                  bookingDetails?.booking_data?.project_image_url ||
+                  bookingDetails?.booking_data?.unit_image_url ||
+                  ''
+                }
+                style={styles.projectImage}
+                showLoader={true}
+                useDataUrl={false}
+                onLoad={() =>
+                  console.log('Project/Unit image loaded successfully')
+                }
+                onError={error =>
+                  console.error('Project/Unit image failed to load:', error)
                 }
               />
             </View>
           )}
-        </View>
-      </ScrollView>
-      <DocumentViewer
-        visible={receiptViewerVisible}
-        onClose={() => setReceiptViewerVisible(false)}
-        uri={receiptUri}
-      />
-    </View>
+
+          {applicantDataArray.map((applicant: any, index: number) => (
+            <ApplicantCard
+              key={index}
+              data={applicant}
+              label={applicant?.role}
+              name={applicant?.name ? applicant?.name : '-'}
+              icon={
+                index % 2 === 0
+                  ? Imagepath.BLUE_PERSON_SVG
+                  : Imagepath.ORANGE_PERSON_SVG
+              }
+            />
+          ))}
+          <View style={styles.infoCard}>
+            <View style={styles.tabsContainer}>
+              {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
+            </View>
+
+            {activeTab === 'Booking Details' && (
+              <View style={styles.detailsContainer}>
+                <View style={styles.row}>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>
+                      Booking Date:
+                    </BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.booking_date
+                        ? booking_details?.booking_date
+                        : '-'}
+                    </BaseText>
+                  </View>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>
+                      No. of car parks:
+                    </BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.number_of_car_parks
+                        ? booking_details?.number_of_car_parks
+                        : '-'}
+                    </BaseText>
+                  </View>
+                </View>
+
+                <View style={styles.row}>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>Flat/Villa:</BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.flat_or_villa
+                        ? booking_details?.flat_or_villa
+                        : '-'}
+                    </BaseText>
+                  </View>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>
+                      Property Value (GST Ex.):
+                    </BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.property_value_gst_excluded
+                        ? booking_details?.property_value_gst_excluded
+                        : '-'}
+                    </BaseText>
+                  </View>
+                </View>
+
+                <View style={styles.row}>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>
+                      Tower/Block/Villa:
+                    </BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.tower_block_villa
+                        ? booking_details?.tower_block_villa
+                        : '-'}
+                    </BaseText>
+                  </View>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>
+                      Other Charges (GST Ex.):
+                    </BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.other_charges_gst_excluded
+                        ? booking_details?.other_charges_gst_excluded
+                        : '-'}
+                    </BaseText>
+                  </View>
+                </View>
+
+                <View style={styles.row}>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>Unit Type:</BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.unit_type
+                        ? booking_details?.unit_type
+                        : '-'}
+                    </BaseText>
+                  </View>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>Maintenance:</BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.maintenance
+                        ? booking_details?.maintenance
+                        : '-'}
+                    </BaseText>
+                  </View>
+                </View>
+
+                <View style={styles.row}>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>Unit Number:</BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.unit_number
+                        ? booking_details?.unit_number
+                        : '-'}
+                    </BaseText>
+                  </View>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>Corpus Fund:</BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.corpus_fund
+                        ? booking_details?.corpus_fund
+                        : '-'}
+                    </BaseText>
+                  </View>
+                </View>
+
+                <View style={styles.row}>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>Square Feet:</BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.square_feet
+                        ? booking_details?.square_feet
+                        : '-'}
+                    </BaseText>
+                  </View>
+                  <View style={styles.column}>
+                    <BaseTextBold style={styles.label}>
+                      Legal & Documentation Charges:
+                    </BaseTextBold>
+                    <BaseText style={styles.value}>
+                      {booking_details?.legal_documnetation_charges
+                        ? booking_details?.legal_documnetation_charges
+                        : '-'}
+                    </BaseText>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {activeTab === 'Documents' && (
+              <View style={styles.detailsContainer}>
+                {documents.length == 0 ? (
+                  <EmptyList
+                    title="No Documents Yet"
+                    description="Your documents will appear here once available."
+                    SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+                    titleFont={14}
+                    subTitleFont={12}
+                  />
+                ) : (
+                  documents.map((doc: any, index: any) => (
+                    <View key={index} style={styles.docRow}>
+                      <BaseText style={styles.docTitle}>
+                        {doc?.document_title}
+                      </BaseText>
+
+                      <View style={styles.docIcons}>
+                        {/* View icon */}
+                        {colors.currentTheme == 'light' ? (
+                          <Imagepath.ATTACHMENT_SVG
+                            onPress={() => {
+                              setDocumentUri(doc?.document_url);
+                              setShowViewer(true);
+                            }}
+                          />
+                        ) : (
+                          <Imagepath.Eye_D
+                            onPress={() => {
+                              setDocumentUri(doc?.document_url);
+                              setShowViewer(true);
+                            }}
+                          />
+                        )}
+                        {/* Download icon */}
+                        {/* <Imagepath.DownloadIcon
+                        onPress={() => {
+                          setDocumentUri(doc?.document_url);
+                          setShowViewer(true);
+                        }
+                          // downloadDoc(
+                          //   doc?.document_url,
+                          //   `${doc?.document_title}.pdf`,
+                          // )
+                        }
+                      /> */}
+                      </View>
+                    </View>
+                  ))
+                )}
+              </View>
+            )}
+            {activeTab === 'Payment Plan' && (
+              <View style={styles.detailsContainer}>
+                {/* Top 3 summary boxes */}
+                <View style={styles.summaryRow}>
+                  <View
+                    style={[
+                      styles.summaryBox,
+                      {backgroundColor: GlobalStyles.colors.BlueCard},
+                    ]}>
+                    <BaseTextBold style={styles.summaryAmount}>
+                      ₹
+                      {bookingDetails?.booking_data?.payment_plan?.payment_summary
+                        ?.total || '0'}
+                    </BaseTextBold>
+                    <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
+                    <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
+                  </View>
+                  <View
+                    style={[
+                      styles.summaryBox,
+                      {backgroundColor: GlobalStyles.colors.OrangeCard},
+                    ]}>
+                    <BaseTextBold style={styles.summaryAmount}>
+                      ₹
+                      {bookingDetails?.booking_data?.payment_plan?.payment_summary
+                        ?.amount_due || '0'}
+                    </BaseTextBold>
+                    <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
+                    <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
+                  </View>
+                  <View
+                    style={[
+                      styles.summaryBox,
+                      {backgroundColor: GlobalStyles.colors.Primary_Green},
+                    ]}>
+                    <BaseTextBold style={styles.summaryAmount}>
+                      ₹
+                      {bookingDetails?.booking_data?.payment_plan?.payment_summary
+                        ?.amount_paid || '0'}
+                    </BaseTextBold>
+                    <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
+                    <BaseText style={styles.summaryLabel}>Amount Paid</BaseText>
+                  </View>
+                </View>
+
+                {/* Filters */}
+                <View style={styles.filterRow}>
+                  <FilterDropdown
+                    style={styles.dropdown}
+                    options={['All', 'Paid', 'Partial Paid', 'Unpaid']}
+                    selected={selectedMonth}
+                    onSelect={val => setSelectedMonth(val)}
+                    isIconRight={false}
+                  />
+                  <View style={styles.searchBox}>
+                    {colors.currentTheme == 'dark' ? (
+                      <Imagepath.Search_D />
+                    ) : (
+                      <Imagepath.SEARCH_SVG />
+                    )}
+                    <TextInput
+                      placeholder="Search"
+                      placeholderTextColor={GlobalStyles.colors.Dark_Grey}
+                      style={styles.searchInput}
+                      value={searchText}
+                      onChangeText={Text => setSearchText(Text)}
+                    />
+                  </View>
+                </View>
+
+                {/* Coming Soon */}
+                <View style={styles.comingSoonBanner}>
+                  <BaseTextBold style={styles.comingSoonBaseText}>
+                    Payment gateway “COMING SOON”
+                  </BaseTextBold>
+                </View>
+
+                <FlatList
+                  data={filteredPayments}
+                  renderItem={renderItem}
+                  keyExtractor={(item, index) => `pay_${index}`}
+                  contentContainerStyle={[
+                    styles.listContainer,
+                    filteredPayments.length === 0 && styles.emptyListContainer,
+                  ]}
+                  ListEmptyComponent={
+                    <EmptyList
+                      title="No PaymentPlan Yet"
+                      description="Your payment plan will appear here once available."
+                      SvgIcon={Imagepath.PaymentInvoice}
+                      titleFont={14}
+                      subTitleFont={12}
+                    />
+                  }
+                />
+              </View>
+            )}
+          </View>
+        </ScrollView>
+        <DocumentViewer
+          visible={receiptViewerVisible}
+          onClose={() => setReceiptViewerVisible(false)}
+          uri={receiptUri}
+        />
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -612,7 +623,7 @@ const style = (colors: any) =>
       flex: 1,
       backgroundColor: colors.background,
       paddingHorizontal: 16,
-      // paddingTop: -12,
+      paddingTop: 20,
     },
     backButton: {
       flexDirection: 'row',
@@ -626,7 +637,7 @@ const style = (colors: any) =>
     },
     projectTitle: {
       fontSize: RFValue(16),
-      marginTop: wp('12'),
+      marginTop: wp('2'),
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },

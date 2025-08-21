@@ -51,77 +51,80 @@ const LoginModal = ({
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={onPressBackDrop}
       statusBarTranslucent={true}
       presentationStyle="overFullScreen"
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
         <View style={styles.overlay}>
+          {/* Invisible backdrop that covers the entire screen */}
+          <TouchableOpacity 
+            style={styles.backdrop} 
+            activeOpacity={1}
+            onPress={onPressBackDrop} 
+          />
+          
+          {/* Modal content */}
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
               style={styles.backgroundImage}
               resizeMode="cover"
             >
-              <TouchableOpacity 
-                style={styles.contentTouchable}
-                activeOpacity={1} 
-                onPress={() => {}} // Prevent touch event from bubbling up
-              >
-                <View style={styles.contentContainer}>
-                  <View style={styles.headerSection}>
-                    <Imagepath.PROFILE_ICON_SVG 
-                      width={80} 
-                      height={80} 
-                      style={styles.profileIcon} 
-                    />
-                    <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
-                    <BaseTextBold style={styles.subtitle}>
-                      Unlock the door to seamless experience
-                    </BaseTextBold>
-                  </View>
-                  
-                  <View style={styles.inputSection}>
-                    <TextInput
-                      placeholder="Enter Email"
-                      placeholderTextColor="#9CA3AF"
-                      style={styles.input}
-                      value={email}
-                      onChangeText={text => {
-                        setEmail(text);
-                        if (!validateEmail(text)) {
-                          setEmailError('Please enter a valid email');
-                        } else setEmailError('');
-                      }}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      returnKeyType="done"
-                      blurOnSubmit={true}
-                    />
-                    {emailError && email ? (
-                      <Text style={styles.errorText}>
-                        {emailError}
-                      </Text>
-                    ) : null}
-                  </View>
-
-                  <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
-                  {loading ? (
-                <ActivityIndicator size="small" color="#000" />
-              ) : (
-                <Text style={styles.otpText}>{'Get OTP'}</Text>
-              )}                  
-              </TouchableOpacity>
-
-                  <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
-                    <BaseText style={styles.helpText}>Facing an issue?</BaseText>
-                  </TouchableOpacity>
+              <View style={styles.contentContainer}>
+                <View style={styles.headerSection}>
+                  <Imagepath.PROFILE_ICON_SVG 
+                    width={80} 
+                    height={80} 
+                    style={styles.profileIcon} 
+                  />
+                  <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
+                  <BaseTextBold style={styles.subtitle}>
+                    Unlock the door to seamless experience
+                  </BaseTextBold>
                 </View>
-              </TouchableOpacity>
+                
+                <View style={styles.inputSection}>
+                  <TextInput
+                    placeholder="Enter Email"
+                    placeholderTextColor="#9CA3AF"
+                    style={styles.input}
+                    value={email}
+                    onChangeText={text => {
+                      setEmail(text);
+                      if (!validateEmail(text)) {
+                        setEmailError('Please enter a valid email');
+                      } else setEmailError('');
+                    }}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    returnKeyType="done"
+                    blurOnSubmit={true}
+                  />
+                  {emailError && email ? (
+                    <Text style={styles.errorText}>
+                      {emailError}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <TouchableOpacity style={styles.otpButton} onPress={onPressOtp}>
+                {loading ? (
+              <ActivityIndicator size="small" color="#000" />
+            ) : (
+              <Text style={styles.otpText}>{'Get OTP'}</Text>
+            )}                  
+            </TouchableOpacity>
+
+                <TouchableOpacity onPress={onPressFaceIssue} style={styles.helpButton}>
+                  <BaseText style={styles.helpText}>Facing an issue?</BaseText>
+                </TouchableOpacity>
+              </View>
             </ImageBackground>
           </View>
         </View>
@@ -144,6 +147,14 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'transparent',
+  },
   modalContainer: {
     width: wp('85%'), // 85% of screen width
     height: hp('57%'), // 60% of screen height
@@ -158,9 +169,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
-  contentTouchable: {
-    flex: 1,
-  },
+
   contentContainer: {
     flex: 1,
     borderRadius: RFValue(18),

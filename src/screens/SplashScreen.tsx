@@ -206,6 +206,7 @@ const SplashScreen = () => {
       <FeedbackModal
         isVisible={currentModal === 'feedback'}
         onClose={closeModal}
+        onOpenLoginModal={goBackToLogin}
       />
     </ImageBackground>
   );

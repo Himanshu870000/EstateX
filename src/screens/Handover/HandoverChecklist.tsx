@@ -7,6 +7,8 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import Imagepath from '../../Utils/imagepath';
@@ -113,91 +115,97 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   };
 
   return (
-    <View style={styles.container}>
-      <CustomLoader visible={updateLoading} />
-      <View style={styles.header}>
-        <BackButton onPress={() => navigation.goBack()} />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{ flex: 1 }}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <View style={styles.container}>
+        <CustomLoader visible={updateLoading || false} />
+        <View style={styles.header}>
+          <BackButton onPress={() => navigation.goBack()} />
+        </View>
+        <ScrollView contentContainerStyle={styles.content}>
+          {action_name ? (
+            <BaseTextBold style={styles.pageTitle}>{action_name}</BaseTextBold>
+          ) : null}
+          {actionsData.map((item: any) => {
+            const response = responses[item.line_item_id] || {};
+            return (
+              <View key={item.line_item_id} style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <View style={styles.iconWrapper}>
+                    <Imagepath.HANDOVER_HOME_SVG />
+                  </View>
+                  <View>
+                    <BaseTextBold style={styles.cardTitle}>{item.action_title}</BaseTextBold>
+                    <BaseText style={styles.cardSubtitle}>{item.action_subtitle}</BaseText>
+                  </View>
+                </View>
+
+                <BaseText style={styles.label}>Action</BaseText>
+                <View style={styles.actionRow}>
+                  <TouchableOpacity
+                    style={[
+                      styles.actionButton,
+                      response.action === 'Yes' && styles.selectedButton,
+                      status === 'Completed' && { opacity: 0.5 },
+                    ]}
+                    onPress={() => status !== 'Completed' && handleResponse(item.line_item_id, 'action', 'Yes')}
+                    disabled={status === 'Completed'}
+                  >
+                    <BaseText
+                      style={[
+                        styles.buttonBaseText,
+                        response.action === 'Yes' && styles.selectedBaseText,
+                      ]}
+                    >
+                      Yes
+                    </BaseText>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.actionButton,
+                      response.action === 'No' && styles.selectedButton,
+                      status === 'Completed' && { opacity: 0.5 },
+                    ]}
+                    onPress={() => status !== 'Completed' && handleResponse(item.line_item_id, 'action', 'No')}
+                    disabled={status === 'Completed'}
+                  >
+                    <BaseText
+                      style={[
+                        styles.buttonBaseText,
+                        response.action === 'No' && styles.selectedBaseText,
+                      ]}
+                    >
+                      No
+                    </BaseText>
+                  </TouchableOpacity>
+                </View>
+
+                <BaseText style={styles.label}>Remarks</BaseText>
+                <TextInput
+                  style={styles.input}
+                  value={response.remarks || ''}
+                  onChangeText={(text) => handleResponse(item.line_item_id, 'remarks', text)}
+                  multiline
+                  editable={status !== 'Completed'}
+                />
+              </View>
+            );
+          })}
+
+          {/* Submit Button */}
+          <TouchableOpacity
+            onPress={handleSubmit}
+            style={styles.submitButton}
+            disabled={updateLoading || status === 'Completed'}
+          >
+            <BaseTextBold style={styles.submitBaseText}>{updateLoading ? 'Submitting...' : 'Submit'}</BaseTextBold>
+          </TouchableOpacity>
+        </ScrollView>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        {action_name ? (
-          <BaseTextBold style={styles.pageTitle}>{action_name}</BaseTextBold>
-        ) : null}
-        {actionsData.map((item: any) => {
-          const response = responses[item.line_item_id] || {};
-          return (
-            <View key={item.line_item_id} style={styles.card}>
-              <View style={styles.cardHeader}>
-                <View style={styles.iconWrapper}>
-                  <Imagepath.HANDOVER_HOME_SVG />
-                </View>
-                <View>
-                  <BaseTextBold style={styles.cardTitle}>{item.action_title}</BaseTextBold>
-                  <BaseText style={styles.cardSubtitle}>{item.action_subtitle}</BaseText>
-                </View>
-              </View>
-
-              <BaseText style={styles.label}>Action</BaseText>
-              <View style={styles.actionRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.actionButton,
-                    response.action === 'Yes' && styles.selectedButton,
-                    status === 'Completed' && { opacity: 0.5 },
-                  ]}
-                  onPress={() => status !== 'Completed' && handleResponse(item.line_item_id, 'action', 'Yes')}
-                  disabled={status === 'Completed'}
-                >
-                  <BaseText
-                    style={[
-                      styles.buttonBaseText,
-                      response.action === 'Yes' && styles.selectedBaseText,
-                    ]}
-                  >
-                    Yes
-                  </BaseText>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.actionButton,
-                    response.action === 'No' && styles.selectedButton,
-                    status === 'Completed' && { opacity: 0.5 },
-                  ]}
-                  onPress={() => status !== 'Completed' && handleResponse(item.line_item_id, 'action', 'No')}
-                  disabled={status === 'Completed'}
-                >
-                  <BaseText
-                    style={[
-                      styles.buttonBaseText,
-                      response.action === 'No' && styles.selectedBaseText,
-                    ]}
-                  >
-                    No
-                  </BaseText>
-                </TouchableOpacity>
-              </View>
-
-              <BaseText style={styles.label}>Remarks</BaseText>
-              <TextInput
-                style={styles.input}
-                value={response.remarks || ''}
-                onChangeText={(text) => handleResponse(item.line_item_id, 'remarks', text)}
-                multiline
-                editable={status !== 'Completed'}
-              />
-            </View>
-          );
-        })}
-
-        {/* Submit Button */}
-        <TouchableOpacity
-          onPress={handleSubmit}
-          style={styles.submitButton}
-          disabled={updateLoading || status === 'Completed'}
-        >
-          <BaseTextBold style={styles.submitBaseText}>{updateLoading ? 'Submitting...' : 'Submit'}</BaseTextBold>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

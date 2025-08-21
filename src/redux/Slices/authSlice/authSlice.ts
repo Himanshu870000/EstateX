@@ -54,6 +54,15 @@ export interface UserInfo {
   id: string;
   name: string;
   email: string;
+  customerData?: {
+    matchedUser?: {
+      Email?: string;
+      Name?: string;
+      Phone?: string;
+    };
+    customerValidate?: string;
+    otp?: string;
+  };
 }
 
 export interface UserFacingIssue {
@@ -64,7 +73,45 @@ export interface DashboardData { }
 
 export interface BookingData { }
 
-export interface BookingDetails { }
+export interface BookingDetails {
+  booking_data?: {
+    project?: string;
+    payment_plan?: {
+      payment_list?: Array<any>;
+      payment_summary?: {
+        total?: string;
+        amount_due?: string;
+        amount_paid?: string;
+      };
+    };
+    documents?: Array<{
+      document_title?: string;
+      document_url?: string;
+    }>;
+    booking_id?: string;
+    booking_details?: {
+      booking_date?: string;
+      number_of_car_parks?: string;
+      flat_or_villa?: string;
+      property_value_gst_excluded?: string;
+      tower_block_villa?: string;
+      other_charges_gst_excluded?: string;
+      unit_type?: string;
+      maintenance?: string;
+      unit_number?: string;
+      corpus_fund?: string;
+      square_feet?: string;
+      legal_documnetation_charges?: string;
+    };
+    applicants?: Array<{
+      role?: string;
+      name?: string;
+    }>;
+    project_image_url?: string;
+    unit_image_url?: string;
+  };
+  bookings?: Array<any>;
+}
 
 export interface VisitDetails { }
 
@@ -349,7 +396,13 @@ export const AuthSlice = createSlice({
         state.loading = true;
       })
       .addCase(getVisits.fulfilled, (state, action: PayloadAction<any>) => {
+        // Preserve current_visit if it exists, otherwise set it to null
+        const currentVisit = state.visits?.current_visit;
         state.visits = action.payload;
+        // Restore current_visit if it was set before
+        if (currentVisit) {
+          state.visits.current_visit = currentVisit;
+        }
         state.loading = false;
       })
       .addCase(getVisits.rejected, state => {
