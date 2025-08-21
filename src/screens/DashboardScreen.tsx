@@ -311,7 +311,7 @@ const DashboardScreen = () => {
   console.log('currentProject', currentProject);
   return (
     <View style={styles.container}>
-              <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
+      <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
         <View style={{ padding: 12, paddingTop: -10,  }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -5 }}>
             <BaseTextBold style={styles.welcomeBaseText}>

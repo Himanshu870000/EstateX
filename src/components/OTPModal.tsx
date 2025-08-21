@@ -1,52 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
-  TextInput,
-  StyleSheet,
   TouchableOpacity,
   Modal,
   ImageBackground,
   KeyboardAvoidingView,
   Platform,
+  StyleSheet,
 } from 'react-native';
-import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { useSelector } from 'react-redux';
-import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { heightPercentageToDP as hp } from "react-native-responsive-screen";
 import Imagepath from '../Utils/imagepath';
+import OTPInputView from '@twotalltotems/react-native-otp-input';
+import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import { widthPercentageToDP as wp } from "react-native-responsive-screen";
+import { RFValue } from 'react-native-responsive-fontsize';
 
-const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
+
+const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
   const currentUser = useSelector((state: any) => state?.user);
-  const [otpValue, setOtp] = useState(['', '', '', '', '', '']);
-  const inputs = useRef<TextInput[]>([]);
+  const [otpValue, setOtp] = useState('');
   const otp = `${currentUser?.userInfo?.customerData?.otp}`;
-
-  const handleChange = (BaseText: string, index: number) => {
-    const newOtp = [...otpValue];
-    newOtp[index] = BaseText;
-    setOtp(newOtp);
-    if (BaseText && index < 5) {
-      inputs.current[index + 1]?.focus();
-    }
-  };
-
-  // useEffect(() => {
-  //   setOtpValue()
-  // }, [visible, currentUser]);
-
-  // const setOtpValue=()=>{
-  //   if (visible) {
-  //     const timer = setTimeout(() => {
-  //       const autoFill = otp.split('');
-  //       setOtp(autoFill);
-  //       inputs.current[5]?.focus();
-  //     }, 1000);
-
-  //     return () => clearTimeout(timer);
-  //   }
-  // }
 
   return (
     <Modal
@@ -68,35 +43,43 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
               style={styles.backgroundImage}
               resizeMode="cover"
             >
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.contentTouchable}
-                activeOpacity={1} 
-                onPress={() => {}} // Prevent touch event from bubbling up
+                activeOpacity={1}
               >
                 <View style={styles.contentContainer}>
                   <BaseTextBold style={styles.title}>Verify OTP</BaseTextBold>
-                  <BaseTextBold style={styles.subtitle}>Enter the 6-digit verification code</BaseTextBold>
+                  <BaseTextBold style={styles.subtitle}>
+                    Enter the 6-digit verification code
+                  </BaseTextBold>
 
-                  <View style={styles.otpContainer}>
-                    {otpValue.map((digit, index) => (
-                      <TextInput
-                        key={index}
-                        ref={(ref) => {
-                          if (ref) inputs.current[index] = ref;
-                        }}
-                        style={styles.otpBox}
-                        keyboardType="numeric"
-                        maxLength={1}
-                        value={digit}
-                        onChangeText={(Text) => handleChange(Text, index)}
-                      />
-                    ))}
-                  </View>
+                  <OTPInputView
+                    style={{ width: '110%', height: hp(8) }}
+                    pinCount={6}
+                    code={otpValue}
+                    onCodeChanged={setOtp}
+                    autoFocusOnLoad={false}
+                    codeInputFieldStyle={styles.otpBox}
+                    codeInputHighlightStyle={styles.otpBoxActive}
+                    onCodeFilled={(code) => {
+                      setOtp(code);
+                      console.log('Code filled:', code);
+                    }}
+                  />
 
-                  <View style={{flexDirection:'row'}}>
-                    <BaseTextBold style={styles.resendBaseText}> Didn't get the code?</BaseTextBold>
-                    <TouchableOpacity onPress={()=>{setOtp(['', '', '', '', '', '']);onResendOtp()}}>
-                      <BaseTextBold style={styles.resendBaseText}> Resend</BaseTextBold>
+                  <View style={{ flexDirection: 'row', marginTop: hp(2) }}>
+                    <BaseTextBold style={styles.resendBaseText}>
+                      Didn't get the code?
+                    </BaseTextBold>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setOtp('');
+                        onResendOtp();
+                      }}
+                    >
+                      <BaseTextBold style={styles.resendBaseText}>
+                        {' '}Resend
+                      </BaseTextBold>
                     </TouchableOpacity>
                   </View>
 
@@ -104,8 +87,13 @@ const OTPModal = ({ visible, onClose, onVerify ,onResendOtp}: any) => {
                     <TouchableOpacity style={styles.backBtn} onPress={onClose}>
                       <BaseTextBold style={styles.backBtnBaseText}>Back</BaseTextBold>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.verifyBtn} onPress={() => onVerify(otpValue.join(''))}>
-                      <BaseTextBold style={styles.verifyBtnBaseText}>Verify OTP</BaseTextBold>
+                    <TouchableOpacity
+                      style={styles.verifyBtn}
+                      onPress={() => onVerify(otpValue)}
+                    >
+                      <BaseTextBold style={styles.verifyBtnBaseText}>
+                        Verify OTP
+                      </BaseTextBold>
                     </TouchableOpacity>
                   </View>
                 </View>

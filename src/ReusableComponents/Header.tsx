@@ -27,15 +27,11 @@ const Header: React.FC<HeaderProps> = ({
       {colors?.currentTheme=='light' ?<Imagepath.Logo style={styles.logo}/> : <Imagepath.Logo_Dark style={styles.logo}/>}
 
       <View style={styles.rightIcons}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => navigation.navigate('Notifications')}
           style={styles.iconSpacing}>
           {colors?.currentTheme=='light' ? 
           <Imagepath.NOTIFICATION_SVG width={35} height={35}/> :<Imagepath.NOTIFICATION_White width={25} height={25}  />}
-        </TouchableOpacity>
-        {/* 
-        <TouchableOpacity onPress={onSearchPress} style={styles.iconSpacing}>
-          <Imagepath.SEARCH_SVG width={35} height={35} />
         </TouchableOpacity> */}
 
         <TouchableOpacity
