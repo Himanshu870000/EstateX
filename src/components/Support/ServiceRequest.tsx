@@ -354,14 +354,15 @@ const style = (colors: any) =>
     successBaseText: {
       fontSize: RFValue(16),
       textAlign: 'center',
-      marginBottom: 12,
+      marginBottom: 2,
       color: GlobalStyles.colors.White,
     },
     modalDescription: {
-      fontSize: RFValue(14),
+      fontSize: RFValue(12),
       color: GlobalStyles.colors.White,
       marginBottom: 20,
-      textAlign: 'justify',
+      textAlign: 'center',
+      paddingHorizontal:'7%'
     },
     continueButton: {
       backgroundColor: GlobalStyles.colors.White,

@@ -350,6 +350,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   modalTitle: {
     color: colors.text1,
     fontSize: RFValue(16),
+    marginLeft:'6%',
     fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
   },
   modalRegion: {
@@ -366,7 +367,6 @@ const style = (colors: any) => StyleSheet.create<Styles>({
   contactRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 8,
   },
   bankHeaderRow: {
     flexDirection: "row",

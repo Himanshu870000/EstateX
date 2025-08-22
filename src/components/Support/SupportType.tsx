@@ -173,7 +173,7 @@ const SupportType = ({filter}: any) => {
         data={complaints}
         showsVerticalScrollIndicator={false}
         keyExtractor={item => item.id.toString()}
-        contentContainerStyle={{paddingVertical: 20, paddingTop: 20,}} // padding instead of margin
+        contentContainerStyle={{paddingVertical: '14%', paddingTop: 20,}} // padding instead of margin
         renderItem={({item}) => {
           const rating = Number((item as any).rating_given);
           return (

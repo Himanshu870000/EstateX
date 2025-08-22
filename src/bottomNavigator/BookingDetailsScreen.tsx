@@ -100,7 +100,7 @@ const BookingDetailsScreen = ({route}) => {
         </View>
         <View style={[styles.iconContainer,]}>
           <View style={{width: 60, height: 80}}>
-            <IconComponent width="120%" height="165%" />
+            <IconComponent style={{marginTop:'60%'}} />
           </View>
         </View>
       </View>
