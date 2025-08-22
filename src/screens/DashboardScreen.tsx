@@ -325,7 +325,7 @@ const DashboardScreen = () => {
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{width: 60, height: 60, marginTop: '4%', marginLeft: -10}}
+              style={{width: 60, height: 60, marginTop: '4%',}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -702,7 +702,8 @@ const style = (colors: any) => StyleSheet.create({
   welcomeBaseText: {
     fontSize: RFValue(16),
     marginTop: 10,
-    paddingRight:10,
+    paddingRight:'10%',
+    width:'80%',
     marginLeft: 10,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
