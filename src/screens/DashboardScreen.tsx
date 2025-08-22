@@ -546,40 +546,40 @@ const DashboardScreen = () => {
         </TouchableOpacity>
 
         {dashboardData && (
-  <View style={styles.progressGrid}>
-    {renderProgressCard(
-      'Payments',
-      currentProject?.payment_completion_percentage || 0,
-      '#b074ff',
-      'Complete',
-      'InvoiceList',
-    )}
-    {renderProgressCard(
-      'Handover',
-      currentProject?.handover_completion_percentage || 0,
-      '#279c48',
-      'Complete',
-      'HandoverList',
-    )}
-    {renderProgressCard(
-      'Support',
-      dashboardData?.support_completion_percentage || 0,
-      '#ff7e19',
-      'Pending',
-      'SupportScreen',
-      currentProject?.supportValue,   // ✅ display value
-    )}
-    {renderProgressCard(
-      'Refer & Earn',
-      dashboardData?.refer_completion_percentage || 0,
-      '#3ba8df',
-      'Accepted',
-      'ReferralList',
-      undefined,
-      currentProject?.referValue,     // ✅ display value
-    )}
-  </View>
-)}
+          <View style={styles.progressGrid}>
+            {renderProgressCard(
+              'Payments',
+              currentProject?.payment_completion_percentage || 0,
+              '#b074ff',
+              'Complete',
+              'InvoiceList',
+            )}
+            {renderProgressCard(
+              'Handover',
+              currentProject?.handover_completion_percentage || 0,
+              '#279c48',
+              'Complete',
+              'HandoverList',
+            )}
+            {renderProgressCard(
+              'Support',
+              dashboardData?.support_completion_percentage || 0,
+              '#ff7e19',
+              'Pending',
+              'SupportScreen',
+              dashboardData?.supportValue,   
+            )}
+            {renderProgressCard(
+              'Refer & Earn',
+              dashboardData?.refer_completion_percentage || 0,
+              '#3ba8df',
+              'Accepted',
+              'ReferralList',
+              undefined,
+              dashboardData?.referValue,    
+            )}
+          </View>
+        )}
 
 
         {/* Refer & Earn */}
