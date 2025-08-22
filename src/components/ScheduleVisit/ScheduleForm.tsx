@@ -48,6 +48,13 @@ const ScheduleForm: React.FC = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [date, setDate] = useState(new Date());
+  
+  // Check if selected date is a weekend
+  const isWeekend = (date: Date): boolean => {
+    const day = date.getDay();
+    return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
+  };
+  
   const dispatch = useAppDispatch();
   const {userInfo, visits} = useSelector((state: any) => state?.user);
   const currentUser = useSelector((state: any) => state.user?.userInfo);
@@ -102,16 +109,24 @@ const ScheduleForm: React.FC = () => {
             }}
             validationSchema={validationSchema}
             onSubmit={(values, {setSubmitting}) => {
+              console.log('🔍 ScheduleForm - Form submission started');
+              console.log('🔍 ScheduleForm - Raw date value:', date);
+              console.log('🔍 ScheduleForm - Date ISO string:', date.toISOString());
+              console.log('🔍 ScheduleForm - Date local string:', date.toString());
+              
               const formData = {
                 property_id: values.selectedProject || '',
                 visit_type: values.selectedVisitType,
                 visit_date: moment(date).format('YYYY-MM-DD'),
-                visit_time: moment(date, 'h:mm A')
-                  .utc()
-                  .format('HH:mm:ss.SSS[Z]'),
+                visit_time: moment(date).format('HH:mm:ss.SSS[Z]'), // Fixed: Use the actual date object, not parse as time
                 visit_details: values.visitDetails.trim(),
                 visitor_Email: userInfo?.customerData?.matchedUser?.Email,
               };
+              
+              console.log('🔍 ScheduleForm - Form data being sent:', formData);
+              console.log('🔍 ScheduleForm - Visit date:', formData.visit_date);
+              console.log('🔍 ScheduleForm - Visit time:', formData.visit_time);
+              
               dispatch(scheduleVisit(formData)).then(() => {
                 const param = {
                   visitId: '',
@@ -169,10 +184,19 @@ const ScheduleForm: React.FC = () => {
                    { colors?.currentTheme=='light' ?<Imagepath.CALENDAR_SVg width={30} height={30} /> : <Imagepath.CALENDAR_WHITE_SVG width={25} height={25}/>}
                   </View>
                 </TouchableOpacity>
+                
+                <BaseText style={styles.weekdayNote}>
+                  ⚠️ Only weekdays (Monday to Friday) are allowed for visits
+                </BaseText>
 
                 <BaseText style={styles.label}>Time of Visit</BaseText>
                 <TouchableOpacity
-                  onPress={() => setShowTimePicker(true)}
+                  onPress={() => {
+                    console.log('🔍 ScheduleForm - Opening time picker');
+                    console.log('🔍 ScheduleForm - Current date value:', date);
+                    console.log('🔍 ScheduleForm - Current date string:', date.toISOString());
+                    setShowTimePicker(true);
+                  }}
                   style={styles.inputContainer}>
                   <TextInput
                     style={styles.input}
@@ -237,6 +261,21 @@ const ScheduleForm: React.FC = () => {
                   date={date}
                   mode="date"
                   onConfirm={selectedDate => {
+                    console.log('🔍 ScheduleForm - Date selected:', selectedDate);
+                    console.log('🔍 ScheduleForm - Date ISO string:', selectedDate.toISOString());
+                    
+                    // Check if selected date is a weekend
+                    if (isWeekend(selectedDate)) {
+                      console.log('🚨 ScheduleForm - Weekend date selected:', selectedDate.toDateString());
+                      Alert.alert(
+                        'Weekend Not Allowed', 
+                        'Please select only weekdays (Monday to Friday) for your visit. Weekends are not allowed.',
+                        [{ text: 'OK', style: 'default' }]
+                      );
+                      setShowDatePicker(false);
+                      return;
+                    }
+                    
                     setShowDatePicker(false);
                     setDate(selectedDate);
                   }}
@@ -254,17 +293,32 @@ const ScheduleForm: React.FC = () => {
                     const selectedDateTime = new Date(date);
                     selectedDateTime.setHours(selectedTime.getHours());
                     selectedDateTime.setMinutes(selectedTime.getMinutes());
+                    selectedDateTime.setSeconds(0); // Reset seconds to avoid precision issues
+                    selectedDateTime.setMilliseconds(0); // Reset milliseconds
 
-                    if (selectedDateTime < now) {
-                      Alert.alert('Please select a valid future time.');
+                    // Check if the selected date is today
+                    const today = new Date();
+                    const isToday = selectedDateTime.toDateString() === today.toDateString();
+                    
+                    if (isToday && selectedDateTime < now) {
+                      // If it's today, ensure the time is in the future
+                      Alert.alert('Invalid Time', 'Please select a future time for today.');
                       setShowTimePicker(false);
                       return;
                     }
 
+                    // If it's a future date, any time is valid
                     setShowTimePicker(false);
                     setDate(selectedDateTime);
+                    
+                    console.log('🔍 ScheduleForm - Selected DateTime:', selectedDateTime);
+                    console.log('🔍 ScheduleForm - Current DateTime:', now);
+                    console.log('🔍 ScheduleForm - Is Today:', isToday);
                   }}
-                  onCancel={() => setShowTimePicker(false)}
+                  onCancel={() => {
+                    console.log('🔍 ScheduleForm - Time picker cancelled');
+                    setShowTimePicker(false);
+                  }}
                 />
                 <GlassmorphismEffect
                   showModal={showSuccess}
@@ -464,5 +518,12 @@ const style = (colors: any) => StyleSheet.create({
     height: 55,
     marginTop: '1%',
     color: colors.text2
+  },
+  weekdayNote: {
+    fontSize: RFValue(10),
+    color: GlobalStyles.colors.Grey,
+    marginBottom: 12,
+    paddingHorizontal: 8,
+    fontStyle: 'italic',
   },
 });

@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import React, {useContext, useState} from 'react';
+import React, {useContext, useState, useCallback} from 'react';
 import {
   View,
   StyleSheet,
@@ -76,17 +76,30 @@ const ReferralForm = () => {
     )
       .unwrap()
       .then(() => {
-        setIsModalVisible(true);
+        // Add a small delay to ensure smooth modal transition
+        setTimeout(() => {
+          setIsModalVisible(true);
+        }, 100);
       })
       .finally(() => {
         dispatch(getReferrals({userEmail}));
       });
   };
 
+  const handleModalClose = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
+
+  const handleContinuePress = useCallback(() => {
+    setIsModalVisible(false);
+    navigation.navigate('ReferralList');
+  }, [navigation]);
+
   return (
     <KeyboardAvoidingView
       style={{flex: 1}}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
       <View style={{flex: 1}}>
         {loading && (
           <View
@@ -281,7 +294,6 @@ const ReferralForm = () => {
         {/* Glassmorphism Modal */}
         <GlassmorphismEffect
           showModal={isModalVisible}
-          modalHandler={() => setIsModalVisible(false)}
           onPressBackDrop={() => setIsModalVisible(false)}>
           <FastImage
             source={Imagepath.THUMB_GIF}
@@ -294,15 +306,11 @@ const ReferralForm = () => {
           />
           <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
           <BaseText style={styles.modalBaseText}>
-            {
-              'Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.'}
+              Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
           </BaseText>
           <TouchableOpacity
             style={styles.modalButton}
-            onPress={() => {
-              setIsModalVisible(false);
-              navigation.navigate('ReferralList');
-            }}
+            onPress={handleContinuePress}
             disabled={loading}>
             <BaseTextBold style={styles.modalButtonBaseText}>
               Continue
