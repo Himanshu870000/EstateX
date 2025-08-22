@@ -294,9 +294,8 @@ const ReferralForm = () => {
           />
           <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
           <BaseText style={styles.modalBaseText}>
-            {referralLead?.message ||
+            {
               'Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.'}
-            {referralLead?.leadId ? `\nLead ID: ${referralLead.leadId}` : ''}
           </BaseText>
           <TouchableOpacity
             style={styles.modalButton}
@@ -327,7 +326,7 @@ const style = (colors: any) =>
     title: {
       fontSize: RFValue(18),
       marginVertical: 10,
-      marginTop: wp('5'),
+      marginTop: wp('15'),
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
@@ -434,6 +433,7 @@ const style = (colors: any) =>
       color: GlobalStyles.colors.White,
       textAlign: 'center',
       marginBottom: 20,
+      paddingHorizontal:20
     },
     modalButton: {
       backgroundColor: GlobalStyles.colors.White,

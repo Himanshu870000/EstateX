@@ -5,6 +5,8 @@ import {
   TextInput,
   StyleSheet,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Imagepath from "../Utils/imagepath";
 import GlobalStyles from "../assets/GlobalStyles/ColorCode";
@@ -28,9 +30,13 @@ const ProfileScreen: React.FC = () => {
   };
 
   return (
-    <View style={{flex:1}}>
-    <BackButton onPress={()=>navigation.goBack()}/>
-    <ScrollView contentContainerStyle={styles.scrollContainer}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+      <View style={{flex:1}}>
+        <BackButton onPress={()=>navigation.goBack()}/>
+        <ScrollView contentContainerStyle={styles.scrollContainer}>
       <View>
         <View style={styles.profileTop}>
           <Imagepath.PROFILE_ICON_SVG />
@@ -95,10 +101,11 @@ const ProfileScreen: React.FC = () => {
               value={userInfo?.customerData?.matchedUser?.Phone}
             />
           </View>
-        </View>
+                </View>
       </View>
     </ScrollView>
-    </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 

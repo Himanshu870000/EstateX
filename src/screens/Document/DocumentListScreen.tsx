@@ -123,7 +123,7 @@ const style = (colors: any) => StyleSheet.create({
     backgroundColor: colors.Light_Grey,
   },
   header: {
-    paddingTop: 16,
+    paddingTop: '7%',
     // paddingBottom: 8,
     paddingHorizontal: 20,
   },

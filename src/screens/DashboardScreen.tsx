@@ -829,14 +829,14 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'center',
   },
     progressLabel: {
-    fontSize: RFValue(10),
+    fontSize: RFValue(11),
     fontWeight: 'bold',
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
     marginBottom: Platform.OS === 'ios' ? 2 : 3,
   },
   progressSubBaseText: {
-    fontSize: RFValue(9),
+    fontSize: RFValue(11),
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
   },

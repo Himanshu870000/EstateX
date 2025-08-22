@@ -77,9 +77,9 @@ const BlogList = () => {
                 {item.title || 'Real Estate'}
               </BaseText>
             </View>
-            <View style={styles.bookmarkIcon}>
+            {/* <View style={styles.bookmarkIcon}>
               <Imagepath.BOOKMARK_SVG width={20} height={20} fill={colors.text} />
-            </View>
+            </View> */}
           </View>
 
           <BaseTextBold style={styles.content}>{item?.subtitle}</BaseTextBold>

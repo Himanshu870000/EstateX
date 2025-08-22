@@ -7,6 +7,7 @@ import {
   ScrollView,
   AppState,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
@@ -66,8 +67,12 @@ const CancelVisit: React.FC = ({ route }: any) => {
 };
 
   return (
-    <View style={styles.container}>
-      <BackButton onPress={() => navigation.goBack()} />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{ flex: 1 }}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+      <View style={styles.container}>
+        <BackButton onPress={() => navigation.goBack()} />
         {loading ? <CustomLoader visible={loading}/> :
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -121,23 +126,23 @@ const CancelVisit: React.FC = ({ route }: any) => {
               onChangeText={setCancellationText}
             />
             <View style={{ height: 80 }} />
+             {!modalVisible && (
+              <View style={styles.fixedButtonContainer}>
+                <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
+                  <BaseTextBold style={styles.cancelButtonBaseText}>
+                    Cancel Visit
+                  </BaseTextBold>
+                </TouchableOpacity>
+              </View>
+            )}
           </>
         )}
       </ScrollView>
       }
 
-      {!modalVisible && (
-        <View style={styles.fixedButtonContainer}>
-          <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
-            <BaseTextBold style={styles.cancelButtonBaseText}>
-              Cancel Visit
-            </BaseTextBold>
-          </TouchableOpacity>
-        </View>
-      )}
+     
       <GlassmorphismEffect
         showModal={modalVisible}
-        modalHandler={() => setModalVisible(false)}
         onPressBackDrop={() => setModalVisible(false)}>
         <FastImage
           source={Imagepath.EVENT_CALENDAR_GIF}
@@ -159,6 +164,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
         </TouchableOpacity>
       </GlassmorphismEffect>
     </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -267,7 +273,8 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(12),
     textAlign: 'center',
     marginBottom: 20,
-    color: GlobalStyles.colors.Grey,
+    color: "#f2f2f2",
+    paddingHorizontal:10,
     lineHeight: 20,
   },
   continueButton: {

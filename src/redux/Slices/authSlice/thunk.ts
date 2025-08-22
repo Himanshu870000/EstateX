@@ -72,7 +72,45 @@ export interface DashboardData {}
 export interface Projects {}
 export interface ProjectsParams {userEmail:string}
 export interface BookingList {}
-export interface BookingDetails {}
+export interface BookingDetails {
+  booking_data?: {
+    project?: string;
+    payment_plan?: {
+      payment_list?: Array<any>;
+      payment_summary?: {
+        total?: string;
+        amount_due?: string;
+        amount_paid?: string;
+      };
+    };
+    documents?: Array<{
+      document_title?: string;
+      document_url?: string;
+    }>;
+    booking_id?: string;
+    booking_details?: {
+      booking_date?: string;
+      number_of_car_parks?: string;
+      flat_or_villa?: string;
+      property_value_gst_excluded?: string;
+      tower_block_villa?: string;
+      other_charges_gst_excluded?: string;
+      unit_type?: string;
+      maintenance?: string;
+      unit_number?: string;
+      corpus_fund?: string;
+      square_feet?: string;
+      legal_documnetation_charges?: string;
+    };
+    applicants?: Array<{
+      role?: string;
+      name?: string;
+    }>;
+    project_image_url?: string;
+    unit_image_url?: string;
+  };
+  bookings?: Array<any>;
+}
 export interface Events {}
 // FAQ API Types
 export interface FaqQuestion {

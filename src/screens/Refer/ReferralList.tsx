@@ -255,7 +255,7 @@ const style = (colors: any) =>
       color: colors.text1,
     },
     property: {
-      fontSize: RFValue(10),
+      fontSize: RFValue(12),
       color: colors.text3,
       marginTop: 2,
     },

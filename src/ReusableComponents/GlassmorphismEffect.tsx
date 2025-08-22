@@ -4,7 +4,7 @@ import {
   View,
   StyleSheet,
   Dimensions,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   Modal,
@@ -56,10 +56,14 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}>
-        <TouchableOpacity
-          style={styles.overlay}
-          activeOpacity={1}
-          onPress={onPressBackDrop}>
+        <View style={styles.overlay}>
+          {/* Invisible backdrop that covers the entire screen */}
+          <Pressable 
+            style={styles.backdrop} 
+            onPress={onPressBackDrop} 
+          />
+          
+          {/* Modal content */}
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
@@ -74,7 +78,7 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
               <View style={styles.innerContainer}>{children}</View>
             </ImageBackground>
           </View>
-        </TouchableOpacity>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -87,13 +91,19 @@ const styles = StyleSheet.create({
 
   overlay: {
     flex: 1,
-
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
-
     justifyContent: 'center',
-
     alignItems: 'center',
   },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'transparent',
+  },
+
 
   modalContent: {
     borderRadius: 20,
@@ -130,6 +140,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     maxWidth: '90%',
     maxHeight: '80%',
+    zIndex: 2,
   },
 });
 

@@ -43,8 +43,6 @@ const FilterDropdown: React.FC<DropdownProps> = ({
   return (
     <View style={styles.dropdownWrapper}>
       <TouchableOpacity onPress={toggle} style={[styles.card, style]}>
-        {!isIconRight && colors.currentTheme=='light' ?
-         <Imagepath.DOWN_ARROW_SVG /> :<Imagepath.DownArrow_D />}
         <BaseText style={[styles.cardBaseText, TextStyle]}>{selected}</BaseText>
         {isIconRight && <Imagepath.DOWN_ARROW_SVG />}
       </TouchableOpacity>

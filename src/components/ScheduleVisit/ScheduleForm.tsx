@@ -189,12 +189,12 @@ const ScheduleForm: React.FC = () => {
                 </TouchableOpacity>
 
                 <BaseText style={styles.label}>Visit Type</BaseText>
-                <FilterDropdown
+                <Dropdown
                   style={styles.dropdown}
                   options={[ 'Site Office', 'Corporate Office']}
                   selected={values.selectedVisitType}
                   onSelect={val => setFieldValue('selectedVisitType', val)}
-                  isIconRight={true}
+
                 />
                 {touched.selectedVisitType && errors.selectedVisitType && (
                   <BaseText style={{color: GlobalStyles.colors.Primary_Red}}>
@@ -341,6 +341,7 @@ const style = (colors: any) => StyleSheet.create({
   formContainer: {
     paddingHorizontal: 16,
     backgroundColor: colors.Light_Grey,
+    marginTop:'3%',
     flex: 1,
   },
   heading: {
@@ -385,7 +386,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   button: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: RFValue(16),
+    paddingVertical: RFValue(8),
     paddingHorizontal: RFValue(16),
     borderRadius: RFValue(20),
     alignItems: 'center',
@@ -404,7 +405,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   buttonBaseText: {
     color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
+    fontSize: RFValue(14),
     textAlign: 'center',
     // width: '100%',
     fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
@@ -430,7 +431,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: RFValue(14),
+    paddingVertical: RFValue(10),
     paddingHorizontal: RFValue(20),
     borderRadius: RFValue(25),
     alignSelf: 'center',
