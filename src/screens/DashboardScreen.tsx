@@ -194,18 +194,24 @@ const DashboardScreen = () => {
     color: string,
     subBaseText: string,
     nav: keyof RootStackParamList | '',
+    supportValue?: string | number,
+    referValue?: string | number,
   ) => {
     const isPercentage = title === 'Payments' || title === 'Handover';
-
-    // Determine display value
+  
+    // ✅ Determine display value
     let displayValue: string;
-    if (isPercentage) {
+    if (title === 'Support') {
+      displayValue = `${supportValue ?? percent}`; // show actual support value
+    } else if (title === 'Refer & Earn') {
+      displayValue = `${referValue ?? percent}`; // show actual refer value
+    } else if (isPercentage) {
       displayValue = `${percent}%`;
     } else {
       displayValue = `${percent}`;
     }
-
-    // Calculate progress value
+  
+    // ✅ Calculate progress value
     let progressValue = 0;
     if (isPercentage) {
       progressValue = Math.min(
@@ -220,39 +226,38 @@ const DashboardScreen = () => {
     } else {
       progressValue = 0.5; // fallback
     }
-
+  
     // ✅ Disable card if Handover is 0
     const isDisabled = title === 'Handover' && Number(percent) === 0;
-
+  
     return (
       <TouchableOpacity
         style={[
           styles.progressCard,
-          isDisabled && {backgroundColor: '#e0e0e0', opacity: 0.3}, // gray background
+          isDisabled && {backgroundColor: '#e0e0e0', opacity: 0.3},
         ]}
-        activeOpacity={isDisabled ? 1 : 0.7} // no press effect if disabled
+        activeOpacity={isDisabled ? 1 : 0.7}
         onPress={() => {
           if (!isDisabled && nav) {
             navigation.navigate(nav as any);
           }
         }}
-        disabled={isDisabled} // disables click entirely
-      >
+        disabled={isDisabled}>
         <BaseTextBold
           style={[
             styles.progressTitle,
-            isDisabled && {color: '#999'}, // gray text
+            isDisabled && {color: '#999'},
           ]}>
           {title}
         </BaseTextBold>
-
+  
         <View style={styles.progressCircleContainer}>
           <Progress.Circle
             size={Platform.OS === 'ios' ? 100 : 110}
             progress={progressValue}
             showsText={false}
             thickness={Platform.OS === 'ios' ? 16 : 18}
-            color={isDisabled ? '#aaa' : color} // gray progress if disabled
+            color={isDisabled ? '#aaa' : color}
             unfilledColor="#f0f0f0"
             borderWidth={0}
           />
@@ -273,6 +278,7 @@ const DashboardScreen = () => {
       </TouchableOpacity>
     );
   };
+  
 
   const SHORTCUTS: {
     label: string;
@@ -540,37 +546,41 @@ const DashboardScreen = () => {
         </TouchableOpacity>
 
         {dashboardData && (
-          <View style={styles.progressGrid}>
-            {renderProgressCard(
-              'Payments',
-              currentProject?.payment_completion_percentage || 0,
-              '#b074ff',
-              'Complete',
-              'InvoiceList',
-            )}
-            {renderProgressCard(
-              'Handover',
-              currentProject?.handover_completion_percentage || 0,
-              '#279c48',
-              'Complete',
-              'HandoverList',
-            )}
-            {renderProgressCard(
-              'Support',
-              dashboardData?.support_completion_percentage,
-              '#ff7e19',
-              'Pending',
-              'SupportScreen',
-            )}
-            {renderProgressCard(
-              'Refer & Earn',
-              dashboardData?.refer_completion_percentage,
-              '#3ba8df',
-              'Accepted',
-              'ReferralList',
-            )}
-          </View>
-        )}
+  <View style={styles.progressGrid}>
+    {renderProgressCard(
+      'Payments',
+      currentProject?.payment_completion_percentage || 0,
+      '#b074ff',
+      'Complete',
+      'InvoiceList',
+    )}
+    {renderProgressCard(
+      'Handover',
+      currentProject?.handover_completion_percentage || 0,
+      '#279c48',
+      'Complete',
+      'HandoverList',
+    )}
+    {renderProgressCard(
+      'Support',
+      dashboardData?.support_completion_percentage || 0,
+      '#ff7e19',
+      'Pending',
+      'SupportScreen',
+      currentProject?.supportValue,   // ✅ display value
+    )}
+    {renderProgressCard(
+      'Refer & Earn',
+      dashboardData?.refer_completion_percentage || 0,
+      '#3ba8df',
+      'Accepted',
+      'ReferralList',
+      undefined,
+      currentProject?.referValue,     // ✅ display value
+    )}
+  </View>
+)}
+
 
         {/* Refer & Earn */}
         <LinearGradient
