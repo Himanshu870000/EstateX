@@ -567,6 +567,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(10),
     color: GlobalStyles.colors.Grey,
     marginBottom: 20,
+    paddingHorizontal: 8
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,

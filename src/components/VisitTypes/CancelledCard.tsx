@@ -61,8 +61,66 @@ const CancelledCard: React.FC<Props> = ({
   };
 
   const formatTime = (timeStr: string) => {
-    const date = new Date(`1970-01-01T${timeStr}`);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (!timeStr) return 'N/A';
+    
+    try {
+      // Handle different time formats
+      let date: Date;
+      
+      if (timeStr.includes('Z') || timeStr.includes('+')) {
+        // This is a UTC time string like "05:28:42.421Z"
+        // Create full ISO string by prepending today's date
+        const today = new Date().toISOString().split('T')[0]; // Get YYYY-MM-DD
+        const fullISOString = `${today}T${timeStr}`;
+        date = new Date(fullISOString);
+      } else if (timeStr.includes('T')) {
+        // This is already a full ISO string
+        date = new Date(timeStr);
+      } else {
+        // This is a time-only string, assume it's local time
+        date = new Date(`1970-01-01T${timeStr}`);
+      }
+      
+      // Check if the date is valid
+      if (isNaN(date.getTime())) {
+        console.warn('Invalid time format:', timeStr);
+        // Try alternative parsing approaches
+        try {
+          // Try parsing as just time (HH:MM:SS)
+          if (timeStr.includes(':')) {
+            const timeParts = timeStr.split(':');
+            if (timeParts.length >= 2) {
+              const hours = parseInt(timeParts[0]);
+              const minutes = parseInt(timeParts[1]);
+              if (!isNaN(hours) && !isNaN(minutes)) {
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                const displayHours = hours % 12 || 12;
+                const displayMinutes = minutes.toString().padStart(2, '0');
+                const formattedTime = `${displayHours}:${displayMinutes} ${ampm}`;
+                return formattedTime;
+            }
+          }
+        }
+        } catch (altError) {
+          // Alternative parsing failed
+        }
+        
+        return 'N/A';
+      }
+      
+      // Format time in 12-hour format with AM/PM
+      const hours = date.getHours();
+      const minutes = date.getMinutes();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const displayHours = hours % 12 || 12;
+      const displayMinutes = minutes.toString().padStart(2, '0');
+      const formattedTime = `${displayHours}:${displayMinutes} ${ampm}`;
+      
+      return formattedTime;
+    } catch (error) {
+      console.error('Error formatting time:', error, timeStr);
+      return 'N/A';
+    }
   };
 
   const renderItem = ({ item }: { item: CancelledVisit }) => (

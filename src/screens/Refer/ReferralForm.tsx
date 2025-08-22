@@ -280,7 +280,7 @@ const ReferralForm = () => {
 
         {/* Glassmorphism Modal */}
         <GlassmorphismEffect
-          showModal={isModalVisible && !!referralLead}
+          showModal={isModalVisible}
           modalHandler={() => setIsModalVisible(false)}
           onPressBackDrop={() => setIsModalVisible(false)}>
           <FastImage

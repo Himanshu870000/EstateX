@@ -396,13 +396,15 @@ export const AuthSlice = createSlice({
         state.loading = true;
       })
       .addCase(getVisits.fulfilled, (state, action: PayloadAction<any>) => {
-        // Preserve current_visit if it exists, otherwise set it to null
-        const currentVisit = state.visits?.current_visit;
+        // Update the visits state with new data
         state.visits = action.payload;
-        // Restore current_visit if it was set before
-        if (currentVisit) {
-          state.visits.current_visit = currentVisit;
+        
+        // If the API response contains current_visit data, use it
+        // This ensures we get the fresh unit_details and booking_id from the API
+        if (action.payload?.current_visit) {
+          console.log('🔍 Redux - getVisits: Using API current_visit data:', action.payload.current_visit);
         }
+        
         state.loading = false;
       })
       .addCase(getVisits.rejected, state => {
