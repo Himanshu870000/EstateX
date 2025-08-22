@@ -54,11 +54,37 @@ const CompletedDetails: React.FC = () => {
   };
 
   const formatTime = (time: string) => {
-    const date = new Date(`1970-01-01T${time}`);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    if (!time) return 'N/A';
+    
+    try {
+      // Handle different time formats
+      let date: Date;
+      
+      if (time.includes('Z') || time.includes('+')) {
+        // This is a UTC time string, parse it directly
+        date = new Date(time);
+      } else if (time.includes('T')) {
+        // This is already a full ISO string
+        date = new Date(time);
+      } else {
+        // This is a time-only string, assume it's local time
+        date = new Date(`1970-01-01T${time}`);
+      }
+      
+      // Check if the date is valid
+      if (isNaN(date.getTime())) {
+        console.warn('Invalid time format:', time);
+        return 'N/A';
+      }
+      
+      return date.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch (error) {
+      console.error('Error formatting time:', error, time);
+      return 'N/A';
+    }
   };
   const GradientText = ({ text }: { text: string }) => (
     <MaskedView

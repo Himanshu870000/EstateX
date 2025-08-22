@@ -249,6 +249,8 @@ const ServiceRequest: React.FC = () => {
       <GlassmorphismEffect
         showModal={showSuccess}
         modalHandler={handleClose}
+        modalHeight={wp('100')}
+        modalWidth={wp('100')}
         onPressBackDrop={handleClose}>
         <FastImage
           source={Imagepath.APPROVED_GIF}
@@ -362,6 +364,7 @@ const style = (colors: any) =>
       color: GlobalStyles.colors.White,
       marginBottom: 20,
       textAlign: 'justify',
+      paddingLeft: 20
     },
     continueButton: {
       backgroundColor: GlobalStyles.colors.White,

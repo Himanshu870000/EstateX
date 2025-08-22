@@ -58,7 +58,7 @@ const renderTabShimmer = () => (
 const VisitScreen: React.FC = () => {
   const [selectedType, setSelectedType] = useState<VisitType>('Upcoming');
   const dispatch = useAppDispatch();
-  const visits = useSelector((state: any) => state.user.visits?.visits?.visits);
+  const fullVisitsState = useSelector((state: any) => state.user.visits);
   const currentUser = useSelector((state: any) => state.user?.userInfo);
   const loading = useSelector((state: any) => state.user.loading);
   const currentVisit = useSelector((state: any) => state.user.visits?.current_visit);
@@ -71,9 +71,7 @@ const VisitScreen: React.FC = () => {
 
 
   useEffect(() => {
-    getVisitData('');
-    // if (!visits) {
-    // }
+    refreshVisits();
   }, []);
 
   // Handle activeTab parameter from navigation
@@ -86,6 +84,108 @@ const VisitScreen: React.FC = () => {
     }
   }, [activeVisitTab, dispatch]);
 
+  // Reusable custom method to handle visit press for all visit types
+  const handleVisitPress = async (visit: any, visitType: VisitType) => {
+    try {
+      console.log('🔍 VisitScreen - handleVisitPress called for visit:', visit, 'type:', visitType);
+      
+      // First, fetch the complete visit details from API
+      const param = {
+        visitId: visit.visit_id,
+        userEmail: currentUser?.customerData?.matchedUser?.Email,
+      };
+      
+      console.log('🔍 VisitScreen - calling getVisits with params:', param);
+      
+      // Call the API to get complete visit details
+      const response = await dispatch(getVisits(param)).unwrap();
+      console.log('🔍 VisitScreen - getVisits API response:', response);
+      
+      // Check if the API response contains the current_visit data we need
+      if ((response as any)?.current_visit?.visit_details) {
+        console.log('🔍 VisitScreen - API response contains current_visit data, using it directly');
+        
+        // Use the complete data from the API response
+        dispatch(setCurrentVisit((response as any).current_visit));
+      } else {
+        console.log('🔍 VisitScreen - API response missing current_visit data, creating fallback structure');
+        
+        // Get existing current visit data that might contain unit details
+        const existingCurrentVisit = fullVisitsState?.current_visit;
+        
+        // Create fallback structure if API doesn't have current_visit
+        const currentVisitData = {
+          visit_details: {
+            visit_info: {
+              visit_id: visit.visit_id,
+              visit_time: visit.visit_time,
+              visit_date: visit.visit_date,
+              visit_completed_time: visitType === 'Completed' ? visit.visit_time : '',
+              visit_completed_date: visitType === 'Completed' ? visit.visit_date : '',
+              status: visit.status,
+              crm_person: visit.crm_person,
+              feedBackStatus: visit.feedBackStatus || false,
+            },
+            property_name: visit.property_name,
+            address: visit.address,
+            location: {
+              latitude: visit.latitude || '12.9716',
+              longitude: visit.longitude || '77.5946',
+            },
+            // Use unit details from API response or fallback to existing data
+            unit_details: (response as any)?.current_visit?.visit_details?.unit_details || 
+                         existingCurrentVisit?.visit_details?.unit_details || {
+                           unit_number: 'N/A',
+                           type: 'N/A',
+                           super_built_up_area: 'N/A',
+                           customer_id: 'N/A',
+                         },
+            booking_id: (response as any)?.current_visit?.visit_details?.booking_id || 
+                       existingCurrentVisit?.visit_details?.booking_id || 'N/A',
+          }
+        };
+        
+        dispatch(setCurrentVisit(currentVisitData));
+      }
+      
+      // Navigate based on visit type
+      setTimeout(() => {
+        switch (visitType) {
+          case 'Upcoming':
+            navigation.navigate('UpcomingDetails');
+            break;
+          case 'Completed':
+            navigation.navigate('CompletedDetails');
+            break;
+          case 'Cancelled':
+            navigation.navigate('CancelledDetails');
+            break;
+          default:
+            navigation.navigate('UpcomingDetails');
+        }
+      }, 10);
+      
+    } catch (error) {
+      console.error('🔍 VisitScreen - Error in handleVisitPress:', error);
+      // Fallback: navigate based on visit type without setting current visit
+      setTimeout(() => {
+        switch (visitType) {
+          case 'Upcoming':
+            navigation.navigate('UpcomingDetails');
+            break;
+          case 'Completed':
+            navigation.navigate('CompletedDetails');
+            break;
+          case 'Cancelled':
+            navigation.navigate('CancelledDetails');
+            break;
+          default:
+            navigation.navigate('UpcomingDetails');
+        }
+      }, 10);
+    }
+  };
+
   const onPressfeedback = async (params: any) => {
     console.log('🔍 VisitScreen - onPressfeedback called with params:', params);
     console.log('🔍 VisitScreen - visit object:', params?.visit);
@@ -94,6 +194,10 @@ const VisitScreen: React.FC = () => {
       visitId: params?.visit?.visit_id,
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
+
+    // Get existing current visit data that might contain unit details
+    const existingCurrentVisit = fullVisitsState?.current_visit;
+    console.log('🔍 VisitScreen - existing current visit data for feedback:', existingCurrentVisit);
 
     // Set current visit for feedback
     if (params?.visit) {
@@ -111,20 +215,21 @@ const VisitScreen: React.FC = () => {
             feedBackStatus: params.visit.feedBackStatus,
           },
           property_name: params.visit.property_name,
+          address: params.visit.address,
           location: {
             latitude: params.visit.latitude || '12.9716',
             longitude: params.visit.longitude || '77.5946',
           },
           unit_details: {
-            unit_number: params.visit.unit_number || '7B-203',
-            type: params.visit.type || '3BHK',
-            super_built_up_area: params.visit.super_built_up_area || '1300 sq.ft.',
-            customer_id: params.visit.customer_id || null,
+            unit_number: params.visit.unit_number || params.visit.unit_details?.unit_number || existingCurrentVisit?.visit_details?.unit_details?.unit_number || 'N/A',
+            type: params.visit.type || params.visit.unit_details?.type || existingCurrentVisit?.visit_details?.unit_details?.type || 'N/A',
+            super_built_up_area: params.visit.super_built_up_area || params.visit.unit_details?.super_built_up_area || existingCurrentVisit?.visit_details?.unit_details?.super_built_up_area || 'N/A',
+            customer_id: params.visit.customer_id || params.visit.unit_details?.customer_id || existingCurrentVisit?.visit_details?.unit_details?.customer_id || 'N/A',
           },
-          booking_id: params.visit.booking_id || 'a1GIn000000jY5EMAU',
+          booking_id: params.visit.booking_id || existingCurrentVisit?.visit_details?.booking_id || 'N/A',
         }
       };
-      dispatch(setCurrentVisit(currentVisitData));
+      // dispatch(setCurrentVisit(currentVisitData));
     }
 
     // Set feedback status based on the visit's feedBackStatus
@@ -139,74 +244,23 @@ const VisitScreen: React.FC = () => {
     navigation.navigate('Feedback');
     await dispatch(getVisits(param))
   }
-  const getVisitData = async (visitId: any, selectType: any = 1) => {
-    console.log('🔍 VisitScreen - getVisitData called:', { visitId, selectType });
 
+
+  // Simple refresh function for all visit types
+  const refreshVisits = async () => {
     const param = {
-      visitId: visitId,
+      visitId: '',
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
-
-    await dispatch(getVisits(param)).then(
-      () => {
-        // Set current visit based on the selected visit type and ID
-        if (selectType === 'Completed' && visits?.completed) {
-          const selectedVisit = visits.completed.find((v: any) => v.visit_id === visitId);
-          if (selectedVisit) {
-            console.log('🔍 VisitScreen - setting current visit for completed visit:', selectedVisit);
-            // Create the current_visit structure using the selected visit data
-            const currentVisitData = {
-              visit_details: {
-                visit_info: {
-                  visit_id: selectedVisit.visit_id,
-                  visit_time: selectedVisit.visit_time,
-                  visit_date: selectedVisit.visit_date,
-                  visit_completed_time: selectedVisit.visit_time,
-                  visit_completed_date: selectedVisit.visit_date,
-                  status: selectedVisit.status,
-                  crm_person: selectedVisit.crm_person,
-                  feedBackStatus: selectedVisit.feedBackStatus,
-                },
-                property_name: selectedVisit.property_name,
-                location: {
-                  latitude: selectedVisit.latitude || '12.9716',
-                  longitude: selectedVisit.longitude || '77.5946',
-                },
-                unit_details: {
-                  unit_number: selectedVisit.unit_number || '7B-203',
-                  type: selectedVisit.type || '3BHK',
-                  super_built_up_area: selectedVisit.super_built_up_area || '1300 sq.ft.',
-                  customer_id: selectedVisit.customer_id || null,
-                },
-                booking_id: selectedVisit.booking_id || 'a1GIn000000jY5EMAU',
-              }
-            };
-            dispatch(setCurrentVisit(currentVisitData));
-          }
-        }
-
-        if (selectType == 'Upcoming' && visits) {
-          navigation.navigate('UpcomingDetails');
-        } else if (selectType == 'Completed' && visits) {
-          navigation.navigate('CompletedDetails');
-        } else if (selectType == 'Cancelled' && visits) {
-          navigation.navigate('CancelledDetails');
-        }
-      }
-    )
+    await dispatch(getVisits(param));
   };
 
   // Add useEffect to sync feedback status when visits data changes
   useEffect(() => {
-    console.log('🔍 VisitScreen - useEffect triggered for feedback status sync');
-    console.log('🔍 VisitScreen - currentVisit:', currentVisit);
-
     if (currentVisit?.visit_details?.visit_info?.feedBackStatus !== undefined) {
       const feedbackStatus = currentVisit.visit_details.visit_info.feedBackStatus;
-      console.log('🔍 VisitScreen - setting feedbackStatus directly from current_visit:', feedbackStatus);
       dispatch(updateCurrentFeedbackStatus(feedbackStatus));
     } else {
-      console.log('🔍 VisitScreen - no feedBackStatus in current_visit, setting to null');
       dispatch(updateCurrentFeedbackStatus(null));
     }
   }, [currentVisit, dispatch]);
@@ -214,42 +268,43 @@ const VisitScreen: React.FC = () => {
   // Use visits in rendering
 
   const renderCard = () => {
+
     switch (selectedType) {
       case 'Upcoming':
         return (
-          <UpcomingCard
-            data={visits?.upcoming || []}
-            onPressUpcoming={(param: any) =>
-              getVisitData(param?.visit?.visit_id, selectedType)
-            }
-            refreshing={loading}
-            onRefresh={() => getVisitData('')}
-          />
+                  <UpcomingCard
+          data={fullVisitsState?.visits?.visits?.upcoming || []}
+          onPressUpcoming={(param: any) => {
+            handleVisitPress(param?.visit, selectedType);
+          }}
+          refreshing={loading}
+          onRefresh={refreshVisits}
+        />
         );
       case 'Completed':
         return (
-          <CompletedCard
-            data={visits?.completed || []}
-            onPressUpcoming={(param: any) =>
-              getVisitData(param?.visit?.visit_id, selectedType)
-            }
-            onPressFeedback={(param: any) => {
-              onPressfeedback(param)
-            }}
-            refreshing={loading}
-            onRefresh={() => getVisitData('')}
-          />
+                  <CompletedCard
+          data={fullVisitsState?.visits?.visits?.completed || []}
+          onPressUpcoming={(param: any) => {
+            handleVisitPress(param?.visit, selectedType);
+          }}
+          onPressFeedback={(param: any) => {
+            onPressfeedback(param)
+          }}
+          refreshing={loading}
+          onRefresh={refreshVisits}
+        />
         );
       case 'Cancelled':
         return (
-          <CancelledCard
-            data={visits?.cancelled || []}
-            onPressUpcoming={(param: any) =>
-              getVisitData(param?.visit?.visit_id, selectedType)
-            }
-            refreshing={loading}
-            onRefresh={() => getVisitData('')}
-          />
+                  <CancelledCard
+          data={fullVisitsState?.visits?.visits?.cancelled || []}
+          onPressUpcoming={(param: any) => {
+            handleVisitPress(param?.visit, selectedType);
+          }}
+          refreshing={loading}
+          onRefresh={refreshVisits}
+        />
         );
       default:
         return null;

@@ -281,7 +281,7 @@ const ReferralForm = () => {
 
         {/* Glassmorphism Modal */}
         <GlassmorphismEffect
-          showModal={isModalVisible && !!referralLead}
+          showModal={isModalVisible}
           modalHandler={() => setIsModalVisible(false)}
           onPressBackDrop={() => setIsModalVisible(false)}>
           <FastImage
@@ -295,9 +295,7 @@ const ReferralForm = () => {
           />
           <BaseTextBold style={styles.modalTitle}>Referral Sent</BaseTextBold>
           <BaseText style={styles.modalBaseText}>
-            {referralLead?.message ||
-              'Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.'}
-            {referralLead?.leadId ? `\nLead ID: ${referralLead.leadId}` : ''}
+              Congratulations! Your referral has been successfully submitted. We appreciate your support in recommending Ramky Estates to others.
           </BaseText>
           <TouchableOpacity
             style={styles.modalButton}
@@ -435,6 +433,7 @@ const style = (colors: any) =>
       color: GlobalStyles.colors.White,
       textAlign: 'center',
       marginBottom: 20,
+      paddingHorizontal: 8
     },
     modalButton: {
       backgroundColor: GlobalStyles.colors.White,

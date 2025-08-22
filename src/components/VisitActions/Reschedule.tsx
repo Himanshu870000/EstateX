@@ -404,7 +404,8 @@ const Reschedule: React.FC = () => {
                 onPress={() => {
                   setShowSuccessMessage(false);
                   // Navigate back to the previous screen instead of going to drawer
-                  navigation.goBack();
+                  // navigation.goBack();
+                  navigation.navigate('DrawerNavigator', { screen: 'Visits' });
                 }}
               >
                 <BaseTextBold style={styles.continueButtonBaseText}>Continue</BaseTextBold>
@@ -567,6 +568,7 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(10),
     color: GlobalStyles.colors.Grey,
     marginBottom: 20,
+    paddingHorizontal: 8
   },
   continueButton: {
     backgroundColor: GlobalStyles.colors.White,
