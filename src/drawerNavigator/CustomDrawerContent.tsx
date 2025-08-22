@@ -177,7 +177,7 @@ const style = (colors: any) => StyleSheet.create({
   viewProfile: {
     fontSize: RFValue(10),
     marginTop: 2,
-    color:colors.text3
+    color:'#000'
   },
   menuContainer: {
     borderTopWidth: 1,

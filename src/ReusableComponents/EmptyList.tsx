@@ -24,7 +24,7 @@ const EmptyList: React.FC<EmptyListProps> = ({
   SvgIcon,
   width = 127,
   height = 127,
-  titleFont=14, subTitleFont=12
+  titleFont=14, subTitleFont=10
 }) => {
   const {colors} = useContext(ThemeContext);
   const styles = style(colors,titleFont, subTitleFont);

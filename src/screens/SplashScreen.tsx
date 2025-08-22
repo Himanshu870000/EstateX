@@ -115,7 +115,6 @@ const SplashScreen = () => {
   };
 
   const onVerifyOtp = (param: any) => {
-    // Access OTP from the actual response structure using type assertion
     const userInfoAny = userInfo as any;
     const otp = userInfoAny?.otp || userInfoAny?.customerData?.otp;
     console.log(param, otp?.toString());

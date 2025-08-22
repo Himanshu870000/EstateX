@@ -692,7 +692,7 @@ const style = (colors: any) => StyleSheet.create({
   welcomeBaseText: {
     fontSize: RFValue(16),
     marginTop: 10,
-    // marginBottom: 5,
+    paddingRight:10,
     marginLeft: 10,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
