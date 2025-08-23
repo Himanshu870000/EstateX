@@ -168,11 +168,13 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 20,
     paddingHorizontal: 20,
     gap: 12,
+    width:'70%'
   },
   username: {
     fontSize: RFValue(12),
     fontWeight: 'bold',
     color: colors.text1,
+
   },
   viewProfile: {
     fontSize: RFValue(10),

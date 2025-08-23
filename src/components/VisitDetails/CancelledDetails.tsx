@@ -45,34 +45,26 @@ const CancelledDetails: React.FC = () => {
 
   const formatTime = (time: string) => {
     if (!time) return 'N/A';
-    
+  
     try {
-      // Handle different time formats
-      let date: Date;
-      
-      if (time.includes('Z') || time.includes('+')) {
-        // This is a UTC time string, parse it directly
-        date = new Date(time);
-      } else if (time.includes('T')) {
-        // This is already a full ISO string
-        date = new Date(time);
-      } else {
-        // This is a time-only string, assume it's local time
-        date = new Date(`1970-01-01T${time}`);
-      }
-      
-      // Check if the date is valid
-      if (isNaN(date.getTime())) {
+      // Remove trailing Z if present
+      const cleanTime = time.replace('Z', '');
+      const [hour, minute] = cleanTime.split(':');
+  
+      if (!hour || !minute) {
         console.warn('Invalid time format:', time);
         return 'N/A';
       }
-      
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  
+      // Always return HH:mm (24-hour)
+      return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
     } catch (error) {
       console.error('Error formatting time:', error, time);
       return 'N/A';
     }
   };
+  
+  
 
   return (
     <View style={styles.container}>
@@ -144,11 +136,11 @@ const CancelledDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_date ? formatDate(visit_details?.visit_info?.completed_date) : '-'}</BaseTextBold>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.visit_cancelled_date ? formatDate(visit_details?.visit_info?.visit_cancelled_date) : '-'}</BaseTextBold>
                 <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Date</BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.completed_time ? formatTime(visit_details?.visit_info?.completed_time) : '-'}</BaseTextBold>
+                <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.visit_cancelled_time ? formatTime(visit_details?.visit_info?.visit_cancelled_time) : '-'}</BaseTextBold>
                 <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Time</BaseText>
               </View>
             </View>
