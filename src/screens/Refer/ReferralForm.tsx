@@ -30,6 +30,7 @@ import {useAppDispatch} from '../SplashScreen';
 import {
   createReferralLead,
   getReferrals,
+  getDashboardData,
 } from '../../redux/Slices/authSlice/thunk';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
@@ -82,7 +83,10 @@ const ReferralForm = () => {
         }, 100);
       })
       .finally(() => {
-        dispatch(getReferrals({userEmail}));
+        // Call both APIs in finally block
+        dispatch(getReferrals({userEmail})).unwrap().then(() => {
+          dispatch(getDashboardData({user_email: userEmail})).unwrap();
+        });
       });
   };
 
