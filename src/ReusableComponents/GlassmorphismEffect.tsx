@@ -5,9 +5,6 @@ import {
   StyleSheet,
   Dimensions,
   Pressable,
-  KeyboardAvoidingView,
-  Platform,
-  Modal,
   ImageBackground,
 } from 'react-native';
 
@@ -47,53 +44,43 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
   if (!showModal) return null;
 
   return (
-    <Modal
-      visible={showModal}
-      transparent
-      animationType="fade"
-      onRequestClose={onPressBackDrop}
-      statusBarTranslucent>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardAvoidingView}>
-        <View style={styles.overlay}>
-          {/* Invisible backdrop that covers the entire screen */}
-          <Pressable 
-            style={styles.backdrop} 
-            onPress={onPressBackDrop} 
-          />
-          
-          {/* Modal content */}
-          <View style={styles.modalContainer}>
-            <ImageBackground
-              source={Imagepath.MODAL_BACKGROUND}
-              style={[
-                styles.backgroundImage, 
-                { 
-                  width: typeof modalWidth === 'number' ? modalWidth : undefined,
-                  height: typeof modalHeight === 'number' ? modalHeight : undefined
-                }
-              ]}
-              resizeMode="cover">
-              <View style={styles.innerContainer}>{children}</View>
-            </ImageBackground>
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    <View style={styles.overlay}>
+      {/* Invisible backdrop that covers the entire screen */}
+      <Pressable 
+        style={styles.backdrop} 
+        onPress={onPressBackDrop} 
+      />
+      
+      {/* Modal content */}
+      <View style={styles.modalContainer}>
+        <ImageBackground
+          source={Imagepath.MODAL_BACKGROUND}
+          style={[
+            styles.backgroundImage, 
+            { 
+              width: typeof modalWidth === 'number' ? modalWidth : undefined,
+              height: typeof modalHeight === 'number' ? modalHeight : undefined
+            }
+          ]}
+          resizeMode="cover">
+          <View style={styles.innerContainer}>{children}</View>
+        </ImageBackground>
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-
   overlay: {
-    flex: 1,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 1000,
   },
   backdrop: {
     position: 'absolute',

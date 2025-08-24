@@ -274,7 +274,7 @@ const style = (colors: any) => StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     color: "#f2f2f2",
-    paddingHorizontal:10,
+    paddingHorizontal: RFValue(15),
     lineHeight: 20,
   },
   continueButton: {

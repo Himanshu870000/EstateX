@@ -163,7 +163,8 @@ const SupportType = ({filter}: any) => {
   };
 
   return (
-    <View style={styles.container}>
+    <>
+      <View style={styles.container}>
       <Dropdown
         options={filterOptions}
         selected={selectedMonth}
@@ -249,10 +250,11 @@ const SupportType = ({filter}: any) => {
         onPress={() => navigation.navigate('ServiceRequest')}>
         <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
       </TouchableOpacity>
+      </View>
 
+      {/* Modals rendered outside the main container for proper overlay positioning */}
       <GlassmorphismEffect
         showModal={showPreRateModal}
-        modalHandler={() => setShowPreRateModal(false)}
         onPressBackDrop={() => setShowPreRateModal(false)}>
         <TouchableOpacity
           onPress={() => setShowPreRateModal(false)}
@@ -293,19 +295,23 @@ const SupportType = ({filter}: any) => {
       {/* Modal 2: Rating Modal */}
       <GlassmorphismEffect
         showModal={ratingModalVisible}
-        modalHandler={() => setRatingModalVisible(false)}
         onPressBackDrop={() => setRatingModalVisible(false)}>
         {!showThankYou ? (
           <>
-            <View style={{width: '100%', alignItems: 'flex-end'}}>
-              <TouchableOpacity onPress={() => setRatingModalVisible(false)}>
+            <View style={styles.closeButtonContainer}>
+              <TouchableOpacity 
+                onPress={() => setRatingModalVisible(false)}
+                style={styles.closeButtonTouchable}>
                 <Imagepath.CLOSE_SVG height={20} width={20} />
               </TouchableOpacity>
             </View>
             <BaseText style={styles.modalTitle}>Rate Us</BaseText>
             <BaseText style={styles.modalSubtitle}>Help us improve</BaseText>
             <BaseText style={styles.modalNote}>We are here for you</BaseText>
-            {renderCustomStars()}
+            
+            <View style={styles.starsContainer}>
+              {renderCustomStars()}
+            </View>
 
             <TouchableOpacity
               style={styles.blueButton}
@@ -341,7 +347,7 @@ const SupportType = ({filter}: any) => {
           )
         )}
       </GlassmorphismEffect>
-    </View>
+    </>
   );
 };
 
@@ -446,22 +452,26 @@ const style = (colors: any) =>
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     modalTitle: {
-      color: colors.text1,
-      fontSize: 20,
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(24),
       fontWeight: 'bold',
       textAlign: 'center',
-      marginBottom: 10,
+      marginBottom: 16,
+      marginTop: 10,
     },
     modalSubtitle: {
-      color: colors.text3,
-      fontSize: RFValue(12),
-      marginBottom: 10,
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(16),
+      marginBottom: 8,
       textAlign: 'center',
+      fontWeight: '500',
     },
     modalNote: {
-      color: colors.text3,
+      color: GlobalStyles.colors.White,
       fontSize: RFValue(14),
-      marginBottom: 12,
+      marginBottom: 24,
+      textAlign: 'center',
+      fontWeight: '400',
     },
     actionRow: {
       flexDirection: 'row',
@@ -478,11 +488,19 @@ const style = (colors: any) =>
       marginHorizontal: 5,
     },
     blueButton: {
-      backgroundColor: colors.primary,
-      paddingHorizontal: 90,
-      paddingVertical: 10,
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      paddingHorizontal: 100,
+      paddingVertical: 14,
       borderRadius: 50,
-      marginTop: 30,
+      marginTop: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: 200,
+      elevation: 3,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
     },
     whiteButton: {
       backgroundColor: colors.bgcard,
@@ -495,17 +513,23 @@ const style = (colors: any) =>
       fontWeight: '600',
     },
     whiteBaseText: {
-      color: colors.white,
-      fontSize: RFValue(10),
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
       fontWeight: '600',
+    },
+    starsContainer: {
+      marginBottom: 32,
+      alignItems: 'center',
     },
     starsRow: {
       flexDirection: 'row',
-      // marginVertical: 10,
       justifyContent: 'center',
+      alignItems: 'center',
     },
     starIcon: {
-      marginHorizontal: 6,
+      marginHorizontal: 8,
+      width: RFValue(32),
+      height: RFValue(32),
     },
     thankGif: {
       width: 80,
@@ -524,6 +548,19 @@ const style = (colors: any) =>
       fontSize: RFValue(12),
       textAlign: 'center',
       marginBottom: 20,
+    },
+    closeButtonContainer: {
+      width: '100%',
+      alignItems: 'flex-end',
+      marginRight: 30,
+      marginBottom: 8,
+    },
+    closeButtonTouchable: {
+      padding: 8,
+      borderRadius: 20,
+      // backgroundColor: 'rgba(255, 255, 255, 0.2)',
+      // borderWidth: 1,
+      // borderColor: 'rgba(255, 255, 255, 0.3)',
     },
     closeButton: {
       backgroundColor: colors.bgcard,

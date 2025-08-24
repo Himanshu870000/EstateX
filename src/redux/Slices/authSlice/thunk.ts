@@ -870,6 +870,7 @@ export interface VisitFeedbackParam {
   Rating_3__c: string;
   Rating_4__c: string;
   Rating_5__c: string;
+  visitId: string;
 }
 export const visitFeedback = createAsyncThunk<
   VisitFeedbackRes,

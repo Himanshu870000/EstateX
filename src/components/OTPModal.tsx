@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -21,7 +21,54 @@ import { RFValue } from 'react-native-responsive-fontsize';
 const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
   const currentUser = useSelector((state: any) => state?.user);
   const [otpValue, setOtp] = useState('');
+  const [timer, setTimer] = useState(0);
+  const [canResend, setCanResend] = useState(true);
   const otp = `${currentUser?.userInfo?.customerData?.otp}`;
+
+  // Timer effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prevTimer) => {
+          if (prevTimer <= 1) {
+            setCanResend(true);
+            return 0;
+          }
+          return prevTimer - 1;
+        });
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [timer]);
+
+  // Start timer when modal becomes visible
+  useEffect(() => {
+    if (visible) {
+      setTimer(120); // Start with 2 minutes
+      setCanResend(false); // Disable resend initially
+      setOtp('');
+    }
+  }, [visible]);
+
+  // Format timer display
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Handle resend OTP
+  const handleResendOtp = useCallback(() => {
+    if (canResend) {
+      setOtp('');
+      setTimer(120); // 2 minutes = 120 seconds
+      setCanResend(false);
+      onResendOtp();
+    }
+  }, [canResend, onResendOtp]);
 
   return (
     <Modal
@@ -68,24 +115,34 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                     }}
                   />
 
-                  <View style={{ flexDirection: 'row', marginTop: hp(2) }}>
-                    <BaseTextBold style={styles.resendBaseText}>
-                      Didn't get the code?
-                    </BaseTextBold>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setOtp('');
-                        onResendOtp();
-                      }}
-                    >
+                  <View style={styles.resendCard}>
+                    <View style={styles.resendContent}>
                       <BaseTextBold style={styles.resendBaseText}>
-                        {' '}Resend
+                        {timer > 0 
+                          ? `Didn't get the code? ${formatTime(timer)}`
+                          : "Didn't get the code?"
+                        }
                       </BaseTextBold>
-                    </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={handleResendOtp}
+                          disabled={!canResend}
+                          style={styles.resendButton}
+                        >
+                          <BaseTextBold style={styles.resendLinkText}>
+                            Resend
+                          </BaseTextBold>
+                        </TouchableOpacity>
+                    </View>
                   </View>
 
                   <View style={styles.buttonRow}>
-                    <TouchableOpacity style={styles.backBtn} onPress={onClose}>
+                    <TouchableOpacity style={styles.backBtn} onPress={() => {
+                      // Reset timer and resend state when going back
+                      setTimer(0);
+                      setCanResend(true);
+                      setOtp('');
+                      onClose();
+                    }}>
                       <BaseTextBold style={styles.backBtnBaseText}>Back</BaseTextBold>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -186,14 +243,74 @@ const styles = StyleSheet.create({
     backgroundColor: GlobalStyles.colors.White,
     color: GlobalStyles.colors.Black,
   },
-  resendBaseText: {
-    marginTop: RFValue(8),
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(10),
-    textShadowColor:GlobalStyles.colors.Black3,
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
+  otpBoxActive: {
+    borderColor: GlobalStyles.colors.Dark_Blue,
+    borderWidth: 2,
   },
+  resendBaseText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(12),
+    fontWeight: '600',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
+  resendCard: {
+    // backgroundColor: GlobalStyles.colors.White,
+    borderRadius: RFValue(12),
+    padding: RFValue(4),
+    marginTop: hp(2),
+    marginHorizontal: RFValue(10),
+    elevation: 3,
+    shadowColor: GlobalStyles.colors.Black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  resendContent: {
+    // flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  resendLink: {
+    color: GlobalStyles.colors.White,
+    textDecorationLine: 'underline',
+  },
+  resendButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal: RFValue(12),
+    paddingVertical: RFValue(6),
+    borderRadius: RFValue(18),
+    minWidth: RFValue(70),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: RFValue(10),
+  },
+
+  resendLinkText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(11),
+    fontWeight: 'bold',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
+  timerContainer: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    paddingHorizontal: RFValue(10),
+    paddingVertical: RFValue(5),
+    borderRadius: RFValue(14),
+    minWidth: RFValue(55),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: RFValue(10),
+  },
+  timerText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(11),
+    fontWeight: 'bold',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
+
   buttonRow: {
     flexDirection: 'row',
     marginTop: RFValue(15),
@@ -217,16 +334,16 @@ const styles = StyleSheet.create({
   },
   verifyBtn: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
     padding: RFValue(12),
     borderRadius: RFValue(30),
     marginLeft: RFValue(10),
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.BorderColor,
+    borderColor: GlobalStyles.colors.Dark_Blue,
   },
   verifyBtnBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
+    color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
     fontWeight: 'bold',
   },

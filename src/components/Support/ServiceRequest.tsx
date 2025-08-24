@@ -364,7 +364,7 @@ const style = (colors: any) =>
       color: GlobalStyles.colors.White,
       marginBottom: 20,
       textAlign: 'justify',
-      paddingLeft: 20
+      paddingHorizontal: 25,
     },
     continueButton: {
       backgroundColor: GlobalStyles.colors.White,

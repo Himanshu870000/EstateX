@@ -9,6 +9,7 @@ import {
   FlatList,
   Image,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import {useNavigation} from '@react-navigation/native';
@@ -54,6 +55,7 @@ const DashboardScreen = () => {
   );
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   console.log('currentProjectId', currentProjectId, styles);
 
   const scrollRef = useRef<FlatList<any>>(null);
@@ -136,19 +138,28 @@ const DashboardScreen = () => {
   const currentProject =
     projects.find((p: any) => p.propertyId === currentProjectId) || projects[0];
 
-  useEffect(() => {
+  // Function to fetch dashboard data
+  const fetchDashboardData = async () => {
     const params = {
       user_email: currentUser?.customerData?.matchedUser?.Email,
     };
 
-    dispatch(getDashboardData(params) as any)
-      .unwrap()
-      .then((response: any) => {
-        // console.log('Dashboard response:', response);
-      })
-      .catch((error: any) => {
-        console.error('Error fetching dashboard data:', error);
-      });
+    try {
+      await dispatch(getDashboardData(params) as any).unwrap();
+    } catch (error: any) {
+      console.error('Error fetching dashboard data:', error);
+    }
+  };
+
+  // Function to handle refresh
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchDashboardData();
+    setRefreshing(false);
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
   }, [dispatch]);
 
   // const renderProgressCard = (
@@ -317,7 +328,20 @@ const DashboardScreen = () => {
   console.log('currentProject', currentProject);
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 150 }} nestedScrollEnabled>
+      <ScrollView 
+        contentContainerStyle={{ paddingBottom: 150 }} 
+        nestedScrollEnabled
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[GlobalStyles.colors.Dark_Blue]}
+            tintColor={GlobalStyles.colors.Dark_Blue}
+            progressBackgroundColor={colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White}
+          />
+        }
+      >
         <View style={{ padding: 12, paddingTop: -10,  }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -5 }}>
             <BaseTextBold style={styles.welcomeBaseText}>

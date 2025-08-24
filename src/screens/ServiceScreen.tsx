@@ -6,6 +6,8 @@ import {
   Image,
   TouchableOpacity,
   Platform,
+  Linking,
+  Alert,
 } from 'react-native';
 import Card from '../ReusableComponents/Card';
 import Imagepath from '../Utils/imagepath';
@@ -58,6 +60,27 @@ const ServiceScreen = () => {
     </View>
   );
 
+  const handlePhoneCall = (phoneNumber: string) => {
+    if (!phoneNumber) return;
+    
+    // Clean the phone number (remove spaces, dashes, etc.)
+    const cleanNumber = phoneNumber.replace(/[\s\-\(\)]/g, '');
+    
+    // Check if it's a valid phone number
+    if (cleanNumber.length < 10) {
+      Alert.alert('Invalid Phone Number', 'Please check the phone number format.');
+      return;
+    }
+    
+    // Format the number for dialing
+    const formattedNumber = cleanNumber.startsWith('+') ? cleanNumber : `+91${cleanNumber}`;
+    
+    // Open dial pad with the number
+    Linking.openURL(`tel:${formattedNumber}`).catch(() => {
+      Alert.alert('Error', 'Unable to open dial pad. Please try again.');
+    });
+  };
+
   const renderEmptyComponent = () => {
     if (loading) return null;
     return (
@@ -69,8 +92,6 @@ const ServiceScreen = () => {
       // <View style={styles.emptyContainer}>
       //   <Imagepath.Services />
       //   <BaseTextBold style={styles.emptyText}>
-      //     No Services Available
-      //   </BaseTextBold>
       //   <BaseText>We couldn't find any services at the moment.</BaseText>
       // </View>
     );
@@ -93,7 +114,14 @@ const ServiceScreen = () => {
         {item.address && (
           <BaseText style={styles.address}>{item.address}</BaseText>
         )}
-        <BaseText style={styles.phone}>{item.phone}</BaseText>
+        <TouchableOpacity 
+          onPress={() => handlePhoneCall(item.phone)}
+          style={styles.phoneContainer}
+          activeOpacity={0.7}
+        >
+          <Imagepath.CALL_SVG width={16} height={16} style={styles.phoneIcon} />
+          <BaseText style={styles.phone}>{item.phone}</BaseText>
+        </TouchableOpacity>
       </Card>
     );
   };
@@ -168,6 +196,16 @@ const style = (colors: any) => StyleSheet.create({
     fontWeight: '500',
     marginTop: 4,
     color:colors.text1
+  },
+  phoneContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    paddingVertical: 4,
+  },
+  phoneIcon: {
+    marginRight: 6,
+    tintColor: colors.text1,
   },
   shimmerWrapper: {
     paddingHorizontal: 16,

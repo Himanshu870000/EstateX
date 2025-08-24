@@ -264,6 +264,7 @@ const style = (colors: any) => StyleSheet.create({
     marginBottom: 20,
     color: GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',
+    paddingHorizontal: 25,
   },
   modalButton: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,

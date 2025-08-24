@@ -5,6 +5,8 @@ import {
   ScrollView,
   TouchableOpacity,
   AppState,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
@@ -33,6 +35,7 @@ const FeedBack: React.FC = () => {
   const [ratings, setRatings] = useState<{[key: number]: string}>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [existingFeedback, setExistingFeedback] = useState<any>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {userInfo, visits, loading} = useSelector(
@@ -47,10 +50,33 @@ const FeedBack: React.FC = () => {
   // Get upcoming visits to access the address
   const upcomingVisits = useSelector((state: any) => state.user.visits?.visits?.visits?.upcoming);
   
+  // Get completed visits to access the address
+  const completedVisits = useSelector((state: any) => state.user.visits?.visits?.visits?.completed);
+  
   // Get the address from upcoming visits by matching the current visit ID
   const currentVisitData = upcomingVisits?.find((visit: any) => 
     visit.visit_id === visits?.current_visit?.visit_details?.visit_info?.visit_id
   );
+  
+  // Get the address from completed visits by matching the current visit ID
+  const completedVisitData = completedVisits?.find((visit: any) => 
+    visit.visit_id === visits?.current_visit?.visit_details?.visit_info?.visit_id
+  );
+  
+  // Get address from current visit data - same logic as CompletedCard
+  const getAddress = () => {
+    // Get address from upcoming visits by matching the current visit ID
+    if (currentVisitData?.address) {
+      return currentVisitData.address;
+    }
+    
+    // Fallback: try to get address from completed visits if not found in upcoming
+    if (completedVisitData?.address) {
+      return completedVisitData.address;
+    }
+    
+    return 'Address Not Available';
+  };
   
   // Use feedBackStatus directly from current_visit instead of Redux state
   const feedbackStatus = visits?.current_visit?.visit_details?.visit_info?.feedBackStatus ?? false;
@@ -85,13 +111,35 @@ const FeedBack: React.FC = () => {
     }
   }, [visits, feedbackStatus, currentVisitId]);
 
+  // Check if form is complete
+  const isFormComplete = () => {
+    const totalQuestions = visits?.visitQueries?.length || 0;
+    const providedRatings = Object.keys(ratings).length;
+    return providedRatings >= totalQuestions;
+  };
+
   const handleRating = (label: number, star: string) => {
     if (!feedbackStatus) {
       setRatings(prev => ({...prev, [label]: star}));
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    // Check if all ratings are provided
+    const totalQuestions = visits?.visitQueries?.length || 0;
+    const providedRatings = Object.keys(ratings).length;
+    
+    if (providedRatings < totalQuestions) {
+      Alert.alert(
+        'Incomplete Feedback',
+        'Please provide ratings for all questions before submitting.',
+        [{ text: 'OK', style: 'default' }]
+      );
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
     const param: any = {
       Question_1_Rating__c: ratings[1] ? ratings[1] : '0',
       Rating_2__c: ratings[2] ? ratings[2] : '0',
@@ -101,15 +149,23 @@ const FeedBack: React.FC = () => {
       visitId: visits?.current_visit?.visit_details?.visit_info?.visit_id,
     };
     
-    dispatch(visitFeedback(param)).then(() => {
+    console.log('🔍 Feedback - Submitting with params:', param);
+    console.log('🔍 Feedback - Visit ID:', visits?.current_visit?.visit_details?.visit_info?.visit_id);
+    
+    try {
+      await dispatch(visitFeedback(param)).unwrap();
       dispatch(updateCurrentFeedbackStatus(true));
-      const param = {
+      const visitsParam = {
         visitId: '',
         userEmail: currentUser?.customerData?.matchedUser?.Email,
       };
-      dispatch(getVisits(param));
-    });
-    setIsSubmitted(true);
+      dispatch(getVisits(visitsParam));
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error('Error submitting feedback:', error);
+      // Re-enable button on error
+      setIsSubmitting(false);
+    }
   };
 
   const handleContinue = () => {
@@ -132,7 +188,18 @@ const FeedBack: React.FC = () => {
   return (
     <View style={styles.mainContainer}>
       <BackButton onPress={() => navigation.goBack()} />
-      <CustomLoader visible={loading} />
+      {/* Show loader only when not submitting feedback to avoid UI conflicts */}
+      {loading && !isSubmitting && <CustomLoader visible={loading} />}
+      
+      {/* Local submit loader that doesn't interfere with bottom button */}
+      {isSubmitting && (
+        <View style={styles.submitLoaderOverlay}>
+          <View style={styles.submitLoaderContainer}>
+            <ActivityIndicator size="large" color={GlobalStyles.colors.Dark_Blue} />
+            <BaseText style={styles.submitLoaderText}>Submitting Feedback...</BaseText>
+          </View>
+        </View>
+      )}
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}>
@@ -165,7 +232,7 @@ const FeedBack: React.FC = () => {
               <View style={styles.iconRow}>
                 <Imagepath.LOCATION_01_svg style={styles.inlineIcon} />
                 <BaseText style={styles.detailBaseText}>
-                  {currentVisitData?.address || visits?.current_visit?.visit_details?.address || 'Address Not Available'}
+                  {getAddress()}
                 </BaseText>
               </View>
 
@@ -244,15 +311,27 @@ const FeedBack: React.FC = () => {
 
       {!feedbackStatus && (
         <View style={styles.buttonContainer}>
-          <TouchableOpacity onPress={handleSubmit} style={styles.submitButton}>
-            <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
+          <TouchableOpacity 
+            onPress={handleSubmit} 
+            style={[
+              styles.submitButton,
+              (isSubmitting || !isFormComplete()) && styles.disabledButton
+            ]}
+            disabled={isSubmitting || !isFormComplete()}
+          >
+            {!isFormComplete() ? (
+              <BaseTextBold style={[styles.submitBaseText, styles.disabledText] as any}>
+                Submit
+              </BaseTextBold>
+            ) : (
+              <BaseTextBold style={styles.submitBaseText}>Submit</BaseTextBold>
+            )}
           </TouchableOpacity>
         </View>
       )}
 
       <GlassmorphismEffect
         showModal={isSubmitted && !feedbackStatus}
-        modalHandler={handleContinue}
         onPressBackDrop={handleContinue}>
         <FastImage
           source={Imagepath.SUCCESS_VISIT_GIF}
@@ -405,6 +484,41 @@ const style = (colors: any) =>StyleSheet.create({
   submitBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
+  },
+  disabledButton: {
+    opacity: 0.6,
+  },
+  disabledText: {
+    color: GlobalStyles.colors.Dark_Grey,
+  },
+  submitLoaderOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 80, // Leave space for bottom button
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 50,
+  },
+  submitLoaderContainer: {
+    backgroundColor: GlobalStyles.colors.White,
+    borderRadius: 12,
+    padding: 24,
+    alignItems: 'center',
+    minWidth: 200,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  submitLoaderText: {
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Dark_Blue,
+    marginTop: 12,
+    textAlign: 'center',
   },
   thankHeading: {
     fontSize: RFValue(15),
