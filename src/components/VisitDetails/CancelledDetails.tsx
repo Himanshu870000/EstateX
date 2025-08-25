@@ -75,9 +75,9 @@ const CancelledDetails: React.FC = () => {
           <TouchableOpacity
             onPress={() => {
               const lat = visit_details?.location?.latitude;
-              const lng = visit_details?.location?.longitude;
-              if (lat && lng) {
-                const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+              const mapLink = visit_details?.location?.mapLink;
+              if (mapLink) {
+                const url = `${mapLink}`;
                 Linking.openURL(url);
               }
             }}
@@ -137,11 +137,11 @@ const CancelledDetails: React.FC = () => {
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.visit_cancelled_date ? formatDate(visit_details?.visit_info?.visit_cancelled_date) : '-'}</BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Date</BaseText>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Cancelled Date</BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={[styles.value, styles.centeredValue]}>{visit_details?.visit_info?.visit_cancelled_time ? formatTime(visit_details?.visit_info?.visit_cancelled_time) : '-'}</BaseTextBold>
-                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Completed Time</BaseText>
+                <BaseText style={[styles.label, styles.centeredLabel]}>Visit Cancelled Time</BaseText>
               </View>
             </View>
 

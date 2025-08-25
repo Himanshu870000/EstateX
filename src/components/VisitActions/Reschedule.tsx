@@ -720,9 +720,10 @@ const Reschedule: React.FC = () => {
                             navigation.reset({
                               index: 0,
                               routes: [
-                                { name: 'VisitScreen' }
+                                { name: 'DrawerNavigator', params: { screen: 'Visits' } },
                               ],
                             });
+                            
                             console.log('🔍 Reschedule - Navigation attempt 1 successful');
                           } else {
                             throw new Error('navigation.reset not available');
@@ -984,7 +985,8 @@ const style = (colors: any) => StyleSheet.create({
   },
   modalBaseText: {
     fontSize: RFValue(10),
-    color: GlobalStyles.colors.Grey,
+    color: '#fff',
+    textAlign:'center',
     marginBottom: 20,
     paddingHorizontal: RFValue(15),
   },

@@ -115,11 +115,11 @@ const CompletedDetails: React.FC = () => {
           <TouchableOpacity
             onPress={() => {
               const lat = visit_details?.location?.latitude;
-              const lng = visit_details?.location?.longitude;
-              if (lat && lng) {
-                const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-                Linking.openURL(url);
-              }
+              const mapLink = visit_details?.location?.mapLink;
+                if (mapLink) {
+                  const url = `${mapLink}`;
+                  Linking.openURL(url);
+                }
             }}
           >
             <Image
