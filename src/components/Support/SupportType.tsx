@@ -65,6 +65,7 @@ const SupportType = ({filter}: any) => {
     import('../../redux/Slices/authSlice/thunk').Complaint | null
   >(null);
   const [ratingModalVisible, setRatingModalVisible] = useState(false);
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
@@ -150,15 +151,40 @@ const SupportType = ({filter}: any) => {
   };
 
   // Submit rating handler
-  const handleSubmitRating = () => {
+  const handleSubmitRating = async () => {
     if (selectedComplaint && selectedRating > 0) {
-      dispatch(
-        postSupportRating({
-          CaseId: selectedComplaint.id,
-          rating: selectedRating.toString(),
-        }),
-      );
-      setShowThankYou(true);
+      try {
+        // Prevent multiple submissions
+        setIsSubmittingRating(true);
+        
+        const response = await dispatch(
+          postSupportRating({
+            CaseId: selectedComplaint.id,
+            rating: selectedRating.toString(),
+          }),
+        ).unwrap();
+        
+        // Show thank you message
+        setShowThankYou(true);
+        
+        // Refresh support data after successful rating
+        if (userInfo?.customerData?.matchedUser?.Email) {
+          dispatch(
+            getSupportDetails({
+              userEmail: userInfo.customerData.matchedUser.Email,
+              filter: selectedMonth
+                .toUpperCase()
+                .replace(/\s+/g, '_'),
+            }),
+          );
+        }
+      } catch (error) {
+        console.error('Error submitting rating:', error);
+        // Re-open modal on error
+        setRatingModalVisible(true);
+      } finally {
+        setIsSubmittingRating(false);
+      }
     }
   };
 
@@ -314,11 +340,14 @@ const SupportType = ({filter}: any) => {
             </View>
 
             <TouchableOpacity
-              style={styles.blueButton}
+              style={[
+                styles.blueButton,
+                isSubmittingRating && styles.disabledButton
+              ]}
               onPress={handleSubmitRating}
-              disabled={supportRatingLoading}>
+              disabled={isSubmittingRating || supportRatingLoading}>
               <BaseTextBold style={styles.whiteBaseText}>
-                {supportRatingLoading ? 'Submitting...' : 'Submit'}
+                {isSubmittingRating || supportRatingLoading ? 'Submitting...' : 'Submit'}
               </BaseTextBold>
             </TouchableOpacity>
           </>
@@ -501,6 +530,10 @@ const style = (colors: any) =>
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
       shadowRadius: 4,
+    },
+    disabledButton: {
+      opacity: 0.6,
+      backgroundColor: GlobalStyles.colors.Light_Grey,
     },
     whiteButton: {
       backgroundColor: colors.bgcard,

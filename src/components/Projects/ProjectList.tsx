@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState, useCallback} from 'react';
 import {
   View,
   StyleSheet,
@@ -7,6 +7,7 @@ import {
   Image,
   FlatList,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -44,12 +45,25 @@ const ProjectList = () => {
   const {userInfo} = useSelector((state: any) => state?.user);
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     dispatch(getProjects({userEmail:userInfo?.customerData?.matchedUser?.Email}));
     if (!projects) {
     }
   }, []);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    dispatch(getProjects({userEmail:userInfo?.customerData?.matchedUser?.Email}))
+      .unwrap()
+      .then(() => {
+        setRefreshing(false);
+      })
+      .catch(() => {
+        setRefreshing(false);
+      });
+  }, [dispatch, userInfo]);
 
   const geProject_Updates = (projectName: string) => {
     dispatch(getProjectUpdates({projectName}))
@@ -177,6 +191,14 @@ const ProjectList = () => {
           data={projects?.projects || []}
           renderItem={renderProjectItem}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[GlobalStyles.colors.Dark_Blue]}
+              tintColor={GlobalStyles.colors.Dark_Blue}
+            />
+          }
           ListHeaderComponent={renderUpcomingCard}
           keyExtractor={(item, index) => index.toString()}
           contentContainerStyle={{paddingBottom: 120}}

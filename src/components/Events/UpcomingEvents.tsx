@@ -6,6 +6,7 @@ import {
   FlatList,
   ActivityIndicator,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
@@ -35,6 +36,8 @@ interface UpcomingEventsProps {
   registerEventLoading?: boolean;
   registerEventError?: string | null;
   registerEventSuccess?: any | null;
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
 const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
@@ -43,6 +46,8 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
   registerEventLoading,
   registerEventError,
   registerEventSuccess,
+  onRefresh,
+  refreshing = false,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const { colors } = useContext(ThemeContext);
@@ -82,6 +87,14 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
         showsVerticalScrollIndicator={false}
         style={{flex: 1, marginBottom: 50}}
         contentContainerStyle={{flexGrow: 1, paddingBottom: 50}}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[GlobalStyles.colors.Dark_Blue]}
+            tintColor={GlobalStyles.colors.Dark_Blue}
+          />
+        }
         keyExtractor={item => item.id}
         renderItem={({item}) => (
           <Card style={styles.card}>

@@ -128,11 +128,11 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       <View style={styles.card}>
         <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
         <BaseText style={styles.cardSubTitle}>
-          Invoice No.: {invoiceNo}
+          Invoice No.: {receiptNo}
         </BaseText>
 
         <BaseText style={styles.line}>
-          Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText>
+          Receipt No: <BaseText style={styles.value}>{invoiceNo}</BaseText>
         </BaseText>
         <BaseText style={styles.line}>
           Amount: <BaseText style={styles.value}>{amount}</BaseText>

@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState, useCallback} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, Platform} from 'react-native';
 import UpcomingEvents from '../components/Events/UpcomingEvents';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -39,6 +39,7 @@ const EventScreen: React.FC = () => {
   const dispatch = useAppDispatch();
   const {events, loading, userInfo} = useSelector((state: any) => state.user);
   const [modalVisible, setModalVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const registering = useSelector((state: any) => state.user.registerEventLoading);
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
@@ -52,6 +53,18 @@ const EventScreen: React.FC = () => {
       // }
     }, [])
   );
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    dispatch(getEvents())
+      .unwrap()
+      .then(() => {
+        setRefreshing(false);
+      })
+      .catch(() => {
+        setRefreshing(false);
+      });
+  }, [dispatch]);
 
   const register_Event = (id: any) => {
     dispatch(
@@ -84,6 +97,8 @@ const EventScreen: React.FC = () => {
         <UpcomingEvents
           eventList={events?.events}
           onPressRegister={(id: any) => register_Event(id)}
+          onRefresh={onRefresh}
+          refreshing={refreshing}
         />
       )}
 

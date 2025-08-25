@@ -1,5 +1,5 @@
-import React, {useContext, useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, ListRenderItem, Platform} from 'react-native';
+import React, {useContext, useEffect, useState, useCallback} from 'react';
+import {View, StyleSheet, FlatList, ListRenderItem, Platform, RefreshControl} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useDispatch, useSelector} from 'react-redux';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -24,6 +24,7 @@ const Bookings = () => {
   const {userInfo, bookingData} = useSelector((state: any) => state?.user);
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
@@ -59,6 +60,12 @@ const Bookings = () => {
         setLoading(false);
       });
   };
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    fetchBookings({details: false});
+    setRefreshing(false);
+  }, []);
 
   const onPressBooking = (item: any) => {
     fetchBookings({details: true, booking_id: item.booking_id});
@@ -115,6 +122,14 @@ const Bookings = () => {
           keyExtractor={(item, index) => `bookings-${item.id}-${index}`}
           contentContainerStyle={{paddingBottom: 80}}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[GlobalStyles.colors.Dark_Blue]}
+              tintColor={GlobalStyles.colors.Dark_Blue}
+            />
+          }
           ListHeaderComponent={
             <BaseTextBold style={styles.heading}>Bookings</BaseTextBold>
           }

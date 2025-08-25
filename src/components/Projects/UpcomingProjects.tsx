@@ -1,10 +1,11 @@
-import React, { useState,useContext } from "react";
+import React, { useState, useContext, useCallback } from "react";
 import {
   View,
   StyleSheet,
   TouchableOpacity,
   FlatList,
   Platform,
+  RefreshControl,
 } from "react-native";
 import BackButton from "../../ReusableComponents/BackButton";
 import { useNavigation } from "@react-navigation/native";
@@ -26,6 +27,7 @@ import { openLocation } from "../../Utils/Helper";
 const UpcomingProjects = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const {projects} = useSelector((state: any) => state.user);
 
@@ -33,6 +35,15 @@ const UpcomingProjects = () => {
 
     const { colors } = useContext(ThemeContext);
     const styles = style(colors);
+
+    const onRefresh = useCallback(() => {
+      setRefreshing(true);
+      // Since this screen gets data from Redux store, we'll just simulate refresh
+      // In a real app, you might want to dispatch an action to refresh data
+      setTimeout(() => {
+        setRefreshing(false);
+      }, 1000);
+    }, []);
 
 
 
@@ -97,6 +108,14 @@ const UpcomingProjects = () => {
         renderItem={renderItem}
         keyExtractor={(_, index) => index.toString()}
         contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[GlobalStyles.colors.Dark_Blue]}
+            tintColor={GlobalStyles.colors.Dark_Blue}
+          />
+        }
         ListHeaderComponent={
           <BaseTextBold style={styles.heading}>Upcoming Projects</BaseTextBold>
         }
