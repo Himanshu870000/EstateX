@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   FlatList,
   Platform,
 } from 'react-native';
@@ -68,6 +69,22 @@ const SupportType = ({filter}: any) => {
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
+  const [refreshing, setRefreshing] = useState(false);
+
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+  
+    dispatch(
+      getSupportDetails({
+        userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
+        filter: selectedMonth.toUpperCase().replace(/\s+/g, '_'),
+      })
+    ).finally(() => {
+      setRefreshing(false); // stop loader once API call completes
+    });
+  }, [dispatch, userInfo, selectedMonth]);
+  
 
   const dispatch: AppDispatch = useDispatch();
   const {
@@ -201,6 +218,14 @@ const SupportType = ({filter}: any) => {
         showsVerticalScrollIndicator={false}
         keyExtractor={item => item.id.toString()}
         contentContainerStyle={{paddingVertical: '14%', paddingTop: 20,}} // padding instead of margin
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#2196F3']} // Android spinner color
+            tintColor="#2196F3" // iOS spinner color
+          />
+        }
         renderItem={({item}) => {
           const rating = Number((item as any).rating_given);
           return (

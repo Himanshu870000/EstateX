@@ -2,13 +2,14 @@ import {useNavigation} from '@react-navigation/native';
 import {useSelector} from 'react-redux';
 import {useAppDispatch} from '../SplashScreen';
 import {getReferrals, Referral} from '../../redux/Slices/authSlice/thunk';
-import React, {useState, useContext, useEffect} from 'react';
+import React, {useState, useContext,useCallback, useEffect} from 'react';
 import {
   View,
   StyleSheet,
   TouchableOpacity,
   Dimensions,
   FlatList,
+  RefreshControl,
   Platform,
 } from 'react-native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -60,6 +61,28 @@ const ReferralList = () => {
   // Filter options
   const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
 
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+  
+    if (userInfo?.customerData?.matchedUser?.Email) {
+      const apiFilterValue = selectedMonth.toUpperCase().replace(/\s+/g, '_');
+  
+      dispatch(
+        getReferrals({
+          userEmail: userInfo.customerData.matchedUser.Email,
+          filter: apiFilterValue,
+        })
+      ).finally(() => {
+        setRefreshing(false); // stop loader once API call completes
+      });
+    } else {
+      setRefreshing(false); // in case no email is available
+    }
+  }, [dispatch, userInfo]);
+  
+
   const fetchReferrals = (filterValue: string) => {
     if (userInfo?.customerData?.matchedUser?.Email) {
       const apiFilterValue = filterValue.toUpperCase().replace(/\s+/g, '_');
@@ -107,6 +130,14 @@ const ReferralList = () => {
           }
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#2196F3']} // Android spinner color
+              tintColor="#2196F3" // iOS spinner color
+            />
+          }
           renderItem={({item}: {item: Referral}) => (
             <View style={styles.card}>
               <View style={styles.cardRow}>

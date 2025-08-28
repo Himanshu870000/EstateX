@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext,useCallback, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -7,6 +7,7 @@ import {
   FlatList,
   AppState,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import DocumentCard from '../../components/DocumentCard';
 import {useNavigation} from '@react-navigation/native';
@@ -40,7 +41,28 @@ const DocumentListScreen = () => {
   const {documents} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
   const { colors } = useContext(ThemeContext);
+  const [refreshing, setRefreshing] = useState(false);
+
   const styles = style(colors);
+
+  const fetchDocuments = useCallback(async () => {
+    setLoading(true);
+    const params = {
+      userEmail: currentUser?.customerData?.matchedUser?.Email,
+    };
+    await dispatch(getDocuments(params));
+    setLoading(false);
+  }, [dispatch, currentUser]);
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchDocuments();
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -109,6 +131,14 @@ const DocumentListScreen = () => {
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={renderEmptyComponent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#2196F3']} // Android spinner color
+              tintColor={'#2196F3'} // iOS spinner color
+            />
+          }
         />
       )}
     </SafeAreaView>

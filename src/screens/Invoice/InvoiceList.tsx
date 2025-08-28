@@ -1,10 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect,useCallback, useState } from 'react';
 import {
   View,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
   FlatList,
+  RefreshControl,
   Platform,
   ActivityIndicator,
 } from 'react-native';
@@ -41,6 +42,8 @@ const InvoiceList = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const currentUser = useSelector((state: RootState) => state.user?.userInfo);
   const { invoices, loading } = useSelector((state: RootState) => state.user);
+  const [refreshing, setRefreshing] = useState(false);
+
 
   const dispatch = useDispatch<AppDispatch>();
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
@@ -58,7 +61,20 @@ const InvoiceList = () => {
         dispatch(getInvoices(params))
       }, [dispatch])
     );
-
+    const fetchInvoices = useCallback(() => {
+      const params = {
+        userEmail: (currentUser as any)?.customerData?.matchedUser?.Email,
+      };
+      dispatch(getInvoices(params));
+    }, [dispatch, currentUser]);
+    
+    const onRefresh = useCallback(() => {
+      setRefreshing(true);
+      fetchInvoices();
+      setTimeout(() => {
+        setRefreshing(false);
+      }, 1000); // small delay for smoother UI
+    }, [fetchInvoices]);
 
 
   const renderInvoiceItem = ({ item, index }: any) => {
@@ -118,6 +134,9 @@ const InvoiceList = () => {
         keyExtractor={(item, index) => index.toString()}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
         ListEmptyComponent={
           <EmptyList
             title="No Invoices Available"
