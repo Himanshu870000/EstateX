@@ -1,12 +1,13 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useContext } from 'react';
+import React, { useContext,useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
   ActivityIndicator,
-  Platform
+  Platform,
+  RefreshControl
 } from 'react-native';
 import BookingCard from '../../ReusableComponents/BookingCard';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -42,6 +43,27 @@ const UnitDetailList = () => {
     unitListLoading: state?.user.unitListLoading,
     unitListError: state?.user.unitListError
   }));
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchUnits = useCallback(() => {
+    const email = userInfo?.customerData?.matchedUser?.Email;
+    if (email) {
+      return dispatch(getUnitList({ userEmail: email }));
+    }
+    return Promise.resolve(); // fallback if no email
+  }, [dispatch, userInfo]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchUnits();
+    }, [fetchUnits])
+  );
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    fetchUnits().finally(() => setRefreshing(false));
+  }, [fetchUnits]);
 
   const { userInfo } = useSelector((state) => state.user);
 
@@ -99,6 +121,9 @@ const UnitDetailList = () => {
         renderItem={renderItem}
         keyExtractor={(item) => item.booking_id}
         contentContainerStyle={styles.listContainer}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
         ListEmptyComponent={
           <EmptyList
             title="No Unit Details Available"

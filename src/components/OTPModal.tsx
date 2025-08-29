@@ -25,7 +25,6 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
   const [canResend, setCanResend] = useState(true);
   const otp = `${currentUser?.userInfo?.customerData?.otp}`;
 
-  // Timer effect
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (timer > 0) {
@@ -44,27 +43,24 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
     };
   }, [timer]);
 
-  // Start timer when modal becomes visible
   useEffect(() => {
     if (visible) {
-      setTimer(120); // Start with 2 minutes
-      setCanResend(false); // Disable resend initially
+      setTimer(120); 
+      setCanResend(false); 
       setOtp('');
     }
   }, [visible]);
 
-  // Format timer display
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Handle resend OTP
   const handleResendOtp = useCallback(() => {
     if (canResend) {
       setOtp('');
-      setTimer(120); // 2 minutes = 120 seconds
+      setTimer(120);
       setCanResend(false);
       onResendOtp();
     }
@@ -102,7 +98,7 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                   </BaseTextBold>
 
                   <OTPInputView
-                    style={{ width: '110%', height: hp(8) }}
+                    style={{ width: '110%', height: hp(8), paddingHorizontal:15 }}
                     pinCount={6}
                     code={otpValue}
                     onCodeChanged={setOtp}
@@ -115,29 +111,28 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                     }}
                   />
 
-                  <View style={styles.resendCard}>
-                    <View style={styles.resendContent}>
-                      <BaseTextBold style={styles.resendBaseText}>
-                        {timer > 0 
-                          ? `Didn't get the code? ${formatTime(timer)}`
-                          : "Didn't get the code?"
-                        }
-                      </BaseTextBold>
-                        <TouchableOpacity
-                          onPress={handleResendOtp}
-                          disabled={!canResend}
-                          style={styles.resendButton}
-                        >
-                          <BaseTextBold style={styles.resendLinkText}>
-                            Resend
-                          </BaseTextBold>
-                        </TouchableOpacity>
-                    </View>
-                  </View>
+                <View style={styles.resendCard}>
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <BaseTextBold style={styles.resendBaseText}>
+                      Didn't get the code?
+                      {timer > 0 ? ` ${formatTime(timer)}` : ""}
+                    </BaseTextBold>
 
+                    {/* Show Resend only when timer is 0 */}
+                    {timer === 0 && (
+                      <TouchableOpacity
+                        onPress={handleResendOtp}
+                        style={{ marginLeft: 5 }}
+                      >
+                        <BaseTextBold style={styles.resendLinkText}>
+                          Resend
+                        </BaseTextBold>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
                   <View style={styles.buttonRow}>
                     <TouchableOpacity style={styles.backBtn} onPress={() => {
-                      // Reset timer and resend state when going back
                       setTimer(0);
                       setCanResend(true);
                       setOtp('');
@@ -179,12 +174,12 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   modalContainer: {
-    width: wp('85%'), // 85% of screen width
-    height: hp('58%'), // 60% of screen height
-    maxWidth: 400, // Maximum width for larger screens
-    maxHeight: 600, // Maximum height for larger screens
-    minWidth: 280, // Minimum width for smaller screens
-    minHeight: 400, // Minimum height for smaller screens
+    width: wp('85%'), 
+    height: hp('58%'),
+    maxWidth: 400, 
+    maxHeight: 600,
+    minWidth: 280, 
+    minHeight: 400,
   },
   backgroundImage: {
     flex: 1,
@@ -228,7 +223,6 @@ const styles = StyleSheet.create({
     marginVertical: RFValue(15),
     alignSelf: 'center',
     width: '110%',
-    // flex: 1,
     alignItems: 'center',
   },
   otpBox: {
@@ -260,11 +254,11 @@ const styles = StyleSheet.create({
     padding: RFValue(4),
     marginTop: hp(2),
     marginHorizontal: RFValue(10),
-    elevation: 3,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    // elevation: 3,
+    // shadowColor: GlobalStyles.colors.Black,
+    // shadowOffset: { width: 0, height: 2 },
+    // shadowOpacity: 0.1,
+    // shadowRadius: 4,
   },
   resendContent: {
     // flexDirection: 'row',

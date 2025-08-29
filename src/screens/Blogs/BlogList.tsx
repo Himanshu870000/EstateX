@@ -1,10 +1,11 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext,useCallback, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
   FlatList,
   TouchableOpacity,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import BackButton from '../../ReusableComponents/BackButton';
 import {useNavigation} from '@react-navigation/native';
@@ -34,6 +35,8 @@ const BlogList = () => {
   const {blogs} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
   const { colors } = useContext(ThemeContext);
+  const [refreshing, setRefreshing] = useState(false);
+
   const styles = style(colors);
   console.log('blogs--->', blogs);
 
@@ -45,6 +48,21 @@ const BlogList = () => {
       year: 'numeric',
     });
   };
+  const fetchBlogs = useCallback(() => {
+    setLoading(true);
+    return dispatch(getBlogs())
+      .finally(() => setLoading(false));
+  }, [dispatch]);
+
+  useEffect(() => {
+    fetchBlogs();
+  }, [fetchBlogs]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    dispatch(getBlogs())
+      .finally(() => setRefreshing(false));
+  }, [dispatch]);
 
   useEffect(() => {
     dispatch(getBlogs())
@@ -136,6 +154,9 @@ const BlogList = () => {
             <BaseTextBold style={styles.heading}>
               Recommended Blogs
             </BaseTextBold>
+          }
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
           renderItem={renderItem}
           ListEmptyComponent={renderEmptyComponent}
