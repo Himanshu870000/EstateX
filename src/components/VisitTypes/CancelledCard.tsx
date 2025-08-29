@@ -27,6 +27,7 @@ export type CancelledVisit = {
   crm_person: string;
   address: string;
   cancelled_on?: string;
+  visit_cancelled_date?: string;
   remarks?: string;
 };
 
@@ -51,13 +52,30 @@ const CancelledCard: React.FC<Props> = ({
   const styles = style(colors);
 
   const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      weekday: 'long',
-    });
+    try {
+      if (!dateStr || dateStr.trim() === '') {
+        return 'N/A';
+      }
+      
+      const date = new Date(dateStr);
+      
+      // Check if the date is valid
+      if (isNaN(date.getTime())) {
+        console.warn('Invalid date format:', dateStr);
+        return 'Invalid Date';
+      }
+      
+      // Format as DD/MM/YYYY, Day
+      const day = date.getDate().toString().padStart(2, '0');
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const year = date.getFullYear();
+      const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
+      
+      return `${day}/${month}/${year}, ${weekday}`;
+    } catch (error) {
+      console.error('Error formatting date:', error, 'for date:', dateStr);
+      return 'N/A';
+    }
   };
 
   const formatTime = (timeStr: string) => {
@@ -107,11 +125,13 @@ const CancelledCard: React.FC<Props> = ({
             </View>
             <View style={styles.detailRow}>
               <BaseTextBold style={styles.label}>Canceled On: </BaseTextBold>
-              <BaseText style={styles.value}>{item.visit_cancelled_date ? formatDate(item.visit_cancelled_date) : '-'}</BaseText>
+              <BaseText style={styles.value}>
+                {item.visit_cancelled_date ? formatDate(item.visit_cancelled_date) : '-'}
+              </BaseText>
             </View>
             <View style={styles.detailRow}>
               <BaseTextBold style={styles.label}>Remarks: </BaseTextBold>
-              <BaseText style={styles.value}>{item.cancelReason || '-'}</BaseText>
+              <BaseText style={styles.value}>{item.remarks || '-'}</BaseText>
             </View>
           </View>
   

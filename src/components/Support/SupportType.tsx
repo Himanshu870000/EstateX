@@ -26,6 +26,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   getSupportDetails,
   postSupportRating,
+  raiseCaseAgain,
 } from '../../redux/Slices/authSlice/thunk';
 import {RootState, AppDispatch} from '../../redux/store';
 import {useFocusEffect} from '@react-navigation/native';
@@ -66,6 +67,7 @@ const SupportType = ({filter}: any) => {
   >(null);
   const [ratingModalVisible, setRatingModalVisible] = useState(false);
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
@@ -76,6 +78,8 @@ const SupportType = ({filter}: any) => {
     supportError,
     supportRating,
     supportRatingLoading,
+    raiseCaseAgainLoading,
+    raiseCaseAgainError,
     userInfo,
   } = useSelector((state: RootState) => state.user);
   const [selectedMonth, setSelectedMonth] = useState('This Month');
@@ -147,7 +151,7 @@ const SupportType = ({filter}: any) => {
     complaint: import('../../redux/Slices/authSlice/thunk').Complaint,
   ) => {
     setSelectedComplaint(complaint);
-    setRatingModalVisible(true);
+    setShowPreRateModal(true);
   };
 
   // Submit rating handler
@@ -295,14 +299,43 @@ const SupportType = ({filter}: any) => {
           Continue to close the ticket.
         </BaseText>
 
+        {raiseCaseAgainError && (
+          <BaseText style={styles.errorText}>
+            {raiseCaseAgainError}
+          </BaseText>
+        )}
+
+
+
         <View style={styles.actionRow}>
           <TouchableOpacity
-            style={[styles.raiseButton]}
-            onPress={() => {
-              setShowPreRateModal(false);
-              navigation.navigate('ServiceRequest');
-            }}>
-            <BaseTextBold style={styles.blueBaseText}>Raise Again</BaseTextBold>
+            style={[styles.raiseButton, raiseCaseAgainLoading && styles.disabledButton]}
+            onPress={async () => {
+              if (selectedComplaint) {
+                // Clear any previous errors
+                
+                try {
+                  await dispatch(raiseCaseAgain({
+                    caseId: selectedComplaint.caseId
+                  })).unwrap();
+                  console.log('Case raised again successfully');
+                  
+                  // Show success modal
+                  setShowSuccessModal(true);
+                  
+                  // Close the pre-rate modal
+                  setShowPreRateModal(false);
+                } catch (error) {
+                  console.error('Error raising case again:', error);
+                  // Keep modal open to show error message
+                }
+              }
+            }}
+            disabled={raiseCaseAgainLoading}>
+            <BaseTextBold style={styles.blueBaseText}>
+              {raiseCaseAgainLoading ? 'Raising...' : 'Raise Again'}
+            </BaseTextBold>
+
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -311,7 +344,7 @@ const SupportType = ({filter}: any) => {
               setShowPreRateModal(false);
               setShowThankYou(false);
               setSelectedRating(0);
-              setShowRateModal(true);
+              setRatingModalVisible(true);
             }}>
             <BaseTextBold style={styles.whiteBaseText}>Continue</BaseTextBold>
           </TouchableOpacity>
@@ -375,6 +408,43 @@ const SupportType = ({filter}: any) => {
             </View>
           )
         )}
+      </GlassmorphismEffect>
+
+      {/* Success Modal for Raise Case Again */}
+      <GlassmorphismEffect
+        showModal={showSuccessModal}
+        modalHeight={wp('100')}
+        modalWidth={wp('100')}
+        onPressBackDrop={() => setShowSuccessModal(false)}>
+        <FastImage
+          source={Imagepath.APPROVED_GIF}
+          style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
+        />
+        <BaseTextBold style={styles.successBaseText}>
+          {'Your request has been raised successfully!'}
+        </BaseTextBold>
+        <BaseText style={styles.modalDescription}>
+          We have received your service request and it is now being reviewed by
+          our team. Thank you for contacting Ramky Estates.
+        </BaseText>
+        <TouchableOpacity 
+          onPress={() => {
+            setShowSuccessModal(false);
+            // Call getSupportDetails when closing the success modal
+            dispatch(
+              getSupportDetails({
+                userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
+                filter: selectedMonth
+                  .toUpperCase()
+                  .replace(/\s+/g, '_'),
+              }),
+            );
+          }} 
+          style={styles.successModalButton}>
+          <BaseTextBold style={styles.successModalButtonText}>
+            Close
+          </BaseTextBold>
+        </TouchableOpacity>
       </GlassmorphismEffect>
     </>
   );
@@ -645,5 +715,42 @@ const style = (colors: any) =>
       fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
       lineHeight: 20,
       letterSpacing: 0,
+    },
+    errorText: {
+      color: 'red',
+      fontSize: RFValue(12),
+      textAlign: 'center',
+      marginBottom: 16,
+    },
+
+    loadingText: {
+      color: colors.primary,
+      fontSize: RFValue(10),
+      textAlign: 'center',
+      fontStyle: 'italic',
+    },
+    successBaseText: {
+      fontSize: RFValue(16),
+      textAlign: 'center',
+      marginBottom: 2,
+      color: GlobalStyles.colors.White,
+    },
+    modalDescription: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.White,
+      marginBottom: 20,
+      textAlign: 'justify',
+      paddingHorizontal: 25,
+    },
+    successModalButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      paddingVertical: 8,
+      paddingHorizontal: 90,
+      borderRadius: 50,
+      alignSelf: 'center',
+    },
+    successModalButtonText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontSize: RFValue(14),
     },
   });

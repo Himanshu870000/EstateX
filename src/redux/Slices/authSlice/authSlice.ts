@@ -23,6 +23,8 @@ import {
   getSupportDetails,
   postSupportRating,
   SupportRatingResponse,
+  raiseCaseAgain,
+  RaiseCaseAgainResponse,
   registerEvent,
   getBankPartners,
   BankPartner,
@@ -137,6 +139,8 @@ export interface AuthState {
   supportError?: string;
   supportRating?: SupportRatingResponse;
   supportRatingLoading: boolean;
+  raiseCaseAgainLoading: boolean;
+  raiseCaseAgainError?: string | null;
   registerEventLoading?: boolean;
   registerEventError?: string | null;
   registerEventSuccess?: any | null;
@@ -190,6 +194,8 @@ const initialState: AuthState = {
   supportError: undefined,
   supportRating: undefined,
   supportRatingLoading: false,
+  raiseCaseAgainLoading: false,
+  raiseCaseAgainError: null,
   registerEventLoading: false,
   registerEventError: null,
   registerEventSuccess: null,
@@ -500,6 +506,21 @@ export const AuthSlice = createSlice({
       )
       .addCase(postSupportRating.rejected, state => {
         state.supportRatingLoading = false;
+      });
+    // raiseCaseAgain
+    builder
+      .addCase(raiseCaseAgain.pending, state => {
+        state.raiseCaseAgainLoading = true;
+        state.raiseCaseAgainError = null;
+      })
+      .addCase(raiseCaseAgain.fulfilled, (state, action) => {
+        state.raiseCaseAgainLoading = false;
+        // Clear any previous errors
+        state.raiseCaseAgainError = null;
+      })
+      .addCase(raiseCaseAgain.rejected, (state, action) => {
+        state.raiseCaseAgainLoading = false;
+        state.raiseCaseAgainError = action.error?.message || 'Failed to raise case again';
       });
     // registerEvent
     builder

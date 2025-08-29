@@ -35,12 +35,30 @@ const CancelledDetails: React.FC = () => {
 
 
   const formatDate = (date: string) => {
-    const d = new Date(date);
-    return d.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
+    try {
+      if (!date || date.trim() === '') {
+        return 'N/A';
+      }
+      
+      const d = new Date(date);
+      
+      // Check if the date is valid
+      if (isNaN(d.getTime())) {
+        console.warn('Invalid date format:', date);
+        return 'Invalid Date';
+      }
+      
+      // Format as DD/MM/YYYY, Day
+      const day = d.getDate().toString().padStart(2, '0');
+      const month = (d.getMonth() + 1).toString().padStart(2, '0');
+      const year = d.getFullYear();
+      const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
+      
+      return `${day}/${month}/${year}, ${weekday}`;
+    } catch (error) {
+      console.error('Error formatting date:', error, 'for date:', date);
+      return 'N/A';
+    }
   };
 
   const formatTime = (time: string) => {

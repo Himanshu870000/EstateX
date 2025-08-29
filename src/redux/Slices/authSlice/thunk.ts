@@ -523,6 +523,7 @@ export interface Complaint {
   id: string;
   description: string | null;
   created_date: string;
+  caseId: string;
 }
 
 export interface SupportDetails {
@@ -569,6 +570,29 @@ export const postSupportRating = createAsyncThunk<
   try {
     const response = await SF_APIS.post('apexrest/services', params);
     return {message: response.data} as SupportRatingResponse;
+  } catch (error: any) {
+    return rejectWithValue(error);
+  }
+});
+
+// Raise Case Again API Types
+export interface RaiseCaseAgainRequest {
+  caseId: string;
+}
+
+export interface RaiseCaseAgainResponse {
+  message: string;
+}
+
+// Thunk for raising case again
+export const raiseCaseAgain = createAsyncThunk<
+  RaiseCaseAgainResponse,
+  RaiseCaseAgainRequest,
+  {rejectValue: any}
+>('user/raiseCaseAgain', async (params, {rejectWithValue}) => {
+  try {
+    const response = await SF_APIS.put('apexrest/services', params);
+    return {message: response.data} as RaiseCaseAgainResponse;
   } catch (error: any) {
     return rejectWithValue(error);
   }
