@@ -759,7 +759,9 @@ const style = (colors: any) =>
     summaryBox: {
       flex: 1,
       borderRadius: 8,
-      padding: 10,
+      paddingHorizontal: 5,
+      paddingTop: 10,
+      paddingBottom: 5,
       marginHorizontal: 4,
     },
     summaryAmount: {
