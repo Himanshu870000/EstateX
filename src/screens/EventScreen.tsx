@@ -159,6 +159,7 @@ const style = (colors: any) => StyleSheet.create({
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: 20,
+    marginHorizontal:15
   },
   modalButton: {
     backgroundColor: GlobalStyles.colors.White,
