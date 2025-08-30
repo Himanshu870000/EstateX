@@ -72,18 +72,17 @@ const CompletedDetails: React.FC = () => {
   };
 
   const formatTime = (time: string) => {
-    if (!time) return 'N/A';
+    if (!time) {
+      return 'N/A';
+    }
     
     try {
       // Handle different time formats
       let date: Date;
       
       if (time.includes('Z') || time.includes('+')) {
-        // This is a UTC time string like "05:28:42.421Z"
-        // Create full ISO string by prepending today's date
-        const today = new Date().toISOString().split('T')[0]; // Get YYYY-MM-DD
-        const fullISOString = `${today}T${time}`;
-        date = new Date(fullISOString);
+        // This is a UTC time string, parse it directly
+        date = new Date(time);
       } else if (time.includes('T')) {
         // This is already a full ISO string
         date = new Date(time);
@@ -94,7 +93,6 @@ const CompletedDetails: React.FC = () => {
       
       // Check if the date is valid
       if (isNaN(date.getTime())) {
-        console.warn('Invalid time format:', time);
         // Try alternative parsing approaches
         try {
           // Try parsing as just time (HH:MM:SS)
@@ -129,7 +127,7 @@ const CompletedDetails: React.FC = () => {
       
       return formattedTime;
     } catch (error) {
-      console.error('Error formatting time:', error, time);
+      console.error('Error formatting time:', error);
       return 'N/A';
     }
   };

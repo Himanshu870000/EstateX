@@ -130,7 +130,7 @@ const CancelVisit: React.FC = ({ route }: any) => {
               <View style={styles.fixedButtonContainer}>
                 <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
                   <BaseTextBold style={styles.cancelButtonBaseText}>
-                    Cancel Visi
+                    Cancel Visit
                   </BaseTextBold>
                 </TouchableOpacity>
               </View>
