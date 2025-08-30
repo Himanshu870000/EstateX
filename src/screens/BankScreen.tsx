@@ -62,61 +62,42 @@ const BankScreen: React.FC = () => {
     setModalVisible(true);
   };
 
-  // Shimmer loader for bank cards
-  const renderShimmer = () => (
-    <View>
-      <View style={styles.row}>
-        {[1, 2].map((_, idx) => (
-          <Card key={idx} style={styles.card as ViewStyle}>
-            <ShimmerPlaceholder
-              LinearGradient={LinearGradient}
-              style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
-              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-            />
-            <ShimmerPlaceholder
-              LinearGradient={LinearGradient}
-              style={{ width: 80, height: 16, borderRadius: 4, marginTop: 8 }}
-              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-            />
-            <ShimmerPlaceholder
-              LinearGradient={LinearGradient}
-              style={{ width: 60, height: 12, borderRadius: 4, marginTop: 4 }}
-              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-            />
-            <ShimmerPlaceholder
-              LinearGradient={LinearGradient}
-              style={{ width: 70, height: 14, borderRadius: 4, marginTop: 8 }}
-              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-            />
-          </Card>
+  // Shimmer loader for bank cards - shows 4 placeholder cards by default
+  const renderShimmer = () => {
+    const shimmerRows = 2; // Show 2 rows of shimmer
+    return (
+      <View>
+        {Array.from({ length: shimmerRows }, (_, rowIndex) => (
+          <View key={`shimmer-row-${rowIndex}`} style={styles.row}>
+            {[0, 1].map((colIndex) => (
+              <Card key={`shimmer-${rowIndex}-${colIndex}`} style={styles.card as ViewStyle}>
+                <ShimmerPlaceholder
+                  LinearGradient={LinearGradient}
+                  style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
+                  shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+                />
+                <ShimmerPlaceholder
+                  LinearGradient={LinearGradient}
+                  style={{ width: 80, height: 16, borderRadius: 4, marginTop: 8 }}
+                  shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+                />
+                <ShimmerPlaceholder
+                  LinearGradient={LinearGradient}
+                  style={{ width: 60, height: 12, borderRadius: 4, marginTop: 4 }}
+                  shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+                />
+                <ShimmerPlaceholder
+                  LinearGradient={LinearGradient}
+                  style={{ width: 70, height: 14, borderRadius: 4, marginTop: 8 }}
+                  shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+                />
+              </Card>
+            ))}
+          </View>
         ))}
       </View>
-      <View style={styles.centeredRow}>
-        <Card style={styles.card as ViewStyle}>
-          <ShimmerPlaceholder
-            LinearGradient={LinearGradient}
-            style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 8 }}
-            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-          />
-          <ShimmerPlaceholder
-            LinearGradient={LinearGradient}
-            style={{ width: 80, height: 16, borderRadius: 4, marginTop: 8 }}
-            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-          />
-          <ShimmerPlaceholder
-            LinearGradient={LinearGradient}
-            style={{ width: 60, height: 12, borderRadius: 4, marginTop: 4 }}
-            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-          />
-          <ShimmerPlaceholder
-            LinearGradient={LinearGradient}
-            style={{ width: 70, height: 14, borderRadius: 4, marginTop: 8 }}
-            shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-          />
-        </Card>
-      </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -128,7 +109,7 @@ const BankScreen: React.FC = () => {
       ) : error ? (
         <BaseText style={{ color: 'red' }}>{error}</BaseText>
       ) : (
-        bankDetails && bankDetails.length === 0 ? (
+        !bankDetails || bankDetails.length === 0 ? (
           <View style={styles.noDataContainer}>
             <Imagepath.BANK_NO_DATA width={100} height={100} style={{ alignSelf: 'center', marginBottom: 16 }} />
             <BaseTextBold style={styles.noDataTitle}>No Banking Partners Available</BaseTextBold>
@@ -138,47 +119,48 @@ const BankScreen: React.FC = () => {
           </View>
         ) : (
           <>
-            <View style={styles.row}>
-              {bankDetails && bankDetails.slice(0, 2).map((bank: any, idx: number) => (
-                <Card key={bank.bank_name + idx} style={styles.card as ViewStyle}>
-                  <SmartImage
-                    source={bank.bank_image_url}
-                    style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 4 }}
-                    resizeMode="contain"
-                    showLoader={true}
-                    useDataUrl={false}
-                    onLoad={() => console.log('Bank image loaded successfully:', bank.bank_name)}
-                    onError={(error) => console.error('Bank image failed to load:', bank.bank_name, error)}
-                  />
-                  <BaseTextBold style={styles.bankName}>{bank.bank_name}</BaseTextBold>
-                  <BaseText style={styles.region}>{bank.bank_type}</BaseText>
-                  <TouchableOpacity onPress={() => handleCardPress(bank)}>
-                    <BaseTextBold style={styles.link}>View Details</BaseTextBold>
-                  </TouchableOpacity>
-                </Card>
-              ))}
-            </View>
-
-            <View style={styles.centeredRow}>
-              {bankDetails && bankDetails[2] && (
+            {/* Dynamic grid - creates rows of 2 banks each */}
+            {bankDetails && Array.from({ length: Math.ceil(bankDetails.length / 2) }, (_, rowIndex) => (
+              <View key={`row-${rowIndex}`} style={styles.row}>
+                {/* First bank in this row */}
                 <Card style={styles.card as ViewStyle}>
                   <SmartImage
-                    source={bankDetails[2].bank_image_url}
+                    source={bankDetails[rowIndex * 2].bank_image_url}
                     style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 4 }}
                     resizeMode="contain"
                     showLoader={true}
                     useDataUrl={false}
-                    onLoad={() => console.log('Bank image loaded successfully:', bankDetails[2].bank_name)}
-                    onError={(error) => console.error('Bank image failed to load:', bankDetails[2].bank_name, error)}
+                    onLoad={() => console.log('Bank image loaded successfully:', bankDetails[rowIndex * 2].bank_name)}
+                    onError={(error) => console.error('Bank image failed to load:', bankDetails[rowIndex * 2].bank_name, error)}
                   />
-                  <BaseTextBold style={styles.bankName}>{bankDetails[2].bank_name}</BaseTextBold>
-                  <BaseText style={styles.region}>{bankDetails[2].bank_type}</BaseText>
-                  <TouchableOpacity onPress={() => handleCardPress(bankDetails[2])}>
+                  <BaseTextBold style={styles.bankName}>{bankDetails[rowIndex * 2].bank_name}</BaseTextBold>
+                  <BaseText style={styles.region}>{bankDetails[rowIndex * 2].bank_type}</BaseText>
+                  <TouchableOpacity onPress={() => handleCardPress(bankDetails[rowIndex * 2])}>
                     <BaseTextBold style={styles.link}>View Details</BaseTextBold>
                   </TouchableOpacity>
                 </Card>
-              )}
-            </View>
+
+                {/* Second bank in this row (if exists) */}
+                {bankDetails[rowIndex * 2 + 1] && (
+                  <Card style={styles.card as ViewStyle}>
+                    <SmartImage
+                      source={bankDetails[rowIndex * 2 + 1].bank_image_url}
+                      style={{ width: 48, height: 48, borderRadius: 8, marginBottom: 4 }}
+                      resizeMode="contain"
+                      showLoader={true}
+                      useDataUrl={false}
+                      onLoad={() => console.log('Bank image loaded successfully:', bankDetails[rowIndex * 2 + 1].bank_name)}
+                      onError={(error) => console.error('Bank image failed to load:', bankDetails[rowIndex * 2 + 1].bank_name, error)}
+                    />
+                    <BaseTextBold style={styles.bankName}>{bankDetails[rowIndex * 2 + 1].bank_name}</BaseTextBold>
+                    <BaseText style={styles.region}>{bankDetails[rowIndex * 2 + 1].bank_type}</BaseText>
+                    <TouchableOpacity onPress={() => handleCardPress(bankDetails[rowIndex * 2 + 1])}>
+                      <BaseTextBold style={styles.link}>View Details</BaseTextBold>
+                    </TouchableOpacity>
+                  </Card>
+                )}
+              </View>
+            ))}
           </>
         )
       )}
