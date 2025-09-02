@@ -80,46 +80,71 @@ const InvoiceList = () => {
   const renderInvoiceItem = ({ item, index }: any) => {
     const IconComponent = index % 2 === 0 ? InvoiceBlue : InvoicePurple;
 
+    // Calculate counts from the invoices array
+    const invoices = item.details?.invoices || [];
+    const unpaidCount = invoices.filter((inv: any) => 
+      inv.status.includes('Unpaid') || inv.status.includes('Partially Paid')
+    ).length;
+    const overdueCount = invoices.filter((inv: any) => 
+      inv.status.includes('Overdue')
+    ).length;
+
+    // Check if this item has SAP data (not just "No SAP data available")
+    const hasSapData = invoices.some((inv: any) => 
+      inv.title !== 'No SAP data available' && inv.status[0] !== 'Unknown'
+    );
+
+    if (loading) {
+      return (
+        <>
+          {[...Array(3)].map((_, i) => (
+            <ShimmerPlaceholder
+              key={i}
+              LinearGradient={LinearGradient}
+              style={styles.shimmer}
+              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+            />
+          ))}
+        </>
+      );
+    }
+
+    // Only render items that have SAP data
+    if (!hasSapData) {
+      return null;
+    }
+
     return (
-     loading ?
-        [...Array(3)].map((_, i) => (
-        <ShimmerPlaceholder
-          key={i}
-          LinearGradient={LinearGradient}
-          style={styles.shimmer}
-          shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
-        />
-      )):
-        <View style={styles.card}>
-          <View style={styles.cardContent}>
-            <View style={styles.BaseTextContainer}>
-              <BaseTextBold style={styles.projectName}>
-                {item.project_name}
+      <View style={styles.card}>
+        <View style={styles.cardContent}>
+          <View style={styles.BaseTextContainer}>
+            <BaseTextBold style={styles.projectName}>
+              {item.details?.project_name || 'N/A'}
+            </BaseTextBold>
+            <BaseText style={styles.invoiceStatus}>
+              {overdueCount} Overdue, {unpaidCount} Unpaid
+            </BaseText>
+
+            <TouchableOpacity
+              style={styles.detailsRow}
+              onPress={() =>
+                navigation.navigate('InvoiceDetailsScreen', {
+                  item: item,
+                  selectedFilter: selectedFilter,
+                })
+              }>
+              <BaseTextBold style={styles.viewDetails}>
+                View details
               </BaseTextBold>
-              <BaseText style={styles.invoiceStatus}>
-                {item.overdue_count} Overdue, {item.unpaid_count} Unpaid
-              </BaseText>
+              {colors.currentTheme=='light' ?
+              <Imagepath.RIGHT_ARROW_CIRCLE_SVG  style={{top:6}}/>:
+              <Imagepath.RightArrW style={{top:6}}/>}
+            </TouchableOpacity>
+          </View>
 
-              <TouchableOpacity
-                style={styles.detailsRow}
-                onPress={() =>
-                  navigation.navigate('InvoiceDetailsScreen', {
-                    item: item,
-                    selectedFilter: selectedFilter,
-                  })
-                }>
-                <BaseTextBold style={styles.viewDetails}>
-                  View details
-                </BaseTextBold>
-                {colors.currentTheme=='light' ?
-                <Imagepath.RIGHT_ARROW_CIRCLE_SVG  style={{top:6}}/>:
-                <Imagepath.RightArrW style={{top:6}}/>}
-              </TouchableOpacity>
-            </View>
-
-            </View>
-            <IconComponent width={82} height={82} style={styles.svgIcon} />
-        </View>
+          </View>
+          <IconComponent width={82} height={82} style={styles.svgIcon} />
+      </View>
     );
   };
 

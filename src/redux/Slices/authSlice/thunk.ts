@@ -2,6 +2,209 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import {api as SF_APIS} from '../../../Api/api';
 import {USER} from './authSlice';
 
+// SAP API Credentials
+const SAP_USERNAME = 'sb-f3945bb7-eadf-4b64-bbc4-a3ccb47173b5!b405227|it-rt-ramky-test-tyduy8ui!b182722';
+const SAP_PASSWORD = 'c4cb8013-d03c-4ac3-9aee-53d4736d4d4e$mhe2SgyX6QtlxJMX4p_gDJhAJLlN5ZJ5n0cjDauHdyA=';
+const SAP_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/InvoiceDetails';
+const SAP_PDF_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test';
+
+// SAP API Types
+export interface SAPInvoiceDetail {
+  SalesDocument: string;
+  Description: string;
+  PaymentDate: string;
+  UnPaidAmount: string;
+  Amount: string;
+  ReceiptNo: string;
+  InvoiceID: string;
+  DueDate: string;
+}
+
+export interface SAPInvoiceResponse {
+  InvoiceDetailsSet: {
+    InvoiceDetails: SAPInvoiceDetail[];
+  };
+}
+
+// Utility function to make SAP API calls
+const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoiceDetail[]> => {
+  try {
+    console.log('🔍 Starting SAP API call for document:', documentNumber);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+    
+    const url = `${SAP_BASE_URL}?%24DocumentNumber=%27${documentNumber}%27`;
+    console.log('🌐 SAP API URL:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('📡 SAP API Response status:', response.status);
+    console.log('📡 SAP API Response headers:', response.headers);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ SAP API error response:', errorText);
+      throw new Error(`SAP API error: ${response.status} - ${errorText}`);
+    }
+
+    const data: SAPInvoiceResponse = await response.json();
+    console.log('✅ SAP API Response data:', data);
+    
+    const invoiceDetails = data.InvoiceDetailsSet?.InvoiceDetails || [];
+    console.log('📋 Invoice details extracted:', invoiceDetails);
+    
+    return invoiceDetails;
+  } catch (error: any) {
+    console.error('❌ Error fetching SAP invoice details for document', documentNumber, ':', error);
+    console.error('❌ Error details:', error.message);
+    return [];
+  }
+};
+
+// Calculate status based on UnPaidAmount and Amount
+const calculateStatus = (unpaidAmount: string, amount: string, daysOverdue: number): string => {
+  const unpaid = parseFloat(unpaidAmount);
+  const total = parseFloat(amount);
+  
+  // If overdue, status should be "Overdue" regardless of payment status
+  if (daysOverdue > 0) return 'Overdue';
+  
+  if (unpaid === 0) return 'Paid';
+  if (unpaid === total) return 'Unpaid';
+  if (unpaid > 0 && unpaid < total) return 'Partially Paid';
+  return 'Unknown';
+};
+
+// Utility function to format date from YYYYMMDD to DD/MM/YYYY
+const formatDate = (dateString: string): string => {
+  if (!dateString || dateString === '00000000') return 'N/A';
+  
+  try {
+    const year = dateString.substring(0, 4);
+    const month = dateString.substring(4, 6);
+    const day = dateString.substring(6, 8);
+    return `${day}/${month}/${year}`;
+  } catch (error) {
+    return 'N/A';
+  }
+};
+
+// Calculate days overdue
+const calculateDaysOverdue = (dueDate: string, unpaidAmount: string): number => {
+  if (!dueDate || dueDate === '00000000' || parseFloat(unpaidAmount) === 0) {
+    return 0;
+  }
+
+  try {
+    const year = parseInt(dueDate.substring(0, 4));
+    const month = parseInt(dueDate.substring(4, 6)) - 1; // Month is 0-indexed
+    const day = parseInt(dueDate.substring(6, 8));
+    
+    const dueDateObj = new Date(year, month, day);
+    const today = new Date();
+    
+    const diffTime = today.getTime() - dueDateObj.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return diffDays > 0 ? diffDays : 0;
+  } catch (error) {
+    console.error('Error calculating days overdue:', error);
+    return 0;
+  }
+};
+
+// Map SAP invoice to target structure
+const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
+  console.log('🔧 Mapping SAP invoice:', sapInvoice);
+  
+  const daysOverdue = calculateDaysOverdue(sapInvoice.DueDate, sapInvoice.UnPaidAmount);
+  console.log('📅 Days overdue calculated:', daysOverdue);
+  
+  const status = calculateStatus(sapInvoice.UnPaidAmount, sapInvoice.Amount, daysOverdue);
+  console.log('🏷️ Status calculated:', status);
+  
+  const result = {
+    unpaid_amount: `₹${sapInvoice.UnPaidAmount}`,
+    title: sapInvoice.Description,
+    tds_submission: null,
+    status: [status],
+    receipt_no: sapInvoice.ReceiptNo,
+    payment_date: formatDate(sapInvoice.PaymentDate),
+    invoice_no: sapInvoice.InvoiceID,
+    invoice_date: formatDate(sapInvoice.DueDate),
+    document_url: "",
+    days_overdue: daysOverdue,
+    amount: `₹${sapInvoice.Amount}`,
+    actions: {
+      view_tds: true,
+      view_invoice: true
+    }
+  };
+  
+  console.log('✅ Mapped result:', result);
+  return result;
+};
+
+// Utility function to fetch PDF document from SAP
+const fetchPDFDocument = async (documentNumber: string, documentType: string = 'INV'): Promise<Blob> => {
+  try {
+    console.log('🔍 Starting PDF API call for document:', documentNumber, 'type:', documentType);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+    
+    const url = `${SAP_PDF_BASE_URL}/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27`;
+    console.log('🌐 PDF API URL:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('📡 PDF API Response status:', response.status);
+    console.log('📡 PDF API Response headers:', response.headers);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ PDF API error response:', errorText);
+      throw new Error(`PDF API error: ${response.status} - ${errorText}`);
+    }
+
+    const blob = await response.blob();
+    console.log('✅ PDF blob received, size:', blob.size, 'bytes');
+    
+    return blob;
+  } catch (error: any) {
+    console.error('❌ Error fetching PDF document for document', documentNumber, ':', error);
+    console.error('❌ Error details:', error.message);
+    throw error;
+  }
+};
+
+// Thunk to fetch PDF document
+export const fetchInvoicePDF = createAsyncThunk<
+  Blob,
+  {documentNumber: string; documentType?: string},
+  {rejectValue: any}
+>(`${USER}/fetchInvoicePDF`, async (params, {rejectWithValue}) => {
+  try {
+    console.log('Starting fetchInvoicePDF with params:', params);
+    const blob = await fetchPDFDocument(params.documentNumber, params.documentType || 'INV');
+    return blob;
+  } catch (error: any) {
+    console.error('Error in fetchInvoicePDF:', error);
+    return rejectWithValue(error);
+  }
+});
+
 export interface GetUserDetailsParams {
   user_email: string;
 }
@@ -414,7 +617,37 @@ export interface ReferralsResponse {
 }
 
 export interface InvoiceResponse {
-  invoices: [];
+  invoices: Array<{
+    details: {
+      status_filters: string[];
+      project_name: string;
+      payment_gateway_note: string;
+      invoices: Array<{
+        unpaid_amount: string;
+        title: string;
+        tds_submission: string | null;
+        status: string[];
+        receipt_no: string;
+        payment_date: string;
+        invoice_no: string;
+        invoice_date: string;
+        document_url: string;
+        days_overdue: number;
+        amount: string;
+        actions: {
+          view_tds: boolean;
+          view_invoice: boolean;
+        };
+      }>;
+      filter_period: string;
+      booking_id: string;
+    };
+    UpdatedInvoice: Array<{
+      SapId: string;
+      ProjectName: string;
+      BookingId: string;
+    }>;
+  }>;
 }
 export interface BlogsResponse {
   Blogs: [];
@@ -627,15 +860,93 @@ export const getBankPartners = createAsyncThunk<
 
 export const getInvoices = createAsyncThunk<
   InvoiceResponse,
-  {userEmail: string},
+  {userEmail: string; filter?: string},
   {rejectValue: any}
 >(`${USER}/getInvoices`, async (params, {rejectWithValue}) => {
   try {
+    console.log('Starting getInvoices with params:', params);
+    
+    // Step 1: Fetch the main invoice data from the existing API
+    const filterParam = params.filter ? `&monthFilter=${params.filter}` : '';
     const response = await SF_APIS.get(
-      `apexrest/invoice?userEmail=${params.userEmail}`,
+      `apexrest/invoice?userEmail=${params.userEmail}${filterParam}`,
     );
-    return response.data as InvoiceResponse;
+    
+    const mainInvoiceData = response.data;
+    console.log('Main invoice data:', mainInvoiceData);
+
+    // Step 2: Handle the actual API response structure
+    const mergedInvoices = [];
+    
+    // The API returns { UpdatedInvoice: [...], invoices: [...] }
+    // We need to process each UpdatedInvoice and create merged data
+    const updatedInvoices = mainInvoiceData.UpdatedInvoice || [];
+    console.log('UpdatedInvoice array:', updatedInvoices);
+    
+    for (const updatedInvoice of updatedInvoices) {
+      console.log('Processing UpdatedInvoice:', updatedInvoice);
+      
+      // Skip items where SapId is empty or null
+      if (!updatedInvoice.SapId || updatedInvoice.SapId.trim() === '') {
+        console.log('Skipping UpdatedInvoice with empty SapId:', updatedInvoice);
+        continue;
+      }
+      
+      const sapInvoices = [];
+      
+      // Fetch SAP details for this SapId
+      console.log('Fetching SAP details for SapId:', updatedInvoice.SapId);
+      const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId);
+      console.log('SAP details received:', sapDetails);
+      
+      if (sapDetails && sapDetails.length > 0) {
+        const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
+        console.log('Mapped SAP invoices:', mappedSapInvoices);
+        sapInvoices.push(...mappedSapInvoices);
+      } else {
+        console.log('No SAP data available for SapId:', updatedInvoice.SapId);
+      }
+
+      // Create the merged invoice object
+      const mergedInvoice = {
+        details: {
+          status_filters: ["Paid", "Overdue", "Unpaid"],
+          project_name: updatedInvoice.ProjectName || "N/A",
+          payment_gateway_note: "COMING SOON",
+          invoices: sapInvoices.length > 0 ? sapInvoices : [
+            {
+              unpaid_amount: "₹0.00",
+              title: "No SAP data available",
+              tds_submission: null,
+              status: ["Unknown"],
+              receipt_no: "N/A",
+              payment_date: "N/A",
+              invoice_no: "N/A",
+              invoice_date: "N/A",
+              document_url: "",
+              days_overdue: 0,
+              amount: "₹0.00",
+              actions: {
+                view_tds: false,
+                view_invoice: false
+              }
+            }
+          ],
+          filter_period: params.filter || "This month",
+          booking_id: updatedInvoice.projectId || "N/A"
+        },
+        UpdatedInvoice: [updatedInvoice]
+      };
+
+      console.log('Merged invoice created:', mergedInvoice);
+      mergedInvoices.push(mergedInvoice);
+    }
+
+    const result = { invoices: mergedInvoices };
+    console.log('Final result:', result);
+    return result;
   } catch (error: any) {
+    console.error('Error in getInvoices:', error);
     return rejectWithValue(error);
   }
 });

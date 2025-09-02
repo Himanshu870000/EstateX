@@ -7,6 +7,10 @@ import {
   ScrollView,
   Text,
   Platform,
+  Alert,
+  PermissionsAndroid,
+  ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
@@ -23,10 +27,13 @@ import {
 } from 'react-native-responsive-screen';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
+import PDFViewerNew from '../../ReusableComponents/PDFViewerNew';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
-import { getInvoices } from '../../redux/Slices/authSlice/thunk';
+import { getInvoices, fetchInvoicePDF } from '../../redux/Slices/authSlice/thunk';
 import { useAppDispatch } from '../SplashScreen';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 interface InvoiceCardProps {
   title: string;
@@ -55,6 +62,20 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const [showViewer, setShowViewer] = useState(false);
   const [selectedStatusFilter, setSelectedStatusFilter] =
     useState<string>('All');
+  
+  // PDF viewer states
+  const [showPDFViewer, setShowPDFViewer] = useState(false);
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  
+  // Download states
+  const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
+  
+  // Permission states
+  const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
+  const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
+  
   const dispatch = useAppDispatch();
 
   const { selectedFilter } = route.params;
@@ -63,13 +84,31 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   // Extract the correct data structure from the API response
   const item: any = useMemo(() => {
     console.log('Raw invoices data:', invoices);
-    if (invoices?.invoices && Array.isArray(invoices.invoices) && invoices.invoices.length > 0) {
-      console.log('First invoice item:', invoices.invoices[0]);
-      return invoices.invoices[0]; // Get the first item from the invoices array
+    console.log('Route params item:', route.params.item);
+    console.log('Selected month:', selectedMonth);
+    
+    // If we have route params item, try to find matching item from current API response
+    if (route.params.item && invoices?.invoices) {
+      const currentProjectName = route.params.item.details?.project_name;
+      const matchingItem = invoices.invoices.find((inv: any) => 
+        inv.details?.project_name === currentProjectName
+      );
+      
+      if (matchingItem) {
+        console.log('Found matching item for project:', currentProjectName);
+        return matchingItem;
+      }
     }
+    
+    // Fallback to first invoice from API response
+    if (invoices?.invoices && Array.isArray(invoices.invoices) && invoices.invoices.length > 0) {
+      console.log('Using first invoice from API:', invoices.invoices[0]);
+      return invoices.invoices[0];
+    }
+    
     console.log('No invoices data found');
     return {};
-  }, [invoices]);
+  }, [invoices, route.params.item, selectedMonth]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -77,11 +116,23 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
         filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
       };
-      dispatch(getInvoices(params))
-    }, [dispatch, selectedMonth])
+      console.log('Fetching invoices with params:', params);
+      dispatch(getInvoices(params));
+    }, [dispatch, selectedMonth, userInfo])
   );
 
-  const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
+  // Check permissions on component mount
+  React.useEffect(() => {
+    const checkPermissionsOnMount = async () => {
+      if (!permissionChecked) {
+        await ensureStoragePermission();
+      }
+    };
+    
+    checkPermissionsOnMount();
+  }, [permissionChecked]);
+
+  const filterOptions = ['This Month', 'This Year', 'Last Month', 'Last Year'];
 
 
   // Filter invoices based on selected status
@@ -103,10 +154,252 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
-  const handleViewButton=(document_url:string)=>{
-    setSelectedDoc(document_url);
-    setShowViewer(true)
-  }
+  const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
+    try {
+      console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
+      
+      // Reset states
+      setPdfError(null);
+      setPdfBlob(null);
+      setPdfLoading(true);
+      setShowPDFViewer(true);
+      
+      // Fetch PDF from SAP API
+      const result = await dispatch(fetchInvoicePDF({
+        documentNumber: receiptNo,
+        documentType: documentType
+      })).unwrap();
+      
+      console.log('✅ PDF fetched successfully, size:', result.size);
+      setPdfBlob(result);
+      setPdfLoading(false);
+      
+    } catch (error: any) {
+      console.error('❌ Error fetching PDF:', error);
+      setPdfError(error.message || 'Failed to load PDF document');
+      setPdfLoading(false);
+    }
+  };
+
+  const handlePDFClose = () => {
+    setShowPDFViewer(false);
+    setPdfBlob(null);
+    setPdfError(null);
+    setPdfLoading(false);
+  };
+
+  // Permission handling functions
+  const checkStoragePermission = async (): Promise<boolean> => {
+    try {
+      if (Platform.OS === 'android') {
+        // For Android API level 30+ (Android 11+), we don't need storage permission for Downloads folder
+        if (Platform.Version >= 30) {
+          console.log('✅ Android 11+ detected, no storage permission needed');
+          // Test if we can write to the public Downloads folder
+          try {
+            const testPath = `/storage/emulated/0/Download/test_${Date.now()}.txt`;
+            await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
+            await ReactNativeBlobUtil.fs.unlink(testPath);
+            console.log('✅ Public Downloads folder accessible');
+            return true;
+          } catch (error) {
+            console.log('❌ Public Downloads folder not accessible:', error);
+            return false;
+          }
+        }
+        
+        // For older Android versions, check WRITE_EXTERNAL_STORAGE permission
+        const granted = await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+        );
+        console.log('🔍 Android storage permission check:', granted);
+        return granted;
+      } else {
+        // For iOS, check if we can access Documents directory
+        try {
+          const testPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/test.txt`;
+          await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
+          await ReactNativeBlobUtil.fs.unlink(testPath);
+          console.log('✅ iOS Documents directory accessible');
+          return true;
+        } catch (error) {
+          console.log('❌ iOS Documents directory not accessible:', error);
+          return false;
+        }
+      }
+    } catch (error) {
+      console.error('❌ Error checking storage permission:', error);
+      return false;
+    }
+  };
+
+  const requestStoragePermission = async (): Promise<boolean> => {
+    try {
+      if (Platform.OS === 'android') {
+        // For Android API level 30+ (Android 11+), we don't need storage permission
+        if (Platform.Version >= 30) {
+          console.log('✅ Android 11+ detected, no permission request needed');
+          return true;
+        }
+        
+        // For older Android versions, request WRITE_EXTERNAL_STORAGE permission
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          {
+            title: 'Storage Permission Required',
+            message: 'This app needs access to your device storage to download invoice PDF files.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'Grant Permission',
+          }
+        );
+        
+        const isGranted = granted === PermissionsAndroid.RESULTS.GRANTED;
+        console.log('🔍 Android storage permission request result:', isGranted);
+        return isGranted;
+      } else {
+        // For iOS, we need to guide users to enable file sharing
+        Alert.alert(
+          'File Access Required',
+          'To download PDF files, please ensure file sharing is enabled for this app in your device settings.',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+        return false;
+      }
+    } catch (error) {
+      console.error('❌ Error requesting storage permission:', error);
+      return false;
+    }
+  };
+
+  const ensureStoragePermission = async (): Promise<boolean> => {
+    try {
+      // First check if we already have permission
+      const hasPermission = await checkStoragePermission();
+      if (hasPermission) {
+        setHasStoragePermission(true);
+        setPermissionChecked(true);
+        return true;
+      }
+      
+      // If no permission, request it
+      const granted = await requestStoragePermission();
+      setHasStoragePermission(granted);
+      setPermissionChecked(true);
+      
+      if (!granted) {
+        Alert.alert(
+          'Permission Required',
+          'Storage permission is required to download PDF files. Please grant the permission and try again.',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+            },
+            {
+              text: 'Try Again',
+              onPress: () => ensureStoragePermission(),
+            },
+          ]
+        );
+      }
+      
+      return granted;
+    } catch (error) {
+      console.error('❌ Error ensuring storage permission:', error);
+      setHasStoragePermission(false);
+      setPermissionChecked(true);
+      return false;
+    }
+  };
+
+  const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
+    try {
+      console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
+      
+      setDownloadLoading(prev => ({ ...prev, [receiptNo]: true }));
+      
+      // Ensure we have storage permission before proceeding
+      const hasPermission = await ensureStoragePermission();
+      if (!hasPermission) {
+        console.log('❌ Storage permission not granted');
+        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        return;
+      }
+      
+      // Fetch PDF from SAP API
+      const result = await dispatch(fetchInvoicePDF({
+        documentNumber: receiptNo,
+        documentType: documentType
+      })).unwrap();
+      
+      console.log('✅ PDF fetched for download, size:', result.size);
+      
+      // Convert blob to base64
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64Data = reader.result as string;
+          const base64Content = base64Data.split(',')[1];
+          
+          // Create filename with timestamp
+          const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+          const fileName = `Invoice_${receiptNo}_${timestamp}.pdf`;
+          
+          // Determine download path based on platform
+          let downloadPath: string;
+          if (Platform.OS === 'android') {
+            // Use the system's public Downloads folder
+            downloadPath = `/storage/emulated/0/Download/${fileName}`;
+          } else {
+            downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+          }
+          
+          console.log('📁 Saving PDF to:', downloadPath);
+          
+          // Write the file
+          await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+          console.log('✅ PDF downloaded successfully to:', downloadPath);
+          
+          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+          Alert.alert(
+            'Download Complete',
+            `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+            [{ text: 'OK' }]
+          );
+          
+        } catch (writeError) {
+          console.error('❌ Error writing download file:', writeError);
+          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+          Alert.alert('Download Failed', 'Failed to save PDF file to device.');
+        }
+      };
+      
+      reader.onerror = () => {
+        console.error('❌ FileReader error:', reader.error);
+        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        Alert.alert('Download Failed', 'Failed to process PDF data.');
+      };
+      
+      reader.readAsDataURL(result);
+      
+    } catch (error: any) {
+      console.error('❌ Error downloading PDF:', error);
+      setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+      Alert.alert('Download Failed', error.message || 'Failed to download PDF document.');
+    }
+  };
 
   console.log("filteredInvoices---->", filteredInvoices)
 
@@ -128,11 +421,11 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       <View style={styles.card}>
         <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
         <BaseText style={styles.cardSubTitle}>
-          Invoice No.: {receiptNo}
+          Invoice No.: {invoiceNo}
         </BaseText>
 
         <BaseText style={styles.line}>
-          Receipt No: <BaseText style={styles.value}>{invoiceNo}</BaseText>
+          Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText>
         </BaseText>
         <BaseText style={styles.line}>
           Amount: <BaseText style={styles.value}>{amount}</BaseText>
@@ -182,17 +475,38 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               width: 100,
               marginRight: 10,
             }}>
-            <TouchableOpacity onPress={() => handleViewButton(document_url)}
+            <TouchableOpacity onPress={() => handleViewButton(receiptNo)}
               style={styles.iconCircle}>
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconCircle}>
-              <Imagepath.DownloadIconWhite />
+            <TouchableOpacity 
+              onPress={() => handleDownloadButton(receiptNo)}
+              style={[
+                styles.iconCircle,
+                !hasStoragePermission && permissionChecked && styles.iconCircleDisabled
+              ]}
+              disabled={downloadLoading[receiptNo] || (!hasStoragePermission && permissionChecked)}>
+              {downloadLoading[receiptNo] ? (
+                <View style={styles.loadingIcon}>
+                  <ActivityIndicator size="small" color={GlobalStyles.colors.White} />
+                </View>
+              ) : !hasStoragePermission && permissionChecked ? (
+                <View style={styles.permissionIcon}>
+                  <BaseText style={styles.permissionText}>!</BaseText>
+                </View>
+              ) : (
+                <Imagepath.DownloadIconWhite />
+              )}
             </TouchableOpacity>
           </View>
         </View>
       </View>
     );
+  };
+
+  const handleMonthChange = (month: string) => {
+    setSelectedMonth(month);
+    console.log('Month filter changed to:', month);
   };
 
   const handleStatusFilter = (status: string) => {
@@ -228,7 +542,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               style={styles.dropdown}
               options={filterOptions}
               selected={selectedMonth}
-              onSelect={val => setSelectedMonth(val)}
+              onSelect={handleMonthChange}
               isIconRight={false}
             />
 
@@ -327,6 +641,13 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         modalVisible={showViewer}
         selectedDocumentUrl={selectedDoc}
         onClose={() => setShowViewer(false)}
+      />
+      <PDFViewerNew
+        visible={showPDFViewer}
+        pdfBlob={pdfBlob}
+        onClose={handlePDFClose}
+        loading={pdfLoading}
+        error={pdfError}
       />
     </>
   );
@@ -492,6 +813,27 @@ const style = (colors: any) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.Sky_Blue
+  },
+  loadingIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconCircleDisabled: {
+    backgroundColor: colors.text4,
+    opacity: 0.6,
+  },
+  permissionIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: GlobalStyles.colors.Primary_Red,
+  },
+  permissionText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(14),
+    fontWeight: 'bold',
   },
   viewTdsButton: {
     borderWidth: 1,
