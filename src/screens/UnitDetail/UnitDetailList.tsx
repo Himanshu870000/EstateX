@@ -85,7 +85,7 @@ const UnitDetailList = () => {
       <BookingCard
         id={item.booking_id}
         title={item.name}
-        subtitle={`Unit Number:\n${item.unit_number}`}
+        subtitle={`Unit Number: \n${item.unit_number}`}
         image={{ uri: item?.image_url }}
         onPress={() => navigation.navigate('UnitDetailScreen', {
           bookingId: item?.booking_id,

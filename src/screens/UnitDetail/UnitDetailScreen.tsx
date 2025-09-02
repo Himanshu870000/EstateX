@@ -65,6 +65,15 @@ const UnitDetailScreen = () => {
   const transaction = project?.transaction_details;
   const extra = project?.additional_charges;
 
+  const handlePhoneCall = (phoneNumber: string) => {
+    if (phoneNumber && phoneNumber !== 'N/A') {
+      const phoneUrl = `tel:${phoneNumber}`;
+      Linking.openURL(phoneUrl).catch(err => {
+        console.error('Error opening phone dialer:', err);
+      });
+    }
+  };
+
   const InfoCard = ({icon, title, children}) => (
     <View style={styles.infoCard}>
       <View style={styles.titleRow}>
@@ -167,9 +176,13 @@ const UnitDetailScreen = () => {
 
         <View style={styles.cardRow}>
           <InfoCard icon={<Imagepath.CALL_SVG />} title="Phone">
-            <BaseText style={styles.cardContent}>
-              {project?.phone_number ?? 'N/A'}
-            </BaseText>
+            <TouchableOpacity
+              onPress={() => handlePhoneCall(project?.phone_number ?? '')}
+              disabled={!project?.phone_number || project?.phone_number === 'N/A'}>
+              <BaseText style={[styles.cardContent, project?.phone_number && project?.phone_number !== 'N/A' && styles.clickableText]}>
+                {project?.phone_number ?? 'N/A'}
+              </BaseText>
+            </TouchableOpacity>
           </InfoCard>
           <InfoCard icon={<Imagepath.WEBSITE_SVG />} title="Website">
             <BaseText
@@ -324,6 +337,10 @@ const style = (colors: any) =>
     cardContent: {
       fontSize: RFValue(12),
       color: colors.text2,
+    },
+    clickableText: {
+      color: '#007AFF',
+      textDecorationLine: 'underline',
     },
     linkBaseText: {
       fontSize: RFValue(12),

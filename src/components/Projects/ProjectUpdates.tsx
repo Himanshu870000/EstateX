@@ -109,7 +109,7 @@ const ProjectUpdates = ({ route }: any) => {
         {(projectUpdates?.project?.unit_details || params?.unit_details) && <BaseText
           style={
             styles.subTitle
-          }>{`Unit Number: ${projectUpdates?.project?.unit_details?.Unit || params?.unit_details?.Unit}, ${projectUpdates?.project?.unit_details?.Towers || params?.unit_details?.Towers}`}</BaseText>}
+          }>{`Unit Number: ${projectUpdates?.project?.unit_details?.Unit || params?.unit_details?.Unit || ' -  ' }, ${projectUpdates?.project?.unit_details?.Towers || params?.unit_details?.Towers || ' - '}`}</BaseText>}
 
         {loading ? (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 }}>

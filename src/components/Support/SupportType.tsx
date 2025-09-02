@@ -177,10 +177,10 @@ const SupportType = ({filter}: any) => {
       try {
         // Prevent multiple submissions
         setIsSubmittingRating(true);
-        
+        console.log('selectedComplaint',selectedComplaint)
         const response = await dispatch(
           postSupportRating({
-            CaseId: selectedComplaint.id,
+            CaseId: selectedComplaint.caseId,
             rating: selectedRating.toString(),
           }),
         ).unwrap();
@@ -311,11 +311,13 @@ const SupportType = ({filter}: any) => {
       <GlassmorphismEffect
         showModal={showPreRateModal}
         onPressBackDrop={() => setShowPreRateModal(false)}>
-        <TouchableOpacity
-          onPress={() => setShowPreRateModal(false)}
-          style={{alignSelf: 'flex-end'}}>
-          <Imagepath.CLOSE_SVG height={20} width={20} />
-        </TouchableOpacity>
+        <View style={styles.closeButtonContainer}>
+          <TouchableOpacity 
+            onPress={() => setShowPreRateModal(false)}
+            style={styles.closeButtonTouchable}>
+            <Imagepath.CLOSE_SVG height={20} width={20} />
+          </TouchableOpacity>
+        </View>
 
         <BaseText style={styles.modalTitle}>
           Are you happy with the solution?
@@ -418,7 +420,7 @@ const SupportType = ({filter}: any) => {
                 resizeMode={FastImage.resizeMode.contain}
               />
               <BaseText style={styles.thankTitle}>
-                {supportRating?.message || 'Thank you for rating us!'}
+                {'Thank you for rating us!'}
               </BaseText>
               <BaseText style={styles.thankMessage}>
                 We appreciate you taking the time to share your thoughts.
@@ -577,7 +579,7 @@ const style = (colors: any) =>
     },
     modalTitle: {
       color: GlobalStyles.colors.White,
-      fontSize: RFValue(24),
+      fontSize: RFValue(18),
       fontWeight: 'bold',
       textAlign: 'center',
       marginBottom: 16,
@@ -665,14 +667,14 @@ const style = (colors: any) =>
       marginBottom: 20,
     },
     thankTitle: {
-      color: colors.text1,
+      color: GlobalStyles.colors.White,
       fontSize: RFValue(18),
       fontWeight: '600',
       marginBottom: 8,
       textAlign: 'center',
     },
     thankMessage: {
-      color: colors.text3,
+      color: GlobalStyles.colors.White,
       fontSize: RFValue(12),
       textAlign: 'center',
       marginBottom: 20,
@@ -703,7 +705,7 @@ const style = (colors: any) =>
     continueButton: {
       backgroundColor: colors.primary,
       paddingHorizontal: 30,
-      paddingVertical: 10,
+      paddingVertical: 5,
       borderRadius: 50,
       left: 10,
       top: 30,
@@ -712,7 +714,7 @@ const style = (colors: any) =>
     raiseButton: {
       backgroundColor: colors.bgcard,
       paddingHorizontal: 20,
-      paddingVertical: 10,
+      paddingVertical: 5,
       borderRadius: 50,
       right: 10,
       top: 30,

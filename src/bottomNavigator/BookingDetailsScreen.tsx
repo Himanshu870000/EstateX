@@ -557,6 +557,7 @@ const BookingDetailsScreen = ({route}) => {
                 <View style={styles.filterRow}>
                   <FilterDropdown
                     style={styles.dropdown}
+                    dropdownWrapperStyle={styles.dropdownWrapper}
                     options={['All', 'Paid', 'Partial Paid', 'Unpaid']}
                     selected={selectedMonth}
                     onSelect={val => setSelectedMonth(val)}
@@ -621,8 +622,9 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
+    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
       paddingHorizontal: 16,
+      paddingTop: 8,
       marginTop:'10%'
     },
     backButton: {
@@ -787,6 +789,10 @@ const style = (colors: any) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       marginBottom: 0,
+      gap: 12,
+    },
+    dropdownWrapper: {
+      flex: 0.8,
     },
     dropdown: {
       backgroundColor: colors.bgcard,
@@ -794,7 +800,7 @@ const style = (colors: any) =>
       borderWidth: 1,
       borderColor: colors.BorderColor,
       flexDirection: 'row',
-      paddingRight: '30%',
+      paddingHorizontal: 16,
       height: 45,
       marginTop: '7%',
     },
@@ -803,10 +809,10 @@ const style = (colors: any) =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: colors.BorderColor,
-      padding: 10,
+      paddingVertical: 7,
       borderRadius: 30,
       paddingHorizontal: 16,
-      width: '48%',
+      flex: 1,
     },
     searchInput: {
       marginLeft: 8,
@@ -821,6 +827,7 @@ const style = (colors: any) =>
       borderRadius: 8,
       alignItems: 'center',
       marginBottom: 12,
+      marginTop: 20,
     },
     comingSoonBaseText: {
       fontStyle: 'italic',
