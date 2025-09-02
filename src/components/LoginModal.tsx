@@ -82,7 +82,7 @@ const LoginModal = ({
                     height={80} 
                     style={styles.profileIcon} 
                   />
-                  <BaseTextBold style={styles.title}>Welcome Back!</BaseTextBold>
+                  <BaseTextBold style={styles.title}>Welcome !</BaseTextBold>
                   <BaseTextBold style={styles.subtitle}>
                     Unlock the door to seamless experience
                   </BaseTextBold>

@@ -47,7 +47,11 @@ import {
   scheduleVisit,
   visitFeedback,
   reScheduleVisit,
-  UnitDetailsResponse1
+  UnitDetailsResponse1,
+  getSapDocumentList,
+  SapDocumentListResponse,
+  SapDocumentResponse,
+  getSapDocument
 } from './thunk';
 
 export const USER = 'user';
@@ -171,7 +175,11 @@ export interface AuthState {
   letsTalkData?: LetsTalkResponse;
   letsTalkLoading?: boolean;
   letsTalkError?: string | null;
+  SapDocumentList?: SapDocumentListResponse;
+  SapDocument?:SapDocumentResponse;
 }
+
+
 
 const initialState: AuthState = {
   userInfo: undefined,
@@ -721,6 +729,36 @@ export const AuthSlice = createSlice({
       .addCase(getLetsTalk.rejected, (state, action) => {
         state.letsTalkLoading = false;
         state.letsTalkError = action.payload || 'Failed to fetch LetsTalk data';
+      });
+
+      builder
+      .addCase(getSapDocumentList.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getSapDocumentList.fulfilled,
+        (state, action: PayloadAction<SapDocumentListResponse>) => {
+          state.loading = false;
+          state.SapDocumentList = action.payload;
+        }
+      )
+      .addCase(getSapDocumentList.rejected, (state, action) => {
+        state.loading = false;
+      });
+
+      builder
+      .addCase(getSapDocument.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getSapDocument.fulfilled,
+        (state, action: PayloadAction<SapDocumentResponse>) => {
+          state.loading = false;
+          state.SapDocument = action.payload;
+        }
+      )
+      .addCase(getSapDocument.rejected, (state, action) => {
+        state.loading = false;
       });
   },
 });

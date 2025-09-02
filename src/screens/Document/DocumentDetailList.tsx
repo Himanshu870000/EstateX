@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -23,13 +23,21 @@ import {WebView} from 'react-native-webview';
 import { wp } from '../../Utils/Responsive';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { getSapDocument, getSapDocumentList } from '../../redux/Slices/authSlice/thunk';
+import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
-const TABS = ['My Documents', 'Property Documents'];
+const TABS = ["My Documents", "Property Documents"];
 
-const DocumentDetailList = ({route}) => {
-  const [activeTab, setActiveTab] = useState('My Documents');
+const DocumentDetailList = ({ route }) => {
+  const [activeTab, setActiveTab] = useState("My Documents");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false); // for PDF fetch
+  const [loadingDocs, setLoadingDocs] = useState(true); // for docs list fetch
 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
@@ -37,46 +45,122 @@ const DocumentDetailList = ({route}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+  const dispatch = useDispatch();
+  const { SapDocumentList } = useSelector((state: any) => state.user);
+
   const documentsData = route.params;
-  const myDocuments = documentsData?.item?.documents?.my_documents || [];
   const propertyDocuments =
     documentsData?.item?.documents?.property_documents || [];
 
-  const documents =
-    activeTab === 'My Documents' ? myDocuments : propertyDocuments;
+  // ✅ Normalize SAP docs
+  const sapDocs =
+    Array.isArray(SapDocumentList?.BookingDocumentListSet?.BookingDocumentList)
+      ? SapDocumentList.BookingDocumentListSet.BookingDocumentList
+      : SapDocumentList?.BookingDocumentListSet?.BookingDocumentList
+      ? [SapDocumentList.BookingDocumentListSet.BookingDocumentList]
+      : [];
 
-  const handleToggle = (index: number) => {
-    setOpenIndex(index);
-    setModalVisible(true);
+  const documents =
+    activeTab === "My Documents" ? [...sapDocs] : propertyDocuments;
+
+  useEffect(() => {
+    if (documentsData?.item?.SapId) {
+      setLoadingDocs(true);
+      dispatch(getSapDocumentList({ documentNumber: documentsData.item.SapId }))
+        .finally(() => setLoadingDocs(false));
+    } else {
+      setLoadingDocs(false);
+    }
+  }, [documentsData?.item?.SapId, dispatch]);
+
+  const handleToggle = (index: number, item: any) => {
+    const DocumentNumber = item.SalesDocument;
+    const DocumentType = item.DocumentType;
+
+    setLoading(true);
+
+    dispatch(
+      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+    )
+      .unwrap()
+      .then((res) => {
+        setSelectedDocumentUrl(res.pdfBase64);
+        setModalVisible(true);
+      })
+      .catch((err) => {
+        console.error("Error fetching document:", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
-  const selectedDocumentUrl =
-    openIndex !== null && documents?.[openIndex]?.view_url
-      ? documents[openIndex].view_url
-      : null;
+  // 🔑 Shimmer Renderer
+  const renderShimmer = () => (
+    <View>
+      {[...Array(3)].map((_, i) => (
+        <ShimmerPlaceholder
+          key={i}
+          LinearGradient={LinearGradient}
+          style={styles.shimmer}
+          shimmerColors={[
+            GlobalStyles.colors.ShimmerColor,
+            GlobalStyles.colors.Half_White,
+            GlobalStyles.colors.ShimmerColor,
+          ]}
+        />
+      ))}
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} style={{width:wp('100')}}>
+      {/* Fullscreen Loader for PDF fetch */}
+      {loading && (
+        <View
+          style={{
+            ...styles.loaderOverlay,
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.3)",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 9999,
+          }}
+        >
+          <ActivityIndicator size="large" color={colors.Primary_Blue} />
+        </View>
+      )}
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        style={{ width: wp("100") }}
+      >
         <BackButton onPress={() => navigation.goBack()} />
         <BaseTextBold style={styles.headerTitle}>
           {documentsData?.item?.project_name}
         </BaseTextBold>
 
+        {/* Tabs */}
         <View style={styles.tabRow}>
-          {TABS.map(tab => (
+          {TABS.map((tab) => (
             <TouchableOpacity
               key={tab}
               onPress={() => {
                 setActiveTab(tab);
                 setOpenIndex(null);
               }}
-              style={styles.tabItem}>
+              style={styles.tabItem}
+            >
               <BaseTextBold
                 style={[
                   styles.tabBaseText,
                   activeTab === tab && styles.activeTabBaseText,
-                ]}>
+                ]}
+              >
                 {tab}
               </BaseTextBold>
               {activeTab === tab && <View style={styles.underline} />}
@@ -84,29 +168,47 @@ const DocumentDetailList = ({route}) => {
           ))}
         </View>
 
+        {/* Documents List */}
         <View style={styles.list}>
-          {documents.map((item, index) => (
-            <View key={item.id ?? index} style={styles.row}>
-              <BaseText style={styles.itemBaseText} numberOfLines={2}>{item.name}</BaseText>
-              <TouchableOpacity onPress={() => handleToggle(index)} style={styles.iconButton}>
-                {colors.currentTheme=='light' ?<Imagepath.ATTACHMENT_SVG width={28} height={28} />
-                :
-                <Imagepath.Eye_D width={28} height={28} />
-                }
-              </TouchableOpacity>
-            </View>
-          ))}
+          {loadingDocs ? (
+            renderShimmer()
+          ) : Array.isArray(documents) && documents.length > 0 ? (
+            documents.map((item, index) => (
+              <View key={item.id ?? index} style={styles.row}>
+                <BaseText style={styles.itemBaseText} numberOfLines={2}>
+                  {item.FileName}
+                </BaseText>
+                <TouchableOpacity
+                  onPress={() => handleToggle(index, item)}
+                  style={styles.iconButton}
+                >
+                  {colors.currentTheme === "light" ? (
+                    <Imagepath.ATTACHMENT_SVG width={28} height={28} />
+                  ) : (
+                    <Imagepath.Eye_D width={28} height={28} />
+                  )}
+                </TouchableOpacity>
+              </View>
+            ))
+          ) : (
+            <BaseText style={{ color: "#000", padding: "32%" }}>
+              No documents available
+            </BaseText>
+          )}
         </View>
       </ScrollView>
-      <DocumentViewerWeb
+
+      {/* PDF Viewer */}
+      <DocumentViewerPdf
         modalVisible={modalVisible}
         selectedDocumentUrl={selectedDocumentUrl}
         onClose={() => setModalVisible(false)}
       />
-
     </SafeAreaView>
   );
 };
+
+export default DocumentDetailList;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
@@ -203,6 +305,13 @@ const style = (colors: any) => StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  shimmer: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    height: 200,
+    borderRadius: 8,
+    width: '90%',
   },
   errorText: {
     color: 'red',

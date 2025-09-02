@@ -165,12 +165,12 @@ const SplashScreen = () => {
             <View style={styles.houseImg}>
               <Imagepath.DECADES_LOGO_SVG />
             </View>
-            <View style={styles.contactWrapper}>
+            {/* <View style={styles.contactWrapper}>
               <BaseTextBold style={styles.contact}>
                 customer.support@ramky.com
               </BaseTextBold>
               <BaseTextBold style={styles.contact}>+91 9100434848</BaseTextBold>
-            </View>
+            </View> */}
           </View>
         </View>
       )}

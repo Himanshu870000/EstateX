@@ -1,6 +1,8 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import {api as SF_APIS} from '../../../Api/api';
 import {USER} from './authSlice';
+import RNFetchBlob from "react-native-blob-util";
+
 
 // SAP API Credentials
 const SAP_USERNAME = 'sb-f3945bb7-eadf-4b64-bbc4-a3ccb47173b5!b405227|it-rt-ramky-test-tyduy8ui!b182722';
@@ -26,7 +28,6 @@ export interface SAPInvoiceResponse {
   };
 }
 
-// Utility function to make SAP API calls
 const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoiceDetail[]> => {
   try {
     console.log('🔍 Starting SAP API call for document:', documentNumber);
@@ -66,6 +67,90 @@ const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoic
     return [];
   }
 };
+
+export const getSapDocumentList = createAsyncThunk(
+  "user/getSapDocumentList",
+  async ({ documentNumber }: { documentNumber: string }, { rejectWithValue }) => {
+    try {
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?$DocumentNumber='${documentNumber}'`;
+
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`SAP API error: ${response.status} - ${errorText}`);
+      }
+
+      const data = await response.json();
+
+      // ✅ Extract correctly
+      const documents = data?.BookingDocumentListSet?.BookingDocumentList;
+
+      // Ensure it's always an array (sometimes backend sends single object)
+      const normalizedDocs = Array.isArray(documents) ? documents : [documents];
+
+      return data;
+    } catch (error: any) {
+      return rejectWithValue(error.message || "Failed to fetch SAP documents");
+    }
+  }
+);
+
+
+
+
+export const getSapDocument = createAsyncThunk(
+  "user/getSapDocument",
+  async (
+    { documentNumber, documentType }: { documentNumber: string; documentType: string },
+    { rejectWithValue }
+  ) => {
+    try {
+
+      console.log("credentials -->", documentNumber, documentType)
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?$DocumentNumber='${documentNumber}'&DocumentType='${documentType}'`;
+
+      const res = await RNFetchBlob.config({ fileCache: true }).fetch("GET", url, {
+        Authorization: `Basic ${credentials}`,
+        Accept: "application/pdf", // ✅ explicitly request PDF
+      });
+
+      const headers = res.info().headers;
+      const contentType =
+        headers["Content-Type"] || headers["content-type"] || "";
+
+      console.log("📌 SAP Headers:", headers);
+      console.log("📌 Response status:", res.info().status);
+
+      // If not PDF, log first 500 chars of body to inspect
+      if (!contentType.toLowerCase().includes("pdf")) {
+        const rawText = await res.text();
+        console.log("📌 SAP Non-PDF Response:", rawText.slice(0, 500));
+        throw new Error(`SAP did not return a valid PDF (content-type: ${contentType})`);
+      }
+
+      // ✅ Convert to base64 if it's PDF
+      const base64Data = await res.readFile("base64");
+
+      return { pdfBase64: base64Data, documentNumber, documentType };
+    } catch (error: any) {
+      console.error("📌 SAP Fetch Error:", error);
+      return rejectWithValue(error.message || "Failed to fetch SAP document");
+    }
+  }
+);
+
+
+
+
 
 // Calculate status based on UnPaidAmount and Amount
 const calculateStatus = (unpaidAmount: string, amount: string, daysOverdue: number): string => {
@@ -1137,6 +1222,15 @@ export interface UnitDetailsResponse1 {
   data: Unit[];
 }
 
+export interface SapDocumentListResponse {
+
+}
+
+export interface SapDocumentResponse {
+
+}
+
+
 
 
 //Get unit details
@@ -1253,3 +1347,6 @@ export const getUnitDetails = createAsyncThunk<
     return rejectWithValue(error?.message || 'Something went wrong');
   }
 });
+
+
+

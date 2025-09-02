@@ -13,6 +13,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -27,6 +28,8 @@ import {useSelector, useDispatch} from 'react-redux';
 import {
   getBookingList,
   getBookingListDetails,
+  getSapDocument,
+  getSapDocumentList,
 } from '../redux/Slices/authSlice/thunk';
 import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
@@ -36,6 +39,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
 import {ThemeContext} from '../theme/ThemeProvider';
 import {wp} from '../Utils/Responsive';
+import DocumentViewerPdf from '../ReusableComponents/DocumentViewerPdf';
 
 const BookingDetailsScreen = ({route}) => {
   const [activeTab, setActiveTab] = useState('Booking Details');
@@ -45,6 +49,12 @@ const BookingDetailsScreen = ({route}) => {
   const [documentUri, setDocumentUri] = useState('');
   const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
   const [receiptUri, setReceiptUri] = useState('');
+  const [loadingDocs, setLoadingDocs] = useState(true); // for docs list fetch
+  const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [loading, setLoading] = useState(false); // for PDF fetch
+  const [loadingDocId, setLoadingDocId] = useState<string | null>(null);
+
 
   const dispatch = useDispatch();
   const {userInfo, bookingDetails} = useSelector(
@@ -55,6 +65,20 @@ const BookingDetailsScreen = ({route}) => {
   const booking_details = bookingDetails?.booking_data.booking_details;
 
   const booking_id = route?.params?.booking_id;
+  const { SapDocumentList } = useSelector((state: any) => state.user);
+
+
+  console.log("booking_details--->",SapDocumentList)
+
+  useEffect(() => {
+    if (bookingDetails?.booking_data?.SapId) {
+      setLoadingDocs(true);
+      dispatch(getSapDocumentList({ documentNumber: bookingDetails?.booking_data?.SapId}))
+        .finally(() => setLoadingDocs(false));
+    } else {
+      setLoadingDocs(false);
+    }
+  }, [bookingDetails?.booking_data?.SapId, dispatch]);
 
   useEffect(() => {
     if (!booking_id || !userInfo?.customerData?.matchedUser?.Email) return;
@@ -74,6 +98,27 @@ const BookingDetailsScreen = ({route}) => {
       });
   }, []);
 
+  const handleToggle = (item: any) => {
+    const DocumentNumber = item.SalesDocument;
+    const DocumentType = item.DocumentType;
+  
+    setLoadingDocId(DocumentNumber); // mark which doc is loading
+  
+    dispatch(
+      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+    )
+      .unwrap()
+      .then((res) => {
+        setSelectedDocumentUrl(res.pdfBase64);
+        setModalVisible(true);
+      })
+      .catch((err) => {
+        console.error("Error fetching document:", err);
+      })
+      .finally(() => {
+        setLoadingDocId(null); // reset after API call
+      });
+  };
   const navigation = useNavigation();
 
   const ApplicantCard = ({label, name, data, icon}: any) => {
@@ -238,7 +283,7 @@ const BookingDetailsScreen = ({route}) => {
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
   console.log(applicantDataArray);
 
-  const documents = bookingDetails?.booking_data?.documents || [];
+  const documents = SapDocumentList?.BookingDocumentListSet?.BookingDocumentList || [];
 
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';
@@ -458,55 +503,40 @@ const BookingDetailsScreen = ({route}) => {
 
             {activeTab === 'Documents' && (
               <View style={styles.detailsContainer}>
-                {documents.length == 0 ? (
-                  <EmptyList
-                    title="No Documents Yet"
-                    description="Your documents will appear here once available."
-                    SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
-                    titleFont={14}
-                    subTitleFont={12}
-                  />
+              {(!documents || (Array.isArray(documents) && documents.length === 0)) ? (
+                <EmptyList
+                  title="No Documents Yet"
+                  description="Your documents will appear here once available."
+                  SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+                  titleFont={14}
+                  subTitleFont={12}
+                />
+              ) : (
+                (Array.isArray(documents) ? documents : [documents]).map((doc: any, index: number) => (
+                  <View key={index} style={styles.docRow}>
+                    <BaseText style={styles.docTitle}>
+                      {doc?.FileName}
+                    </BaseText>
+            
+                    <View style={styles.docIcons}>
+                {loadingDocId === doc.SalesDocument ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  documents.map((doc: any, index: any) => (
-                    <View key={index} style={styles.docRow}>
-                      <BaseText style={styles.docTitle}>
-                        {doc?.document_title}
-                      </BaseText>
-
-                      <View style={styles.docIcons}>
-                        {/* View icon */}
-                        {colors.currentTheme == 'light' ? (
-                          <Imagepath.ATTACHMENT_SVG
-                            onPress={() => {
-                              setDocumentUri(doc?.document_url);
-                              setShowViewer(true);
-                            }}
-                          />
-                        ) : (
-                          <Imagepath.Eye_D
-                            onPress={() => {
-                              setDocumentUri(doc?.document_url);
-                              setShowViewer(true);
-                            }}
-                          />
-                        )}
-                        {/* Download icon */}
-                        {/* <Imagepath.DownloadIcon
-                        onPress={() => {
-                          setDocumentUri(doc?.document_url);
-                          setShowViewer(true);
-                        }
-                          // downloadDoc(
-                          //   doc?.document_url,
-                          //   `${doc?.document_title}.pdf`,
-                          // )
-                        }
-                      /> */}
-                      </View>
-                    </View>
-                  ))
+                  <>
+                    {colors.currentTheme === 'light' ? (
+                      <Imagepath.ATTACHMENT_SVG onPress={() => handleToggle(doc)} />
+                    ) : (
+                      <Imagepath.Eye_D onPress={() => handleToggle(doc)} />
+                    )}
+                  </>
                 )}
               </View>
+
+                  </View>
+                ))
+              )}
+            </View>
+            
             )}
             {activeTab === 'Payment Plan' && (
               <View style={styles.detailsContainer}>
@@ -608,11 +638,11 @@ const BookingDetailsScreen = ({route}) => {
             )}
           </View>
         </ScrollView>
-        <DocumentViewer
-          visible={receiptViewerVisible}
-          onClose={() => setReceiptViewerVisible(false)}
-          uri={receiptUri}
-        />
+        <DocumentViewerPdf
+        modalVisible={modalVisible}
+        selectedDocumentUrl={selectedDocumentUrl}
+        onClose={() => setModalVisible(false)}
+      />
       </View>
     </KeyboardAvoidingView>
   );
