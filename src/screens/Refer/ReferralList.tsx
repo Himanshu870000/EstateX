@@ -68,6 +68,7 @@ const ReferralList = () => {
   
     if (userInfo?.customerData?.matchedUser?.Email) {
       fetchReferrals(); // no filter -> will default to THIS_MONTH
+      setSelectedFilter('This Month')
     } else {
       setRefreshing(false);
     }
@@ -94,10 +95,9 @@ const ReferralList = () => {
     }
   };
   
-  // 🔹 Run on screen focus
   useFocusEffect(
     useCallback(() => {
-      fetchReferrals(); // will default to THIS_MONTH
+      fetchReferrals(); 
     }, [userInfo])
   );
   
