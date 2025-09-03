@@ -67,35 +67,34 @@ const ReferralList = () => {
     setRefreshing(true);
   
     if (userInfo?.customerData?.matchedUser?.Email) {
-      const apiFilterValue = selectedMonth.toUpperCase().replace(/\s+/g, '_');
-  
-      dispatch(
-        getReferrals({
-          userEmail: userInfo.customerData.matchedUser.Email,
-          filter: apiFilterValue,
-        })
-      ).finally(() => {
-        setRefreshing(false); // stop loader once API call completes
-      });
+      fetchReferrals(); // no filter case
     } else {
       setRefreshing(false); // in case no email is available
     }
-  }, [dispatch, userInfo]);
+  }, [userInfo]);
   
-
-  const fetchReferrals = (filterValue: string) => {
+  const fetchReferrals = (filterValue?: string) => {
     if (userInfo?.customerData?.matchedUser?.Email) {
-      const apiFilterValue = filterValue.toUpperCase().replace(/\s+/g, '_');
+      const apiFilterValue = filterValue
+        ? filterValue.toUpperCase().replace(/\s+/g, '_')
+        : ''; // default if no filter passed
+  
       console.log('selected filter --->', apiFilterValue);
-
+  
       dispatch(
         getReferrals({
           userEmail: userInfo.customerData.matchedUser.Email,
           filter: apiFilterValue,
         }),
-      );
+      ).finally(() => {
+        setRefreshing(false); // stop loader after API call
+      });
+    } else {
+      setRefreshing(false);
     }
   };
+
+  
 
   const handleFilterSelect = (filterValue: string) => {
     setSelectedFilter(filterValue);
