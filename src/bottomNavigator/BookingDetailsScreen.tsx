@@ -153,23 +153,34 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string}}}) 
   const handleToggle = (item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
-  
-    setLoadingDocId(DocumentNumber); // mark which doc is loading
-  
-    dispatch(
-      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
-    )
-      .unwrap()
-      .then((res) => {
-        setSelectedDocumentUrl(res.pdfBase64);
-        setModalVisible(true);
-      })
-      .catch((err) => {
-        console.error("Error fetching document:", err);
-      })
-      .finally(() => {
-        setLoadingDocId(null); // reset after API call
-      });
+   
+    // mark only this doc type as loading
+    setLoadingDocId(DocumentType);
+   
+    const fetchDocument = (retryCount = 0, maxRetries = 5) => {
+      dispatch(
+        getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+      )
+        .unwrap()
+        .then((res) => {
+          setSelectedDocumentUrl(res.pdfBase64);
+          setModalVisible(true);
+          setLoadingDocId(null); // reset once successful
+        })
+        .catch((err) => {
+          console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
+   
+          if (retryCount < maxRetries) {
+            setTimeout(() => {
+              fetchDocument(retryCount + 1, maxRetries);
+            }, 10000); // retry after 10 seconds
+          } else {
+            setLoadingDocId(null); // stop loader after final attempt
+          }
+        });
+    };
+   
+    fetchDocument();
   };
   const navigation = useNavigation();
 
@@ -860,43 +871,41 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string}}}) 
               </View>
             )}
 
-            {activeTab === 'Documents' && (
-              <View style={styles.detailsContainer}>
-              {(!documents || (Array.isArray(documents) && documents.length === 0)) ? (
-                <EmptyList
-                  title="No Documents Yet"
-                  description="Your documents will appear here once available."
-                  SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
-                  titleFont={14}
-                  subTitleFont={12}
-                />
-              ) : (
-                (Array.isArray(documents) ? documents : [documents]).map((doc: any, index: number) => (
-                  <View key={index} style={styles.docRow}>
-                    <BaseText style={styles.docTitle}>
-                      {doc?.FileName}
-                    </BaseText>
-            
-                    <View style={styles.docIcons}>
-                {loadingDocId === doc.SalesDocument ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
+{activeTab === 'Documents' && (
+<View style={styles.detailsContainer}>
+    {(!documents || (Array.isArray(documents) && documents.length === 0)) ? (
+<EmptyList
+        title="No Documents Yet"
+        description="Your documents will appear here once available."
+        SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+        titleFont={14}
+        subTitleFont={12}
+      />
+    ) : (
+      (Array.isArray(documents) ? documents : [documents]).map((doc: any, index: number) => (
+<View key={index} style={styles.docRow}>
+<BaseText style={styles.docTitle}>
+            {doc?.FileName}
+</BaseText>
+ 
+          <View style={styles.docIcons}>
+            {loadingDocId === doc.DocumentType ? (
+<ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+<>
+                {colors.currentTheme === 'light' ? (
+<Imagepath.ATTACHMENT_SVG onPress={() => handleToggle(doc)} />
                 ) : (
-                  <>
-                    {colors.currentTheme === 'light' ? (
-                      <Imagepath.ATTACHMENT_SVG onPress={() => handleToggle(doc)} />
-                    ) : (
-                      <Imagepath.Eye_D onPress={() => handleToggle(doc)} />
-                    )}
-                  </>
+<Imagepath.Eye_D onPress={() => handleToggle(doc)} />
                 )}
-              </View>
-
-                  </View>
-                ))
-              )}
-            </View>
-            
+</>
             )}
+</View>
+</View>
+      ))
+    )}
+</View>
+)}
             {activeTab === 'Payment Plan' && (
               <View style={styles.detailsContainer}>
                 {/* Top 3 summary boxes */}

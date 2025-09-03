@@ -67,7 +67,7 @@ const ReferralList = () => {
     setRefreshing(true);
   
     if (userInfo?.customerData?.matchedUser?.Email) {
-      fetchReferrals(); // no filter -> will default to THIS_MONTH
+      fetchReferrals(); 
       setSelectedFilter('This Month')
     } else {
       setRefreshing(false);

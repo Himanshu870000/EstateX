@@ -76,23 +76,32 @@ const DocumentDetailList = ({ route }) => {
   const handleToggle = (index: number, item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
-
-    setLoading(true);
-
-    dispatch(
-      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
-    )
-      .unwrap()
-      .then((res) => {
-        setSelectedDocumentUrl(res.pdfBase64);
-        setModalVisible(true);
-      })
-      .catch((err) => {
-        console.error("Error fetching document:", err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+   
+    const fetchDocument = (retryCount = 0) => {
+      setLoading(true);
+   
+      dispatch(
+        getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+      )
+        .unwrap()
+        .then((res) => {
+          setSelectedDocumentUrl(res.pdfBase64);
+          setModalVisible(true);
+        })
+        .catch((err) => {
+          console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
+   
+          // Retry after 10 seconds
+          setTimeout(() => {
+            fetchDocument(retryCount + 1);
+          }, 10000);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+   
+    fetchDocument();
   };
 
   // 🔑 Shimmer Renderer
