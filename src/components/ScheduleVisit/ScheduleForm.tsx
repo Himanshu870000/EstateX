@@ -49,10 +49,13 @@ const ScheduleForm: React.FC = () => {
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [date, setDate] = useState(new Date());
   
-  // Check if selected date is a weekend
-  const isWeekend = (date: Date): boolean => {
-    const day = date.getDay();
-    return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
+  // Custom time formatting function to show AM/PM in capital letters
+  const formatTimeWithCapitalAMPM = (date: Date): string => {
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 || 12;
+    return `${displayHours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
   };
   
   const dispatch = useAppDispatch();
@@ -185,10 +188,6 @@ const ScheduleForm: React.FC = () => {
                   </View>
                 </TouchableOpacity>
                 
-                <BaseText style={styles.weekdayNote}>
-                  ⚠️ Only weekdays (Monday to Friday) are allowed for visits
-                </BaseText>
-
                 <BaseText style={styles.label}>Time of Visit</BaseText>
                 <TouchableOpacity
                   onPress={() => {
@@ -201,10 +200,7 @@ const ScheduleForm: React.FC = () => {
                   <TextInput
                     style={styles.input}
                     placeholder="Select Time Of Visit"
-                    value={date.toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    value={formatTimeWithCapitalAMPM(date)}
                     editable={false}
                   />
                   <View style={styles.iconWrapper}>
@@ -263,18 +259,6 @@ const ScheduleForm: React.FC = () => {
                   onConfirm={selectedDate => {
                     console.log('🔍 ScheduleForm - Date selected:', selectedDate);
                     console.log('🔍 ScheduleForm - Date ISO string:', selectedDate.toISOString());
-                    
-                    // Check if selected date is a weekend
-                    if (isWeekend(selectedDate)) {
-                      console.log('🚨 ScheduleForm - Weekend date selected:', selectedDate.toDateString());
-                      Alert.alert(
-                        'Weekend Not Allowed', 
-                        'Please select only weekdays (Monday to Friday) for your visit. Weekends are not allowed.',
-                        [{ text: 'OK', style: 'default' }]
-                      );
-                      setShowDatePicker(false);
-                      return;
-                    }
                     
                     setShowDatePicker(false);
                     setDate(selectedDate);
@@ -343,10 +327,7 @@ const ScheduleForm: React.FC = () => {
                   <BaseText style={styles.modalDescription}>
                     Your site visit to {values.selectedProject !== 'Select -' ? values.selectedProject : 'the selected property'} has been scheduled for{' '}
                     {date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} at{' '}
-                    {date.toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatTimeWithCapitalAMPM(date)}
                     . We look forward to showing you the property.
                   </BaseText>
                   <TouchableOpacity
@@ -518,12 +499,5 @@ const style = (colors: any) => StyleSheet.create({
     height: 55,
     marginTop: '1%',
     color: colors.text2
-  },
-  weekdayNote: {
-    fontSize: RFValue(10),
-    color: GlobalStyles.colors.Grey,
-    marginBottom: 12,
-    paddingHorizontal: 8,
-    fontStyle: 'italic',
   },
 });

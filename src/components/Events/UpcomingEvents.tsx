@@ -72,12 +72,11 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
   const formatTime = (timeStr: string) => {
     if (!timeStr) return '';
     const [h, m] = timeStr.split(':');
-    const date = new Date();
-    date.setHours(Number(h), Number(m));
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const hours = Number(h);
+    const minutes = Number(m);
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 || 12;
+    return `${displayHours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
   };
 
   return (

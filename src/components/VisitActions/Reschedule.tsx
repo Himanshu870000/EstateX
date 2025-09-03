@@ -77,6 +77,15 @@ const Reschedule: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [isRefreshingData, setIsRefreshingData] = useState(false); // Track data refresh state
   
+  // Custom time formatting function to show AM/PM in capital letters
+  const formatTimeWithCapitalAMPM = (date: Date): string => {
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 || 12;
+    return `${displayHours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+  };
+  
   // Safe dispatch and selector with error handling
   let dispatch: any = null;
   let visits: any = null;
@@ -131,13 +140,7 @@ const Reschedule: React.FC = () => {
 
 
 
-  // Check if selected date is a weekend
-  const isWeekend = (date: Date): boolean => {
-    const day = date.getDay();
-    return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
-  };
-  
-  // Safe modal close handler for backdrop press
+    // Safe modal close handler for backdrop press
   const handleModalClose = useCallback(() => {
     try {
       // Add null checks before state updates
@@ -586,9 +589,6 @@ const Reschedule: React.FC = () => {
               {touched.date && typeof errors.date === 'string' && (
                 <BaseText style={{ color: 'red', marginBottom: 4 }}>{errors.date}</BaseText>
               )}
-              <BaseText style={styles.weekdayNote}>
-                ⚠️ Only weekdays (Monday to Friday) are allowed for visits
-              </BaseText>
 
               <BaseText style={styles.subHeading}>Time Of Visit</BaseText>
               <TouchableOpacity
@@ -606,7 +606,7 @@ const Reschedule: React.FC = () => {
                 <TextInput
                   style={styles.input}
                   placeholder="Select Time Of Visit"
-                  value={values.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={formatTimeWithCapitalAMPM(values.date)}
                   editable={false}
                 />
                 <View style={styles.iconWrapper}>
@@ -790,18 +790,6 @@ const Reschedule: React.FC = () => {
                 console.log('🔍 Reschedule - Current date:', new Date().toDateString());
                 console.log('🔍 Reschedule - Previous Formik date:', values.date);
                 
-                // Check if selected date is a weekend
-                if (isWeekend(selectedDate)) {
-                  console.log('🚨 Reschedule - Weekend date selected:', selectedDate.toDateString());
-                  Alert.alert(
-                    'Weekend Not Allowed', 
-                    'Please select only weekdays (Monday to Friday) for your visit. Weekends are not allowed.',
-                    [{ text: 'OK', style: 'default' }]
-                  );
-                  setShowDatePicker(false);
-                  return;
-                }
-                
                 setShowDatePicker(false);
                 setDate(selectedDate);
                 setFieldValue('date', selectedDate); // Update Formik values
@@ -958,8 +946,8 @@ const style = (colors: any) => StyleSheet.create({
     right: 0,
     backgroundColor: colors.Light_Grey,
     padding: 16,
-    borderTopWidth: 0.5,
-    borderColor: GlobalStyles.colors.Dark_Grey,
+    // borderTopWidth: 0,
+    borderColor: GlobalStyles.colors.Light_Grey,
     elevation: 10,
     alignItems: "center",
   },
@@ -975,7 +963,8 @@ const style = (colors: any) => StyleSheet.create({
   confirmButtonBaseText: {
     color: GlobalStyles.colors.White,
     fontSize: RFValue(12),
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
+    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
+    width: '100%',
   },
   modalTitle: {
     fontSize: RFValue(18),
@@ -1054,12 +1043,5 @@ const style = (colors: any) => StyleSheet.create({
     color: GlobalStyles.colors.White,
     fontSize: RFValue(14),
     fontWeight: 'bold',
-  },
-  weekdayNote: {
-    fontSize: RFValue(10),
-    color: GlobalStyles.colors.Grey,
-    marginBottom: 12,
-    paddingHorizontal: 8,
-    fontStyle: 'italic',
   },
 });

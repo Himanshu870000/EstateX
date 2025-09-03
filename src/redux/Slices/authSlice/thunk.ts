@@ -9,6 +9,8 @@ const SAP_USERNAME = 'sb-f3945bb7-eadf-4b64-bbc4-a3ccb47173b5!b405227|it-rt-ramk
 const SAP_PASSWORD = 'c4cb8013-d03c-4ac3-9aee-53d4736d4d4e$mhe2SgyX6QtlxJMX4p_gDJhAJLlN5ZJ5n0cjDauHdyA=';
 const SAP_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/InvoiceDetails';
 const SAP_PDF_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test';
+const SAP_STATEMENT_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/StatementOfAccount';
+const SAP_PAYMENT_DETAILS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/PaymentDetails';
 
 // SAP API Types
 export interface SAPInvoiceDetail {
@@ -25,6 +27,59 @@ export interface SAPInvoiceDetail {
 export interface SAPInvoiceResponse {
   InvoiceDetailsSet: {
     InvoiceDetails: SAPInvoiceDetail[];
+  };
+}
+
+export interface SAPStatementOfAccount {
+  SalesDocument: string;
+  SalesOffice: string;
+  SalesOfficeDescription: string;
+  CustomerID: string;
+  CustomerName: string;
+  CoApplicant1: string;
+  CoApplicant2: string;
+  CoApplicant3: string;
+  CoApplicant4: string;
+  DateOfStatement: string;
+  UnitNumber: string;
+  Area: string;
+  AgreementOfSaleDate: string;
+  AgreementOfSaleValue: string;
+  GSTOnAOS: string;
+  TotalSaleValue: string;
+  AdvanceMaintenance: string;
+  CorpusFund: string;
+  LegalCharges: string;
+  ModificationCharges: string;
+  InterestPayable: string;
+  TransferFee: string;
+  AdditionalChargesTotal: string;
+  TotalCost: string;
+  InvoiceAmount: string;
+  ReceivedAmmount: string;
+  DuePayable: string;
+  InterestAmount: string;
+  TotalDue: string;
+  BookingDate: string;
+  Type: string;
+}
+
+export interface SAPStatementResponse {
+  d: SAPStatementOfAccount;
+}
+
+export interface SAPPaymentDetail {
+  SalesDocument: string;
+  Description: string;
+  UnPaidAmount: string;
+  Amount: string;
+  ReceiptNo: string;
+  DueDate: string;
+}
+
+export interface SAPPaymentDetailsResponse {
+  PaymentDetailsSet: {
+    PaymentDetails: SAPPaymentDetail[];
   };
 }
 
@@ -60,11 +115,100 @@ const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoic
     const invoiceDetails = data.InvoiceDetailsSet?.InvoiceDetails || [];
     console.log('📋 Invoice details extracted:', invoiceDetails);
     
+    if (invoiceDetails.length === 0) {
+      console.log('⚠️ No invoice details found in SAP response');
+    }
+    
     return invoiceDetails;
   } catch (error: any) {
     console.error('❌ Error fetching SAP invoice details for document', documentNumber, ':', error);
     console.error('❌ Error details:', error.message);
-    return [];
+    // Don't return empty array, throw the error so it can be handled properly
+    throw error;
+  }
+};
+
+const fetchSAPStatementOfAccount = async (documentNumber: string): Promise<SAPStatementOfAccount | null> => {
+  try {
+    console.log('🔍 Starting SAP Statement API call for document:', documentNumber);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+    
+    const url = `${SAP_STATEMENT_URL}?%24DocumentNumber=%27${documentNumber}%27&%24format=json`;
+    console.log('🌐 SAP Statement API URL:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('📡 SAP Statement API Response status:', response.status);
+    console.log('📡 SAP Statement API Response headers:', response.headers);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ SAP Statement API error response:', errorText);
+      throw new Error(`SAP Statement API error: ${response.status} - ${errorText}`);
+    }
+
+    const data: SAPStatementResponse = await response.json();
+    console.log('✅ SAP Statement API Response data:', data);
+    
+    const statementData = data.d;
+    console.log('📋 Statement data extracted:', statementData);
+    
+    return statementData;
+  } catch (error: any) {
+    console.error('❌ Error fetching SAP statement for document', documentNumber, ':', error);
+    console.error('❌ Error details:', error.message);
+    return null;
+  }
+};
+
+const fetchSAPPaymentDetails = async (documentNumber: string): Promise<SAPPaymentDetail[]> => {
+  try {
+    console.log('🔍 Starting SAP Payment Details API call for document:', documentNumber);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+    
+    const url = `${SAP_PAYMENT_DETAILS_URL}?%24DocumentNumber=%27${documentNumber}%27`;
+    console.log('🌐 SAP Payment Details API URL:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('📡 SAP Payment Details API Response status:', response.status);
+    console.log('📡 SAP Payment Details API Response headers:', response.headers);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ SAP Payment Details API error response:', errorText);
+      throw new Error(`SAP Payment Details API error: ${response.status} - ${errorText}`);
+    }
+
+    const data: SAPPaymentDetailsResponse = await response.json();
+    console.log('✅ SAP Payment Details API Response data:', data);
+    
+    const paymentDetails = data.PaymentDetailsSet?.PaymentDetails || [];
+    console.log('📋 Payment details extracted:', paymentDetails);
+    
+    if (paymentDetails.length === 0) {
+      console.log('⚠️ No payment details found in SAP response');
+    }
+    
+    return paymentDetails;
+  } catch (error: any) {
+    console.error('❌ Error fetching SAP payment details for document', documentNumber, ':', error);
+    console.error('❌ Error details:', error.message);
+    throw error;
   }
 };
 
@@ -1032,6 +1176,235 @@ export const getInvoices = createAsyncThunk<
     return result;
   } catch (error: any) {
     console.error('Error in getInvoices:', error);
+    return rejectWithValue(error);
+  }
+});
+
+// Thunk to fetch invoice data for a specific document number (for BookingDetailsScreen)
+export const getInvoicesForDocument = createAsyncThunk<
+  any,
+  {documentNumber: string},
+  {rejectValue: any}
+>(`${USER}/getInvoicesForDocument`, async (params, {rejectWithValue}) => {
+  try {
+    console.log('Starting getInvoicesForDocument with documentNumber:', params.documentNumber);
+    
+    // Fetch SAP invoice details for the specific document number
+    const sapDetails = await fetchSAPInvoiceDetails(params.documentNumber);
+    console.log('SAP details received:', sapDetails);
+    
+    if (sapDetails && sapDetails.length > 0) {
+      const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
+      console.log('Mapped SAP invoices:', mappedSapInvoices);
+      
+      // Create the invoice object structure similar to getInvoices
+      const invoiceData = {
+        details: {
+          status_filters: ["Paid", "Overdue", "Unpaid"],
+          project_name: "Booking Details", // This will be updated from booking data
+          payment_gateway_note: "COMING SOON",
+          invoices: mappedSapInvoices,
+          filter_period: "This month",
+          booking_id: params.documentNumber
+        }
+      };
+      
+      console.log('Invoice data created:', invoiceData);
+      return invoiceData;
+    } else {
+      console.log('No SAP data available for documentNumber:', params.documentNumber);
+      return {
+        details: {
+          status_filters: ["Paid", "Overdue", "Unpaid"],
+          project_name: "Booking Details",
+          payment_gateway_note: "COMING SOON",
+          invoices: [
+            {
+              unpaid_amount: "₹0.00",
+              title: "No SAP data available",
+              tds_submission: null,
+              status: ["Unknown"],
+              receipt_no: "N/A",
+              payment_date: "N/A",
+              invoice_no: "N/A",
+              invoice_date: "N/A",
+              document_url: "",
+              days_overdue: 0,
+              amount: "₹0.00",
+              actions: {
+                view_tds: false,
+                view_invoice: false
+              }
+            }
+          ],
+          filter_period: "This month",
+          booking_id: params.documentNumber
+        }
+      };
+    }
+  } catch (error: any) {
+    console.error('Error in getInvoicesForDocument:', error);
+    // Return the fallback data structure instead of rejecting
+    return {
+      details: {
+        status_filters: ["Paid", "Overdue", "Unpaid"],
+        project_name: "Booking Details",
+        payment_gateway_note: "COMING SOON",
+        invoices: [
+          {
+            unpaid_amount: "₹0.00",
+            title: "No SAP data available",
+            tds_submission: null,
+            status: ["Unknown"],
+            receipt_no: "N/A",
+            payment_date: "N/A",
+            invoice_no: "N/A",
+            invoice_date: "N/A",
+            document_url: "",
+            days_overdue: 0,
+            amount: "₹0.00",
+            actions: {
+              view_tds: false,
+              view_invoice: false
+            }
+          }
+        ],
+        filter_period: "This month",
+        booking_id: params.documentNumber
+      }
+    };
+  }
+});
+
+// Thunk to fetch SAP Statement of Account data
+export const getSAPStatementOfAccount = createAsyncThunk<
+  any,
+  {documentNumber: string},
+  {rejectValue: any}
+>(`${USER}/getSAPStatementOfAccount`, async (params, {rejectWithValue}) => {
+  try {
+    console.log('Starting getSAPStatementOfAccount with documentNumber:', params.documentNumber);
+    
+    // Fetch SAP statement data for the specific document number
+    const statementData = await fetchSAPStatementOfAccount(params.documentNumber);
+    console.log('SAP statement data received:', statementData);
+    
+    if (statementData) {
+      // Extract the required fields
+      const statementInfo = {
+        totalCost: statementData.TotalCost,
+        totalDue: statementData.TotalDue,
+        receivedAmount: statementData.ReceivedAmmount,
+        salesDocument: statementData.SalesDocument,
+        customerName: statementData.CustomerName,
+        unitNumber: statementData.UnitNumber,
+        area: statementData.Area,
+        bookingDate: statementData.BookingDate,
+        type: statementData.Type
+      };
+      
+      console.log('Statement info extracted:', statementInfo);
+      return statementInfo;
+    } else {
+      console.log('No SAP statement data available for documentNumber:', params.documentNumber);
+      return {
+        totalCost: "0.00",
+        totalDue: "0.00",
+        receivedAmount: "0.00",
+        salesDocument: params.documentNumber,
+        customerName: "N/A",
+        unitNumber: "N/A",
+        area: "N/A",
+        bookingDate: "N/A",
+        type: "N/A"
+      };
+    }
+  } catch (error: any) {
+    console.error('Error in getSAPStatementOfAccount:', error);
+    return rejectWithValue(error);
+  }
+});
+
+// Thunk to fetch SAP Payment Details
+export const getSAPPaymentDetails = createAsyncThunk<
+  any,
+  {documentNumber: string},
+  {rejectValue: any}
+>(`${USER}/getSAPPaymentDetails`, async (params, {rejectWithValue}) => {
+  try {
+    console.log('Starting getSAPPaymentDetails with documentNumber:', params.documentNumber);
+    
+    // Fetch SAP payment details for the specific document number
+    const paymentDetails = await fetchSAPPaymentDetails(params.documentNumber);
+    console.log('SAP payment details received:', paymentDetails);
+    
+    if (paymentDetails && paymentDetails.length > 0) {
+      // Transform the payment details to match the expected structure
+      const transformedPaymentDetails = paymentDetails.map((payment: SAPPaymentDetail) => {
+        const daysOverdue = calculateDaysOverdue(payment.DueDate);
+        const status = calculateStatus(payment.UnPaidAmount, payment.Amount, daysOverdue);
+        
+        return {
+          title: payment.Description,
+          receipt_no: payment.ReceiptNo,
+          amount: `₹${parseFloat(payment.Amount).toLocaleString('en-IN')}`,
+          unpaid_amount: `₹${parseFloat(payment.UnPaidAmount).toLocaleString('en-IN')}`,
+          due_date: formatDate(payment.DueDate),
+          days_overdue: daysOverdue,
+          status: [status],
+          sales_document: payment.SalesDocument,
+          actions: {
+            view_pdf: true,
+            download_pdf: true
+          }
+        };
+      });
+      
+      console.log('Transformed payment details:', transformedPaymentDetails);
+      
+      const paymentData = {
+        details: {
+          status_filters: ["Paid", "Overdue", "Unpaid", "Partially Paid"],
+          project_name: "Payment Details",
+          payment_gateway_note: "COMING SOON",
+          payments: transformedPaymentDetails,
+          filter_period: "This month",
+          booking_id: params.documentNumber
+        }
+      };
+      
+      console.log('Payment data created:', paymentData);
+      return paymentData;
+    } else {
+      console.log('No SAP payment details available for documentNumber:', params.documentNumber);
+      return {
+        details: {
+          status_filters: ["Paid", "Overdue", "Unpaid", "Partially Paid"],
+          project_name: "Payment Details",
+          payment_gateway_note: "COMING SOON",
+          payments: [
+            {
+              title: "No payment details available",
+              receipt_no: "N/A",
+              amount: "₹0.00",
+              unpaid_amount: "₹0.00",
+              due_date: "N/A",
+              days_overdue: 0,
+              status: ["Unknown"],
+              sales_document: params.documentNumber,
+              actions: {
+                view_pdf: false,
+                download_pdf: false
+              }
+            }
+          ],
+          filter_period: "This month",
+          booking_id: params.documentNumber
+        }
+      };
+    }
+  } catch (error: any) {
+    console.error('Error in getSAPPaymentDetails:', error);
     return rejectWithValue(error);
   }
 });

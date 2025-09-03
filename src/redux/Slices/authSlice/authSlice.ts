@@ -51,7 +51,10 @@ import {
   getSapDocumentList,
   SapDocumentListResponse,
   SapDocumentResponse,
-  getSapDocument
+  getSapDocument,
+  getInvoicesForDocument,
+  getSAPStatementOfAccount,
+  getSAPPaymentDetails
 } from './thunk';
 
 export const USER = 'user';
@@ -177,6 +180,9 @@ export interface AuthState {
   letsTalkError?: string | null;
   SapDocumentList?: SapDocumentListResponse;
   SapDocument?:SapDocumentResponse;
+  bookingInvoices?: any;
+  sapStatementData?: any;
+  sapPaymentDetails?: any;
 }
 
 
@@ -234,6 +240,11 @@ const initialState: AuthState = {
   unitListLoading: false,
   unitDetailsError: null,
   unitListError: null,
+  SapDocumentList: undefined,
+  SapDocument: undefined,
+  bookingInvoices: undefined,
+  sapStatementData: undefined,
+  sapPaymentDetails: undefined,
 };
 
 export const AuthSlice = createSlice({
@@ -760,6 +771,54 @@ export const AuthSlice = createSlice({
       .addCase(getSapDocument.rejected, (state, action) => {
         state.loading = false;
       });
+
+      // Get Invoices For Document (BookingDetailsScreen)
+      builder
+        .addCase(getInvoicesForDocument.pending, (state) => {
+          state.loading = true;
+        })
+        .addCase(
+          getInvoicesForDocument.fulfilled,
+          (state, action: PayloadAction<any>) => {
+            state.loading = false;
+            state.bookingInvoices = action.payload;
+          }
+        )
+        .addCase(getInvoicesForDocument.rejected, (state, action) => {
+          state.loading = false;
+        });
+
+        // Get SAP Statement of Account
+        builder
+          .addCase(getSAPStatementOfAccount.pending, (state) => {
+            state.loading = true;
+          })
+          .addCase(
+            getSAPStatementOfAccount.fulfilled,
+            (state, action: PayloadAction<any>) => {
+              state.loading = false;
+              state.sapStatementData = action.payload;
+            }
+          )
+                  .addCase(getSAPStatementOfAccount.rejected, (state, action) => {
+          state.loading = false;
+        });
+
+        // Get SAP Payment Details
+        builder
+          .addCase(getSAPPaymentDetails.pending, (state) => {
+            state.loading = true;
+          })
+          .addCase(
+            getSAPPaymentDetails.fulfilled,
+            (state, action: PayloadAction<any>) => {
+              state.loading = false;
+              state.sapPaymentDetails = action.payload;
+            }
+          )
+          .addCase(getSAPPaymentDetails.rejected, (state, action) => {
+            state.loading = false;
+          });
   },
 });
 
