@@ -14,12 +14,12 @@ import {
   Platform,
   KeyboardAvoidingView,
   ActivityIndicator,
+  PermissionsAndroid,
+  Linking,
+  Text,
 } from 'react-native';
 import Imagepath from '../Utils/imagepath';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import Card from '../ReusableComponents/Card';
-import DocumentViewer from '../ReusableComponents/DocumentViewer';
-import DropdownModal from '../ReusableComponents/DropdownModal';
 import BackButton from '../ReusableComponents/BackButton';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BaseText from '../components/Common/BaseText';
@@ -30,55 +30,131 @@ import {
   getBookingListDetails,
   getSapDocument,
   getSapDocumentList,
+  getSAPStatementOfAccount,
+  fetchInvoicePDF,
+  getSAPPaymentDetails,
 } from '../redux/Slices/authSlice/thunk';
-import Dropdown from '../ReusableComponents/DropDown';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
-import {downloadFile} from '../Utils/Helper';
 import EmptyList from '../ReusableComponents/EmptyList';
 import {RFValue} from 'react-native-responsive-fontsize';
 import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
 import {ThemeContext} from '../theme/ThemeProvider';
 import {wp} from '../Utils/Responsive';
 import DocumentViewerPdf from '../ReusableComponents/DocumentViewerPdf';
+import PDFViewerNew from '../ReusableComponents/PDFViewerNew';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { RootState } from '../redux/store';
+import { useAppDispatch } from '../screens/SplashScreen';
 
-const BookingDetailsScreen = ({route}) => {
+const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, item?: any}}}) => {
   const [activeTab, setActiveTab] = useState('Booking Details');
   const [showViewer, setShowViewer] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('All');
   const [documentUri, setDocumentUri] = useState('');
-  const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
-  const [receiptUri, setReceiptUri] = useState('');
   const [loadingDocs, setLoadingDocs] = useState(true); // for docs list fetch
   const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false); // for PDF fetch
   const [loadingDocId, setLoadingDocId] = useState<string | null>(null);
 
+  // Invoice states
+  const [showPDFViewer, setShowPDFViewer] = useState(false);
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
+  const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
+  const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
 
-  const dispatch = useDispatch();
-  const {userInfo, bookingDetails} = useSelector(
-    (state: AppState) => state?.user,
+  const dispatch = useAppDispatch();
+  const {userInfo, bookingDetails, sapPaymentDetails, loading: paymentDetailsLoading, sapStatementData} = useSelector(
+    (state: RootState) => state.user,
   );
+  
+  // Debug logging for payment data
+  console.log('🔍 Current sapPaymentDetails state:', sapPaymentDetails);
+  console.log('🔍 Current paymentDetailsLoading state:', paymentDetailsLoading);
+  
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
-  const booking_details = bookingDetails?.booking_data.booking_details;
+  const booking_details = bookingDetails?.booking_data?.booking_details;
 
   const booking_id = route?.params?.booking_id;
-  const { SapDocumentList } = useSelector((state: any) => state.user);
+  const bookingItem = route?.params?.item;
+  const { SapDocumentList } = useSelector((state: RootState) => state.user);
 
-
-  console.log("booking_details--->",SapDocumentList)
+  // Use dynamic document number from route params (sapId) or fallback to booking details
+  const documentNumber = (bookingItem as any)?.sapId
+  
+  // For payment details API, use the document number that actually has payment data
+  const paymentDocumentNumber = (bookingItem as any)?.sapId
+  
+  console.log("🔍 Using documentNumber:", documentNumber);
+  console.log("🔍 Using paymentDocumentNumber:", paymentDocumentNumber);
+  console.log("🔍 bookingItem?.sapId:", (bookingItem as any)?.sapId);
+  console.log("🔍 bookingDetails?.booking_data?.sapId:", (bookingDetails?.booking_data as any)?.sapId);
+  console.log("🔍 bookingDetails?.booking_data?.booking_id:", bookingDetails?.booking_data?.booking_id);
+  console.log("🔍 booking_id from route:", booking_id);
 
   useEffect(() => {
-    if (bookingDetails?.booking_data?.SapId) {
+    if (documentNumber) {
       setLoadingDocs(true);
-      dispatch(getSapDocumentList({ documentNumber: bookingDetails?.booking_data?.SapId}))
+      dispatch(getSapDocumentList({ documentNumber: documentNumber}))
         .finally(() => setLoadingDocs(false));
     } else {
       setLoadingDocs(false);
     }
-  }, [bookingDetails?.booking_data?.SapId, dispatch]);
+  }, [documentNumber, dispatch]);
+
+  // Fetch payment details when component mounts
+  useEffect(() => {
+    if (paymentDocumentNumber) {
+      console.log('🔍 Fetching payment details for paymentDocumentNumber:', paymentDocumentNumber);
+      console.log('🔍 paymentDocumentNumber type:', typeof paymentDocumentNumber);
+      console.log('🔍 paymentDocumentNumber length:', paymentDocumentNumber?.length);
+      
+      dispatch(getSAPPaymentDetails({ documentNumber: paymentDocumentNumber }))
+        .unwrap()
+        .then((response: any) => {
+          console.log('✅ Payment details fetched successfully:', response);
+          console.log('✅ Payment details structure:', JSON.stringify(response, null, 2));
+          console.log('✅ Payment details.details:', response?.details);
+          console.log('✅ Payment details.details.payments:', response?.details?.payments);
+          console.log('✅ Payment details.details.payments length:', response?.details?.payments?.length);
+          if (response?.details?.payments?.length > 0) {
+            console.log('✅ First payment item:', response.details.payments[0]);
+            console.log('✅ First payment due_date:', response.details.payments[0]?.due_date);
+            console.log('✅ First payment amount:', response.details.payments[0]?.amount);
+            console.log('✅ First payment status:', response.details.payments[0]?.status);
+          }
+        })
+        .catch((error: any) => {
+          console.error('❌ Error fetching payment details:', error);
+          console.error('❌ Error details:', JSON.stringify(error, null, 2));
+        });
+    } else {
+      console.log('❌ paymentDocumentNumber is falsy:', paymentDocumentNumber);
+    }
+  }, [paymentDocumentNumber, dispatch]);
+
+  // Fetch SAP Statement of Account data when component mounts
+  useEffect(() => {
+    if (documentNumber) {
+      console.log('🔍 Fetching SAP statement data for documentNumber:', documentNumber);
+      
+      dispatch(getSAPStatementOfAccount({ documentNumber: documentNumber }))
+        .unwrap()
+        .then((response) => {
+          console.log('✅ SAP statement data fetched successfully:', response);
+        })
+        .catch((error) => {
+          console.error('❌ Error fetching SAP statement data:', error);
+        });
+    }
+  }, [documentNumber, dispatch]);
+
 
   useEffect(() => {
     if (!booking_id || !userInfo?.customerData?.matchedUser?.Email) return;
@@ -98,12 +174,11 @@ const BookingDetailsScreen = ({route}) => {
       });
   }, []);
 
-
   const handleToggle = ( item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
     setLoadingDocId(DocumentType); // mark which doc is loading
-
+ 
    
     const fetchDocument = (retryCount = 0) => {
       setLoading(true);
@@ -115,8 +190,8 @@ const BookingDetailsScreen = ({route}) => {
         .then((res) => {
           setSelectedDocumentUrl(res.pdfBase64);
           setModalVisible(true);
-          setLoadingDocId(null); // success: stop loading
-
+          setLoadingDocId(null);
+ 
         })
         .catch((err) => {
           console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
@@ -133,8 +208,250 @@ const BookingDetailsScreen = ({route}) => {
    
     fetchDocument();
   };
-  
   const navigation = useNavigation();
+
+  // Invoice handlers
+  const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
+    try {
+      console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
+      
+      // Reset states
+      setPdfError(null);
+      setPdfBlob(null);
+      setPdfLoading(true);
+      setShowPDFViewer(true);
+      
+      // Fetch PDF from SAP API
+      const result = await dispatch(fetchInvoicePDF({
+        documentNumber: receiptNo,
+        documentType: documentType
+      })).unwrap();
+      
+      console.log('✅ PDF fetched successfully, size:', result.size);
+      setPdfBlob(result);
+      setPdfLoading(false);
+      
+    } catch (error: any) {
+      console.error('❌ Error fetching PDF:', error);
+      setPdfError(error.message || 'Failed to load PDF document');
+      setPdfLoading(false);
+    }
+  };
+
+  const handlePDFClose = () => {
+    setShowPDFViewer(false);
+    setPdfBlob(null);
+    setPdfError(null);
+    setPdfLoading(false);
+  };
+
+  // Permission handling functions
+  const checkStoragePermission = async (): Promise<boolean> => {
+    try {
+      if (Platform.OS === 'android') {
+        if (Platform.Version >= 30) {
+          console.log('✅ Android 11+ detected, no storage permission needed');
+          try {
+            const testPath = `/storage/emulated/0/Download/test_${Date.now()}.txt`;
+            await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
+            await ReactNativeBlobUtil.fs.unlink(testPath);
+            console.log('✅ Public Downloads folder accessible');
+            return true;
+          } catch (error) {
+            console.log('❌ Public Downloads folder not accessible:', error);
+            return false;
+          }
+        }
+        
+        const granted = await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+        );
+        console.log('🔍 Android storage permission check:', granted);
+        return granted;
+      } else {
+        try {
+          const testPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/test.txt`;
+          await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
+          await ReactNativeBlobUtil.fs.unlink(testPath);
+          console.log('✅ iOS Documents directory accessible');
+          return true;
+        } catch (error) {
+          console.log('❌ iOS Documents directory not accessible:', error);
+          return false;
+        }
+      }
+    } catch (error) {
+      console.error('❌ Error checking storage permission:', error);
+      return false;
+    }
+  };
+
+  const requestStoragePermission = async (): Promise<boolean> => {
+    try {
+      if (Platform.OS === 'android') {
+        if (Platform.Version >= 30) {
+          console.log('✅ Android 11+ detected, no permission request needed');
+          return true;
+        }
+        
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          {
+            title: 'Storage Permission Required',
+            message: 'This app needs access to your device storage to download invoice PDF files.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'Grant Permission',
+          }
+        );
+        
+        const isGranted = granted === PermissionsAndroid.RESULTS.GRANTED;
+        console.log('🔍 Android storage permission request result:', isGranted);
+        return isGranted;
+      } else {
+        Alert.alert(
+          'File Access Required',
+          'To download PDF files, please ensure file sharing is enabled for this app in your device settings.',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+        return false;
+      }
+    } catch (error) {
+      console.error('❌ Error requesting storage permission:', error);
+      return false;
+    }
+  };
+
+  const ensureStoragePermission = async (): Promise<boolean> => {
+    try {
+      const hasPermission = await checkStoragePermission();
+      if (hasPermission) {
+        setHasStoragePermission(true);
+        setPermissionChecked(true);
+        return true;
+      }
+      
+      const granted = await requestStoragePermission();
+      setHasStoragePermission(granted);
+      setPermissionChecked(true);
+      
+      if (!granted) {
+        Alert.alert(
+          'Permission Required',
+          'Storage permission is required to download PDF files. Please grant the permission and try again.',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+            },
+            {
+              text: 'Try Again',
+              onPress: () => ensureStoragePermission(),
+            },
+          ]
+        );
+      }
+      
+      return granted;
+    } catch (error) {
+      console.error('❌ Error ensuring storage permission:', error);
+      setHasStoragePermission(false);
+      setPermissionChecked(true);
+      return false;
+    }
+  };
+
+  const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
+    try {
+      console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
+      
+      setDownloadLoading(prev => ({ ...prev, [receiptNo]: true }));
+      
+      const hasPermission = await ensureStoragePermission();
+      if (!hasPermission) {
+        console.log('❌ Storage permission not granted');
+        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        return;
+      }
+      
+      const result = await dispatch(fetchInvoicePDF({
+        documentNumber: receiptNo,
+        documentType: documentType
+      })).unwrap();
+      
+      console.log('✅ PDF fetched for download, size:', result.size);
+      
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64Data = reader.result as string;
+          const base64Content = base64Data.split(',')[1];
+          
+          const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+          const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
+          
+          let downloadPath: string;
+          if (Platform.OS === 'android') {
+            downloadPath = `/storage/emulated/0/Download/${fileName}`;
+          } else {
+            downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+          }
+          
+          console.log('📁 Saving PDF to:', downloadPath);
+          
+          await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+          console.log('✅ PDF downloaded successfully to:', downloadPath);
+          
+          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+          Alert.alert(
+            'Download Complete',
+            `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+            [{ text: 'OK' }]
+          );
+          
+        } catch (writeError) {
+          console.error('❌ Error writing download file:', writeError);
+          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+          Alert.alert('Download Failed', 'Failed to save PDF file to device.');
+        }
+      };
+      
+      reader.onerror = () => {
+        console.error('❌ FileReader error:', reader.error);
+        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        Alert.alert('Download Failed', 'Failed to process PDF data.');
+      };
+      
+      reader.readAsDataURL(result);
+      
+    } catch (error: any) {
+      console.error('❌ Error downloading PDF:', error);
+      setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+      Alert.alert('Download Failed', error.message || 'Failed to download PDF document.');
+    }
+  };
+
+  // Check permissions on component mount
+  React.useEffect(() => {
+    const checkPermissionsOnMount = async () => {
+      if (!permissionChecked) {
+        await ensureStoragePermission();
+      }
+    };
+    
+    checkPermissionsOnMount();
+  }, [permissionChecked]);
 
   const ApplicantCard = ({label, name, data, icon}: any) => {
     const navigation: any = useNavigation();
@@ -170,30 +487,61 @@ const BookingDetailsScreen = ({route}) => {
   const paymentData =
     bookingDetails?.booking_data?.payment_plan?.payment_list || [];
 
-  const stablePaymentData = useMemo(() => paymentData, [paymentData]);
-
   const filteredPayments = useMemo(() => {
-    let filtered = [...paymentData];
+    console.log('🔍 filteredPayments useMemo triggered');
+    console.log('🔍 sapPaymentDetails?.details?.payments:', sapPaymentDetails?.details?.payments);
+    console.log('🔍 paymentData:', paymentData);
+    console.log('🔍 selectedMonth:', selectedMonth);
+    console.log('🔍 searchText:', searchText);
+    
+    // Use SAP payment details if available, otherwise fall back to existing payment data
+    const paymentDataToUse = sapPaymentDetails?.details?.payments || paymentData;
+    console.log('🔍 paymentDataToUse:', paymentDataToUse);
+    console.log('🔍 paymentDataToUse length:', paymentDataToUse?.length);
+    
+    let filtered = [...paymentDataToUse];
+    console.log('🔍 initial filtered length:', filtered.length);
 
     if (selectedMonth !== 'All') {
       filtered = filtered.filter(
-        item =>
-          item.payment_status.toLowerCase() === selectedMonth.toLowerCase(),
+        item => {
+          // Handle both SAP data structure and existing data structure
+          const status = sapPaymentDetails?.details?.payments ? 
+            item.status?.[0]?.toLowerCase() : 
+            item.payment_status?.toLowerCase();
+          console.log('🔍 filtering by month - item status:', status, 'selectedMonth:', selectedMonth.toLowerCase());
+          return status === selectedMonth.toLowerCase();
+        }
       );
+      console.log('🔍 after month filter length:', filtered.length);
     }
 
     if (searchText.trim() !== '') {
       const lowerSearch = searchText.toLowerCase();
       filtered = filtered.filter(
-        item =>
-          item.payment_name.toLowerCase().includes(lowerSearch) ||
-          item.reciept_no.toLowerCase().includes(lowerSearch) ||
-          item.payment_status.toLowerCase().includes(lowerSearch),
+        item => {
+          // Handle both SAP data structure and existing data structure
+          const title = sapPaymentDetails?.details?.payments ? 
+            item.title?.toLowerCase() : 
+            item.payment_name?.toLowerCase();
+          const receiptNo = sapPaymentDetails?.details?.payments ? 
+            item.receipt_no?.toLowerCase() : 
+            item.reciept_no?.toLowerCase();
+          const status = sapPaymentDetails?.details?.payments ? 
+            item.status?.[0]?.toLowerCase() : 
+            item.payment_status?.toLowerCase();
+          
+          return title?.includes(lowerSearch) ||
+                 receiptNo?.includes(lowerSearch) ||
+                 status?.includes(lowerSearch);
+        }
       );
+      console.log('🔍 after search filter length:', filtered.length);
     }
 
+    console.log('🔍 final filtered result:', filtered);
     return filtered;
-  }, [paymentData, selectedMonth, searchText]);
+  }, [sapPaymentDetails?.details?.payments, paymentData, selectedMonth, searchText]);
 
   const renderTab = (label: any, index: number) => (
     <TouchableOpacity
@@ -211,63 +559,116 @@ const BookingDetailsScreen = ({route}) => {
     </TouchableOpacity>
   );
 
-  const renderItem = ({item, index}) => (
-    <View style={styles.paymentCard} key={`pay_${index}`}>
-      <BaseTextBold
-        style={styles.paymentTitle}
-        numberOfLines={1}
-        ellipsizeMode="tail">
-        {item?.payment_name || '-'}
-      </BaseTextBold>
+  const renderItem = ({item, index}) => {
+    console.log('🔍 renderItem called for index:', index);
+    console.log('🔍 renderItem item:', item);
+    
+    // Check if we're using SAP data or existing data
+    const isSapData = sapPaymentDetails?.details?.payments;
+    console.log('🔍 isSapData:', isSapData);
+    
+    // Extract data based on structure
+    const title = isSapData ? item?.title : item?.payment_name;
+    const receiptNo = isSapData ? item?.receipt_no : item?.reciept_no;
+    const status = isSapData ? item?.status?.[0] : item?.payment_status;
+    const amount = isSapData ? item?.amount : item?.amount;
+    const dueDate = isSapData ? item?.due_date : item?.due_date;
+    const unpaidAmount = isSapData ? item?.unpaid_amount : item?.unpaid_amount;
+    
+    console.log('🔍 extracted data:', {
+      title,
+      receiptNo,
+      status,
+      amount,
+      dueDate,
+      unpaidAmount
+    });
+    
+    return (
+      <View style={styles.paymentCard} key={`pay_${index}`}>
+        <BaseTextBold
+          style={styles.paymentTitle}
+          numberOfLines={2}
+          ellipsizeMode="tail">
+          {title || '-'}
+        </BaseTextBold>
 
-      <BaseText style={styles.paymentSub}>
-        Receipt No:  {item?.reciept_no || '-'}
-      </BaseText>
-
-      {/* Status Badge */}
-      <View
-        style={[
-          styles.statusBadge,
-          item.payment_status === 'Paid'
-            ? {backgroundColor: GlobalStyles.colors.Primary_Green}
-            : item.status === 'Partial Paid'
-            ? {backgroundColor: GlobalStyles.colors.Blue}
-            : {backgroundColor: GlobalStyles.colors.Dark_Orange},
-        ]}>
-        <BaseText style={styles.statusBaseText}>
-          {item?.payment_status || ''}
+        <BaseText style={styles.paymentSub}>
+          Receipt No:  {receiptNo || '-'}
         </BaseText>
-      </View>
 
-      <BaseText style={styles.alignment}>
-        Amount:  ₹{item?.amount || '0'}
-      </BaseText>
-      <BaseText style={styles.alignment}>
-        Due Date:  {item?.due_date || ''}
-      </BaseText>
-      <BaseText style={styles.alignment}>
-        Unpaid Amount:  ₹{item?.unpaid_amount || '0'}
-      </BaseText>
-
-      <View style={styles.paymentActions}>
+        {/* Status Badge */}
         <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            flex: 1,
-            marginRight: '60%',
-            gap: 15,
-          }}>
-          <TouchableOpacity
-            onPress={() => {
-              setDocumentUri(item.receipt_url);
-              setShowViewer(true);
-            }}
-            style={styles.iconCircle}>
-            <Imagepath.EYE_BLUE_SVG />
-          </TouchableOpacity>
+          style={[
+            styles.statusBadge,
+            status === 'Paid'
+              ? {backgroundColor: GlobalStyles.colors.Primary_Green}
+              : status === 'Partially Paid'
+              ? {backgroundColor: GlobalStyles.colors.Blue}
+              : {backgroundColor: GlobalStyles.colors.Dark_Orange},
+          ]}>
+          <BaseText style={styles.statusBaseText}>
+            {status || ''}
+          </BaseText>
+        </View>
 
-          {/* <TouchableOpacity
+        <BaseText style={styles.alignment}>
+          Amount:  {amount || '₹0'}
+        </BaseText>
+        <BaseText style={styles.alignment}>
+          Due Date:  {dueDate || ''}
+        </BaseText>
+        <BaseText style={styles.alignment}>
+          Unpaid Amount:  {unpaidAmount || '₹0'}
+        </BaseText>
+
+        <View style={styles.paymentActions}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              flex: 1,
+              marginRight: '60%',
+              gap: 15,
+            }}>
+            <TouchableOpacity
+              onPress={() => {
+                if (isSapData) {
+                  // Use SAP PDF viewing
+                  handleViewButton(receiptNo);
+                } else {
+                  // Use existing PDF viewing
+                  setDocumentUri(item.receipt_url);
+                  setShowViewer(true);
+                }
+              }}
+              style={styles.iconCircle}>
+              <Imagepath.EYE_BLUE_SVG />
+            </TouchableOpacity>
+
+            {isSapData && (
+              <TouchableOpacity
+                onPress={() => handleDownloadButton(receiptNo)}
+                style={[
+                  styles.iconCircle,
+                  !hasStoragePermission && permissionChecked && styles.iconCircleDisabled
+                ]}
+                disabled={downloadLoading[receiptNo] || (!hasStoragePermission && permissionChecked)}>
+                {downloadLoading[receiptNo] ? (
+                  <View style={styles.loadingIcon}>
+                    <ActivityIndicator size="small" color={GlobalStyles.colors.White} />
+                  </View>
+                ) : !hasStoragePermission && permissionChecked ? (
+                  <View style={styles.permissionIcon}>
+                    <BaseText style={styles.permissionText}>!</BaseText>
+                  </View>
+                ) : (
+                  <Imagepath.DownloadIconWhite />
+                )}
+              </TouchableOpacity>
+            )}
+
+            {/* <TouchableOpacity
             onPress={() =>
               downloadDoc(item?.receipt_url, `${item.payment_name}.pdf`)
             }
@@ -294,6 +695,12 @@ const BookingDetailsScreen = ({route}) => {
       </View>
     </View>
   );
+  };
+
+  const handleMonthChange = (month: string) => {
+    setSelectedMonth(month);
+    console.log('Month filter changed to:', month);
+  };
 
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
   console.log(applicantDataArray);
@@ -381,10 +788,10 @@ const BookingDetailsScreen = ({route}) => {
               }
             />
           ))}
-          <View style={styles.infoCard}>
-            <View style={styles.tabsContainer}>
-              {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
-            </View>
+                      <View style={styles.infoCard}>
+              <View style={styles.tabsContainer}>
+                {['Booking Details', 'Documents', 'Payment Plan'].map(renderTab)}
+              </View>
 
             {activeTab === 'Booking Details' && (
               <View style={styles.detailsContainer}>
@@ -529,13 +936,13 @@ const BookingDetailsScreen = ({route}) => {
     ) : (
       (Array.isArray(documents) ? documents : [documents]).map((doc: any) => {
         const documentType = doc?.DocumentType;
-
+ 
         return (
           <View key={documentType} style={styles.docRow}>
             <BaseText style={styles.docTitle}>
               {doc?.FileName}
             </BaseText>
-
+ 
             <View style={styles.docIcons}>
               {loadingDocId === documentType ? (
                 <ActivityIndicator size="small" color={colors.primary} />
@@ -555,7 +962,6 @@ const BookingDetailsScreen = ({route}) => {
     )}
   </View>
 )}
-
             {activeTab === 'Payment Plan' && (
               <View style={styles.detailsContainer}>
                 {/* Top 3 summary boxes */}
@@ -567,8 +973,7 @@ const BookingDetailsScreen = ({route}) => {
                     ]}>
                     <BaseTextBold style={styles.summaryAmount}>
                       ₹
-                      {bookingDetails?.booking_data?.payment_plan?.payment_summary
-                        ?.total || '0'}
+                      {sapStatementData?.totalCost ? formatIndianAmount(sapStatementData.totalCost) : (bookingDetails?.booking_data?.payment_plan?.payment_summary?.total || '0')}
                     </BaseTextBold>
                     <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                     <BaseText style={styles.summaryLabel}>Total Amount</BaseText>
@@ -580,8 +985,7 @@ const BookingDetailsScreen = ({route}) => {
                     ]}>
                     <BaseTextBold style={styles.summaryAmount}>
                       ₹
-                      {bookingDetails?.booking_data?.payment_plan?.payment_summary
-                        ?.amount_due || '0'}
+                      {sapStatementData?.totalDue ? formatIndianAmount(sapStatementData.totalDue) : (bookingDetails?.booking_data?.payment_plan?.payment_summary?.amount_due || '0')}
                     </BaseTextBold>
                     <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                     <BaseText style={styles.summaryLabel}>Amount Due</BaseText>
@@ -593,8 +997,7 @@ const BookingDetailsScreen = ({route}) => {
                     ]}>
                     <BaseTextBold style={styles.summaryAmount}>
                       ₹
-                      {bookingDetails?.booking_data?.payment_plan?.payment_summary
-                        ?.amount_paid || '0'}
+                      {sapStatementData?.receivedAmount ? formatIndianAmount(sapStatementData.receivedAmount) : (bookingDetails?.booking_data?.payment_plan?.payment_summary?.amount_paid || '0')}
                     </BaseTextBold>
                     <BaseText style={styles.summarySubBaseText}>+GST</BaseText>
                     <BaseText style={styles.summaryLabel}>Amount Paid</BaseText>
@@ -644,8 +1047,8 @@ const BookingDetailsScreen = ({route}) => {
                   ]}
                   ListEmptyComponent={
                     <EmptyList
-                      title="No PaymentPlan Yet"
-                      description="Your payment plan will appear here once available."
+                      title={sapPaymentDetails?.details?.payments ? "No Payment Details Found" : "No PaymentPlan Yet"}
+                      description={sapPaymentDetails?.details?.payments ? "No payment details available for the selected filter." : "Your payment plan will appear here once available."}
                       SvgIcon={Imagepath.PaymentInvoice}
                       titleFont={14}
                       subTitleFont={12}
@@ -660,6 +1063,13 @@ const BookingDetailsScreen = ({route}) => {
         modalVisible={modalVisible}
         selectedDocumentUrl={selectedDocumentUrl}
         onClose={() => setModalVisible(false)}
+      />
+      <PDFViewerNew
+        visible={showPDFViewer}
+        pdfBlob={pdfBlob}
+        onClose={handlePDFClose}
+        loading={pdfLoading}
+        error={pdfError}
       />
       </View>
     </KeyboardAvoidingView>
@@ -690,6 +1100,13 @@ const style = (colors: any) =>
       marginTop: wp('2'),
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    projectName: {
+      fontSize: RFValue(16),
+      marginTop: '15%',
+      fontWeight: '700',
+      color: colors.text1,
+      marginBottom: 4,
     },
     bookingId: {
       fontSize: RFValue(12),
@@ -1020,6 +1437,181 @@ const style = (colors: any) =>
     projectImage: {
       width: '100%',
       height: '100%',
+    },
+    // Invoice styles
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+      marginTop: 100,
+    },
+    loadingText: {
+      fontSize: RFValue(16),
+      color: colors.text1,
+    },
+    noDataContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+      marginTop: 100,
+    },
+    noDataText: {
+      fontSize: RFValue(16),
+      color: colors.text1,
+      textAlign: 'center',
+    },
+    noDataSubText: {
+      fontSize: RFValue(12),
+      color: colors.text4,
+      textAlign: 'center',
+      marginTop: 8,
+    },
+    noInvoicesContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+      marginTop: 20,
+    },
+    noInvoicesText: {
+      fontSize: RFValue(16),
+      color: colors.text1,
+      textAlign: 'center',
+    },
+    cardTitle: {
+      fontSize: RFValue(14),
+      marginBottom: Platform.OS === 'ios' ? 10 : 0,
+      color: colors.text1,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
+    },
+    cardSubTitle: {
+      fontSize: RFValue(11),
+      color: colors.text1,
+      marginBottom: 12,
+    },
+    line: {
+      fontSize: RFValue(12),
+      marginBottom: 6,
+      color: colors.text1,
+    },
+    value: {
+      fontWeight: '600',
+      color: colors.text4
+    },
+    cardTags: {
+      flexDirection: 'row',
+      marginTop: 10,
+      gap: 8,
+      flexWrap: 'wrap',
+    },
+    tagPaid: {
+      backgroundColor: '#21B354',
+      color: '#fff',
+      borderRadius: 20,
+      paddingVertical: 4,
+      paddingHorizontal: 12,
+      fontSize: RFValue(10),
+      fontWeight: '600',
+    },
+    tagApproved: {
+      backgroundColor: '#21B354',
+      color: '#fff',
+      borderRadius: 20,
+      paddingVertical: 4,
+      paddingHorizontal: 12,
+      fontSize: RFValue(10),
+      fontWeight: '600',
+    },
+    actionRow: {
+      flexDirection: 'row',
+      marginTop: 16,
+      alignItems: 'center',
+      gap: 12,
+    },
+    iconCircle: {
+      padding: 10,
+      borderRadius: 25,
+      height: 40,
+      width: 40,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.Sky_Blue
+    },
+    loadingIcon: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconCircleDisabled: {
+      backgroundColor: colors.text4,
+      opacity: 0.6,
+    },
+    permissionIcon: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: GlobalStyles.colors.Primary_Red,
+    },
+    permissionText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+      fontWeight: 'bold',
+    },
+    statusRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: 4,
+      paddingHorizontal: 4,
+    },
+    statusTag: {
+      marginHorizontal: 4,
+      paddingVertical: 4,
+      paddingHorizontal: 8,
+      borderRadius: 90,
+      fontWeight: '400',
+      fontSize: RFValue(12),
+      borderWidth: 1,
+      textAlign: 'center',
+      flex: 1,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    statusTagText: {
+      fontSize: RFValue(12),
+      fontWeight: '500',
+      textAlign: 'center',
+    },
+    paidTag: {
+      color: GlobalStyles.colors.Primary_Green,
+      borderColor: GlobalStyles.colors.Primary_Green,
+      backgroundColor: colors.background,
+      textAlign: 'center'
+    },
+    overdueTag: {
+      color: '#F59E0B',
+      borderColor: '#F59E0B',
+      backgroundColor: colors.background,
+    },
+    unpaidTag: {
+      color: GlobalStyles.colors.Primary_Red,
+      borderColor: GlobalStyles.colors.Primary_Red,
+      backgroundColor: colors.background,
+    },
+    selectedPaidStatusTag: {
+      backgroundColor: GlobalStyles.colors.Primary_Green,
+      borderColor: GlobalStyles.colors.Primary_Green,
+    },
+    selectedOverdueStatusTag: {
+      backgroundColor: GlobalStyles.colors.Primary_Orange,
+      borderColor: GlobalStyles.colors.White,
+    },
+    selectedUnpaidStatusTag: {
+      backgroundColor: GlobalStyles.colors.Primary_Red,
+      borderColor: GlobalStyles.colors.Primary_Red,
     },
   });
 

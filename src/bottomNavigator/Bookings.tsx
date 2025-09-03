@@ -52,6 +52,7 @@ const Bookings = () => {
         if (details && booking_id) {
           navigation.navigate('BookingDetailsScreen', {
             booking_id,
+            item: bookingData?.bookings?.find((booking: any) => booking.booking_id === booking_id)
           });
         }
       })

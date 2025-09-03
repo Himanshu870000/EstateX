@@ -13,7 +13,7 @@ export type RootStackParamList = {
   Reschedule: undefined;
   CancelVisit: undefined;
   Feedback: undefined;
-  BookingDetailsScreen: undefined;
+  BookingDetailsScreen: { booking_id: string; item?: any } | undefined;
   ApplicantDetailsScreen: undefined;
   DocumentListScreen: undefined;
   EventScreen: undefined;
