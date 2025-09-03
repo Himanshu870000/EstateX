@@ -67,7 +67,7 @@ const ReferralList = () => {
     setRefreshing(true);
   
     if (userInfo?.customerData?.matchedUser?.Email) {
-      fetchReferrals(); // call without filter
+      fetchReferrals(); // no filter -> will default to THIS_MONTH
     } else {
       setRefreshing(false);
     }
@@ -77,7 +77,7 @@ const ReferralList = () => {
     if (userInfo?.customerData?.matchedUser?.Email) {
       const apiFilterValue = filterValue
         ? filterValue.toUpperCase().replace(/\s+/g, '_')
-        : '';
+        : 'THIS_MONTH'; // ✅ default filter
   
       console.log('selected filter --->', apiFilterValue);
   
@@ -97,7 +97,7 @@ const ReferralList = () => {
   // 🔹 Run on screen focus
   useFocusEffect(
     useCallback(() => {
-      fetchReferrals();
+      fetchReferrals(); // will default to THIS_MONTH
     }, [userInfo])
   );
   
