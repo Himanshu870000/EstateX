@@ -160,7 +160,8 @@ const FeedBack: React.FC = () => {
         userEmail: currentUser?.customerData?.matchedUser?.Email,
       };
       dispatch(getVisits(visitsParam));
-      setIsSubmitted(true);
+      setIsSubmitting(false); // Hide the loader first
+      setIsSubmitted(true); // Then show the success modal
     } catch (error) {
       console.error('Error submitting feedback:', error);
       // Re-enable button on error
@@ -309,7 +310,7 @@ const FeedBack: React.FC = () => {
         <View style={{height: 80}} />
       </ScrollView>
 
-      {!feedbackStatus && (
+      {!feedbackStatus && !isSubmitted && !isSubmitting && (
         <View style={styles.buttonContainer}>
           <TouchableOpacity 
             onPress={handleSubmit} 
@@ -331,7 +332,7 @@ const FeedBack: React.FC = () => {
       )}
 
       <GlassmorphismEffect
-        showModal={isSubmitted && !feedbackStatus}
+        showModal={isSubmitted && !isSubmitting}
         onPressBackDrop={handleContinue}>
         <FastImage
           source={Imagepath.SUCCESS_VISIT_GIF}
