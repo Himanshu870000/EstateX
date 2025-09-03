@@ -67,9 +67,9 @@ const ReferralList = () => {
     setRefreshing(true);
   
     if (userInfo?.customerData?.matchedUser?.Email) {
-      fetchReferrals(); // no filter case
+      fetchReferrals(); // call without filter
     } else {
-      setRefreshing(false); // in case no email is available
+      setRefreshing(false);
     }
   }, [userInfo]);
   
@@ -77,7 +77,7 @@ const ReferralList = () => {
     if (userInfo?.customerData?.matchedUser?.Email) {
       const apiFilterValue = filterValue
         ? filterValue.toUpperCase().replace(/\s+/g, '_')
-        : ''; // default if no filter passed
+        : '';
   
       console.log('selected filter --->', apiFilterValue);
   
@@ -87,13 +87,19 @@ const ReferralList = () => {
           filter: apiFilterValue,
         }),
       ).finally(() => {
-        setRefreshing(false); // stop loader after API call
+        setRefreshing(false);
       });
     } else {
       setRefreshing(false);
     }
   };
-
+  
+  // 🔹 Run on screen focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchReferrals();
+    }, [userInfo])
+  );
   
 
   const handleFilterSelect = (filterValue: string) => {
