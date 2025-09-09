@@ -112,12 +112,16 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   useFocusEffect(
     React.useCallback(() => {
-      const params = {
-        userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
-        filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
-      };
-      console.log('Fetching invoices with params:', params);
-      dispatch(getInvoices(params));
+      if (userInfo?.customerData?.matchedUser?.Email) {
+        const params = {
+          userEmail: userInfo.customerData.matchedUser.Email,
+          filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
+        };
+        console.log('Fetching invoices with params:', params);
+        dispatch(getInvoices(params));
+      } else {
+        console.log('⚠️ InvoiceDetailsScreen - No user email available yet');
+      }
     }, [dispatch, selectedMonth, userInfo])
   );
 
@@ -156,6 +160,12 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
     try {
+      // Validate input parameters
+      if (!receiptNo || receiptNo.trim() === '') {
+        Alert.alert('Error', 'Receipt number is required');
+        return;
+      }
+      
       console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
       
       // Reset states
@@ -171,6 +181,12 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       })).unwrap();
       
       console.log('✅ PDF fetched successfully, size:', result.size);
+      
+      // Validate PDF blob
+      if (!result || result.size === 0) {
+        throw new Error('PDF document is empty or not available');
+      }
+      
       setPdfBlob(result);
       setPdfLoading(false);
       
@@ -178,6 +194,13 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       console.error('❌ Error fetching PDF:', error);
       setPdfError(error.message || 'Failed to load PDF document');
       setPdfLoading(false);
+      
+      // Show user-friendly error message
+      Alert.alert(
+        'PDF Error',
+        error.message || 'Failed to load PDF document. Please try again.',
+        [{ text: 'OK' }]
+      );
     }
   };
 
@@ -326,6 +349,12 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
     try {
+      // Validate input parameters
+      if (!receiptNo || receiptNo.trim() === '') {
+        Alert.alert('Error', 'Receipt number is required');
+        return;
+      }
+      
       console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
       
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: true }));
@@ -346,12 +375,27 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       
       console.log('✅ PDF fetched for download, size:', result.size);
       
+      // Validate PDF blob
+      if (!result || result.size === 0) {
+        throw new Error('PDF document is empty or not available');
+      }
+      
       // Convert blob to base64
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const base64Data = reader.result as string;
+          
+          // Validate base64 data
+          if (!base64Data || base64Data.length < 100) {
+            throw new Error('PDF data is too small or invalid');
+          }
+          
           const base64Content = base64Data.split(',')[1];
+          
+          if (!base64Content || base64Content.length < 50) {
+            throw new Error('Invalid PDF data format');
+          }
           
           // Create filename with timestamp
           const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -382,14 +426,14 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         } catch (writeError) {
           console.error('❌ Error writing download file:', writeError);
           setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert('Download Failed', 'Failed to save PDF file to device.');
+          Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
         }
       };
       
       reader.onerror = () => {
         console.error('❌ FileReader error:', reader.error);
         setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-        Alert.alert('Download Failed', 'Failed to process PDF data.');
+        Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
       };
       
       reader.readAsDataURL(result);
@@ -397,7 +441,13 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     } catch (error: any) {
       console.error('❌ Error downloading PDF:', error);
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-      Alert.alert('Download Failed', error.message || 'Failed to download PDF document.');
+      
+      // Show user-friendly error message
+      Alert.alert(
+        'Download Failed', 
+        error.message || 'Failed to download PDF document. Please try again.',
+        [{ text: 'OK' }]
+      );
     }
   };
 
@@ -459,12 +509,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
             }>
             {status}
           </BaseTextBold>
-          <BaseTextBold style={styles.tagApproved}>{tdsStatus}</BaseTextBold>
-          {/* <TouchableOpacity style={styles.viewTdsButton}>
-            <BaseTextBold style={styles.viewTdsBaseText}>
-              {tdsSubmission ? 'View TDS' : 'Upload TDS'}
-            </BaseTextBold>
-          </TouchableOpacity> */}
+          
+          {/* TDS Status with conditional styling */}
+          <BaseTextBold
+            style={[
+              styles.tagApproved,
+              tdsStatus === 'TDS Not Submitted' && styles.tagTdsNotSubmitted,
+              tdsStatus === 'TDS Submitted' && styles.tagTdsSubmitted,
+              tdsStatus === 'TDS Approved' && styles.tagTdsApproved,
+            ].filter(Boolean) as any}>
+            {tdsStatus}
+          </BaseTextBold>
+          
         </View>
 
         <View style={styles.actionRow}>
@@ -511,6 +567,29 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   const handleStatusFilter = (status: string) => {
     setSelectedStatusFilter(status);
+  };
+
+  // TDS Action Handler
+  const handleTdsAction = (invoiceNo: string, receiptNo: string) => {
+    console.log('🔍 TDS Action triggered for Invoice:', invoiceNo, 'Receipt:', receiptNo);
+    
+    Alert.alert(
+      'TDS Submission',
+      'TDS submission functionality is coming soon. You will be able to upload TDS documents here.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'OK',
+          onPress: () => {
+            // TODO: Implement TDS submission logic
+            console.log('TDS submission for Invoice:', invoiceNo, 'Receipt:', receiptNo);
+          },
+        },
+      ]
+    );
   };
 
 
@@ -612,23 +691,53 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
             {/* Render Filtered Invoice Cards */}
             {filteredInvoices.length > 0 ? (
-              filteredInvoices.map((invoice: any, index: number) => (
-                <InvoiceCard
-                  key={index}
-                  title={invoice.title}
-                  invoiceNo={invoice.invoice_no}
-                  receiptNo={invoice.receipt_no}
-                  amount={invoice.amount}
-                  invoiceDate={invoice.invoice_date}
-                  paymentDate={invoice.payment_date}
-                  unpaidAmount={invoice.unpaid_amount}
-                  tdsSubmission={invoice.tds_submission}
-                  daysOverdue={invoice.days_overdue}
-                  status={invoice.status?.[0] || 'N/A'}
-                  tdsStatus={invoice.status?.[1] || 'TDS Not Submitted'}
-                  document_url={invoice.document_url}
-                />
-              ))
+              filteredInvoices.map((invoice: any, index: number) => {
+                // Enhanced TDS Status Logic for SAP API
+                const determineTdsStatus = (invoice: any) => {
+                  // Check if we have TDS submission data
+                  if (invoice.tds_submission) {
+                    return 'TDS Submitted';
+                  }
+                  
+                  // Check if we have TDS status in the status array
+                  if (invoice.status && Array.isArray(invoice.status)) {
+                    const tdsStatus = invoice.status.find((s: string) => 
+                      s.toLowerCase().includes('tds')
+                    );
+                    if (tdsStatus) {
+                      return tdsStatus;
+                    }
+                  }
+                  
+                  // Check if we have TDS approval status
+                  if (invoice.tds_approval_status) {
+                    return invoice.tds_approval_status;
+                  }
+                  
+                  // Default fallback
+                  return 'TDS Not Submitted';
+                };
+
+                const tdsStatus = determineTdsStatus(invoice);
+                
+                return (
+                  <InvoiceCard
+                    key={index}
+                    title={invoice.title}
+                    invoiceNo={invoice.invoice_no}
+                    receiptNo={invoice.receipt_no}
+                    amount={invoice.amount}
+                    invoiceDate={invoice.invoice_date}
+                    paymentDate={invoice.payment_date}
+                    unpaidAmount={invoice.unpaid_amount}
+                    tdsSubmission={invoice.tds_submission}
+                    daysOverdue={invoice.days_overdue}
+                    status={invoice.status?.[0] || 'N/A'}
+                    tdsStatus={tdsStatus}
+                    document_url={invoice.document_url}
+                  />
+                );
+              })
             ) : (
               <View style={styles.noInvoicesContainer}>
                 <BaseText style={styles.noInvoicesText}>No invoices found for the selected filter.</BaseText>
@@ -796,6 +905,32 @@ const style = (colors: any) => StyleSheet.create({
     borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 12,
+    fontSize: RFValue(10),
+    fontWeight: '600',
+  },
+  // TDS Status Styles
+  tagTdsNotSubmitted: {
+    backgroundColor: GlobalStyles.colors.Primary_Red,
+    color: '#fff',
+  },
+  tagTdsSubmitted: {
+    backgroundColor: GlobalStyles.colors.Primary_Orange,
+    color: '#fff',
+  },
+  tagTdsApproved: {
+    backgroundColor: GlobalStyles.colors.Primary_Green,
+    color: '#fff',
+  },
+  // TDS Action Button
+  tdsActionButton: {
+    backgroundColor: GlobalStyles.colors.Dark_Blue,
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    marginLeft: 8,
+  },
+  tdsActionText: {
+    color: '#fff',
     fontSize: RFValue(10),
     fontWeight: '600',
   },

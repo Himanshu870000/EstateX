@@ -22,12 +22,8 @@ export type RootStackParamList = {
   ServiceRequest: undefined;
   FaqScreen: undefined;
   ProfileScreen: undefined;
-  HandoverList: undefined;
   HandoverChecklist: {
-    actionsData: any[];
-    handover_id: string;
-    action_name: string;
-    status?: string;
+    selectedProject?: string;
   };
   Notifications: undefined;
   DocumentDetailList: undefined;

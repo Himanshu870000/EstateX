@@ -51,30 +51,54 @@ const InvoiceList = () => {
   const styles = style(colors);
 
   console.log(loading);
-
+  console.log('📋 InvoiceList - Current invoices data:', invoices);
+  console.log('📋 InvoiceList - Invoices array:', invoices?.invoices);
+  console.log('📋 InvoiceList - Current user:', currentUser?.customerData?.matchedUser?.Email);
 
     useFocusEffect(
       React.useCallback(() => {
-        const params = {
-      userEmail: (currentUser as any)?.customerData?.matchedUser?.Email,
-    };
-        dispatch(getInvoices(params))
-      }, [dispatch])
+        if (currentUser?.customerData?.matchedUser?.Email) {
+          const params = {
+            userEmail: currentUser.customerData.matchedUser.Email,
+          };
+          console.log('📋 InvoiceList - Fetching invoices with params:', params);
+          dispatch(getInvoices(params));
+        } else {
+          console.log('⚠️ InvoiceList - No user email available yet');
+        }
+      }, [dispatch, currentUser])
     );
     const fetchInvoices = useCallback(() => {
-      const params = {
-        userEmail: (currentUser as any)?.customerData?.matchedUser?.Email,
-      };
-      dispatch(getInvoices(params));
+      if (currentUser?.customerData?.matchedUser?.Email) {
+        const params = {
+          userEmail: currentUser.customerData.matchedUser.Email,
+        };
+        console.log('📋 InvoiceList - Fetching invoices with params:', params);
+        dispatch(getInvoices(params));
+      } else {
+        console.log('⚠️ InvoiceList - No user email available for fetchInvoices');
+      }
     }, [dispatch, currentUser]);
+    
+    // Add useEffect to handle initial data fetch when user becomes available
+    useEffect(() => {
+      if (currentUser?.customerData?.matchedUser?.Email && !invoices?.invoices && !loading) {
+        console.log('📋 InvoiceList - Initial fetch triggered by user data availability');
+        fetchInvoices();
+      }
+    }, [currentUser, invoices?.invoices, loading, fetchInvoices]);
     
     const onRefresh = useCallback(() => {
       setRefreshing(true);
-      fetchInvoices();
+      if (currentUser?.customerData?.matchedUser?.Email) {
+        fetchInvoices();
+      } else {
+        console.log('⚠️ InvoiceList - No user email available for refresh');
+      }
       setTimeout(() => {
         setRefreshing(false);
       }, 1000); // small delay for smoother UI
-    }, [fetchInvoices]);
+    }, [fetchInvoices, currentUser]);
 
 
   const renderInvoiceItem = ({ item, index }: any) => {
@@ -83,13 +107,18 @@ const InvoiceList = () => {
     // Calculate counts from the invoices array
     const invoices = item.details?.invoices || [];
     const unpaidCount = invoices.filter((inv: any) => 
-      inv.status.includes('Unpaid') || inv.status.includes('Partially Paid')
+      inv.status && (inv.status.includes('Unpaid') || inv.status.includes('Partially Paid'))
     ).length;
     const overdueCount = invoices.filter((inv: any) => 
-      inv.status.includes('Overdue')
+      inv.status && inv.status.includes('Overdue')
     ).length;
 
-    // Check if this item has SAP data (not just "No SAP data available")
+    // Check if this item has valid project data
+    const hasValidData = item.details?.project_name && 
+      item.details?.project_name !== 'N/A' && 
+      item.details?.project_name !== '';
+
+    // Check if this item has actual SAP data (not just fallback)
     const hasSapData = invoices.some((inv: any) => 
       inv.title !== 'No SAP data available' && inv.status[0] !== 'Unknown'
     );
@@ -109,8 +138,9 @@ const InvoiceList = () => {
       );
     }
 
-    // Only render items that have SAP data
-    if (!hasSapData) {
+    // Show items with valid project data, even if they don't have SAP data yet
+    if (!hasValidData) {
+      console.log('⚠️ Skipping item without valid project data:', item);
       return null;
     }
 
@@ -122,7 +152,7 @@ const InvoiceList = () => {
               {item.details?.project_name || 'N/A'}
             </BaseTextBold>
             <BaseText style={styles.invoiceStatus}>
-              {overdueCount} Overdue, {unpaidCount} Unpaid
+              {hasSapData ? `${overdueCount} Overdue, ${unpaidCount} Unpaid` : 'Loading invoice data...'}
             </BaseText>
 
             <TouchableOpacity
@@ -153,23 +183,36 @@ const InvoiceList = () => {
       <BackButton onPress={() => navigation.goBack()} />
       <BaseTextBold style={styles.heading}>Invoices</BaseTextBold>
 
-      <FlatList
-        data={invoices?.invoices || []}
-        renderItem={renderInvoiceItem}
-        keyExtractor={(item, index) => index.toString()}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ListEmptyComponent={
-          <EmptyList
-            title="No Invoices Available"
-            description="Your invoices will appear here once you make a booking or a payment is generated."
-            SvgIcon={Imagepath.EmptyInvoice}
-          />
-        }
-      />
+      {loading && !invoices?.invoices ? (
+        <View style={styles.scrollContent}>
+          {[...Array(3)].map((_, i) => (
+            <ShimmerPlaceholder
+              key={i}
+              LinearGradient={LinearGradient}
+              style={styles.shimmer}
+              shimmerColors={['#E0E0E0', '#F8F8F8', '#E0E0E0']}
+            />
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          data={invoices?.invoices || []}
+          renderItem={renderInvoiceItem}
+          keyExtractor={(item, index) => index.toString()}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          ListEmptyComponent={
+            <EmptyList
+              title="No Invoices Available"
+              description="Your invoices will appear here once you make a booking or a payment is generated."
+              SvgIcon={Imagepath.EmptyInvoice}
+            />
+          }
+        />
+      )}
     </View>
   );
 };

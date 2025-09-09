@@ -584,7 +584,7 @@ const DashboardScreen = () => {
               currentProject?.handover_completion_percentage || 0,
               '#279c48',
               'Complete',
-              'HandoverList',
+              'HandoverChecklist',
             )}
             {renderProgressCard(
               'Support',

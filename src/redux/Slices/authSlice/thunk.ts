@@ -115,11 +115,15 @@ const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoic
     const invoiceDetails = data.InvoiceDetailsSet?.InvoiceDetails || [];
     console.log('📋 Invoice details extracted:', invoiceDetails);
     
-    if (invoiceDetails.length === 0) {
+    // Handle case where InvoiceDetails is a single object instead of array
+    const invoiceDetailsArray = Array.isArray(invoiceDetails) ? invoiceDetails : [invoiceDetails];
+    console.log('📋 Invoice details as array:', invoiceDetailsArray);
+    
+    if (invoiceDetailsArray.length === 0) {
       console.log('⚠️ No invoice details found in SAP response');
     }
     
-    return invoiceDetails;
+    return invoiceDetailsArray;
   } catch (error: any) {
     console.error('❌ Error fetching SAP invoice details for document', documentNumber, ':', error);
     console.error('❌ Error details:', error.message);
@@ -200,11 +204,15 @@ const fetchSAPPaymentDetails = async (documentNumber: string): Promise<SAPPaymen
     const paymentDetails = data.PaymentDetailsSet?.PaymentDetails || [];
     console.log('📋 Payment details extracted:', paymentDetails);
     
-    if (paymentDetails.length === 0) {
+    // Handle case where PaymentDetails is a single object instead of array
+    const paymentDetailsArray = Array.isArray(paymentDetails) ? paymentDetails : [paymentDetails];
+    console.log('📋 Payment details as array:', paymentDetailsArray);
+    
+    if (paymentDetailsArray.length === 0) {
       console.log('⚠️ No payment details found in SAP response');
     }
     
-    return paymentDetails;
+    return paymentDetailsArray;
   } catch (error: any) {
     console.error('❌ Error fetching SAP payment details for document', documentNumber, ':', error);
     console.error('❌ Error details:', error.message);
@@ -383,6 +391,15 @@ const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
 // Utility function to fetch PDF document from SAP
 const fetchPDFDocument = async (documentNumber: string, documentType: string = 'INV'): Promise<Blob> => {
   try {
+    // Validate input parameters
+    if (!documentNumber || documentNumber.trim() === '') {
+      throw new Error('Document number is required');
+    }
+    
+    if (!documentType || documentType.trim() === '') {
+      throw new Error('Document type is required');
+    }
+    
     console.log('🔍 Starting PDF API call for document:', documentNumber, 'type:', documentType);
     const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
     console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
@@ -404,17 +421,52 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
     if (!response.ok) {
       const errorText = await response.text();
       console.error('❌ PDF API error response:', errorText);
-      throw new Error(`PDF API error: ${response.status} - ${errorText}`);
+      
+      // Handle specific error cases
+      if (response.status === 404) {
+        throw new Error('PDF document not found. Please check the document number and type.');
+      } else if (response.status === 401) {
+        throw new Error('Authentication failed. Please try again later.');
+      } else if (response.status === 500) {
+        throw new Error('Server error. Please try again later.');
+      } else {
+        throw new Error(`PDF API error: ${response.status} - ${errorText}`);
+      }
     }
 
     const blob = await response.blob();
     console.log('✅ PDF blob received, size:', blob.size, 'bytes');
     
+    // Check if blob is empty or too small to be a valid PDF
+    if (!blob || blob.size === 0) {
+      throw new Error('PDF document is empty or not available');
+    }
+    
+    if (blob.size < 100) { // PDF files are typically larger than 100 bytes
+      console.warn('⚠️ PDF blob seems too small, might be empty or invalid');
+      // Check if it's actually a PDF by reading the first few bytes
+      const arrayBuffer = await blob.arrayBuffer();
+      const uint8Array = new Uint8Array(arrayBuffer);
+      const header = String.fromCharCode.apply(null, Array.from(uint8Array.slice(0, 4)));
+      
+      if (header !== '%PDF') {
+        throw new Error('Invalid PDF document received');
+      }
+    }
+    
     return blob;
   } catch (error: any) {
     console.error('❌ Error fetching PDF document for document', documentNumber, ':', error);
     console.error('❌ Error details:', error.message);
-    throw error;
+    
+    // Provide user-friendly error messages
+    if (error.message.includes('Network') || error.message.includes('fetch')) {
+      throw new Error('Network error. Please check your internet connection and try again.');
+    } else if (error.message.includes('timeout')) {
+      throw new Error('Request timeout. Please try again.');
+    } else {
+      throw error; // Re-throw the original error for other cases
+    }
   }
 };
 
@@ -1115,28 +1167,35 @@ export const getInvoices = createAsyncThunk<
     for (const updatedInvoice of updatedInvoices) {
       console.log('Processing UpdatedInvoice:', updatedInvoice);
       
-      // Skip items where SapId is empty or null
-      if (!updatedInvoice.SapId || updatedInvoice.SapId.trim() === '') {
-        console.log('Skipping UpdatedInvoice with empty SapId:', updatedInvoice);
-        continue;
-      }
-      
       const sapInvoices = [];
       
-      // Fetch SAP details for this SapId
-      console.log('Fetching SAP details for SapId:', updatedInvoice.SapId);
-      const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId);
-      console.log('SAP details received:', sapDetails);
-      
-      if (sapDetails && sapDetails.length > 0) {
-        const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
-        console.log('Mapped SAP invoices:', mappedSapInvoices);
-        sapInvoices.push(...mappedSapInvoices);
+      // Only try to fetch SAP details if SapId is available
+      if (updatedInvoice.SapId && updatedInvoice.SapId.trim() !== '') {
+        // Fetch SAP details for this SapId
+        console.log('Fetching SAP details for SapId:', updatedInvoice.SapId);
+        try {
+          const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId);
+          console.log('SAP details received:', sapDetails);
+          console.log('SAP details type:', typeof sapDetails);
+          console.log('SAP details is array:', Array.isArray(sapDetails));
+          console.log('SAP details length:', sapDetails?.length);
+          
+          if (sapDetails && sapDetails.length > 0) {
+            const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
+            console.log('Mapped SAP invoices:', mappedSapInvoices);
+            sapInvoices.push(...mappedSapInvoices);
+          } else {
+            console.log('No SAP data available for SapId:', updatedInvoice.SapId);
+            console.log('SAP details was falsy or empty array');
+          }
+        } catch (sapError) {
+          console.error('Error fetching SAP details for SapId:', updatedInvoice.SapId, sapError);
+        }
       } else {
-        console.log('No SAP data available for SapId:', updatedInvoice.SapId);
+        console.log('Skipping SAP fetch for UpdatedInvoice with empty SapId:', updatedInvoice);
       }
 
-      // Create the merged invoice object
+      // Create the merged invoice object - always create it even if no SAP data
       const mergedInvoice = {
         details: {
           status_filters: ["Paid", "Overdue", "Unpaid"],
@@ -1409,9 +1468,13 @@ export const getSAPPaymentDetails = createAsyncThunk<
   }
 });
 
-export const getBlogs = createAsyncThunk<BlogsResponse, {rejectValue: any}>(
+export const getBlogs = createAsyncThunk<
+  BlogsResponse,
+  void,
+  {rejectValue: any}
+>(
   `${USER}/getBlogs`,
-  async (params, {rejectWithValue}) => {
+  async (_, {rejectWithValue}) => {
     try {
       const response = await SF_APIS.get(`apexrest/blogs`);
       return response.data as BlogsResponse;
@@ -1423,8 +1486,9 @@ export const getBlogs = createAsyncThunk<BlogsResponse, {rejectValue: any}>(
 
 export const getServices = createAsyncThunk<
   ServicesResponse,
+  void,
   {rejectValue: any}
->(`${USER}/getServices`, async (params, {rejectWithValue}) => {
+>(`${USER}/getServices`, async (_, {rejectWithValue}) => {
   try {
     const response = await SF_APIS.get(`apexrest/service`);
     return response.data as ServicesResponse;
@@ -1718,6 +1782,80 @@ export const getUnitDetails = createAsyncThunk<
     return response.data as UnitDetailsResponse1;
   } catch (error: any) {
     return rejectWithValue(error?.message || 'Something went wrong');
+  }
+});
+
+// New Handover API Types
+export interface NewHandoverChecklistItem {
+  location: string;
+  section: string;
+  questionId: string; // Updated to match the API response
+}
+
+export interface NewHandoverProjectDetails {
+  image: string;
+  projectName: string;
+  companyName: string;
+}
+
+export interface NewHandoverResponse {
+  checklistItems: NewHandoverChecklistItem[];
+  projectDetails: NewHandoverProjectDetails;
+  projectName: string[];
+}
+
+export interface NewHandoverRequestParams {
+  userEmail: string;
+  selectedProject: string;
+}
+
+export const getNewHandoverData = createAsyncThunk<
+  NewHandoverResponse,
+  NewHandoverRequestParams,
+  {rejectValue: string}
+>(`${USER}/getNewHandoverData`, async ({userEmail, selectedProject}, {rejectWithValue}) => {
+  try {
+    console.log('userEmail', userEmail, 'selectedProject', selectedProject);
+    const response = await SF_APIS.get(
+      `apexrest/handover?userEmail=${userEmail}&selectedProject=${encodeURIComponent(selectedProject)}`,
+    );
+    console.log('getNewHandoverData response', response);
+    return response.data;
+  } catch (error: any) {
+    return rejectWithValue(error.message || 'Failed to fetch handover data');
+  }
+});
+
+export interface SubmitHandoverPayload {
+  projectName: string;
+  email: string;
+  responses: Array<{
+    handoverQuestion: string;
+    action: 'Completed' | 'Pending' | 'N/A';
+    remarks: string;
+  }>;
+}
+
+export interface SubmitHandoverResponse {
+  status: string;
+  message: string;
+}
+
+export const submitHandoverData = createAsyncThunk<
+  SubmitHandoverResponse,
+  SubmitHandoverPayload,
+  {rejectValue: string}
+>(`${USER}/submitHandoverData`, async (payload, {rejectWithValue}) => {
+  try {
+    console.log('submitHandoverData payload', payload);
+    const response = await SF_APIS.post(
+      `/apexrest/handover`,
+      payload,
+    );
+    console.log('submitHandoverData response', response);
+    return response.data;
+  } catch (error: any) {
+    return rejectWithValue(error.message || 'Failed to submit handover data');
   }
 });
 

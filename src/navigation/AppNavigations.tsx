@@ -23,7 +23,6 @@ import DocumentListScreen from "../screens/Document/DocumentListScreen";
 import EventScreen from "../screens/EventScreen";
 import FaqScreen from "../screens/FaqScreen";
 import HandoverChecklist from "../screens/Handover/HandoverChecklist";
-import HandoverList from "../screens/Handover/HandoverList";
 import InvoiceDetailsScreen from "../screens/Invoice/InvoiceDetailsScreen";
 import InvoiceList from "../screens/Invoice/InvoiceList";
 import Notifications from "../screens/Notifications";
@@ -80,7 +79,6 @@ const AppNavigator = () => {
         <Stack.Screen name="ServiceRequest" component={ServiceRequest} />
         <Stack.Screen name="FaqScreen" component={FaqScreen} />
         <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
-        <Stack.Screen name="HandoverList" component={HandoverList} />
         <Stack.Screen name="HandoverChecklist" component={HandoverChecklist} />
         <Stack.Screen name="Notifications" component={Notifications} />
         <Stack.Screen name="ContactUs" component={ContactUs} />

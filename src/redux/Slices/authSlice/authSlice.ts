@@ -37,6 +37,10 @@ import {
   getHandoverData,
   HandoverProject,
   updateHandover,
+  getNewHandoverData,
+  NewHandoverResponse,
+  submitHandoverData,
+  SubmitHandoverResponse,
   getDocuments,
   DocumentResponse,
   getUnitList,
@@ -165,6 +169,12 @@ export interface AuthState {
   updateHandoverLoading?: boolean;
   updateHandoverError?: string | null;
   updateHandoverSuccess?: boolean;
+  newHandoverData?: NewHandoverResponse;
+  newHandoverLoading?: boolean;
+  newHandoverError?: string | null;
+  submitHandoverLoading?: boolean;
+  submitHandoverError?: string | null;
+  submitHandoverSuccess?: boolean;
   currentProjectId: string | null;
   currentFeedbackStatus: boolean | null;
   activeVisitTab: string | null;
@@ -225,6 +235,12 @@ const initialState: AuthState = {
   updateHandoverLoading: false,
   updateHandoverError: null,
   updateHandoverSuccess: false,
+  newHandoverData: undefined,
+  newHandoverLoading: false,
+  newHandoverError: null,
+  submitHandoverLoading: false,
+  submitHandoverError: null,
+  submitHandoverSuccess: false,
   currentProjectId: null,
   currentFeedbackStatus: null,
   activeVisitTab: null,
@@ -654,6 +670,38 @@ export const AuthSlice = createSlice({
         }
         state.updateHandoverError = errorMsg;
         state.updateHandoverSuccess = false;
+      });
+
+    // getNewHandoverData
+    builder
+      .addCase(getNewHandoverData.pending, state => {
+        state.newHandoverLoading = true;
+        state.newHandoverError = null;
+      })
+      .addCase(getNewHandoverData.fulfilled, (state, action) => {
+        state.newHandoverLoading = false;
+        state.newHandoverData = action.payload;
+      })
+      .addCase(getNewHandoverData.rejected, (state, action) => {
+        state.newHandoverLoading = false;
+        state.newHandoverError = action.payload || 'Failed to fetch new handover data';
+      });
+
+    // submitHandoverData
+    builder
+      .addCase(submitHandoverData.pending, state => {
+        state.submitHandoverLoading = true;
+        state.submitHandoverError = null;
+        state.submitHandoverSuccess = false;
+      })
+      .addCase(submitHandoverData.fulfilled, (state, action) => {
+        state.submitHandoverLoading = false;
+        state.submitHandoverSuccess = true;
+      })
+      .addCase(submitHandoverData.rejected, (state, action) => {
+        state.submitHandoverLoading = false;
+        state.submitHandoverError = action.payload || 'Failed to submit handover data';
+        state.submitHandoverSuccess = false;
       });
 
     builder

@@ -47,48 +47,65 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       console.log('🔄 Converting PDF blob to file...');
       setConversionError(null);
       
-             // Convert blob to file and save it
-       const convertBlobToFile = async () => {
-         try {
-           // Create a temporary file path
-           const fileName = `invoice_${Date.now()}.pdf`;
-           const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}`;
-           
-           console.log('📁 Saving PDF to:', filePath);
-           
-           // Convert blob to base64
-           const reader = new FileReader();
-           reader.onload = async () => {
-             try {
-               const base64Data = reader.result as string;
-               // Remove the data URL prefix (e.g., "data:application/pdf;base64,")
-               const base64Content = base64Data.split(',')[1];
-               
-               console.log('✅ PDF converted to base64, length:', base64Content.length);
-               
-               // Write the file using react-native-blob-util
-               await ReactNativeBlobUtil.fs.writeFile(filePath, base64Content, 'base64');
-               console.log('✅ PDF file saved successfully');
-               
-               setPdfPath(filePath);
-             } catch (writeError) {
-               console.error('❌ Error writing PDF file:', writeError);
-               setConversionError('Failed to save PDF file');
-             }
-           };
-           
-           reader.onerror = () => {
-             console.error('❌ FileReader error:', reader.error);
-             setConversionError('Failed to read PDF data');
-           };
-           
-           reader.readAsDataURL(pdfBlob);
-           
-         } catch (error) {
-           console.error('❌ Error converting PDF:', error);
-           setConversionError('Failed to convert PDF data');
-         }
-       };
+      // Validate PDF blob before processing
+      if (!pdfBlob || pdfBlob.size === 0) {
+        console.error('❌ PDF blob is empty or invalid');
+        setConversionError('PDF document is empty or not available');
+        return;
+      }
+      
+      // Convert blob to file and save it
+      const convertBlobToFile = async () => {
+        try {
+          // Create a temporary file path
+          const fileName = `invoice_${Date.now()}.pdf`;
+          const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}`;
+          
+          console.log('📁 Saving PDF to:', filePath);
+          
+          // Convert blob to base64
+          const reader = new FileReader();
+          reader.onload = async () => {
+            try {
+              const base64Data = reader.result as string;
+              
+              // Validate base64 data
+              if (!base64Data || base64Data.length < 100) {
+                throw new Error('PDF data is too small or invalid');
+              }
+              
+              // Remove the data URL prefix (e.g., "data:application/pdf;base64,")
+              const base64Content = base64Data.split(',')[1];
+              
+              if (!base64Content || base64Content.length < 50) {
+                throw new Error('Invalid PDF data format');
+              }
+              
+              console.log('✅ PDF converted to base64, length:', base64Content.length);
+              
+              // Write the file using react-native-blob-util
+              await ReactNativeBlobUtil.fs.writeFile(filePath, base64Content, 'base64');
+              console.log('✅ PDF file saved successfully');
+              
+              setPdfPath(filePath);
+            } catch (writeError) {
+              console.error('❌ Error writing PDF file:', writeError);
+              setConversionError('Failed to save PDF file. Please try again.');
+            }
+          };
+          
+          reader.onerror = () => {
+            console.error('❌ FileReader error:', reader.error);
+            setConversionError('Failed to read PDF data. Please try again.');
+          };
+          
+          reader.readAsDataURL(pdfBlob);
+          
+        } catch (error) {
+          console.error('❌ Error converting PDF:', error);
+          setConversionError('Failed to convert PDF data. Please try again.');
+        }
+      };
       
       convertBlobToFile();
     } else {
@@ -147,10 +164,17 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 }}
                 onError={(error) => {
                   console.error('❌ PDF error:', error);
-                  Alert.alert('Error', 'Failed to load PDF document');
+                  setConversionError('Failed to load PDF document. Please try again.');
                 }}
                 onPageChanged={(page, numberOfPages) => {
                   console.log('📄 Page changed:', page, 'of', numberOfPages);
+                }}
+                enablePaging={true}
+                enableRTL={false}
+                enableAnnotationRendering={true}
+                trustAllCerts={false}
+                onLoadProgress={(percent) => {
+                  console.log('📊 PDF loading progress:', percent);
                 }}
               />
             )}

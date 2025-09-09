@@ -552,10 +552,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         style={[
           styles.tabBaseText,
           activeTab === label && styles.activeTabBaseText,
-        ]}>
+        ]}
+        numberOfLines={1}>
         {label}
       </BaseTextBold>
-      {activeTab === label && <View style={styles.tabIndicator} />}
     </TouchableOpacity>
   );
 
@@ -642,7 +642,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                   setShowViewer(true);
                 }
               }}
-              style={styles.iconCircle}>
+              style={styles.actionIconCircle}>
               <Imagepath.EYE_BLUE_SVG />
             </TouchableOpacity>
 
@@ -650,7 +650,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
               <TouchableOpacity
                 onPress={() => handleDownloadButton(receiptNo)}
                 style={[
-                  styles.iconCircle,
+                  styles.actionIconCircle,
                   !hasStoragePermission && permissionChecked && styles.iconCircleDisabled
                 ]}
                 disabled={downloadLoading[receiptNo] || (!hasStoragePermission && permissionChecked)}>
@@ -1165,33 +1165,37 @@ const style = (colors: any) =>
     tabsContainer: {
       flexDirection: 'row',
       backgroundColor: colors.bgcard,
+      alignSelf:'center',
+      justifyContent: 'space-evenly',
       overflow: 'hidden',
       marginBottom: 16,
+      borderRadius: 8,
     },
     tabItem: {
       flex: 1,
-      paddingVertical: 14,
+      paddingTop: 12,
+      paddingBottom: 18,
       alignItems: 'center',
-      borderBottomWidth: 0.4,
-      // borderColor: '#eee',
-      borderColor: colors.text2,
+      borderBottomWidth: 0,
+      // position: 'relative',
+      paddingHorizontal: 4,
+      justifyContent: 'center',
     },
     tabBaseText: {
-      fontSize: RFValue(10),
+      fontSize: RFValue(11),
       color: colors.text3,
-      fontWeight: '400',
+      fontWeight: '500',
+      textAlign: 'center',
+      lineHeight: RFValue(14),
     },
     activeTabBaseText: {
       color: colors.text5,
-      fontWeight: '600',
-    },
-    tabIndicator: {
-      height: 3,
-      backgroundColor: colors.text5,
-      position: 'absolute',
-      bottom: 0,
-      left: 0,
-      right: 0,
+      fontWeight: '700',
+      fontSize: RFValue(11),
+      lineHeight: RFValue(14),
+      borderBottomWidth: 2,
+      borderBottomColor: colors.text5,
+      paddingBottom: 10,
     },
     detailRow: {
       flexDirection: 'row',
@@ -1222,42 +1226,50 @@ const style = (colors: any) =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       marginBottom: 16,
+      gap: 8,
     },
     summaryBox: {
       flex: 1,
-      borderRadius: 8,
-      paddingHorizontal: 5,
-      paddingTop: 10,
-      paddingBottom: 5,
-      marginHorizontal: 4,
+      borderRadius: 12,
+      paddingHorizontal: 8,
+      paddingTop: 12,
+      paddingBottom: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 80,
     },
     summaryAmount: {
-      fontSize: RFValue(14),
+      fontSize: RFValue(16),
       color: GlobalStyles.colors.White,
-      left: 7,
+      textAlign: 'center',
+      fontWeight: '700',
     },
     summarySubBaseText: {
       fontSize: RFValue(10),
       color: GlobalStyles.colors.White,
-      left: 7,
-      top: 4,
+      textAlign: 'center',
+      marginTop: 2,
     },
     summaryLabel: {
       fontSize: RFValue(10),
       color: GlobalStyles.colors.White,
       marginTop: 4,
-      top: 8,
-      marginBottom: 10,
+      textAlign: 'center',
+      fontWeight: '500',
     },
     filterRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
+      justifyContent: 'center',
       marginBottom: 0,
       gap: 12,
+      minHeight: 50,
     },
     dropdownWrapper: {
-      flex: 0.8,
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 10,
     },
     dropdown: {
       backgroundColor: colors.bgcard,
@@ -1266,8 +1278,11 @@ const style = (colors: any) =>
       borderColor: colors.BorderColor,
       flexDirection: 'row',
       paddingHorizontal: 16,
-      height: 45,
-      marginTop: '7%',
+      paddingVertical: 7,
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: 43,
+      width: '100%',
     },
     searchBox: {
       flexDirection: 'row',
@@ -1278,33 +1293,43 @@ const style = (colors: any) =>
       borderRadius: 30,
       paddingHorizontal: 16,
       flex: 1,
+      height: 44,
+      justifyContent: 'flex-start',
     },
     searchInput: {
       marginLeft: 8,
       flex: 1,
       padding: 0,
       color: colors.text1,
-      fontSize: RFValue(16),
+      fontSize: RFValue(14),
+      height: 44,
     },
     comingSoonBanner: {
       backgroundColor: GlobalStyles.colors.Yellow,
-      padding: 8,
+      padding: 12,
       borderRadius: 8,
       alignItems: 'center',
-      marginBottom: 12,
-      marginTop: 20,
+      marginBottom: 16,
+      marginTop: 8,
     },
     comingSoonBaseText: {
       fontStyle: 'italic',
       fontWeight: 'bold',
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Black,
     },
     paymentCard: {
       backgroundColor: colors.bgcard,
       borderRadius: 12,
       padding: 16,
-      marginBottom: 16,
+      marginBottom: 12,
       borderWidth: 1,
       borderColor: colors.BorderColor,
+      elevation: 2,
+      shadowColor: GlobalStyles.colors.ShadowColor,
+      shadowOpacity: 0.05,
+      shadowRadius: 4,
+      shadowOffset: {width: 0, height: 2},
     },
     paymentTitle: {
       fontSize: RFValue(16),
@@ -1342,13 +1367,14 @@ const style = (colors: any) =>
     },
     paymentActions: {
       flexDirection: 'row',
-      marginTop: 12,
-      justifyContent: 'space-around',
+      marginTop: 16,
+      justifyContent: 'flex-start',
+      gap: 12,
     },
-    iconCircle: {
+    actionIconCircle: {
       backgroundColor: GlobalStyles.colors.Dark_Blue,
       padding: 10,
-      borderRadius: 25,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
       height: 40,
