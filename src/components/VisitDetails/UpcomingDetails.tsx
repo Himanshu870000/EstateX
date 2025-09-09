@@ -175,11 +175,9 @@ const UpcomingDetails: React.FC = () => {
             </BaseTextBold>
             <TouchableOpacity
               onPress={() => {
-                const lat = visit_details?.location?.latitude;
                 const mapLink = visit_details?.location?.mapLink;
                 if (mapLink) {
-                  const url = `${mapLink}`;
-                  Linking.openURL(url);
+                  Linking.openURL(mapLink);
                 }
               }}>
               <Image
@@ -434,7 +432,7 @@ const style = (colors: any) =>
       marginTop: 4,
     },
     valueText: {
-      fontSize: RFValue(18),
+      fontSize: RFValue(12),
       fontFamily: 'SF Pro',
       color: colors.text5,
       marginBottom: 4,

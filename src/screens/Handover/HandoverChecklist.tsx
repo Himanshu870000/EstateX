@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -53,6 +53,9 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
 
   const [selectedProject, setSelectedProject] = useState<string>('');
   const [responses, setResponses] = useState<ChecklistItemResponse>({});
+  const [requestId, setRequestId] = useState<number>(0);
+  const [currentRequestId, setCurrentRequestId] = useState<number>(0);
+  const currentRequestRef = useRef<number>(0);
 
   // Get project list from dashboard data or use default
   const dashboardProjects = useAppSelector((state: any) => state.user.dashboardData?.projects_data || []);
@@ -61,32 +64,75 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   // Get selectedProject from route params if available (for backward compatibility)
   const routeSelectedProject = (route.params as any)?.selectedProject;
 
+  // Debug: Log project selection changes
+  useEffect(() => {
+    console.log('Project Selection Debug:', {
+      selectedProject,
+      projectList,
+      routeSelectedProject,
+      userEmail,
+      projectListLength: projectList.length
+    });
+  }, [selectedProject, projectList, routeSelectedProject, userEmail]);
+
   useEffect(() => {
     // If we have a selectedProject from route params, use it
     if (routeSelectedProject) {
       setSelectedProject(routeSelectedProject);
-    } else if (projectList.length > 0) {
-      // Otherwise, use the first project from the dashboard
+    } else if (projectList.length > 0 && !selectedProject) {
+      // Only set if we don't already have a selectedProject and we have projects
       setSelectedProject(projectList[0]);
     }
-  }, [routeSelectedProject, projectList]);
+  }, [routeSelectedProject, projectList, selectedProject]);
 
   useEffect(() => {
-    if (userEmail && selectedProject) {
-      dispatch(getNewHandoverData({ userEmail, selectedProject }));
+    if (userEmail && selectedProject && selectedProject.trim() !== '') {
+      console.log('Making API call for project:', selectedProject);
+      // Clear previous responses when project changes
+      setResponses({});
+      // Increment request ID to ensure fresh data
+      const newRequestId = requestId + 1;
+      setRequestId(newRequestId);
+      setCurrentRequestId(newRequestId);
+      currentRequestRef.current = newRequestId;
+      // Add a small delay to ensure state is updated
+      setTimeout(() => {
+        // Only make the API call if this is still the current request
+        if (currentRequestRef.current === newRequestId) {
+          // Fetch new handover data for the selected project
+          dispatch(getNewHandoverData({ userEmail, selectedProject }));
+        }
+      }, 100);
+    } else {
+      console.log('Skipping API call:', { userEmail, selectedProject });
     }
   }, [userEmail, selectedProject]);
 
-  // Debug: Log image URL when data changes
+  // Debug: Log API response data
   useEffect(() => {
-    if (newHandoverData?.projectDetails?.image) {
-      const originalUrl = newHandoverData.projectDetails.image;
-      console.log('Image URL Debug:', {
-        original: originalUrl,
-        isGoogleDrive: originalUrl.includes('drive.google.com')
+    if (newHandoverData) {
+      console.log('API Response Debug:', {
+        projectName: newHandoverData.projectDetails?.projectName,
+        selectedProject,
+        checklistItemsCount: newHandoverData.checklistItems?.length,
+        isLoading: newHandoverLoading,
+        hasError: !!newHandoverError,
+        isMatching: newHandoverData.projectDetails?.projectName === selectedProject,
+        requestId,
+        currentRequestId
       });
+      
+      // Check if the response matches the selected project
+      if (newHandoverData.projectDetails?.projectName !== selectedProject && selectedProject.trim() !== '') {
+        console.warn('Project mismatch detected!', {
+          expected: selectedProject,
+          received: newHandoverData.projectDetails?.projectName,
+          requestId,
+          currentRequestId
+        });
+      }
     }
-  }, [newHandoverData]);
+  }, [newHandoverData, selectedProject, newHandoverLoading, newHandoverError, requestId, currentRequestId]);
 
   // Debug: Log checklist items structure
   useEffect(() => {
@@ -103,6 +149,19 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
       });
     }
   }, [newHandoverData]);
+
+  // Only show data that matches the current request and selected project
+  const shouldShowData = newHandoverData && 
+    newHandoverData.projectDetails?.projectName === selectedProject &&
+    selectedProject.trim() !== '' &&
+    !newHandoverLoading;
+
+  const handleProjectChange = (newProject: string) => {
+    console.log('Project changed from', selectedProject, 'to', newProject);
+    setSelectedProject(newProject);
+    // Clear responses immediately when project changes
+    setResponses({});
+  };
 
   const handleResponse = (itemKey: string, key: 'action' | 'remarks', value: string) => {
     setResponses((prev) => ({
@@ -254,7 +313,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
               <DropDown
                 options={projectList}
                 selected={selectedProject || 'Select a property'}
-                onSelect={setSelectedProject}
+                onSelect={handleProjectChange}
                 style={styles.dropdown}
               />
             ) : (
@@ -267,7 +326,11 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
           </View>
 
           {/* Project Details Card */}
-          {newHandoverData?.projectDetails && (
+          {newHandoverLoading ? (
+            <View style={styles.loadingCard}>
+              <BaseText style={styles.loadingText}>Loading project details...</BaseText>
+            </View>
+          ) : shouldShowData ? (
             <View style={styles.projectCard}>
               {newHandoverData.projectDetails.image ? (
                 <SmartImage
@@ -292,47 +355,65 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
                 </BaseText>
               </View>
             </View>
-          )}
+          ) : null}
 
           {/* Checklist Items */}
-          {newHandoverData?.checklistItems?.map((item, index) => {
-            const itemKey = `${item.section}-${item.location}`;
-            const response = responses[itemKey] || {};
+          {newHandoverLoading ? (
+            <View style={styles.loadingCard}>
+              <BaseText style={styles.loadingText}>Loading checklist items...</BaseText>
+            </View>
+          ) : shouldShowData && newHandoverData?.checklistItems && newHandoverData.checklistItems.length > 0 ? (
+            newHandoverData.checklistItems.map((item, index) => {
+              const itemKey = `${item.section}-${item.location}`;
+              const response = responses[itemKey] || {};
 
-            return (
-              <View key={index} style={styles.checklistCard}>
-                <View style={styles.cardHeader}>
-                  <View style={styles.iconWrapper}>
-                    <Imagepath.HANDOVER_HOME_SVG />
+              return (
+                <View key={index} style={styles.checklistCard}>
+                  <View style={styles.cardHeader}>
+                    <View style={styles.iconWrapper}>
+                      <Imagepath.HANDOVER_HOME_SVG />
+                    </View>
+                    <View style={styles.cardContent}>
+                      <BaseTextBold style={styles.cardTitle}>{item.section}</BaseTextBold>
+                      <BaseText style={styles.cardSubtitle}>{item.location}</BaseText>
+                    </View>
                   </View>
-                  <View style={styles.cardContent}>
-                    <BaseTextBold style={styles.cardTitle}>{item.section}</BaseTextBold>
-                    <BaseText style={styles.cardSubtitle}>{item.location}</BaseText>
+
+                  <BaseText style={styles.label}>Action</BaseText>
+                  <View style={styles.actionRow}>
+                    {renderActionButton(itemKey, 'Completed', 'Completed')}
+                    {renderActionButton(itemKey, 'Pending', 'Pending')}
+                    {renderActionButton(itemKey, 'N/A', 'N/A')}
                   </View>
-                </View>
 
-                <BaseText style={styles.label}>Action</BaseText>
-                <View style={styles.actionRow}>
-                  {renderActionButton(itemKey, 'Completed', 'Completed')}
-                  {renderActionButton(itemKey, 'Pending', 'Pending')}
-                  {renderActionButton(itemKey, 'N/A', 'N/A')}
+                  <BaseText style={styles.label}>Remarks</BaseText>
+                  <TextInput
+                    style={styles.input}
+                    value={response.remarks || ''}
+                    onChangeText={(text) => handleResponse(itemKey, 'remarks', text)}
+                    multiline
+                    placeholder="Add your remarks here..."
+                    placeholderTextColor={colors.text2}
+                  />
                 </View>
-
-                <BaseText style={styles.label}>Remarks</BaseText>
-                <TextInput
-                  style={styles.input}
-                  value={response.remarks || ''}
-                  onChangeText={(text) => handleResponse(itemKey, 'remarks', text)}
-                  multiline
-                  placeholder="Add your remarks here..."
-                  placeholderTextColor={colors.text2}
-                />
-              </View>
-            );
-          })}
+              );
+            })
+          ) : shouldShowData && newHandoverData?.checklistItems && newHandoverData.checklistItems.length === 0 ? (
+            <View style={styles.noDataCard}>
+              <BaseText style={styles.noDataText}>No checklist items available for this project.</BaseText>
+            </View>
+          ) : newHandoverData && !newHandoverLoading && newHandoverData.projectDetails?.projectName !== selectedProject ? (
+            <View style={styles.noDataCard}>
+              <BaseText style={styles.noDataText}>Loading data for {selectedProject}...</BaseText>
+            </View>
+          ) : !selectedProject || selectedProject.trim() === '' ? (
+            <View style={styles.noDataCard}>
+              <BaseText style={styles.noDataText}>Please select a project to view handover checklist.</BaseText>
+            </View>
+          ) : null}
 
           {/* Submit Button */}
-          {newHandoverData?.checklistItems && newHandoverData.checklistItems.length > 0 && selectedProject && (
+          {shouldShowData && newHandoverData?.checklistItems && newHandoverData.checklistItems.length > 0 && selectedProject && (
             <TouchableOpacity
               onPress={handleSubmit}
               style={styles.submitButton}
@@ -397,6 +478,34 @@ const style = (colors: any) => StyleSheet.create({
   },
   noProjectsText: {
     fontSize: RFValue(12),
+    color: colors.text2,
+    textAlign: 'center',
+  },
+  loadingCard: {
+    backgroundColor: colors.bgcard,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 100,
+  },
+  loadingText: {
+    fontSize: RFValue(14),
+    color: colors.text2,
+    textAlign: 'center',
+  },
+  noDataCard: {
+    backgroundColor: colors.bgcard,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 100,
+  },
+  noDataText: {
+    fontSize: RFValue(14),
     color: colors.text2,
     textAlign: 'center',
   },

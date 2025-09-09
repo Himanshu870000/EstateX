@@ -35,6 +35,32 @@ import { useAppDispatch } from '../SplashScreen';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 
+// Function to format numbers with Indian comma system
+const formatIndianNumber = (num: string | number): string => {
+  if (!num || num === '0' || num === 0) return '0';
+  
+  const numStr = num.toString().replace(/[^\d.-]/g, '');
+  const numValue = parseFloat(numStr);
+  
+  if (isNaN(numValue)) return num.toString();
+  
+  // Format with Indian number system (lakhs, crores)
+  const formatted = numValue.toLocaleString('en-IN', {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0
+  });
+  
+  return formatted;
+};
+
+// Function to calculate amount paid (total amount - unpaid amount)
+const calculateAmountPaid = (totalAmount: string, unpaidAmount: string): string => {
+  const total = parseFloat(totalAmount.replace(/[^\d.-]/g, '')) || 0;
+  const unpaid = parseFloat(unpaidAmount.replace(/[^\d.-]/g, '')) || 0;
+  const paid = total - unpaid;
+  return paid.toString();
+};
+
 interface InvoiceCardProps {
   title: string;
   invoiceNo: string;
@@ -475,27 +501,30 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         </BaseText>
 
         <BaseText style={styles.line}>
-          Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText>
-        </BaseText>
-        <BaseText style={styles.line}>
-          Amount: <BaseText style={styles.value}>{amount}</BaseText>
-        </BaseText>
-        <BaseText style={styles.line}>
           Invoice Date: <BaseText style={styles.value}>{invoiceDate}</BaseText>
         </BaseText>
         <BaseText style={styles.line}>
-          Payment Date: <BaseText style={styles.value}>{paymentDate}</BaseText>
+          Invoice Amount: <BaseText style={styles.value}>₹{formatIndianNumber(amount)}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Payment Due Date: <BaseText style={styles.value}>{paymentDate}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Amount Paid: <BaseText style={styles.value}>₹{formatIndianNumber(calculateAmountPaid(amount, unpaidAmount))}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText>
         </BaseText>
         <BaseText style={styles.line}>
           Unpaid Amount:{' '}
-          <BaseText style={styles.value}>{unpaidAmount}</BaseText>
+          <BaseText style={styles.value}>₹{formatIndianNumber(unpaidAmount)}</BaseText>
+        </BaseText>
+        <BaseText style={styles.line}>
+          Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText>
         </BaseText>
         <BaseText style={styles.line}>
           TDS Submission:{' '}
           <BaseText style={styles.value}>{tdsSubmission || '-'}</BaseText>
-        </BaseText>
-        <BaseText style={styles.line}>
-          Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText>
         </BaseText>
 
         <View style={styles.cardTags}>
@@ -592,7 +621,8 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     );
   };
 
-
+  console.log('item',item)
+  console.log('item.details?.UpdatedInvoice?.[0]?.SapId',item?.UpdatedInvoice?.[0]?.SapId)
   return (
     <>
       <BackButton onPress={() => navigation.goBack()} />
@@ -613,7 +643,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               {item.details?.project_name || 'N/A'}
             </BaseTextBold>
             <BaseText style={styles.bookingId}>
-              Booking ID: {item.details?.booking_id || 'N/A'}
+              Booking ID: {item?.UpdatedInvoice?.[0]?.SapId|| 'N/A'}
             </BaseText>
 
             {/* Filter + Status Tags */}

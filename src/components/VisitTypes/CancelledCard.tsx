@@ -29,6 +29,7 @@ export type CancelledVisit = {
   cancelled_on?: string;
   visit_cancelled_date?: string;
   remarks?: string;
+  cancelReason?: string;
 };
 
 type Props = {
@@ -187,7 +188,7 @@ const CancelledCard: React.FC<Props> = ({
             </View>
             <View style={styles.detailRow}>
               <BaseTextBold style={styles.label}>Remarks: </BaseTextBold>
-              <BaseText style={styles.value}>{item.remarks || '-'}</BaseText>
+              <BaseText style={styles.value}>{item.cancelReason || item.remarks || '-'}</BaseText>
             </View>
           </View>
   

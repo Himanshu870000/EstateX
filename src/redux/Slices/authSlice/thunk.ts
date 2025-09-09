@@ -2,6 +2,8 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import {api as SF_APIS} from '../../../Api/api';
 import {USER} from './authSlice';
 import RNFetchBlob from "react-native-blob-util";
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 // SAP API Credentials
@@ -1815,13 +1817,173 @@ export const getNewHandoverData = createAsyncThunk<
   {rejectValue: string}
 >(`${USER}/getNewHandoverData`, async ({userEmail, selectedProject}, {rejectWithValue}) => {
   try {
-    console.log('userEmail', userEmail, 'selectedProject', selectedProject);
-    const response = await SF_APIS.get(
-      `apexrest/handover?userEmail=${userEmail}&selectedProject=${encodeURIComponent(selectedProject)}`,
-    );
-    console.log('getNewHandoverData response', response);
+    console.log('=== getNewHandoverData START ===');
+    console.log('Parameters received:', { userEmail, selectedProject });
+    console.log('Parameter types:', { 
+      userEmailType: typeof userEmail, 
+      selectedProjectType: typeof selectedProject,
+      userEmailLength: userEmail?.length,
+      selectedProjectLength: selectedProject?.length
+    });
+    
+    // Special handling for Ramky One Orbit - test if it's a known issue
+    if (selectedProject === 'Ramky One Orbit') {
+      console.log('🔍 SPECIAL DEBUG: Requesting Ramky One Orbit - this might be problematic');
+    }
+    
+    const timestamp = Date.now(); // Add timestamp to prevent caching
+    const encodedProject = encodeURIComponent(selectedProject);
+    const url = `apexrest/handover?userEmail=${userEmail}&selectedProject=${encodedProject}&_t=${timestamp}`;
+    
+    // Try alternative parameter names in case the API expects different naming
+    const alternativeUrl = `apexrest/handover?userEmail=${userEmail}&project=${encodedProject}&_t=${timestamp}`;
+    
+    // Try without encoding to see if that's the issue
+    const unencodedUrl = `apexrest/handover?userEmail=${userEmail}&selectedProject=${selectedProject}&_t=${timestamp}`;
+    
+    // Try direct axios call with full URL to bypass baseURL configuration
+    const directUrl = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&selectedProject=${encodedProject}&_t=${timestamp}`;
+    
+    // Special handling for Ramky One Orbit - try direct URL first
+    if (selectedProject === 'Ramky One Orbit') {
+      try {
+        console.log('🔄 Trying direct URL for Ramky One Orbit...');
+        const directResponse = await axios.get(directUrl, {
+          headers: {
+            'Authorization': `Bearer ${await AsyncStorage.getItem('SFDC_AUTH_TOKEN')}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        console.log('Direct URL response for Ramky One Orbit:', {
+          requested: selectedProject,
+          received: directResponse.data?.projectDetails?.projectName,
+          match: selectedProject === directResponse.data?.projectDetails?.projectName
+        });
+        if (directResponse.data?.projectDetails?.projectName === selectedProject) {
+          console.log('Direct URL worked for Ramky One Orbit! Using direct response.');
+          return directResponse.data;
+        }
+      } catch (directError) {
+        console.log('Direct URL retry failed for Ramky One Orbit:', directError);
+      }
+    }
+    
+    console.log('URL construction:', {
+      originalProject: selectedProject,
+      encodedProject: encodedProject,
+      finalUrl: url,
+      alternativeUrl: alternativeUrl,
+      unencodedUrl: unencodedUrl,
+      timestamp: timestamp
+    });
+    
+    // Compare with curl request
+    const curlEquivalent = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&selectedProject=${encodedProject}`;
+    console.log('🔗 CURL EQUIVALENT:', curlEquivalent);
+    console.log('🔗 OUR URL:', url);
+    console.log('🔗 URL MATCH:', curlEquivalent.includes(encodedProject) && url.includes(encodedProject));
+    
+    console.log('🔗 DIRECT URL:', directUrl);
+    
+    const response = await SF_APIS.get(url);
+    
+    console.log('🔍 RESPONSE ANALYSIS:');
+    console.log('- Response received:', !!response);
+    console.log('- Response data:', !!response.data);
+    console.log('- Project details:', !!response.data?.projectDetails);
+    console.log('- Project name:', response.data?.projectDetails?.projectName);
+    console.log('- Requested project:', selectedProject);
+    console.log('- Mismatch condition:', response.data?.projectDetails?.projectName !== selectedProject);
+    
+    // If the response doesn't match, try the unencoded URL
+    if (response.data?.projectDetails?.projectName !== selectedProject) {
+      console.log('Project mismatch detected, trying alternative URLs...');
+      
+      // Try direct URL first (bypass baseURL configuration)
+      try {
+        console.log('🔄 Trying direct URL...');
+        const directResponse = await axios.get(directUrl, {
+          headers: {
+            'Authorization': `Bearer ${await AsyncStorage.getItem('SFDC_AUTH_TOKEN')}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        console.log('Direct URL response:', {
+          requested: selectedProject,
+          received: directResponse.data?.projectDetails?.projectName,
+          match: selectedProject === directResponse.data?.projectDetails?.projectName
+        });
+        if (directResponse.data?.projectDetails?.projectName === selectedProject) {
+          console.log('Direct URL worked! Using direct response.');
+          return directResponse.data;
+        }
+      } catch (directError) {
+        console.log('Direct URL retry failed:', directError);
+      }
+      
+      // Try unencoded URL
+      try {
+        const retryResponse = await SF_APIS.get(unencodedUrl);
+        console.log('Unencoded URL response:', {
+          requested: selectedProject,
+          received: retryResponse.data?.projectDetails?.projectName,
+          match: selectedProject === retryResponse.data?.projectDetails?.projectName
+        });
+        if (retryResponse.data?.projectDetails?.projectName === selectedProject) {
+          console.log('Unencoded URL worked! Using retry response.');
+          return retryResponse.data;
+        }
+      } catch (retryError) {
+        console.log('Unencoded URL retry failed:', retryError);
+      }
+      
+      // Try alternative parameter name
+      try {
+        const altResponse = await SF_APIS.get(alternativeUrl);
+        console.log('Alternative URL response:', {
+          requested: selectedProject,
+          received: altResponse.data?.projectDetails?.projectName,
+          match: selectedProject === altResponse.data?.projectDetails?.projectName
+        });
+        if (altResponse.data?.projectDetails?.projectName === selectedProject) {
+          console.log('Alternative URL worked! Using alt response.');
+          return altResponse.data;
+        }
+      } catch (altError) {
+        console.log('Alternative URL retry failed:', altError);
+      }
+    }
+    
+    console.log('=== API RESPONSE ===');
+    console.log('Response status:', response.status);
+    console.log('Response headers:', response.headers);
+    console.log('Response data:', response.data);
+    console.log('Project comparison:', {
+      requested: selectedProject,
+      received: response.data?.projectDetails?.projectName,
+      match: selectedProject === response.data?.projectDetails?.projectName
+    });
+    
+    // Additional debugging for project mismatch
+    if (response.data?.projectDetails?.projectName !== selectedProject) {
+      console.log('🚨 PROJECT MISMATCH ANALYSIS:');
+      console.log('- Requested project:', selectedProject);
+      console.log('- Received project:', response.data?.projectDetails?.projectName);
+      console.log('- Available projects in response:', response.data?.projectName);
+      console.log('- Full response structure:', JSON.stringify(response.data, null, 2));
+      
+      // Check if the API returns multiple projects and we need to filter
+      if (response.data?.projectName && Array.isArray(response.data.projectName)) {
+        console.log('📋 Available projects from API:', response.data.projectName);
+        const hasRequestedProject = response.data.projectName.includes(selectedProject);
+        console.log(`- Does API have ${selectedProject}?`, hasRequestedProject);
+      }
+    }
+    console.log('=== getNewHandoverData END ===');
+    
     return response.data;
   } catch (error: any) {
+    console.error('getNewHandoverData error:', error);
     return rejectWithValue(error.message || 'Failed to fetch handover data');
   }
 });

@@ -171,13 +171,13 @@ export default BlogList;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
     paddingBottom: 40,
     backgroundColor: colors.Light_Grey,
   },
   heading: {
     fontSize: RFValue(18),
-    marginBottom: 30,
+    marginBottom: 10,
     marginTop: 60,
     color: colors.text1,
     fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'

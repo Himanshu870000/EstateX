@@ -131,11 +131,9 @@ const CancelledDetails: React.FC = () => {
           <BaseTextBold style={styles.title}>{visit_details?.property_name}</BaseTextBold>
           <TouchableOpacity
             onPress={() => {
-              const lat = visit_details?.location?.latitude;
               const mapLink = visit_details?.location?.mapLink;
               if (mapLink) {
-                const url = `${mapLink}`;
-                Linking.openURL(url);
+                Linking.openURL(mapLink);
               }
             }}
           >
@@ -315,7 +313,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   centeredValue: {
     color: colors.text5,
-    fontSize: RFValue(14),
+    fontSize: RFValue(12),
     textAlign: 'center',
     marginBottom:Platform.OS === 'ios' ? 10 : 0
   },

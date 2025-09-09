@@ -677,6 +677,7 @@ export const AuthSlice = createSlice({
       .addCase(getNewHandoverData.pending, state => {
         state.newHandoverLoading = true;
         state.newHandoverError = null;
+        state.newHandoverData = undefined; // Clear previous data when starting new request
       })
       .addCase(getNewHandoverData.fulfilled, (state, action) => {
         state.newHandoverLoading = false;

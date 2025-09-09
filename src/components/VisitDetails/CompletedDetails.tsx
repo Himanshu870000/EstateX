@@ -158,12 +158,10 @@ const CompletedDetails: React.FC = () => {
           </BaseTextBold>
           <TouchableOpacity
             onPress={() => {
-              const lat = visit_details?.location?.latitude;
               const mapLink = visit_details?.location?.mapLink;
-                if (mapLink) {
-                  const url = `${mapLink}`;
-                  Linking.openURL(url);
-                }
+              if (mapLink) {
+                Linking.openURL(mapLink);
+              }
             }}
           >
             <Image
@@ -408,7 +406,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   centeredValue: {
     color: colors.text5,
-    fontSize: RFValue(16),
+    fontSize: RFValue(12),
   },
   centeredLabel: {
     fontWeight: 'normal',

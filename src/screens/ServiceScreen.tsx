@@ -26,6 +26,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {RFValue} from 'react-native-responsive-fontsize';
 import EmptyList from '../ReusableComponents/EmptyList';
 import { ThemeContext } from '../theme/ThemeProvider';
+import { wp } from '../Utils/Responsive';
 
 const ServiceScreen = () => {
   const navigation =
@@ -128,7 +129,7 @@ const ServiceScreen = () => {
 
   return (
     <View style={{flex: 1}}>
-      <BackButton onPress={() => navigation.goBack()} />
+      <BackButton onPress={() => navigation.goBack()} style={{marginBottom: 0}}/>
 
       <FlatList
         data={services?.services}
@@ -138,6 +139,7 @@ const ServiceScreen = () => {
         ListHeaderComponent={
           <BaseTextBold style={styles.header}>Services</BaseTextBold>
         }
+        // style={{marginTop: -20}}
         contentContainerStyle={styles.container}
       />
     </View>
@@ -148,14 +150,14 @@ export default ServiceScreen;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
     backgroundColor: colors.Light_Grey,
     flexGrow: 1,
   },
   header: {
     fontSize: RFValue(18),
-    marginBottom: 30,
-    marginTop: 60,
+    marginBottom: 10,
+    marginTop: wp('12'),
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },

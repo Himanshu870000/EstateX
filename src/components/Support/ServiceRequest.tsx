@@ -198,7 +198,7 @@ const ServiceRequest: React.FC = () => {
         )}
 
         {/* Others */}
-        <BaseText style={styles.label}>Others</BaseText>
+        <BaseText style={styles.label}>Subject</BaseText>
         <TextInput
           style={styles.input}
           placeholderTextColor={colors.text3}
