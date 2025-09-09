@@ -242,7 +242,7 @@ const style = (colors: any) =>
     },
     scrollContent: {
       paddingBottom: 120,
-      paddingTop: 20,
+      paddingTop: 7,
     },
     referButton: {
       backgroundColor: colors.Sky_Blue,
