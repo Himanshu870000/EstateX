@@ -156,6 +156,9 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
     selectedProject.trim() !== '' &&
     !newHandoverLoading;
 
+  // Check if handover is already submitted
+  const isHandoverSubmitted = newHandoverData?.projectDetails?.isHandoverSubmitted === true;
+
   const handleProjectChange = (newProject: string) => {
     console.log('Project changed from', selectedProject, 'to', newProject);
     setSelectedProject(newProject);
@@ -362,6 +365,12 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
             <View style={styles.loadingCard}>
               <BaseText style={styles.loadingText}>Loading checklist items...</BaseText>
             </View>
+          ) : shouldShowData && isHandoverSubmitted ? (
+            <View style={styles.submittedCard}>
+              <BaseText style={styles.submittedText}>
+                Response is already submitted for this project.
+              </BaseText>
+            </View>
           ) : shouldShowData && newHandoverData?.checklistItems && newHandoverData.checklistItems.length > 0 ? (
             newHandoverData.checklistItems.map((item, index) => {
               const itemKey = `${item.section}-${item.location}`;
@@ -413,7 +422,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
           ) : null}
 
           {/* Submit Button */}
-          {shouldShowData && newHandoverData?.checklistItems && newHandoverData.checklistItems.length > 0 && selectedProject && (
+          {shouldShowData && !isHandoverSubmitted && newHandoverData?.checklistItems && newHandoverData.checklistItems.length > 0 && selectedProject && (
             <TouchableOpacity
               onPress={handleSubmit}
               style={styles.submitButton}
@@ -508,6 +517,23 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     color: colors.text2,
     textAlign: 'center',
+  },
+  submittedCard: {
+    backgroundColor: colors.bgcard,
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 100,
+    borderColor: '#4caf50',
+    borderWidth: 2,
+  },
+  submittedText: {
+    fontSize: RFValue(16),
+    color: '#4caf50',
+    textAlign: 'center',
+    fontWeight: '600',
   },
   projectCard: {
     backgroundColor: GlobalStyles.colors.Dark_Blue,

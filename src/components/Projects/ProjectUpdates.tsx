@@ -11,6 +11,7 @@ import {
   FlatList,
   Platform,
 } from 'react-native';
+import { WebView } from 'react-native-webview';
 import BackButton from '../../ReusableComponents/BackButton';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -28,14 +29,96 @@ import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../../screens/SplashScreen';
 import { getProjectUpdates } from '../../redux/Slices/authSlice/thunk';
 import SmartImage from '../Common/SmartImage';
+import { convertGoogleDriveToDirectUrl, convertGoogleDriveToVideoUrl, getGoogleDriveVideoUrls, isGoogleDriveUrl, extractGoogleDriveFileId } from '../../Utils/googleDriveUtils';
 
+// Custom Video Component using WebView for Google Drive videos
+interface GoogleDriveVideoProps {
+  videoUrl: string;
+  style: any;
+  onError?: (error: any) => void;
+  onLoad?: () => void;
+}
 
-const months = [
-  'June 2024 Updates',
-  'May 2024 Updates',
-  'April 2024 Updates',
-  'March 2024 Updates',
-];
+const GoogleDriveVideo = ({ videoUrl, style, onLoad }: GoogleDriveVideoProps) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  // Convert Google Drive URL to embed format for WebView
+  const getWebViewUrl = (url: string) => {
+    if (isGoogleDriveUrl(url)) {
+      const fileId = extractGoogleDriveFileId(url);
+      if (fileId) {
+        // Use Google Drive's embed URL format
+        return `https://drive.google.com/file/d/${fileId}/preview`;
+      }
+    }
+    return url;
+  };
+
+  const webViewUrl = getWebViewUrl(videoUrl);
+
+  const handleWebViewLoad = () => {
+    console.log('GoogleDriveVideo: WebView loaded successfully:', webViewUrl);
+    setIsLoading(false);
+    setHasError(false);
+    if (onLoad) onLoad();
+  };
+
+  const handleWebViewError = (error: any) => {
+    console.error('GoogleDriveVideo: WebView error:', error);
+    setHasError(true);
+    setIsLoading(false);
+  };
+
+  if (hasError) {
+    return (
+      <View style={[style, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#000', padding: 20 }]}>
+        <Imagepath.VIDEO_ICON width={60} height={60} />
+        <BaseText style={{ color: '#fff', marginTop: 10, textAlign: 'center' }}>
+          Video Unavailable
+        </BaseText>
+        <BaseText style={{ color: '#ccc', marginTop: 5, textAlign: 'center', fontSize: 12 }}>
+          Unable to load video in WebView
+        </BaseText>
+      </View>
+    );
+  }
+
+  return (
+    <View style={style}>
+      <WebView
+        source={{ uri: webViewUrl }}
+        style={style}
+        onLoad={handleWebViewLoad}
+        onError={handleWebViewError}
+        allowsInlineMediaPlayback={true}
+        mediaPlaybackRequiresUserAction={false}
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
+        startInLoadingState={true}
+        scalesPageToFit={true}
+        allowsFullscreenVideo={true}
+      />
+      {isLoading && (
+        <View style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
+          <BaseText style={{ color: '#fff', marginBottom: 10 }}>Loading video...</BaseText>
+          <BaseText style={{ color: '#ccc', fontSize: 12 }}>
+            Opening in WebView
+          </BaseText>
+        </View>
+      )}
+    </View>
+  );
+};
 
 const ProjectUpdates = ({ route }: any) => {
   const { params } = route || {
@@ -206,14 +289,21 @@ const ProjectUpdates = ({ route }: any) => {
                                 handleVideoPress(month.media.videos, videoIndex)
                               }
                               style={styles.imageWrapper}>
-                              <SmartImage
-                                source={video?.thumbnail_url || video?.video_url || ''}
-                                style={styles.thumbnail}
-                                showLoader={true}
-                                useDataUrl={false}
-                                onLoad={() => console.log('Project update video thumbnail loaded successfully:', video?.thumbnail_url || video?.video_url)}
-                                onError={(error) => console.error('Project update video thumbnail failed to load:', video?.thumbnail_url || video?.video_url, error)}
-                              />
+                              {video?.thumbnail_url && !isGoogleDriveUrl(video.thumbnail_url) ? (
+                                <SmartImage
+                                  source={video.thumbnail_url}
+                                  style={styles.thumbnail}
+                                  showLoader={true}
+                                  useDataUrl={false}
+                                  onLoad={() => console.log('Project update video thumbnail loaded successfully:', video.thumbnail_url)}
+                                  onError={(error) => console.error('Project update video thumbnail failed to load:', video.thumbnail_url, error)}
+                                />
+                              ) : (
+                                <View style={styles.videoPlaceholder}>
+                                  <Imagepath.VIDEO_ICON width={40} height={40} />
+                                  <BaseText style={styles.videoPlaceholderText}>Video</BaseText>
+                                </View>
+                              )}
                               {videoIndex === 1 && remainingCount > 0 && (
                                 <View style={styles.overlay}>
                                   <BaseTextBold
@@ -269,16 +359,21 @@ const ProjectUpdates = ({ route }: any) => {
               offset: Dimensions.get('window').width * index,
               index,
             })}
-            renderItem={({ item }) => (
-              <View style={styles.videoSlide}>
-                <Video
-                  source={{ uri: item?.video_url || item?.thumbnail_url || 'https://www.w3schools.com/html/mov_bbb.mp4' }}
-                  style={styles.video}
-                  controls
-                  resizeMode="contain"
-                />
-              </View>
-            )}
+            renderItem={({ item, index }) => {
+              const videoUrl = item?.video_url || 'https://www.w3schools.com/html/mov_bbb.mp4';
+              
+              return (
+                <View style={styles.videoSlide}>
+                  <GoogleDriveVideo
+                    key={`video-${index}-${videoUrl}`}
+                    videoUrl={videoUrl}
+                    style={styles.video}
+                    onError={(error) => console.error('Video playback error:', error)}
+                    onLoad={() => console.log('Video loaded successfully:', videoUrl)}
+                  />
+                </View>
+              );
+            }}
             keyExtractor={(item, index) => `video-${index}`}
           />
           <TouchableOpacity
@@ -422,5 +517,20 @@ const style = (colors: any) => StyleSheet.create({
   closeButtonText: {
     color: GlobalStyles.colors.White,
     fontWeight: 'bold',
+  },
+  videoPlaceholder: {
+    width: '100%',
+    height: 100,
+    backgroundColor: colors.bgcard,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.BorderColor,
+  },
+  videoPlaceholderText: {
+    color: colors.text2,
+    fontSize: RFValue(12),
+    marginTop: 4,
   },
 });

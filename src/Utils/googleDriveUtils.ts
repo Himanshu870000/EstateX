@@ -60,6 +60,45 @@ export const convertGoogleDriveToDirectUrl = (url: string): string => {
 };
 
 /**
+ * Converts Google Drive URL to direct video URL for video players
+ * @param url - The Google Drive URL
+ * @returns Direct video URL or original URL if not a Google Drive URL
+ */
+export const convertGoogleDriveToVideoUrl = (url: string): string => {
+  if (!url) return url;
+
+  const fileId = extractGoogleDriveFileId(url);
+  if (!fileId) {
+    return url; // Return original URL if not a Google Drive URL
+  }
+
+  // For videos, try the streaming URL format first
+  return `https://drive.google.com/uc?export=stream&id=${fileId}`;
+};
+
+/**
+ * Gets multiple Google Drive URL formats for video playback (for fallback)
+ * @param url - The Google Drive URL
+ * @returns Array of possible video URLs to try
+ */
+export const getGoogleDriveVideoUrls = (url: string): string[] => {
+  if (!url) return [url];
+
+  const fileId = extractGoogleDriveFileId(url);
+  if (!fileId) {
+    return [url]; // Return original URL if not a Google Drive URL
+  }
+
+  // Return multiple formats to try
+  return [
+    `https://drive.google.com/uc?export=stream&id=${fileId}`, // Streaming format
+    `https://drive.google.com/uc?export=download&id=${fileId}`, // Download format
+    `https://drive.google.com/file/d/${fileId}/preview`, // Preview format
+    url // Original URL as last resort
+  ];
+};
+
+/**
  * Checks if a URL is a Google Drive URL
  * @param url - The URL to check
  * @returns True if it's a Google Drive URL
@@ -278,6 +317,8 @@ export const processImageUrl = async (
 export default {
   extractGoogleDriveFileId,
   convertGoogleDriveToDirectUrl,
+  convertGoogleDriveToVideoUrl,
+  getGoogleDriveVideoUrls,
   isGoogleDriveUrl,
   getGoogleDriveUrlInfo,
   batchConvertGoogleDriveUrls,

@@ -9,6 +9,7 @@ import {
   Text,
   ActivityIndicator,
   Platform,
+  Alert,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -23,7 +24,8 @@ import {WebView} from 'react-native-webview';
 import { wp } from '../../Utils/Responsive';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../../screens/SplashScreen';
 import { getSapDocument, getSapDocumentList } from '../../redux/Slices/authSlice/thunk';
 import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
@@ -31,7 +33,7 @@ import LinearGradient from 'react-native-linear-gradient';
 
 const TABS = ["My Documents", "Property Documents"];
 
-const DocumentDetailList = ({ route }) => {
+const DocumentDetailList = ({ route }: any) => {
   const [activeTab, setActiveTab] = useState("My Documents");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -45,7 +47,7 @@ const DocumentDetailList = ({ route }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { SapDocumentList } = useSelector((state: any) => state.user);
 
   const documentsData = route.params;
@@ -76,6 +78,7 @@ const DocumentDetailList = ({ route }) => {
   const handleToggle = (index: number, item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
+    const MAX_RETRIES = 3; // Limit retries to prevent infinite loop
    
     const fetchDocument = (retryCount = 0) => {
       setLoading(true);
@@ -84,20 +87,37 @@ const DocumentDetailList = ({ route }) => {
         getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
       )
         .unwrap()
-        .then((res) => {
+        .then((res: any) => {
           setSelectedDocumentUrl(res.pdfBase64);
           setModalVisible(true);
+          setLoading(false);
         })
-        .catch((err) => {
+        .catch((err: any) => {
           console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
+          
+          // Check if we've exceeded max retries
+          if (retryCount >= MAX_RETRIES) {
+            console.error(`Max retries (${MAX_RETRIES}) exceeded. Stopping retry attempts.`);
+            setLoading(false);
+            
+            // Show error message to user
+            Alert.alert('Error', `Unable to load document after ${MAX_RETRIES + 1} attempts. Please try again later.`);
+            return;
+          }
+          
+          // Check if it's a content-type error (SAP returning text instead of PDF)
+          if (err.message && err.message.includes('content-type: text/plain')) {
+            console.error('SAP API returned text/plain instead of PDF. This might be a server-side issue.');
+            setLoading(false);
+            Alert.alert('Error', 'Document is currently unavailable. The server returned an unexpected response. Please try again later.');
+            return;
+          }
    
-          // Retry after 10 seconds
+          // Retry after 5 seconds (reduced from 10 seconds)
+          console.log(`Retrying in 5 seconds... (attempt ${retryCount + 2}/${MAX_RETRIES + 1})`);
           setTimeout(() => {
             fetchDocument(retryCount + 1);
-          }, 10000);
-        })
-        .finally(() => {
-          setLoading(false);
+          }, 5000);
         });
     };
    
@@ -165,10 +185,10 @@ const DocumentDetailList = ({ route }) => {
               style={styles.tabItem}
             >
               <BaseTextBold
-                style={[
+                style={StyleSheet.flatten([
                   styles.tabBaseText,
                   activeTab === tab && styles.activeTabBaseText,
-                ]}
+                ])}
               >
                 {tab}
               </BaseTextBold>
@@ -216,8 +236,6 @@ const DocumentDetailList = ({ route }) => {
     </SafeAreaView>
   );
 };
-
-export default DocumentDetailList;
 
 const style = (colors: any) => StyleSheet.create({
   container: {
@@ -297,7 +315,7 @@ const style = (colors: any) => StyleSheet.create({
     padding: RFValue(16),
   },
   modalInner: {
-    backgroundColor: GlobalStyles.white,
+    backgroundColor: GlobalStyles.colors.White,
     borderRadius: RFValue(10),
     overflow: 'hidden',
     flex: 0.85,
@@ -325,6 +343,11 @@ const style = (colors: any) => StyleSheet.create({
   errorText: {
     color: 'red',
     fontSize: RFValue(14),
+  },
+  loaderOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
