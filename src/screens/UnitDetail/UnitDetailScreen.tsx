@@ -16,7 +16,7 @@ import {RootStackParamList} from '../../navigation/type';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {useAppDispatch} from '../SplashScreen';
 import {useSelector} from 'react-redux';
-import {getUnitDetails} from '../../redux/Slices/authSlice/thunk';
+import {getStatementAccount, getUnitDetails} from '../../redux/Slices/authSlice/thunk';
 import Imagepath from '../../Utils/imagepath';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../../components/Common/BaseText';
@@ -48,6 +48,9 @@ const UnitDetailScreen = () => {
       unitDetailsError: state?.user?.unitDetailsError,
     }),
   );
+  const {AccountStatement  } = useSelector(
+    (state: RootState) => state.user,
+  );
 
   useEffect(() => {
     if (bookingId && userEmail) {
@@ -59,6 +62,17 @@ const UnitDetailScreen = () => {
       );
     }
   }, [dispatch, bookingId, userEmail]);
+
+  useEffect(() => {
+    if (bookingId) {
+      dispatch(getStatementAccount(bookingId));
+    }
+  }, [bookingId]); 
+
+  
+  
+
+  console.log("AccountStatement----->", AccountStatement)
 
   const project = unitDetails?.current_project;
   const account = project?.account_statement;
@@ -198,65 +212,170 @@ const UnitDetailScreen = () => {
         {/* Accordions */}
         <Accordion title="Statement of Account">
           {renderDetailRows([
-            ['Project Name:', project?.project_name ?? '-'],
-            ['Customer Name:', account?.customer_name ?? '-'],
-            ['Co-applicant:', account?.co_applicant ?? '-'],
-            ['Date of Statement:', account?.date_of_statement ?? '-'],
-            ['Unit Number:', account?.unit_number ?? '-'],
-            ['Area in Sq. Ft:', account?.total_area_sq_ft ?? '-'],
-            ['Agreement of Sale Date:', account?.sale_date ?? '-'],
-            ['Agreement of Sale Value:', `₹${account?.sale_value ?? '-'}`],
-            ['GST on AOS Value:', `${account?.gst_value ?? '-'}%`],
+            ['Project Name:', AccountStatement?.d?.SalesOfficeDescription ?? '-'],
+            ['Customer Name:', AccountStatement?.d?.CustomerName ?? '-'],
+            ['Co-applicant:', AccountStatement?.d?.CoApplicant1 ?? '-'],
+            [
+              'Date of Statement:',
+              AccountStatement?.d?.DateOfStatement
+                ? new Date(
+                    `${AccountStatement.d.DateOfStatement.substring(0, 4)}-${AccountStatement.d.DateOfStatement.substring(4, 6)}-${AccountStatement.d.DateOfStatement.substring(6, 8)}`
+                  ).toLocaleDateString('en-US', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : '-',
+            ],            
+            ['Unit Number:', AccountStatement?.d?.UnitNumber ?? '-'],
+            ['Area in Sq. Ft:', AccountStatement?.d?.Area ?? '-'],
+            [
+              'Agreement of Sale Date:',
+              AccountStatement?.d?.AgreementOfSaleDate
+                ? new Date(
+                    `${AccountStatement.d.AgreementOfSaleDate.substring(0, 4)}-${AccountStatement.d.AgreementOfSaleDate.substring(4, 6)}-${AccountStatement.d.AgreementOfSaleDate.substring(6, 8)}`
+                  ).toLocaleDateString('en-US', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : '-'
+            ],
+            [
+              'Agreement of Sale Value:',
+              `₹${
+                AccountStatement?.d?.AgreementOfSaleValue
+                  ? Number(AccountStatement.d.AgreementOfSaleValue).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+                        
+            ['GST on AOS Value:', `${AccountStatement?.d?.GSTOnAOS ?? '-'}`],
             [
               'Total Sale Value with GST (A):',
-              `₹${account?.total_sale_value ?? '-'}`,
+              `₹${
+                AccountStatement?.d?.TotalSaleValue
+                  ? Number(AccountStatement.d.TotalSaleValue).toLocaleString('en-IN')
+                  : '-'
+              }`,
             ],
           ])}
         </Accordion>
 
         <Accordion title="Additional Charges">
-          {renderDetailRows([
-            ['Corpus fund:', `₹${extra?.corpus_fund ?? '-'}`],
-            [
-              'Advance Maintenance + GST:',
-              `₹${extra?.advance_maintenance ?? '-'}`,
-            ],
-            ['Legal Charges + GST:', `₹${extra?.legal_charges ?? '-'}`],
-            [
-              'Modification Charges + GST:',
-              `₹${extra?.modification_charges ?? '-'}`,
-            ],
-            ['Interest Payable + GST:', `₹${extra?.interest_payable ?? '-'}`],
-            ['Transfer Fee + GST:', `₹${extra?.transfer_fee ?? '-'}`],
-            [
-              'Additional Charges Total (B)',
-              `₹${extra?.total_additional_charges ?? '-'}`,
-            ],
-            [
-              'Total Cost (Net Value)\nIncluding Additional Chrges (A):',
-              `₹${extra?.total_charges ?? '-'}`,
-            ],
-          ])}
-        </Accordion>
+  {renderDetailRows([
+    [
+      'Corpus fund:',
+      `₹${
+        AccountStatement?.d?.CorpusFund
+          ? Number(AccountStatement.d.CorpusFund).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Advance Maintenance + GST:',
+      `₹${
+        AccountStatement?.d?.AdvanceMaintenance
+          ? Number(AccountStatement.d.AdvanceMaintenance).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Legal Charges + GST:',
+      `₹${
+        AccountStatement?.d?.LegalCharges
+          ? Number(AccountStatement.d.LegalCharges).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Modification Charges + GST:',
+      `₹${
+        AccountStatement?.d?.ModificationCharges
+          ? Number(AccountStatement.d.ModificationCharges).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Interest Payable + GST:',
+      `₹${
+        AccountStatement?.d?.InterestPayable
+          ? Number(AccountStatement.d.InterestPayable).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Transfer Fee + GST:',
+      `₹${
+        AccountStatement?.d?.TransferFee
+          ? Number(AccountStatement.d.TransferFee).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Additional Charges Total (B):',
+      `₹${
+        AccountStatement?.d?.AdditionalChargesTotal
+          ? Number(AccountStatement.d.AdditionalChargesTotal).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+    [
+      'Total Cost (Net Value)\nIncluding Additional Charges (A):',
+      `₹${
+        AccountStatement?.d?.TotalCost
+          ? Number(AccountStatement.d.TotalCost).toLocaleString('en-IN')
+          : '-'
+      }`,
+    ],
+  ])}
+</Accordion>
 
         <Accordion title="Transaction Details">
           {renderDetailRows([
             [
               'Transaction Amount (Annexure I):',
-              `₹${transaction?.transaction_amount ?? '-'}`,
+              `₹${
+                AccountStatement?.d?.InvoiceAmount
+                  ? Number(AccountStatement.d.InvoiceAmount).toLocaleString('en-IN')
+                  : '-'
+              }`,
             ],
             [
               'Received Amount (Annexure II):',
-              `₹${transaction?.received_amount ?? '-'}`,
+              `₹${
+                AccountStatement?.d?.ReceivedAmmount
+                  ? Number(AccountStatement.d.ReceivedAmmount).toLocaleString('en-IN')
+                  : '-'
+              }`,
             ],
             [
               'Due payable as per invoiced amount (D):',
-              `₹${transaction?.due_payable ?? '-'}`,
+              `₹${
+                AccountStatement?.d?.InterestPayable
+                  ? Number(AccountStatement.d.InterestPayable).toLocaleString('en-IN')
+                  : '-'
+              }`,
             ],
-            ['Interest Paid:', `₹${transaction?.interest_paid ?? '-'}`],
-            ['Total Due Payable (F):', `₹${transaction?.total_due ?? '-'}`],
+            [
+              'Interest Paid:',
+              `₹${
+                AccountStatement?.d?.InterestAmount
+                  ? Number(AccountStatement.d.InterestAmount).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Total Due Payable (F):',
+              `₹${
+                AccountStatement?.d?.TotalDue
+                  ? Number(AccountStatement.d.TotalDue).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
           ])}
         </Accordion>
+
       </ScrollView>
 
       {/* <View style={styles.fixedButtonWrapper}>

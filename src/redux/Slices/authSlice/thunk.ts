@@ -257,9 +257,6 @@ export const getSapDocumentList = createAsyncThunk(
   }
 );
 
-
-
-
 export const getSapDocument = createAsyncThunk(
   "user/getSapDocument",
   async (
@@ -303,7 +300,34 @@ export const getSapDocument = createAsyncThunk(
 );
 
 
+export const getStatementAccount = createAsyncThunk(
+  "user/getStatementAccount",
+  async (documentNumber: string, { rejectWithValue }) => {
+    try {
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/StatementOfAccount?$DocumentNumber='${documentNumber}'&$format=json`;
 
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`SAP API error: ${response.status} - ${errorText}`);
+      }
+
+      // 👇 correct body parsing
+      const data = await response.json();
+      return data;
+    } catch (error: any) {
+      return rejectWithValue(error.message || "Failed to fetch SAP documents");
+    }
+  }
+);
 
 
 // Calculate status based on UnPaidAmount and Amount

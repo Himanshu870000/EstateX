@@ -58,7 +58,8 @@ import {
   getSapDocument,
   getInvoicesForDocument,
   getSAPStatementOfAccount,
-  getSAPPaymentDetails
+  getSAPPaymentDetails,
+  getStatementAccount
 } from './thunk';
 
 export const USER = 'user';
@@ -193,6 +194,7 @@ export interface AuthState {
   bookingInvoices?: any;
   sapStatementData?: any;
   sapPaymentDetails?: any;
+  AccountStatement?:any
 }
 
 
@@ -849,7 +851,7 @@ export const AuthSlice = createSlice({
               state.sapStatementData = action.payload;
             }
           )
-                  .addCase(getSAPStatementOfAccount.rejected, (state, action) => {
+          .addCase(getSAPStatementOfAccount.rejected, (state, action) => {
           state.loading = false;
         });
 
@@ -866,6 +868,21 @@ export const AuthSlice = createSlice({
             }
           )
           .addCase(getSAPPaymentDetails.rejected, (state, action) => {
+            state.loading = false;
+          });
+
+          builder
+          .addCase(getStatementAccount.pending, (state) => {
+            state.loading = true;
+          })
+          .addCase(
+            getStatementAccount.fulfilled,
+            (state, action: PayloadAction<any>) => {
+              state.loading = false;
+              state.AccountStatement = action.payload;
+            }
+          )
+          .addCase(getStatementAccount.rejected, (state,) => {
             state.loading = false;
           });
   },
