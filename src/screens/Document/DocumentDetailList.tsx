@@ -261,7 +261,8 @@ const style = (colors: any) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: GlobalStyles.colors.Primary_Grey,
     width:'92%',
-    alignSelf:'center'
+    alignSelf:'center',
+    marginTop:'5%'
   },
   tabItem: {
     // marginRight: 50,

@@ -98,7 +98,9 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                   </BaseTextBold>
 
                   <OTPInputView
-                    style={{ width: '110%', height: hp(8), paddingHorizontal:15 }}
+                    style={{ width: '110%', height: hp(8),
+                    paddingHorizontal: Platform.OS === 'ios' ? 0 : 15,
+                     }}
                     pinCount={6}
                     code={otpValue}
                     onCodeChanged={setOtp}

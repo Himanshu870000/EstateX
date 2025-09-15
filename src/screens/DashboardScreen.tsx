@@ -865,7 +865,7 @@ const style = (colors: any) => StyleSheet.create({
     justifyContent: 'center',
   },
     progressLabel: {
-    fontSize: RFValue(11),
+    fontSize: RFValue(10),
     fontWeight: 'bold',
     color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
     textAlign: 'center',

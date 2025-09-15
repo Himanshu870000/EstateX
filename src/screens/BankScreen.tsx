@@ -293,7 +293,7 @@ const style = (colors: any) => StyleSheet.create<Styles>({
     fontSize: RFValue(12),
     color: colors.text3,
     textAlign: "center",
-    marginTop: 0,
+    marginVertical: Platform.OS === 'ios' ? 10 : 0,
   },
   link: {
     color: colors.ViewTextColor,

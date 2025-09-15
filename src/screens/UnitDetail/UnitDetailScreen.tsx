@@ -263,73 +263,73 @@ const UnitDetailScreen = () => {
         </Accordion>
 
         <Accordion title="Additional Charges">
-  {renderDetailRows([
-    [
-      'Corpus fund:',
-      `₹${
-        AccountStatement?.d?.CorpusFund
-          ? Number(AccountStatement.d.CorpusFund).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Advance Maintenance + GST:',
-      `₹${
-        AccountStatement?.d?.AdvanceMaintenance
-          ? Number(AccountStatement.d.AdvanceMaintenance).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Legal Charges + GST:',
-      `₹${
-        AccountStatement?.d?.LegalCharges
-          ? Number(AccountStatement.d.LegalCharges).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Modification Charges + GST:',
-      `₹${
-        AccountStatement?.d?.ModificationCharges
-          ? Number(AccountStatement.d.ModificationCharges).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Interest Payable + GST:',
-      `₹${
-        AccountStatement?.d?.InterestPayable
-          ? Number(AccountStatement.d.InterestPayable).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Transfer Fee + GST:',
-      `₹${
-        AccountStatement?.d?.TransferFee
-          ? Number(AccountStatement.d.TransferFee).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Additional Charges Total (B):',
-      `₹${
-        AccountStatement?.d?.AdditionalChargesTotal
-          ? Number(AccountStatement.d.AdditionalChargesTotal).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-    [
-      'Total Cost (Net Value)\nIncluding Additional Charges (A):',
-      `₹${
-        AccountStatement?.d?.TotalCost
-          ? Number(AccountStatement.d.TotalCost).toLocaleString('en-IN')
-          : '-'
-      }`,
-    ],
-  ])}
-</Accordion>
+          {renderDetailRows([
+            [
+              'Corpus fund:',
+              `₹${
+                AccountStatement?.d?.CorpusFund
+                  ? Number(AccountStatement.d.CorpusFund).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Advance Maintenance + GST:',
+              `₹${
+                AccountStatement?.d?.AdvanceMaintenance
+                  ? Number(AccountStatement.d.AdvanceMaintenance).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Legal Charges + GST:',
+              `₹${
+                AccountStatement?.d?.LegalCharges
+                  ? Number(AccountStatement.d.LegalCharges).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Modification Charges + GST:',
+              `₹${
+                AccountStatement?.d?.ModificationCharges
+                  ? Number(AccountStatement.d.ModificationCharges).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Interest Payable + GST:',
+              `₹${
+                AccountStatement?.d?.InterestPayable
+                  ? Number(AccountStatement.d.InterestPayable).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Transfer Fee + GST:',
+              `₹${
+                AccountStatement?.d?.TransferFee
+                  ? Number(AccountStatement.d.TransferFee).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Additional Charges Total (B):',
+              `₹${
+                AccountStatement?.d?.AdditionalChargesTotal
+                  ? Number(AccountStatement.d.AdditionalChargesTotal).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+            [
+              'Total Cost (Net Value)\nIncluding Additional Charges (A):',
+              `₹${
+                AccountStatement?.d?.TotalCost
+                  ? Number(AccountStatement.d.TotalCost).toLocaleString('en-IN')
+                  : '-'
+              }`,
+            ],
+          ])}
+        </Accordion>
 
         <Accordion title="Transaction Details">
           {renderDetailRows([

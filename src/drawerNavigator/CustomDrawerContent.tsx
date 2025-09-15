@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Linking,
+  Platform,
 } from 'react-native';
 import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
@@ -95,9 +96,8 @@ const CustomDrawerContent = (props: any) => {
 
   return (
     <DrawerContentScrollView {...props} 
-    contentContainerStyle={{flexGrow: 1,backgroundColor:colors.drawerBg}}>
+    contentContainerStyle={{flexGrow: 1,backgroundColor:colors.drawerBg, marginTop:Platform.OS === 'ios'? -25:0}}>
       <BlurView
-        // style={styles.blurView}
         blurType="light"
         blurAmount={50}
         reducedTransparencyFallbackColor="white"
@@ -153,7 +153,8 @@ const style = (colors: any) => StyleSheet.create({
   },
   closeButton: {
     alignSelf: 'flex-end',
-    padding: 15,
+    padding: Platform.OS === 'ios' ? 0 : 15,
+    marginRight: Platform.OS === 'ios' ? '8%' : 0
   },
   absolute: {
     position: 'absolute',

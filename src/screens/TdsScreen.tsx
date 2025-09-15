@@ -143,7 +143,7 @@ const style = (colors: any) => StyleSheet.create({
   heading: {
     fontSize: RFValue(18),
     marginBottom: 12,
-    marginTop: '10%',
+    marginTop:Platform.OS === 'ios' ? '15%': '10%',
     color:colors.text1,
     fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
   },
@@ -158,7 +158,7 @@ const style = (colors: any) => StyleSheet.create({
     color:colors.text3,
   },
   linkUrl: {
-    fontSize: RFValue(13),
+    fontSize: RFValue(11),
     color: GlobalStyles.colors.Light_blue,
     textDecorationLine: 'none',
   },

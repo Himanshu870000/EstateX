@@ -281,7 +281,8 @@ const SupportType = ({filter}: any) => {
               ) : null}
 
               {item.status === 'Closed' && rating > 0 ? (
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View style={{flexDirection: 'row', alignItems: 'center',       marginTop: Platform.OS === 'ios' ? '2%' : '0%',
+              }}>
                   <BaseText style={styles.rateUsButtonText}>Ratings:-</BaseText>
                   {showCustomStars(rating)}
                 </View>
@@ -511,6 +512,7 @@ const style = (colors: any) =>
     },
     infoRow: {
       flexDirection: 'row',
+      marginTop: Platform.OS === 'ios' ? '2%' : '0%',
     },
     label: {
       fontSize: RFValue(12),
@@ -741,7 +743,7 @@ const style = (colors: any) =>
       textAlign: 'center',
       fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
       lineHeight: 20,
-      letterSpacing: 0,
+      letterSpacing:0,
     },
     errorText: {
       color: 'red',

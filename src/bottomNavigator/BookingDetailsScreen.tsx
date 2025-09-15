@@ -1111,7 +1111,7 @@ const style = (colors: any) =>
     bookingId: {
       fontSize: RFValue(12),
       marginBottom: 20,
-      marginTop: -5,
+      marginTop: Platform.OS === 'ios' ? 5 : -5,
       color: colors.text1,
     },
     card: {
@@ -1140,7 +1140,7 @@ const style = (colors: any) =>
       fontSize: RFValue(12),
       color: colors.text3,
       marginBottom: 8,
-      marginTop: -wp('1.5')
+      marginTop: Platform.OS === 'ios' ? 5 :  -wp('1.5')
     },
     detailsRow: {
       flexDirection: 'row',
