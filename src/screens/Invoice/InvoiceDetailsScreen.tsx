@@ -74,6 +74,7 @@ interface InvoiceCardProps {
   status: string;
   tdsStatus: string;
   document_url: string;
+  invoiceId?: string; // Add InvoiceID field
 }
 
 interface RouteParams {
@@ -184,15 +185,15 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
-  const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleViewButton = async (invoiceId: string, documentType: string = 'INV') => {
     try {
       // Validate input parameters
-      if (!receiptNo || receiptNo.trim() === '') {
-        Alert.alert('Error', 'Receipt number is required');
+      if (!invoiceId || invoiceId.trim() === '') {
+        Alert.alert('Error', 'Invoice ID is required');
         return;
       }
       
-      console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
+      console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'type:', documentType);
       
       // Reset states
       setPdfError(null);
@@ -202,7 +203,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       
       // Fetch PDF from SAP API
       const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
+        documentNumber: invoiceId,
         documentType: documentType
       })).unwrap();
       
@@ -373,29 +374,29 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     }
   };
 
-  const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleDownloadButton = async (invoiceId: string, documentType: string = 'INV') => {
     try {
       // Validate input parameters
-      if (!receiptNo || receiptNo.trim() === '') {
-        Alert.alert('Error', 'Receipt number is required');
+      if (!invoiceId || invoiceId.trim() === '') {
+        Alert.alert('Error', 'Invoice ID is required');
         return;
       }
       
-      console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
+      console.log('📥 Starting download for InvoiceID:', invoiceId, 'type:', documentType);
       
-      setDownloadLoading(prev => ({ ...prev, [receiptNo]: true }));
+      setDownloadLoading(prev => ({ ...prev, [invoiceId]: true }));
       
       // Ensure we have storage permission before proceeding
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
         console.log('❌ Storage permission not granted');
-        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
         return;
       }
       
       // Fetch PDF from SAP API
       const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
+        documentNumber: invoiceId,
         documentType: documentType
       })).unwrap();
       
@@ -425,7 +426,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           
           // Create filename with timestamp
           const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const fileName = `Invoice_${receiptNo}_${timestamp}.pdf`;
+          const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
           
           // Determine download path based on platform
           let downloadPath: string;
@@ -442,7 +443,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
           console.log('✅ PDF downloaded successfully to:', downloadPath);
           
-          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+          setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
           Alert.alert(
             'Download Complete',
             `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
@@ -451,14 +452,14 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           
         } catch (writeError) {
           console.error('❌ Error writing download file:', writeError);
-          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+          setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
           Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
         }
       };
       
       reader.onerror = () => {
         console.error('❌ FileReader error:', reader.error);
-        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
         Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
       };
       
@@ -466,7 +467,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       
     } catch (error: any) {
       console.error('❌ Error downloading PDF:', error);
-      setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+      setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
       
       // Show user-friendly error message
       Alert.alert(
@@ -491,7 +492,8 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     daysOverdue,
     status,
     tdsStatus,
-    document_url
+    document_url,
+    invoiceId
   }: InvoiceCardProps) => {
     return (
       <View style={styles.card}>
@@ -560,18 +562,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               width: 100,
               marginRight: 10,
             }}>
-            <TouchableOpacity onPress={() => handleViewButton(receiptNo)}
+            <TouchableOpacity onPress={() => handleViewButton(invoiceId || invoiceNo)}
               style={styles.iconCircle}>
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
             <TouchableOpacity 
-              onPress={() => handleDownloadButton(receiptNo)}
+              onPress={() => handleDownloadButton(invoiceId || invoiceNo)}
               style={[
                 styles.iconCircle,
                 !hasStoragePermission && permissionChecked && styles.iconCircleDisabled
               ]}
-              disabled={downloadLoading[receiptNo] || (!hasStoragePermission && permissionChecked)}>
-              {downloadLoading[receiptNo] ? (
+              disabled={downloadLoading[invoiceId || invoiceNo] || (!hasStoragePermission && permissionChecked)}>
+              {downloadLoading[invoiceId || invoiceNo] ? (
                 <View style={styles.loadingIcon}>
                   <ActivityIndicator size="small" color={GlobalStyles.colors.White} />
                 </View>
@@ -765,6 +767,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
                     status={invoice.status?.[0] || 'N/A'}
                     tdsStatus={tdsStatus}
                     document_url={invoice.document_url}
+                    invoiceId={invoice.invoice_id || invoice.InvoiceID}
                   />
                 );
               })
