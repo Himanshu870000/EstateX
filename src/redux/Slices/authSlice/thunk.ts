@@ -1426,7 +1426,7 @@ export const getSAPPaymentDetails = createAsyncThunk<
     if (paymentDetails && paymentDetails.length > 0) {
       // Transform the payment details to match the expected structure
       const transformedPaymentDetails = paymentDetails.map((payment: SAPPaymentDetail) => {
-        const daysOverdue = calculateDaysOverdue(payment.DueDate);
+        const daysOverdue = calculateDaysOverdue(payment.DueDate, payment.UnPaidAmount);
         const status = calculateStatus(payment.UnPaidAmount, payment.Amount, daysOverdue);
         
         return {
@@ -1850,6 +1850,13 @@ export const getNewHandoverData = createAsyncThunk<
       selectedProjectLength: selectedProject?.length
     });
     
+    // Validate inputs
+    if (!userEmail || !selectedProject) {
+      const error = `Missing required parameters: userEmail=${!!userEmail}, selectedProject=${!!selectedProject}`;
+      console.error(error);
+      return rejectWithValue(error);
+    }
+    
     // Special handling for Ramky One Orbit - test if it's a known issue
     if (selectedProject === 'Ramky One Orbit') {
       console.log('🔍 SPECIAL DEBUG: Requesting Ramky One Orbit - this might be problematic');
@@ -2003,6 +2010,31 @@ export const getNewHandoverData = createAsyncThunk<
         console.log(`- Does API have ${selectedProject}?`, hasRequestedProject);
       }
     }
+    // Final validation: ensure the response matches the requested project
+    const responseProject = response.data?.projectDetails?.projectName;
+    const projectExistsInArray = response.data?.projectName?.includes(selectedProject);
+    
+    if (responseProject && responseProject !== selectedProject) {
+      console.error('🚨 CRITICAL: API returned wrong project data!', {
+        requested: selectedProject,
+        received: responseProject,
+        fullResponse: response.data
+      });
+      
+      // Still return the data but log the mismatch
+      // The component will handle this appropriately
+    } else if (!responseProject && projectExistsInArray) {
+      console.warn('⚠️ API returned empty projectDetails but project exists in projectName array', {
+        requested: selectedProject,
+        projectDetails: response.data?.projectDetails,
+        projectNameArray: response.data?.projectName,
+        checklistItemsCount: response.data?.checklistItems?.length || 0
+      });
+      
+      // This is a server-side issue where projectDetails is not populated
+      // The component will handle this gracefully
+    }
+    
     console.log('=== getNewHandoverData END ===');
     
     return response.data;
@@ -2042,6 +2074,74 @@ export const submitHandoverData = createAsyncThunk<
     return response.data;
   } catch (error: any) {
     return rejectWithValue(error.message || 'Failed to submit handover data');
+  }
+});
+
+// TDS Document Upload API
+export interface TDSUploadRequest {
+  userEmail: string;
+  projectName: string;
+  invoiceNumber: string;
+  fileBody: string; // Base64 encoded file
+}
+
+export interface TDSUploadResponse {
+  success: boolean;
+  message: string;
+  documentId?: string;
+}
+
+export const uploadTDSDocument = createAsyncThunk<
+  TDSUploadResponse,
+  TDSUploadRequest,
+  {rejectValue: string}
+>(`${USER}/uploadTDSDocument`, async (payload, {rejectWithValue}) => {
+  try {
+    // Validate payload
+    if (!payload.userEmail || !payload.projectName || !payload.invoiceNumber || !payload.fileBody) {
+      return rejectWithValue('Missing required fields: userEmail, projectName, invoiceNumber, or fileBody');
+    }
+    
+    // Validate base64 format
+    const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
+    if (!base64Regex.test(payload.fileBody)) {
+      return rejectWithValue('Invalid base64 file format');
+    }
+    
+    // Check file size (base64 is ~33% larger than original)
+    const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
+    if (estimatedOriginalSize > 10 * 1024 * 1024) { // 10MB limit
+      return rejectWithValue('File size too large. Maximum size is 10MB.');
+    }
+    
+    console.log('uploadTDSDocument payload:', {
+      userEmail: payload.userEmail,
+      projectName: payload.projectName,
+      invoiceNumber: payload.invoiceNumber,
+      fileBodyLength: payload.fileBody.length,
+      estimatedFileSize: `${Math.round(estimatedOriginalSize / 1024)}KB`
+    });
+    
+    const response = await SF_APIS.post(
+      `/apexrest/TDSDocument`,
+      payload,
+    );
+    
+    console.log('uploadTDSDocument response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('uploadTDSDocument error:', error);
+    console.error('Error response:', error.response?.data);
+    console.error('Error status:', error.response?.status);
+    console.error('Error headers:', error.response?.headers);
+    
+    const errorMessage = error.response?.data?.message || 
+                        error.response?.data?.error || 
+                        error.response?.data?.detail ||
+                        error.message || 
+                        'Failed to upload TDS document';
+    
+    return rejectWithValue(errorMessage);
   }
 });
 

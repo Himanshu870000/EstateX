@@ -59,7 +59,9 @@ import {
   getInvoicesForDocument,
   getSAPStatementOfAccount,
   getSAPPaymentDetails,
-  getStatementAccount
+  getStatementAccount,
+  uploadTDSDocument,
+  TDSUploadResponse
 } from './thunk';
 
 export const USER = 'user';
@@ -194,7 +196,10 @@ export interface AuthState {
   bookingInvoices?: any;
   sapStatementData?: any;
   sapPaymentDetails?: any;
-  AccountStatement?:any
+  AccountStatement?: any;
+  tdsUploadLoading?: boolean;
+  tdsUploadError?: string | null;
+  tdsUploadSuccess?: boolean;
 }
 
 
@@ -263,6 +268,9 @@ const initialState: AuthState = {
   bookingInvoices: undefined,
   sapStatementData: undefined,
   sapPaymentDetails: undefined,
+  tdsUploadLoading: false,
+  tdsUploadError: null,
+  tdsUploadSuccess: false,
 };
 
 export const AuthSlice = createSlice({
@@ -679,15 +687,18 @@ export const AuthSlice = createSlice({
       .addCase(getNewHandoverData.pending, state => {
         state.newHandoverLoading = true;
         state.newHandoverError = null;
-        state.newHandoverData = undefined; // Clear previous data when starting new request
+        // Don't clear data immediately to prevent flickering
+        // The component will handle showing the right data based on project matching
       })
       .addCase(getNewHandoverData.fulfilled, (state, action) => {
         state.newHandoverLoading = false;
         state.newHandoverData = action.payload;
+        state.newHandoverError = null;
       })
       .addCase(getNewHandoverData.rejected, (state, action) => {
         state.newHandoverLoading = false;
         state.newHandoverError = action.payload || 'Failed to fetch new handover data';
+        // Keep previous data on error to prevent losing user's work
       });
 
     // submitHandoverData
@@ -884,6 +895,27 @@ export const AuthSlice = createSlice({
           )
           .addCase(getStatementAccount.rejected, (state,) => {
             state.loading = false;
+          });
+
+        // uploadTDSDocument
+        builder
+          .addCase(uploadTDSDocument.pending, (state) => {
+            state.tdsUploadLoading = true;
+            state.tdsUploadError = null;
+            state.tdsUploadSuccess = false;
+          })
+          .addCase(
+            uploadTDSDocument.fulfilled,
+            (state, action: PayloadAction<TDSUploadResponse>) => {
+              state.tdsUploadLoading = false;
+              state.tdsUploadSuccess = true;
+              state.tdsUploadError = null;
+            }
+          )
+          .addCase(uploadTDSDocument.rejected, (state, action) => {
+            state.tdsUploadLoading = false;
+            state.tdsUploadSuccess = false;
+            state.tdsUploadError = action.payload || 'Failed to upload TDS document';
           });
   },
 });
