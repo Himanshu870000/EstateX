@@ -122,13 +122,32 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
         currentRequestId
       });
       
-      // Check if the response matches the selected project
-      if (newHandoverData.projectDetails?.projectName !== selectedProject && selectedProject.trim() !== '') {
+      // Check if the response matches the selected project using new logic
+      const projectExistsInResponse = newHandoverData.projectName?.includes(selectedProject);
+      const projectDetailsMatch = newHandoverData.projectDetails?.projectName === selectedProject;
+      const hasValidProjectData = projectDetailsMatch || (projectExistsInResponse && selectedProject.trim() !== '');
+      
+      if (!hasValidProjectData && selectedProject.trim() !== '') {
         console.warn('Project mismatch detected!', {
           expected: selectedProject,
           received: newHandoverData.projectDetails?.projectName,
+          projectExistsInArray: projectExistsInResponse,
+          projectNameArray: newHandoverData.projectName,
           requestId,
           currentRequestId
+        });
+        
+        // Clear the mismatched data to prevent showing wrong project data
+        if (currentRequestRef.current === currentRequestId) {
+          console.log('Clearing mismatched data for project:', selectedProject);
+          // Don't clear the data immediately, let the user see the issue
+          // The shouldShowData check will handle this
+        }
+      } else if (!projectDetailsMatch && projectExistsInResponse) {
+        console.log('✅ Project exists in response but projectDetails is empty - this is handled gracefully', {
+          selectedProject,
+          projectNameArray: newHandoverData.projectName,
+          checklistItemsCount: newHandoverData.checklistItems?.length || 0
         });
       }
     }
@@ -151,13 +170,18 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   }, [newHandoverData]);
 
   // Only show data that matches the current request and selected project
+  // Handle case where projectDetails is empty but projectName array contains the project
+  const projectExistsInResponse = newHandoverData?.projectName?.includes(selectedProject);
+  const projectDetailsMatch = newHandoverData?.projectDetails?.projectName === selectedProject;
+  const hasValidProjectData = projectDetailsMatch || (projectExistsInResponse && selectedProject.trim() !== '');
+  
   const shouldShowData = newHandoverData && 
-    newHandoverData.projectDetails?.projectName === selectedProject &&
-    selectedProject.trim() !== '' &&
+    hasValidProjectData &&
     !newHandoverLoading;
 
   // Check if handover is already submitted
-  const isHandoverSubmitted = newHandoverData?.projectDetails?.isHandoverSubmitted === true;
+  // Note: This property might not exist in the current API response
+  const isHandoverSubmitted = (newHandoverData?.projectDetails as any)?.isHandoverSubmitted === true;
 
   const handleProjectChange = (newProject: string) => {
     console.log('Project changed from', selectedProject, 'to', newProject);
@@ -335,13 +359,13 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
             </View>
           ) : shouldShowData ? (
             <View style={styles.projectCard}>
-              {newHandoverData.projectDetails.image ? (
+              {newHandoverData.projectDetails?.image ? (
                 <SmartImage
                   source={newHandoverData.projectDetails.image}
                   style={styles.projectImage}
                   resizeMode="cover"
-                  onLoad={() => console.log('Project image loaded successfully:', newHandoverData.projectDetails.projectName)}
-                  onError={(error) => console.error('Project image failed to load:', newHandoverData.projectDetails.projectName, error)}
+                  onLoad={() => console.log('Project image loaded successfully:', newHandoverData.projectDetails?.projectName)}
+                  onError={(error) => console.error('Project image failed to load:', newHandoverData.projectDetails?.projectName, error)}
                   showLoader={true}
                 />
               ) : (
@@ -351,10 +375,10 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
               )}
               <View style={styles.projectInfo}>
                 <BaseTextBold style={styles.projectName}>
-                  {newHandoverData.projectDetails.projectName}
+                  {newHandoverData.projectDetails?.projectName || selectedProject}
                 </BaseTextBold>
                 <BaseText style={styles.projectSubtitle}>
-                  Project Name: {newHandoverData.projectDetails.projectName}
+                  Project Name: {newHandoverData.projectDetails?.projectName || selectedProject}
                 </BaseText>
               </View>
             </View>
@@ -410,10 +434,35 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
           ) : shouldShowData && newHandoverData?.checklistItems && newHandoverData.checklistItems.length === 0 ? (
             <View style={styles.noDataCard}>
               <BaseText style={styles.noDataText}>No checklist items available for this project.</BaseText>
+              <BaseText style={styles.noDataSubtext}>
+                The project "{selectedProject}" exists but has no handover checklist items configured.
+              </BaseText>
             </View>
-          ) : newHandoverData && !newHandoverLoading && newHandoverData.projectDetails?.projectName !== selectedProject ? (
-            <View style={styles.noDataCard}>
-              <BaseText style={styles.noDataText}>Loading data for {selectedProject}...</BaseText>
+          ) : newHandoverData && !newHandoverLoading && !hasValidProjectData ? (
+            <View style={styles.errorCard}>
+              <BaseText style={styles.errorText}>
+                Data mismatch detected. Expected: {selectedProject}
+              </BaseText>
+              <BaseText style={styles.errorSubtext}>
+                Received: {newHandoverData.projectDetails?.projectName || 'Unknown'}
+                {!newHandoverData.projectDetails?.projectName && newHandoverData.projectName?.length > 0 && 
+                  ` (Available: ${newHandoverData.projectName.join(', ')})`
+                }
+              </BaseText>
+              <TouchableOpacity 
+                style={styles.retryButton}
+                onPress={() => {
+                  console.log('Manual retry triggered for project:', selectedProject);
+                  setRequestId(prev => prev + 1);
+                  setCurrentRequestId(prev => prev + 1);
+                  currentRequestRef.current = currentRequestId + 1;
+                  setTimeout(() => {
+                    dispatch(getNewHandoverData({ userEmail, selectedProject }));
+                  }, 100);
+                }}
+              >
+                <BaseText style={styles.retryButtonText}>Retry</BaseText>
+              </TouchableOpacity>
             </View>
           ) : !selectedProject || selectedProject.trim() === '' ? (
             <View style={styles.noDataCard}>
@@ -517,6 +566,13 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(14),
     color: colors.text2,
     textAlign: 'center',
+  },
+  noDataSubtext: {
+    fontSize: RFValue(12),
+    color: colors.text2,
+    textAlign: 'center',
+    marginTop: 8,
+    opacity: 0.8,
   },
   submittedCard: {
     backgroundColor: colors.bgcard,
@@ -736,6 +792,42 @@ const style = (colors: any) => StyleSheet.create({
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     fontSize: RFValue(14),
+    fontWeight: '600',
+  },
+  errorCard: {
+    backgroundColor: '#ffebee',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 120,
+    borderColor: '#f44336',
+    borderWidth: 1,
+  },
+  errorText: {
+    fontSize: RFValue(14),
+    color: '#d32f2f',
+    textAlign: 'center',
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  errorSubtext: {
+    fontSize: RFValue(12),
+    color: '#d32f2f',
+    textAlign: 'center',
+    opacity: 0.8,
+    marginBottom: 16,
+  },
+  retryButton: {
+    backgroundColor: '#f44336',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  retryButtonText: {
+    color: GlobalStyles.colors.White,
+    fontSize: RFValue(12),
     fontWeight: '600',
   },
 });

@@ -32,6 +32,7 @@ import {
   getSapDocumentList,
   getSAPStatementOfAccount,
   fetchInvoicePDF,
+  fetchPaymentPDF,
   getSAPPaymentDetails,
 } from '../redux/Slices/authSlice/thunk';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
@@ -178,40 +179,56 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
     setLoadingDocId(DocumentType); // mark which doc is loading
+    setLoading(true);
  
-   
-    const fetchDocument = (retryCount = 0) => {
-      setLoading(true);
-   
-      dispatch(
-        getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
-      )
-        .unwrap()
-        .then((res) => {
-          setSelectedDocumentUrl(res.pdfBase64);
-          setModalVisible(true);
-          setLoadingDocId(null);
- 
-        })
-        .catch((err) => {
-          console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
-   
-          // Retry after 10 seconds
-          setTimeout(() => {
-            fetchDocument(retryCount + 1);
-          }, 10000);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-   
-    fetchDocument();
+    dispatch(
+      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+    )
+      .unwrap()
+      .then((res) => {
+        setSelectedDocumentUrl(res.pdfBase64);
+        setModalVisible(true);
+        setLoadingDocId(null);
+        setLoading(false);
+        
+        // Show warning if this is a fallback PDF
+        if (res.isFallback) {
+          Alert.alert(
+            'Document Notice', 
+            'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
+            [{ text: 'OK' }]
+          );
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching document:', err);
+        setLoadingDocId(null);
+        setLoading(false);
+        
+        // Show user-friendly error message
+        let errorMessage = 'Unable to load document. Please try again later.';
+        
+        if (err.message) {
+          if (err.message.includes('500')) {
+            errorMessage = 'Document service is temporarily unavailable. Please try again in a few minutes.';
+          } else if (err.message.includes('404')) {
+            errorMessage = 'Document not found. Please contact support if this issue persists.';
+          } else if (err.message.includes('401')) {
+            errorMessage = 'Authentication error. Please log out and log back in.';
+          } else if (err.message.includes('timeout')) {
+            errorMessage = 'Request timed out. Please check your internet connection and try again.';
+          } else if (err.message.includes('content-type')) {
+            errorMessage = 'Document format error. The server returned an unexpected response.';
+          }
+        }
+        
+        Alert.alert('Error', errorMessage);
+      });
   };
   const navigation = useNavigation();
 
   // Invoice handlers
-  const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleViewButton = async (receiptNo: string, documentType: string = 'REC') => {
     try {
       console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
       
@@ -221,19 +238,28 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       setPdfLoading(true);
       setShowPDFViewer(true);
       
-      // Fetch PDF from SAP API
-      const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
-        documentType: documentType
+      // Get the booking ID - use SalesDocument from SAP payment details or fallback to booking_id
+      const bookingIdToUse = sapPaymentDetails?.details?.payments?.[0]?.sales_document || 
+                            bookingDetails?.booking_data?.booking_id || 
+                            booking_id || 
+                            '';
+      
+      console.log('🔍 Using booking ID for PDF fetch:', bookingIdToUse);
+      
+      // Fetch PDF from new SAP BookingDocuments API
+      const result = await dispatch(fetchPaymentPDF({
+        receiptNo: receiptNo,
+        documentType: documentType,
+        bookingId: bookingIdToUse
       })).unwrap();
       
-      console.log('✅ PDF fetched successfully, size:', result.size);
+      console.log('✅ Payment PDF fetched successfully, size:', result.size);
       setPdfBlob(result);
       setPdfLoading(false);
       
     } catch (error: any) {
-      console.error('❌ Error fetching PDF:', error);
-      setPdfError(error.message || 'Failed to load PDF document');
+      console.error('❌ Error fetching payment PDF:', error);
+      setPdfError(error.message || 'Failed to load payment PDF document');
       setPdfLoading(false);
     }
   };
@@ -372,7 +398,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     }
   };
 
-  const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleDownloadButton = async (receiptNo: string, documentType: string = 'REC') => {
     try {
       console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
       
@@ -385,12 +411,21 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         return;
       }
       
-      const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
-        documentType: documentType
+      // Get the booking ID - use SalesDocument from SAP payment details or fallback to booking_id
+      const bookingIdToUse = sapPaymentDetails?.details?.payments?.[0]?.sales_document || 
+                            bookingDetails?.booking_data?.booking_id || 
+                            booking_id || 
+                            '';
+      
+      console.log('🔍 Using booking ID for PDF download:', bookingIdToUse);
+      
+      const result = await dispatch(fetchPaymentPDF({
+        receiptNo: receiptNo,
+        documentType: documentType,
+        bookingId: bookingIdToUse
       })).unwrap();
       
-      console.log('✅ PDF fetched for download, size:', result.size);
+      console.log('✅ Payment PDF fetched for download, size:', result.size);
       
       const reader = new FileReader();
       reader.onload = async () => {
@@ -436,9 +471,9 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       reader.readAsDataURL(result);
       
     } catch (error: any) {
-      console.error('❌ Error downloading PDF:', error);
+      console.error('❌ Error downloading payment PDF:', error);
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-      Alert.alert('Download Failed', error.message || 'Failed to download PDF document.');
+      Alert.alert('Download Failed', error.message || 'Failed to download payment PDF document.');
     }
   };
 
@@ -543,23 +578,23 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     return filtered;
   }, [sapPaymentDetails?.details?.payments, paymentData, selectedMonth, searchText]);
 
-  const renderTab = (label: any, index: number) => (
-    <TouchableOpacity
-      key={`key_${index}`}
-      onPress={() => setActiveTab(label)}
-      style={styles.tabItem}>
-      <BaseTextBold
-        style={[
-          styles.tabBaseText,
-          activeTab === label && styles.activeTabBaseText,
-        ]}
-        numberOfLines={1}>
-        {label}
-      </BaseTextBold>
-    </TouchableOpacity>
-  );
+  const renderTab = (label: any, index: number) => {
+    const isActive = activeTab === label;
+    return (
+      <TouchableOpacity
+        key={`key_${index}`}
+        onPress={() => setActiveTab(label)}
+        style={styles.tabItem}>
+        <BaseTextBold
+          style={isActive ? styles.activeTabBaseText : styles.tabBaseText}
+          numberOfLines={1}>
+          {label}
+        </BaseTextBold>
+      </TouchableOpacity>
+    );
+  };
 
-  const renderItem = ({item, index}) => {
+  const renderItem = ({item, index}: {item: any, index: number}) => {
     console.log('🔍 renderItem called for index:', index);
     console.log('🔍 renderItem item:', item);
     
@@ -705,7 +740,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
   console.log(applicantDataArray);
 
-  const documents = SapDocumentList?.BookingDocumentListSet?.BookingDocumentList || [];
+  const documents = (SapDocumentList as any)?.BookingDocumentListSet?.BookingDocumentList || [];
 
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';
@@ -1522,7 +1557,7 @@ const style = (colors: any) =>
       marginBottom: 6,
       color: colors.text1,
     },
-    value: {
+    valueStrong: {
       fontWeight: '600',
       color: colors.text4
     },

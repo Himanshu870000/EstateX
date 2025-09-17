@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState, useRef} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -12,6 +12,7 @@ import {
   Alert,
   TextInput,
   KeyboardAvoidingView,
+  Linking,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -54,6 +55,10 @@ const DocumentDetailList = ({ route }: any) => {
   const [invoiceNumberError, setInvoiceNumberError] = useState('');
   const [uploadingTDS, setUploadingTDS] = useState(false);
   const [checkingPermissions, setCheckingPermissions] = useState(false);
+  const [permissionDenied, setPermissionDenied] = useState(false);
+  
+  // TextInput ref for proper focus management
+  const invoiceNumberRef = useRef<TextInput>(null);
 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
@@ -101,53 +106,70 @@ const DocumentDetailList = ({ route }: any) => {
     }
   }, [tdsUploadSuccess, tdsUploadError]);
 
+  // Cleanup function to handle TextInput focus on unmount
+  useEffect(() => {
+    return () => {
+      // Ensure TextInput is properly blurred when component unmounts
+      if (invoiceNumberRef.current) {
+        invoiceNumberRef.current.blur();
+      }
+    };
+  }, []);
+
+  // Check available settings URLs on mount (for debugging)
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      checkAvailableSettingsUrls();
+    }
+  }, []);
+
   const handleToggle = (index: number, item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
-    const MAX_RETRIES = 3; // Limit retries to prevent infinite loop
+
+    setLoading(true);
    
-    const fetchDocument = (retryCount = 0) => {
-      setLoading(true);
-   
-      dispatch(
-        getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
-      )
-        .unwrap()
-        .then((res: any) => {
-          setSelectedDocumentUrl(res.pdfBase64);
-          setModalVisible(true);
-          setLoading(false);
-        })
-        .catch((err: any) => {
-          console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
-          
-          // Check if we've exceeded max retries
-          if (retryCount >= MAX_RETRIES) {
-            console.error(`Max retries (${MAX_RETRIES}) exceeded. Stopping retry attempts.`);
-            setLoading(false);
-            
-            // Show error message to user
-            Alert.alert('Error', `Unable to load document after ${MAX_RETRIES + 1} attempts. Please try again later.`);
-            return;
+    dispatch(
+      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+    )
+      .unwrap()
+      .then((res: any) => {
+        setSelectedDocumentUrl(res.pdfBase64);
+        setModalVisible(true);
+        setLoading(false);
+        
+        // Show warning if this is a fallback PDF
+        if (res.isFallback) {
+          Alert.alert(
+            'Document Notice', 
+            'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
+            [{ text: 'OK' }]
+          );
+        }
+      })
+      .catch((err: any) => {
+        console.error('Error fetching document:', err);
+        setLoading(false);
+        
+        // Show user-friendly error message
+        let errorMessage = 'Unable to load document. Please try again later.';
+        
+        if (err.message) {
+          if (err.message.includes('500')) {
+            errorMessage = 'Document service is temporarily unavailable. Please try again in a few minutes.';
+          } else if (err.message.includes('404')) {
+            errorMessage = 'Document not found. Please contact support if this issue persists.';
+          } else if (err.message.includes('401')) {
+            errorMessage = 'Authentication error. Please log out and log back in.';
+          } else if (err.message.includes('timeout')) {
+            errorMessage = 'Request timed out. Please check your internet connection and try again.';
+          } else if (err.message.includes('content-type')) {
+            errorMessage = 'Document format error. The server returned an unexpected response.';
           }
-          
-          // Check if it's a content-type error (SAP returning text instead of PDF)
-          if (err.message && err.message.includes('content-type: text/plain')) {
-            console.error('SAP API returned text/plain instead of PDF. This might be a server-side issue.');
-            setLoading(false);
-            Alert.alert('Error', 'Document is currently unavailable. The server returned an unexpected response. Please try again later.');
-            return;
-          }
-   
-          // Retry after 5 seconds (reduced from 10 seconds)
-          console.log(`Retrying in 5 seconds... (attempt ${retryCount + 2}/${MAX_RETRIES + 1})`);
-          setTimeout(() => {
-            fetchDocument(retryCount + 1);
-          }, 5000);
-        });
-    };
-   
-    fetchDocument();
+        }
+        
+        Alert.alert('Error', errorMessage);
+      });
   };
 
   // TDS Upload Functions
@@ -170,13 +192,147 @@ const DocumentDetailList = ({ route }: any) => {
     return number.trim() !== '' && digits.length >= 8;
   };
 
+  // Helper function to check available settings URLs (for debugging)
+  const checkAvailableSettingsUrls = async () => {
+    if (Platform.OS === 'ios') {
+      const urls = [
+        'app-settings:',
+        'App-Prefs:root=Privacy&path=PHOTOS',
+        'App-Prefs:root=Privacy',
+        'App-Prefs:root=General',
+      ];
+      
+      console.log('Checking available settings URLs:');
+      for (const url of urls) {
+        try {
+          const canOpen = await Linking.canOpenURL(url);
+          console.log(`${url}: ${canOpen ? 'Available' : 'Not available'}`);
+        } catch (error: any) {
+          console.log(`${url}: Error checking - ${error.message}`);
+        }
+      }
+    }
+  };
+
+  // Helper function to open iOS Settings
+  const openIOSSettings = async () => {
+    try {
+      if (Platform.OS === 'ios') {
+        // Try multiple approaches to open settings
+        const settingsUrls = [
+          'app-settings:', // App-specific settings (iOS 8+)
+          'App-Prefs:root=Privacy&path=PHOTOS', // Direct to Photos privacy (iOS 10+)
+          'App-Prefs:root=Privacy', // Privacy settings (iOS 10+)
+          'App-Prefs:root=General', // General settings (iOS 10+)
+        ];
+        
+        for (const url of settingsUrls) {
+          try {
+            const canOpen = await Linking.canOpenURL(url);
+            if (canOpen) {
+              await Linking.openURL(url);
+              console.log(`Successfully opened settings with URL: ${url}`);
+              return;
+            }
+          } catch (urlError: any) {
+            console.log(`Failed to open URL ${url}:`, urlError);
+            continue;
+          }
+        }
+        
+        // If all URLs fail, show manual instructions
+        Alert.alert(
+          'Open Settings Manually',
+          'Please go to:\n\nSettings > Privacy & Security > Photos\n\nThen find "Ramky" and enable photo access.',
+          [
+            { text: 'OK' },
+            { 
+              text: 'Try Again', 
+              onPress: () => {
+                // Try one more time with a simpler approach
+                Linking.openURL('App-Prefs:root=General').catch(() => {
+                  console.log('Final attempt to open settings failed');
+                });
+              }
+            }
+          ]
+        );
+      }
+    } catch (error) {
+      console.error('Error opening settings:', error);
+      Alert.alert(
+        'Settings',
+        'Unable to open settings automatically. Please go to Settings > Privacy & Security > Photos to enable permission for this app.',
+        [{ text: 'OK' }]
+      );
+    }
+  };
+
   // Permission checking function
   const checkAndRequestPermissions = async (): Promise<boolean> => {
     try {
       if (Platform.OS === 'ios') {
-        // For iOS, we don't need explicit permissions for document picker
-        // as it uses the system document picker which handles permissions internally
-        return true;
+        // For iOS, check photo library permission which is required for document picker
+        const photoPermission = PERMISSIONS.IOS.PHOTO_LIBRARY;
+        const permissionStatus = await check(photoPermission);
+        
+        console.log('iOS Photo Library Permission Status:', permissionStatus);
+        
+        switch (permissionStatus) {
+          case RESULTS.GRANTED:
+            console.log('Photo library permission already granted');
+            return true;
+            
+          case RESULTS.DENIED:
+            console.log('Photo library permission denied, requesting...');
+            // Show a custom alert explaining why we need permission
+            return new Promise((resolve) => {
+              Alert.alert(
+                'Permission Required',
+                'This app needs access to your photo library to select documents. Please grant permission to continue.',
+                [
+                  {
+                    text: 'Cancel',
+                    style: 'cancel',
+                    onPress: () => {
+                      console.log('User canceled permission request');
+                      resolve(false);
+                    }
+                  },
+                  {
+                    text: 'Grant Permission',
+                    onPress: async () => {
+                      try {
+                        const requestResult = await request(photoPermission);
+                        console.log('Permission request result:', requestResult);
+                        resolve(requestResult === RESULTS.GRANTED);
+                      } catch (error) {
+                        console.log('Error requesting permission:', error);
+                        resolve(false);
+                      }
+                    }
+                  }
+                ]
+              );
+            });
+            
+          case RESULTS.BLOCKED:
+          case RESULTS.UNAVAILABLE:
+            console.log('Photo library permission blocked or unavailable');
+            Alert.alert(
+              'Permission Required',
+              'File access permission is required to select documents. Please enable it in your device settings.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Open Settings', onPress: openIOSSettings }
+              ]
+            );
+            return false;
+            
+          default:
+            console.log('Unexpected permission status:', permissionStatus);
+            return false;
+        }
       }
 
       // For Android, check permissions based on API level
@@ -280,59 +436,159 @@ const DocumentDetailList = ({ route }: any) => {
       // Show loading state while checking permissions
       setCheckingPermissions(true);
       
-      // Check and request permissions first
+      // Always check and request permissions first, especially for iOS
       const hasPermission = await checkAndRequestPermissions();
+      
       if (!hasPermission) {
-        Alert.alert('Permission Denied', 'File access permission is required to select documents.');
+        console.log('Permission denied or not granted');
         setCheckingPermissions(false);
-        return;
+        setPermissionDenied(true);
+        
+        // Show a helpful message to the user
+        Alert.alert(
+          'Permission Required',
+          'File access permission is required to select documents. You can try again or enable the permission in your device settings.',
+          [
+            { text: 'OK', style: 'default' }
+          ]
+        );
+        return; // Don't proceed if permission is not granted
       }
       
+      // Reset permission denied state if permission is granted
+      setPermissionDenied(false);
+      
+      console.log('Permission granted, proceeding with file picker');
       setCheckingPermissions(false);
 
-      // Use the new @react-native-documents/picker
-      const results = await pick({
-        type: ['application/pdf', 'image/*'], // Allow PDF and images
-        allowMultiSelection: false,
-      });
+      // Try different configurations for iOS
+      let pickerConfig;
+      
+      if (Platform.OS === 'ios') {
+        // iOS-specific configuration with multiple fallback options
+        pickerConfig = {
+          type: ['public.pdf'], // Use UTI type for iOS
+          allowMultiSelection: false,
+          mode: 'open' as const,
+          presentationStyle: 'pageSheet' as const,
+          // Additional iOS-specific options
+          allowsMultipleSelection: false,
+          shouldShowFileExtensions: true,
+        };
+      } else {
+        // Android configuration
+        pickerConfig = {
+          type: ['application/pdf', 'image/*'],
+          allowMultiSelection: false,
+          mode: 'open' as const,
+        };
+      }
+
+      console.log('Using picker config:', pickerConfig);
+      let results;
+      
+      try {
+        results = await pick(pickerConfig);
+      } catch (firstError) {
+        console.log('First picker attempt failed, trying fallback:', firstError);
+        
+        // Fallback configuration for iOS
+        if (Platform.OS === 'ios') {
+          // Try different UTI types that might work better
+          const fallbackConfigs = [
+            {
+              type: ['public.pdf'],
+              allowMultiSelection: false,
+              mode: 'open' as const,
+            },
+            {
+              type: ['public.data'],
+              allowMultiSelection: false,
+              mode: 'open' as const,
+            },
+            {
+              type: ['public.item'],
+              allowMultiSelection: false,
+              mode: 'open' as const,
+            }
+          ];
+          
+          for (const fallbackConfig of fallbackConfigs) {
+            try {
+              console.log('Trying fallback config:', fallbackConfig);
+              results = await pick(fallbackConfig);
+              break; // If successful, break out of the loop
+            } catch (fallbackError) {
+              console.log('Fallback config failed:', fallbackError);
+              continue; // Try next config
+            }
+          }
+          
+          // If all fallback configs failed, throw the original error
+          if (!results || results.length === 0) {
+            throw firstError;
+          }
+        } else {
+          throw firstError;
+        }
+      }
 
       if (results && results.length > 0) {
         const file = results[0];
+        console.log('Selected file:', file);
         
-        // Keep a local copy using the new keepLocalCopy method
         try {
-          const [localCopy] = await keepLocalCopy({
-            files: [
-              {
-                uri: file.uri,
-                fileName: file.name || 'Document.pdf',
-              },
-            ],
-            destination: 'documentDirectory',
-          });
-
-          // Check if the local copy was successful
-          if (localCopy.status === 'success') {
-            // Convert file to base64 using RNFetchBlob
-            const base64Data = await RNFetchBlob.fs.readFile(localCopy.localUri, 'base64');
-            console.log('base64Data', base64Data);
-            setSelectedTDSFile({
-              name: file.name || 'Document.pdf',
-              uri: localCopy.localUri, // Use the local copy URI
-              type: file.type || 'application/pdf',
-              size: file.size || 0,
-              base64Data: base64Data,
-            });
+          let fileUri = file.uri;
+          let base64Data: string;
+          
+          // Try to read the file directly first
+          try {
+            base64Data = await RNFetchBlob.fs.readFile(file.uri, 'base64');
+            fileUri = file.uri;
+            console.log('Successfully read file directly from:', file.uri);
+          } catch (directReadError) {
+            console.log('Direct read failed, creating local copy:', directReadError);
             
-            Alert.alert('Success', `File selected: ${file.name || 'Document.pdf'}`);
-          } else {
-            // Handle error case
-            console.error('Error creating local copy:', localCopy.copyError);
-            Alert.alert('Error', `Failed to process file: ${localCopy.copyError}`);
+            // If direct read fails, create local copy
+            const [localCopy] = await keepLocalCopy({
+              files: [
+                {
+                  uri: file.uri,
+                  fileName: file.name || 'Document.pdf',
+                },
+              ],
+              destination: 'documentDirectory',
+            });
+
+            if (localCopy.status === 'success') {
+              base64Data = await RNFetchBlob.fs.readFile(localCopy.localUri, 'base64');
+              fileUri = localCopy.localUri;
+              console.log('Successfully created local copy at:', localCopy.localUri);
+            } else {
+              throw new Error(localCopy.copyError || 'Failed to create local copy');
+            }
           }
-        } catch (fileError) {
+          
+          console.log('File processed successfully:', {
+            name: file.name,
+            size: file.size,
+            uri: fileUri,
+            base64Length: base64Data.length
+          });
+          
+          setSelectedTDSFile({
+            name: file.name || 'Document.pdf',
+            uri: fileUri,
+            type: file.type || 'application/pdf',
+            size: file.size || 0,
+            base64Data: base64Data,
+          });
+          
+          Alert.alert('Success', `File selected: ${file.name || 'Document.pdf'}`);
+          
+        } catch (fileError: any) {
           console.error('Error processing file:', fileError);
-          Alert.alert('Error', 'Selected file could not be processed. Please try again.');
+          Alert.alert('Error', `Failed to process file: ${fileError.message || 'Unknown error'}`);
         }
       } else {
         console.log('User dismissed picker');
@@ -342,8 +598,17 @@ const DocumentDetailList = ({ route }: any) => {
       setCheckingPermissions(false);
       
       // Handle specific error cases
-      if (error.code === 'DOCUMENT_PICKER_CANCELED') {
+      if (error.code === 'DOCUMENT_PICKER_CANCELED' || 
+          error.message?.includes('user canceled') ||
+          error.message?.includes('cancelled') ||
+          error.message?.includes('NSCocoaErrorDomain')) {
         console.log('User canceled file picker');
+        return;
+      }
+      
+      // Handle iOS-specific errors
+      if (Platform.OS === 'ios' && error.message?.includes('3072')) {
+        console.log('iOS document picker canceled by user');
         return;
       }
       
@@ -352,6 +617,11 @@ const DocumentDetailList = ({ route }: any) => {
   };
 
   const handleTDSUpload = async () => {
+    // Dismiss keyboard and blur TextInput before starting upload
+    if (invoiceNumberRef.current) {
+      invoiceNumberRef.current.blur();
+    }
+    
     if (!selectedProject) {
       Alert.alert('Error', 'Please select a project first.');
       return;
@@ -506,6 +776,7 @@ const DocumentDetailList = ({ route }: any) => {
             <KeyboardAvoidingView
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               style={styles.keyboardAvoidingView}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
             >
               <ScrollView
                 contentContainerStyle={styles.tdsScrollContent}
@@ -521,6 +792,7 @@ const DocumentDetailList = ({ route }: any) => {
                     <View style={styles.inputContainer}>
                     <BaseText style={styles.inputLabel}>Invoice Number</BaseText>
                     <TextInput
+                      ref={invoiceNumberRef}
                       style={[
                         styles.textInput,
                         invoiceNumberError ? styles.textInputError : null
@@ -532,6 +804,18 @@ const DocumentDetailList = ({ route }: any) => {
                       placeholderTextColor={colors.text2}
                       keyboardType="numeric"
                       maxLength={20}
+                      returnKeyType="done"
+                      blurOnSubmit={true}
+                      onBlur={() => {
+                        // Ensure proper cleanup on blur
+                        if (Platform.OS === 'ios') {
+                          setTimeout(() => {
+                            if (invoiceNumberRef.current) {
+                              invoiceNumberRef.current.blur();
+                            }
+                          }, 100);
+                        }
+                      }}
                     />
                     {invoiceNumberError ? (
                       <BaseText style={styles.inputErrorText}>{invoiceNumberError}</BaseText>
@@ -554,16 +838,29 @@ const DocumentDetailList = ({ route }: any) => {
                   
                   {/* File Selection */}
                   <TouchableOpacity
-                    style={styles.filePickerButton}
-                    onPress={handleFilePicker}
+                    style={[
+                      styles.filePickerButton,
+                      permissionDenied && styles.filePickerButtonError
+                    ]}
+                    onPress={() => {
+                      // Ensure TextInput is blurred before opening file picker
+                      if (invoiceNumberRef.current) {
+                        invoiceNumberRef.current.blur();
+                      }
+                      setTimeout(() => {
+                        handleFilePicker();
+                      }, Platform.OS === 'ios' ? 100 : 0);
+                    }}
                     disabled={uploadingTDS || checkingPermissions}
                   >
                     <BaseText style={styles.filePickerText}>
                       {checkingPermissions 
-                        ? 'Checking Permissions...' 
-                        : selectedTDSFile 
-                          ? selectedTDSFile.name 
-                          : 'Select Document'
+                        ? (Platform.OS === 'ios' ? 'Requesting Permission...' : 'Checking Permissions...')
+                        : permissionDenied
+                          ? 'Permission Required - Tap to Retry'
+                          : selectedTDSFile 
+                            ? selectedTDSFile.name 
+                            : 'Select Document'
                       }
                     </BaseText>
                     {checkingPermissions ? (
@@ -594,7 +891,12 @@ const DocumentDetailList = ({ route }: any) => {
                       styles.uploadButton,
                       (!selectedProject || !selectedTDSFile || !isInvoiceNumberValid(invoiceNumber) || uploadingTDS || tdsUploadLoading) && styles.uploadButtonDisabled
                     ]}
-                    onPress={handleTDSUpload}
+                    onPress={() => {
+                      // Add small delay to ensure TextInput focus is properly handled
+                      setTimeout(() => {
+                        handleTDSUpload();
+                      }, Platform.OS === 'ios' ? 150 : 0);
+                    }}
                     disabled={!selectedProject || !selectedTDSFile || !isInvoiceNumberValid(invoiceNumber) || uploadingTDS || tdsUploadLoading}
                   >
                     {(uploadingTDS || tdsUploadLoading) ? (
@@ -828,6 +1130,10 @@ const style = (colors: any) => StyleSheet.create({
     borderColor: GlobalStyles.colors.Primary_Grey,
     borderStyle: 'dashed',
     marginBottom: 16,
+  },
+  filePickerButtonError: {
+    borderColor: '#FF6B6B',
+    backgroundColor: '#FFF5F5',
   },
   filePickerText: {
     fontSize: RFValue(14),

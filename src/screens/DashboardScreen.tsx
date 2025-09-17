@@ -305,7 +305,7 @@ const DashboardScreen = () => {
       screen: 'Bookings',
     },
     {
-      label: 'Payments',
+      label: 'Invoices',
       component:
         colors?.currentTheme == 'dark'
           ? Imagepath.Payments_D

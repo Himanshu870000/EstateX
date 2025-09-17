@@ -13,6 +13,208 @@ const SAP_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.h
 const SAP_PDF_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test';
 const SAP_STATEMENT_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/StatementOfAccount';
 const SAP_PAYMENT_DETAILS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/PaymentDetails';
+const SAP_BOOKING_DOCUMENTS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments';
+
+// Test function to verify SAP credentials match curl
+const testSAPCredentials = () => {
+  const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+  const expectedCredentials = "c2ItZjM5NDViYjctZWFkZi00YjY0LWJiYzQtYTNjY2I0NzE3M2I1IWI0MDUyMjd8aXQtcnQtcmFta3ktdGVzdC10eWR1eTh1aSFiMTgyNzIyOmM0Y2I4MDEzLWQwM2MtNGFjMy05YWVlLTUzZDQ3MzZkNGQ0ZSRtaGUyU2d5WDZRdGx4Sk1YNHBfZ0RKaEFKTGxONVpKNW4wY2pEYXVIZHlBPQ==";
+  
+  console.log("🔍 Credential Test:");
+  console.log("- Generated:", credentials);
+  console.log("- Expected: ", expectedCredentials);
+  console.log("- Match:", credentials === expectedCredentials);
+  console.log("- Length match:", credentials.length === expectedCredentials.length);
+  
+  return credentials === expectedCredentials;
+};
+
+// Test function to replicate the exact curl request
+export const testSAPRequest = createAsyncThunk(
+  "user/testSAPRequest",
+  async ({ documentNumber, documentType }: { documentNumber: string; documentType: string }, { rejectWithValue }) => {
+    try {
+      console.log("🧪 Testing exact curl request replication...");
+      
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
+      
+      console.log("🌐 Test URL:", url);
+      console.log("🔑 Test Credentials:", credentials);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Cookie': 'SAP_SESSIONID_RD1_300=j-tDocUdxKV5PY4ho4fhvKMphGeSwxHwqDMROYEGlFM%3d; sap-usercontext=sap-client=300'
+        }
+      });
+      
+      console.log("📡 Test Response:", {
+        status: response.status,
+        statusText: response.statusText,
+        headers: Object.fromEntries(response.headers.entries()),
+        ok: response.ok
+      });
+      
+      if (response.ok) {
+        const blob = await response.blob();
+        console.log("📄 Test Blob:", {
+          size: blob.size,
+          type: blob.type
+        });
+        
+        // Convert to base64 for comparison
+        const arrayBuffer = await blob.arrayBuffer();
+        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+        
+        return {
+          success: true,
+          status: response.status,
+          contentType: blob.type,
+          size: blob.size,
+          base64Length: base64.length,
+          message: "Test request successful"
+        };
+      } else {
+        const errorText = await response.text();
+        console.log("❌ Test Error Response:", errorText);
+        return {
+          success: false,
+          status: response.status,
+          error: errorText,
+          message: "Test request failed"
+        };
+      }
+    } catch (error: any) {
+      console.error("❌ Test Request Error:", error);
+      return rejectWithValue(error.message || "Test request failed");
+    }
+  }
+);
+
+// Simple test function to verify the changes are working
+export const quickSAPTest = createAsyncThunk(
+  "user/quickSAPTest",
+  async (_, { rejectWithValue }) => {
+    try {
+      console.log("🚀 QUICK SAP TEST - Testing with document 3000013727, type S01");
+      
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?%24DocumentNumber=%273000013727%27&DocumentType=%27S01%27&BookingID=%27%27`;
+      
+      console.log("🔧 QUICK TEST URL:", url);
+      console.log("🔧 QUICK TEST CREDENTIALS:", credentials);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Cookie': 'SAP_SESSIONID_RD1_300=j-tDocUdxKV5PY4ho4fhvKMphGeSwxHwqDMROYEGlFM%3d; sap-usercontext=sap-client=300'
+        }
+      });
+      
+      console.log("🔧 QUICK TEST RESULT:", {
+        status: response.status,
+        ok: response.ok,
+        headers: Object.fromEntries(response.headers.entries())
+      });
+      
+      return {
+        status: response.status,
+        ok: response.ok,
+        message: response.ok ? "Quick test successful!" : "Quick test failed"
+      };
+    } catch (error: any) {
+      console.error("🔧 QUICK TEST ERROR:", error);
+      return rejectWithValue(error.message || "Quick test failed");
+    }
+  }
+);
+
+// Utility function to create a fallback PDF when SAP returns non-PDF content
+const createFallbackPDF = (documentNumber: string, documentType: string, errorMessage: string): string => {
+  // Create a simple PDF with error information
+  // This is a minimal PDF structure that will display an error message
+  const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+>>
+endobj
+
+4 0 obj
+<<
+/Length 200
+>>
+stream
+BT
+/F1 12 Tf
+100 700 Td
+(Document Error) Tj
+0 -20 Td
+(Document: ${documentNumber}) Tj
+0 -20 Td
+(Type: ${documentType}) Tj
+0 -20 Td
+(Error: ${errorMessage}) Tj
+0 -20 Td
+(Please contact support for assistance) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000274 00000 n 
+0000000524 00000 n 
+trailer
+<<
+/Size 6
+/Root 1 0 R
+>>
+startxref
+617
+%%EOF`;
+
+  // Convert to base64
+  return btoa(pdfContent);
+};
 
 // SAP API Types
 export interface SAPInvoiceDetail {
@@ -263,39 +465,199 @@ export const getSapDocument = createAsyncThunk(
     { documentNumber, documentType }: { documentNumber: string; documentType: string },
     { rejectWithValue }
   ) => {
-    try {
+    const MAX_RETRIES = 3;
+    const RETRY_DELAYS = [2000, 5000, 10000]; // Progressive delays: 2s, 5s, 10s
+    
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        console.log(`📌 SAP Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+          documentNumber,
+          documentType,
+          attempt
+        });
 
-      console.log("credentials -->", documentNumber, documentType)
-      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?$DocumentNumber='${documentNumber}'&DocumentType='${documentType}'`;
+        // Test credentials match
+        testSAPCredentials();
+        
+        // Force credential verification
+        const expectedCredentials = "c2ItZjM5NDViYjctZWFkZi00YjY0LWJiYzQtYTNjY2I0NzE3M2I1IWI0MDUyMjd8aXQtcnQtcmFta3ktdGVzdC10eWR1eTh1aSFiMTgyNzIyOmM0Y2I4MDEzLWQwM2MtNGFjMy05YWVlLTUzZDQ3MzZkNGQ0ZSRtaGUyU2d5WDZRdGx4Sk1YNHBfZ0RKaEFKTGxONVpKNW4wY2pEYXVIZHlBPQ==";
+        const generatedCredentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+        console.log("🔧 CREDENTIAL VERIFICATION:", {
+          match: generatedCredentials === expectedCredentials,
+          generated: generatedCredentials.substring(0, 50),
+          expected: expectedCredentials.substring(0, 50)
+        });
 
-      const res = await RNFetchBlob.config({ fileCache: true }).fetch("GET", url, {
-        Authorization: `Basic ${credentials}`,
-        Accept: "application/pdf", // ✅ explicitly request PDF
-      });
+        const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+        // Use exact same URL format as working curl
+        const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
+        
+        console.log("🔧 FORCE RELOAD CHECK - New URL format:", url);
 
-      const headers = res.info().headers;
-      const contentType =
-        headers["Content-Type"] || headers["content-type"] || "";
+        console.log("🌐 SAP URL:", url);
+        console.log("🔑 Credentials (first 50 chars):", credentials.substring(0, 50));
+        console.log("🔍 Testing with exact curl parameters:", {
+          documentNumber,
+          documentType,
+          url,
+          credentialsLength: credentials.length
+        });
 
-      console.log("📌 SAP Headers:", headers);
-      console.log("📌 Response status:", res.info().status);
+        // Test with both RNFetchBlob and regular fetch to compare
+        console.log("🧪 Testing with regular fetch first...");
+        try {
+          const fetchResponse = await fetch(url, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Basic ${credentials}`,
+              'Accept': 'application/pdf',
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache',
+              'Cookie': 'SAP_SESSIONID_RD1_300=j-tDocUdxKV5PY4ho4fhvKMphGeSwxHwqDMROYEGlFM%3d; sap-usercontext=sap-client=300'
+            }
+          });
+          
+          console.log("📡 Regular fetch response:", {
+            status: fetchResponse.status,
+            statusText: fetchResponse.statusText,
+            headers: Object.fromEntries(fetchResponse.headers.entries()),
+            ok: fetchResponse.ok
+          });
+          
+          if (fetchResponse.ok) {
+            const blob = await fetchResponse.blob();
+            console.log("📄 Regular fetch blob:", {
+              size: blob.size,
+              type: blob.type
+            });
+          }
+        } catch (fetchError) {
+          console.log("❌ Regular fetch error:", fetchError);
+        }
 
-      // If not PDF, log first 500 chars of body to inspect
-      if (!contentType.toLowerCase().includes("pdf")) {
-        const rawText = await res.text();
-        console.log("📌 SAP Non-PDF Response:", rawText.slice(0, 500));
-        throw new Error(`SAP did not return a valid PDF (content-type: ${contentType})`);
+        const res = await RNFetchBlob.config({ 
+          fileCache: true,
+          timeout: 30000 // 30 second timeout
+        }).fetch("GET", url, {
+          Authorization: `Basic ${credentials}`,
+          Accept: "application/pdf",
+          "Cache-Control": "no-cache",
+          "Pragma": "no-cache",
+          "Cookie": "SAP_SESSIONID_RD1_300=j-tDocUdxKV5PY4ho4fhvKMphGeSwxHwqDMROYEGlFM%3d; sap-usercontext=sap-client=300"
+        });
+
+        const headers = res.info().headers;
+        const contentType = headers["Content-Type"] || headers["content-type"] || "";
+        const status = res.info().status;
+
+        console.log("📌 SAP Response:", {
+          status,
+          contentType,
+          headers: Object.keys(headers),
+          attempt: attempt + 1
+        });
+
+        // Handle different response statuses
+        if (status === 500) {
+          const rawText = await res.text();
+          console.log("📌 SAP 500 Error Response:", rawText.slice(0, 500));
+          
+          if (attempt < MAX_RETRIES) {
+            console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+            continue;
+          } else {
+            throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${rawText.slice(0, 200)}`);
+          }
+        }
+
+        if (status === 404) {
+          throw new Error(`Document not found (404). Document: ${documentNumber}, Type: ${documentType}`);
+        }
+
+        if (status === 401) {
+          throw new Error(`Authentication failed (401). Please check SAP credentials.`);
+        }
+
+        if (status >= 400) {
+          const rawText = await res.text();
+          console.log("📌 SAP Error Response:", rawText.slice(0, 500));
+          throw new Error(`SAP API error (${status}): ${rawText.slice(0, 200)}`);
+        }
+
+        // Check content type
+        if (!contentType.toLowerCase().includes("pdf")) {
+          const rawText = await res.text();
+          console.log("📌 SAP Non-PDF Response:", rawText.slice(0, 500));
+          
+          // Check if it's an error message
+          if (rawText.toLowerCase().includes("error") || rawText.toLowerCase().includes("internal server error")) {
+            if (attempt < MAX_RETRIES) {
+              console.log(`🔄 SAP Error Response - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+              await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+              continue;
+            } else {
+              // After all retries failed, create a fallback PDF with error information
+              console.log("📌 Creating fallback PDF for error response");
+              const fallbackPDF = createFallbackPDF(
+                documentNumber, 
+                documentType, 
+                `SAP Error: ${rawText.slice(0, 200)}`
+              );
+              return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
+            }
+          }
+          
+          // For other non-PDF responses, create fallback PDF
+          console.log("📌 Creating fallback PDF for non-PDF response");
+          const fallbackPDF = createFallbackPDF(
+            documentNumber, 
+            documentType, 
+            `Invalid content type: ${contentType}`
+          );
+          return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
+        }
+
+        // Success - convert to base64
+        const base64Data = await res.readFile("base64");
+        
+        // Validate PDF content
+        if (!base64Data || base64Data.length < 100) {
+          throw new Error("Invalid PDF content received - file too small or empty");
+        }
+
+        console.log("✅ SAP Document Success:", {
+          documentNumber,
+          documentType,
+          base64Length: base64Data.length,
+          attempt: attempt + 1
+        });
+
+        return { pdfBase64: base64Data, documentNumber, documentType, isFallback: false };
+
+      } catch (error: any) {
+        console.error(`📌 SAP Fetch Error (Attempt ${attempt + 1}):`, error);
+        
+        // If it's the last attempt, throw the error
+        if (attempt === MAX_RETRIES) {
+          console.error(`📌 SAP Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+          return rejectWithValue(error.message || "Failed to fetch SAP document after multiple attempts");
+        }
+        
+        // For network errors or timeouts, retry with progressive delay
+        if (error.message.includes("timeout") || error.message.includes("network") || error.message.includes("fetch")) {
+          console.log(`🔄 Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        }
+        
+        // For other errors, don't retry
+        throw error;
       }
-
-      // ✅ Convert to base64 if it's PDF
-      const base64Data = await res.readFile("base64");
-
-      return { pdfBase64: base64Data, documentNumber, documentType };
-    } catch (error: any) {
-      console.error("📌 SAP Fetch Error:", error);
-      return rejectWithValue(error.message || "Failed to fetch SAP document");
     }
+    
+    // This should never be reached, but just in case
+    return rejectWithValue("Unexpected error in SAP document fetch");
   }
 );
 
@@ -430,7 +792,7 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
     const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
     console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
     
-    const url = `${SAP_PDF_BASE_URL}/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27`;
+    const url = `${SAP_PDF_BASE_URL}/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=''`;
     console.log('🌐 PDF API URL:', url);
     
     const response = await fetch(url, {
@@ -496,6 +858,93 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
   }
 };
 
+// New utility function to fetch payment document PDFs using BookingDocuments endpoint
+const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string = 'REC', bookingId: string): Promise<Blob> => {
+  try {
+    // Validate input parameters
+    if (!receiptNo || receiptNo.trim() === '') {
+      throw new Error('Receipt number is required');
+    }
+    
+    if (!documentType || documentType.trim() === '') {
+      throw new Error('Document type is required');
+    }
+    
+    if (!bookingId || bookingId.trim() === '') {
+      throw new Error('Booking ID is required');
+    }
+    
+    console.log('🔍 Starting Payment PDF API call for receipt:', receiptNo, 'type:', documentType, 'booking:', bookingId);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+    
+    // Use the new BookingDocuments endpoint with ReceiptNo as DocumentNumber
+    const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${receiptNo}%27&DocumentType=%27${documentType}%27&BookingID=%27${bookingId}%27`;
+    console.log('🌐 Payment PDF API URL:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        'Cookie': 'SAP_SESSIONID_RD1_300=0d7XghvdV4sWoTdyJr2uqUjUcduThBHwr2kROYEGlFM%3d; sap-usercontext=sap-client=300'
+      },
+    });
+
+    console.log('📡 Payment PDF API Response status:', response.status);
+    console.log('📡 Payment PDF API Response headers:', response.headers);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ Payment PDF API error response:', errorText);
+      
+      // Handle specific error cases
+      if (response.status === 404) {
+        throw new Error('Payment document not found. Please check the receipt number and booking ID.');
+      } else if (response.status === 401) {
+        throw new Error('Authentication failed. Please try again later.');
+      } else if (response.status === 500) {
+        throw new Error('Server error. Please try again later.');
+      } else {
+        throw new Error(`Payment PDF API error: ${response.status} - ${errorText}`);
+      }
+    }
+
+    const blob = await response.blob();
+    console.log('✅ Payment PDF blob received, size:', blob.size, 'bytes');
+    
+    // Check if blob is empty or too small to be a valid PDF
+    if (!blob || blob.size === 0) {
+      throw new Error('Payment PDF document is empty or not available');
+    }
+    
+    if (blob.size < 100) { // PDF files are typically larger than 100 bytes
+      console.warn('⚠️ Payment PDF blob seems too small, might be empty or invalid');
+      // Check if it's actually a PDF by reading the first few bytes
+      const arrayBuffer = await blob.arrayBuffer();
+      const uint8Array = new Uint8Array(arrayBuffer);
+      const header = String.fromCharCode.apply(null, Array.from(uint8Array.slice(0, 4)));
+      
+      if (header !== '%PDF') {
+        throw new Error('Invalid payment PDF document received');
+      }
+    }
+    
+    return blob;
+  } catch (error: any) {
+    console.error('❌ Error fetching payment PDF document for receipt', receiptNo, ':', error);
+    console.error('❌ Error details:', error.message);
+    
+    // Provide user-friendly error messages
+    if (error.message.includes('Network') || error.message.includes('fetch')) {
+      throw new Error('Network error. Please check your internet connection and try again.');
+    } else if (error.message.includes('timeout')) {
+      throw new Error('Request timeout. Please try again.');
+    } else {
+      throw error; // Re-throw the original error for other cases
+    }
+  }
+};
+
 // Thunk to fetch PDF document
 export const fetchInvoicePDF = createAsyncThunk<
   Blob,
@@ -508,6 +957,26 @@ export const fetchInvoicePDF = createAsyncThunk<
     return blob;
   } catch (error: any) {
     console.error('Error in fetchInvoicePDF:', error);
+    return rejectWithValue(error);
+  }
+});
+
+// New thunk to fetch payment document PDFs using BookingDocuments endpoint
+export const fetchPaymentPDF = createAsyncThunk<
+  Blob,
+  {receiptNo: string; documentType?: string; bookingId: string},
+  {rejectValue: any}
+>(`${USER}/fetchPaymentPDF`, async (params, {rejectWithValue}) => {
+  try {
+    console.log('Starting fetchPaymentPDF with params:', params);
+    const blob = await fetchPaymentDocumentPDF(
+      params.receiptNo, 
+      params.documentType || 'REC', 
+      params.bookingId
+    );
+    return blob;
+  } catch (error: any) {
+    console.error('Error in fetchPaymentPDF:', error);
     return rejectWithValue(error);
   }
 });

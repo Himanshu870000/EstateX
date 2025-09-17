@@ -524,10 +524,10 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         <BaseText style={styles.line}>
           Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText>
         </BaseText>
-        <BaseText style={styles.line}>
+        {/* <BaseText style={styles.line}>
           TDS Submission:{' '}
           <BaseText style={styles.value}>{tdsSubmission || '-'}</BaseText>
-        </BaseText>
+        </BaseText> */}
 
         <View style={styles.cardTags}>
           <BaseTextBold
@@ -542,7 +542,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           </BaseTextBold>
           
           {/* TDS Status with conditional styling */}
-          <BaseTextBold
+          {/* <BaseTextBold
             style={[
               styles.tagApproved,
               tdsStatus === 'TDS Not Submitted' && styles.tagTdsNotSubmitted,
@@ -550,7 +550,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               tdsStatus === 'TDS Approved' && styles.tagTdsApproved,
             ].filter(Boolean) as any}>
             {tdsStatus}
-          </BaseTextBold>
+          </BaseTextBold> */}
           
         </View>
 

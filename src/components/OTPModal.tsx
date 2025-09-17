@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -23,6 +23,7 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
   const [otpValue, setOtp] = useState('');
   const [timer, setTimer] = useState(0);
   const [canResend, setCanResend] = useState(true);
+  const otpInputRef = useRef<any>(null);
   const otp = `${currentUser?.userInfo?.customerData?.otp}`;
 
   useEffect(() => {
@@ -48,6 +49,12 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
       setTimer(120); 
       setCanResend(false); 
       setOtp('');
+      // Focus the OTP input after a short delay to ensure modal is fully rendered
+      setTimeout(() => {
+        if (otpInputRef.current) {
+          otpInputRef.current.focusField(0);
+        }
+      }, 100);
     }
   }, [visible]);
 
@@ -98,19 +105,27 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                   </BaseTextBold>
 
                   <OTPInputView
-                    style={{ width: '110%', height: hp(8),
+                    ref={otpInputRef}
+                    style={{ width: '100%', height: hp(8),
                     paddingHorizontal: Platform.OS === 'ios' ? 0 : 15,
                      }}
                     pinCount={6}
                     code={otpValue}
                     onCodeChanged={setOtp}
-                    autoFocusOnLoad={false}
+                    autoFocusOnLoad={Platform.OS === 'ios' ? false : true}
+                    editable={true}
+                    keyboardType="number-pad"
                     codeInputFieldStyle={styles.otpBox}
                     codeInputHighlightStyle={styles.otpBoxActive}
                     onCodeFilled={(code) => {
                       setOtp(code);
                       console.log('Code filled:', code);
                     }}
+                    secureTextEntry={false}
+                    clearInputs={false}
+                    selectionColor={GlobalStyles.colors.Dark_Blue}
+                    placeholderCharacter=""
+                    placeholderTextColor={GlobalStyles.colors.BorderColor}
                   />
 
                 <View style={styles.resendCard}>
@@ -233,11 +248,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: GlobalStyles.colors.BorderColor,
     borderRadius: RFValue(8),
-    fontSize: RFValue(14),
+    fontSize: RFValue(16),
     textAlign: 'center',
     marginHorizontal: RFValue(2),
     backgroundColor: GlobalStyles.colors.White,
     color: GlobalStyles.colors.Black,
+    ...Platform.select({
+      ios: {
+        paddingVertical: 0,
+        paddingHorizontal: 0,
+      },
+      android: {
+        paddingVertical: RFValue(8),
+        paddingHorizontal: RFValue(4),
+      },
+    }),
   },
   otpBoxActive: {
     borderColor: GlobalStyles.colors.Dark_Blue,
