@@ -75,6 +75,43 @@ const DocumentDetailList = ({ route }: any) => {
   const propertyDocuments =
     documentsData?.item?.documents?.property_documents || [];
 
+  // Dummy PDF base64 data for testing
+  const dummyPdfBase64 = `JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFszIDAgUl0KL0NvdW50IDEKL01lZGlhQm94IFswIDAgNTk1IDg0Ml0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAyIDAgUgovUmVzb3VyY2VzIDw8Ci9Gb250IDw8Ci9GMSA0IDAgUgo+Pgo+PgovQ29udGVudHMgNSAwIFIKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9MZW5ndGggNDQKPj4Kc3RyZWFtCkJUCi9GMSAxMiBUZgo3MiA3MjAgVGQKKFRlc3QgUERGKSBUagoKRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYKMDAwMDAwMDAwOSAwMDAwMCBuCjAwMDAwMDAwNTggMDAwMDAgbgowMDAwMDAwMTE1IDAwMDAwIG4KMDAwMDAwMDI3NCAwMDAwMCBuCjAwMDAwMDA1MjQgMDAwMDAgbgp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMSAwIFIKPj4Kc3RhcnR4cmVmCjYxNwolJUVPRg==`;
+
+  // Dummy documents for testing
+  const dummyDocuments = [
+    {
+      id: 1,
+      FileName: "Test Document 1.pdf",
+      SalesDocument: "3000004349",
+      DocumentType: "S01",
+      Content: dummyPdfBase64,
+      hasContent: true,
+      contentSize: dummyPdfBase64.length,
+      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4)
+    },
+    {
+      id: 2,
+      FileName: "Test Document 2.pdf",
+      SalesDocument: "3000004350",
+      DocumentType: "S02",
+      Content: dummyPdfBase64,
+      hasContent: true,
+      contentSize: dummyPdfBase64.length,
+      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4)
+    },
+    {
+      id: 3,
+      FileName: "Test Document 3.pdf",
+      SalesDocument: "3000004351",
+      DocumentType: "S03",
+      Content: dummyPdfBase64,
+      hasContent: true,
+      contentSize: dummyPdfBase64.length,
+      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4)
+    }
+  ];
+
   // ✅ Normalize SAP docs
   const sapDocs =
     Array.isArray(SapDocumentList?.BookingDocumentListSet?.BookingDocumentList)
@@ -84,8 +121,9 @@ const DocumentDetailList = ({ route }: any) => {
       : [];
 
   const documents =
-    activeTab === "My Documents" ? [...sapDocs] : propertyDocuments;
+    activeTab === "My Documents" ? sapDocs : propertyDocuments;
 
+  // API calling logic for document list
   useEffect(() => {
     if (documentsData?.item?.SapId) {
       setLoadingDocs(true);
@@ -119,7 +157,7 @@ const DocumentDetailList = ({ route }: any) => {
   // Check available settings URLs on mount (for debugging)
   useEffect(() => {
     if (Platform.OS === 'ios') {
-      checkAvailableSettingsUrls();
+      // checkAvailableSettingsUrls();
     }
   }, []);
 
@@ -127,13 +165,40 @@ const DocumentDetailList = ({ route }: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
 
+    // Check if document already has Content field with base64 data
+    if (item.Content && typeof item.Content === 'string' && item.Content.length > 100) {
+      console.log('📄 Using cached Content field for document:', {
+        documentNumber: DocumentNumber,
+        documentType: DocumentType,
+        contentSize: item.Content.length,
+        fileName: item.FileName
+      });
+      
+      setSelectedDocumentUrl(item.Content);
+      setModalVisible(true);
+      return;
+    }
+
+    // If no Content field, fetch document via API
     setLoading(true);
+    console.log('📄 Fetching document via API:', {
+      documentNumber: DocumentNumber,
+      documentType: DocumentType
+    });
    
     dispatch(
       getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
     )
       .unwrap()
       .then((res: any) => {
+        console.log('📄 Document fetch successful:', {
+          documentNumber: res.documentNumber,
+          documentType: res.documentType,
+          fileName: res.fileName,
+          base64Length: res.pdfBase64?.length,
+          isFallback: res.isFallback
+        });
+
         setSelectedDocumentUrl(res.pdfBase64);
         setModalVisible(true);
         setLoading(false);

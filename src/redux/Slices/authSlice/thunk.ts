@@ -427,35 +427,174 @@ const fetchSAPPaymentDetails = async (documentNumber: string): Promise<SAPPaymen
 export const getSapDocumentList = createAsyncThunk(
   "user/getSapDocumentList",
   async ({ documentNumber }: { documentNumber: string }, { rejectWithValue }) => {
-    try {
-      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?$DocumentNumber='${documentNumber}'`;
+    const MAX_RETRIES = 3;
+    const RETRY_DELAYS = [2000, 5000, 10000]; // Progressive delays: 2s, 5s, 10s
+    
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        console.log(`📌 SAP Document List Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+          documentNumber,
+          attempt
+        });
 
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Basic ${credentials}`,
-          "Content-Type": "application/json",
-        },
-      });
+        const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+        const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?$DocumentNumber='${documentNumber}'`;
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`SAP API error: ${response.status} - ${errorText}`);
+        console.log("🌐 SAP Document List URL:", url);
+        console.log("🔑 Credentials (first 50 chars):", credentials.substring(0, 50));
+
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Authorization: `Basic ${credentials}`,
+            "Content-Type": "application/json",
+            "Cookie": "SAP_SESSIONID_RD1_300=bbjX3G3VsmKHhjYUIs4MYQugB82TtBHwgXcROYEGlFM%3d; sap-usercontext=sap-client=300"
+          },
+        });
+
+        console.log("📡 SAP Document List Response:", {
+          status: response.status,
+          statusText: response.statusText,
+          headers: Object.fromEntries(response.headers.entries()),
+          ok: response.ok
+        });
+
+        // Handle different response statuses with retry logic
+        if (response.status === 500) {
+          const errorText = await response.text();
+          console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+          
+          if (attempt < MAX_RETRIES) {
+            console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+            continue;
+          } else {
+            throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
+          }
+        }
+
+        if (response.status === 404) {
+          throw new Error(`Document list not found (404). Document: ${documentNumber}`);
+        }
+
+        if (response.status === 401) {
+          throw new Error(`Authentication failed (401). Please check SAP credentials.`);
+        }
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+          
+          if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
+            console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+            continue;
+          } else {
+            throw new Error(`SAP API error (${response.status}): ${errorText.slice(0, 200)}`);
+          }
+        }
+
+        const data = await response.json();
+        console.log("✅ SAP Document List Success:", {
+          documentNumber,
+          attempt: attempt + 1,
+          responseKeys: Object.keys(data),
+          hasBookingDocumentListSet: !!data?.BookingDocumentListSet
+        });
+
+        // ✅ Extract correctly and handle Content field
+        const documents = data?.BookingDocumentListSet?.BookingDocumentList;
+
+        // Ensure it's always an array (sometimes backend sends single object)
+        const normalizedDocs = Array.isArray(documents) ? documents : documents ? [documents] : [];
+
+        // Process each document to handle Content field with base64 data
+        const processedDocs = normalizedDocs.map((doc: any) => {
+          if (doc.Content && typeof doc.Content === 'string') {
+            console.log(`📄 Processing document with Content field:`, {
+              documentNumber: doc.SalesDocument,
+              documentType: doc.DocumentType,
+              contentLength: doc.Content.length,
+              contentPreview: doc.Content.substring(0, 100) + '...'
+            });
+
+            // Validate base64 content size
+            const estimatedOriginalSize = (doc.Content.length * 3) / 4;
+            const sizeInMB = estimatedOriginalSize / (1024 * 1024);
+            
+            console.log(`📊 Document size analysis:`, {
+              base64Length: doc.Content.length,
+              estimatedOriginalSize: Math.round(estimatedOriginalSize),
+              sizeInMB: sizeInMB.toFixed(2)
+            });
+
+            // If content is too large, we might want to handle it differently
+            if (sizeInMB > 5) { // 5MB threshold
+              console.warn(`⚠️ Large document detected (${sizeInMB.toFixed(2)}MB):`, {
+                documentNumber: doc.SalesDocument,
+                documentType: doc.DocumentType
+              });
+            }
+
+            // Return the document with processed content
+            return {
+              ...doc,
+              hasContent: true,
+              contentSize: doc.Content.length,
+              estimatedFileSize: Math.round(estimatedOriginalSize)
+            };
+          }
+
+          return {
+            ...doc,
+            hasContent: false
+          };
+        });
+
+        console.log(`📋 Processed ${processedDocs.length} documents:`, 
+          processedDocs.map(doc => ({
+            documentNumber: doc.SalesDocument,
+            documentType: doc.DocumentType,
+            hasContent: doc.hasContent,
+            contentSize: doc.contentSize
+          }))
+        );
+
+        // Return the data with processed documents
+        return {
+          ...data,
+          BookingDocumentListSet: {
+            ...data.BookingDocumentListSet,
+            BookingDocumentList: processedDocs
+          },
+          processedAt: new Date().toISOString(),
+          totalDocuments: processedDocs.length,
+          documentsWithContent: processedDocs.filter(doc => doc.hasContent).length
+        };
+
+      } catch (error: any) {
+        console.error(`📌 SAP Document List Fetch Error (Attempt ${attempt + 1}):`, error);
+        
+        // If it's the last attempt, throw the error
+        if (attempt === MAX_RETRIES) {
+          console.error(`📌 SAP Document List Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+          return rejectWithValue(error.message || "Failed to fetch SAP document list after multiple attempts");
+        }
+        
+        // For network errors or timeouts, retry with progressive delay
+        if (error.message.includes("timeout") || error.message.includes("network") || error.message.includes("fetch")) {
+          console.log(`🔄 Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        }
+        
+        // For other errors, don't retry
+        throw error;
       }
-
-      const data = await response.json();
-
-      // ✅ Extract correctly
-      const documents = data?.BookingDocumentListSet?.BookingDocumentList;
-
-      // Ensure it's always an array (sometimes backend sends single object)
-      const normalizedDocs = Array.isArray(documents) ? documents : [documents];
-
-      return data;
-    } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to fetch SAP documents");
     }
+    
+    // This should never be reached, but just in case
+    return rejectWithValue("Unexpected error in SAP document list fetch");
   }
 );
 
@@ -503,52 +642,30 @@ export const getSapDocument = createAsyncThunk(
           credentialsLength: credentials.length
         });
 
-        // Test with both RNFetchBlob and regular fetch to compare
-        console.log("🧪 Testing with regular fetch first...");
-        try {
-          const fetchResponse = await fetch(url, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Basic ${credentials}`,
-              'Accept': 'application/pdf',
-              'Cache-Control': 'no-cache',
-              'Pragma': 'no-cache',
-              'Cookie': 'SAP_SESSIONID_RD1_300=j-tDocUdxKV5PY4ho4fhvKMphGeSwxHwqDMROYEGlFM%3d; sap-usercontext=sap-client=300'
-            }
-          });
-          
-          console.log("📡 Regular fetch response:", {
-            status: fetchResponse.status,
-            statusText: fetchResponse.statusText,
-            headers: Object.fromEntries(fetchResponse.headers.entries()),
-            ok: fetchResponse.ok
-          });
-          
-          if (fetchResponse.ok) {
-            const blob = await fetchResponse.blob();
-            console.log("📄 Regular fetch blob:", {
-              size: blob.size,
-              type: blob.type
-            });
+        // Use regular fetch to get JSON response with Content field containing base64
+        console.log("🧪 Using regular fetch to get JSON response with Content field...");
+        const fetchResponse = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Basic ${credentials}`,
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache',
+            'Cookie': 'JSESSIONID=36918DF235FAC2AAF3D0AA11ABC75067; __VCAP_ID__=f1c8acfc-3a79-47ff-5350-badc; SAP_SESSIONID_RD1_300=Dk0OON5UnmBV6LRMLowuh5KpFauT4hHwk0sROYEGlFM%3d; sap-usercontext=sap-client=300'
           }
-        } catch (fetchError) {
-          console.log("❌ Regular fetch error:", fetchError);
-        }
-
-        const res = await RNFetchBlob.config({ 
-          fileCache: true,
-          timeout: 30000 // 30 second timeout
-        }).fetch("GET", url, {
-          Authorization: `Basic ${credentials}`,
-          Accept: "application/pdf",
-          "Cache-Control": "no-cache",
-          "Pragma": "no-cache",
-          "Cookie": "SAP_SESSIONID_RD1_300=j-tDocUdxKV5PY4ho4fhvKMphGeSwxHwqDMROYEGlFM%3d; sap-usercontext=sap-client=300"
+        });
+        
+        console.log("📡 SAP Document Response:", {
+          status: fetchResponse.status,
+          statusText: fetchResponse.statusText,
+          headers: Object.fromEntries(fetchResponse.headers.entries()),
+          ok: fetchResponse.ok
         });
 
-        const headers = res.info().headers;
-        const contentType = headers["Content-Type"] || headers["content-type"] || "";
-        const status = res.info().status;
+        const headers = Object.fromEntries(fetchResponse.headers.entries());
+        const contentType = headers["content-type"] || "";
+        const status = fetchResponse.status;
 
         console.log("📌 SAP Response:", {
           status,
@@ -559,7 +676,7 @@ export const getSapDocument = createAsyncThunk(
 
         // Handle different response statuses
         if (status === 500) {
-          const rawText = await res.text();
+          const rawText = await fetchResponse.text();
           console.log("📌 SAP 500 Error Response:", rawText.slice(0, 500));
           
           if (attempt < MAX_RETRIES) {
@@ -580,60 +697,67 @@ export const getSapDocument = createAsyncThunk(
         }
 
         if (status >= 400) {
-          const rawText = await res.text();
+          const rawText = await fetchResponse.text();
           console.log("📌 SAP Error Response:", rawText.slice(0, 500));
           throw new Error(`SAP API error (${status}): ${rawText.slice(0, 200)}`);
         }
 
-        // Check content type
-        if (!contentType.toLowerCase().includes("pdf")) {
-          const rawText = await res.text();
-          console.log("📌 SAP Non-PDF Response:", rawText.slice(0, 500));
-          
-          // Check if it's an error message
-          if (rawText.toLowerCase().includes("error") || rawText.toLowerCase().includes("internal server error")) {
-            if (attempt < MAX_RETRIES) {
-              console.log(`🔄 SAP Error Response - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
-              await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
-              continue;
-            } else {
-              // After all retries failed, create a fallback PDF with error information
-              console.log("📌 Creating fallback PDF for error response");
-              const fallbackPDF = createFallbackPDF(
-                documentNumber, 
-                documentType, 
-                `SAP Error: ${rawText.slice(0, 200)}`
-              );
-              return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
-            }
-          }
-          
-          // For other non-PDF responses, create fallback PDF
-          console.log("📌 Creating fallback PDF for non-PDF response");
+        // Parse JSON response
+        const responseData = await fetchResponse.json();
+        console.log("📄 SAP JSON Response:", {
+          hasD: !!responseData.d,
+          hasContent: !!responseData.d?.Content,
+          fileName: responseData.d?.FileName,
+          fileType: responseData.d?.FileType,
+          salesDocument: responseData.d?.SalesDocument,
+          documentType: responseData.d?.DocumentType,
+          contentLength: responseData.d?.Content?.length || 0
+        });
+
+        // Extract base64 content from the JSON response
+        const base64Data = responseData.d?.Content;
+        
+        // Validate base64 content
+        if (!base64Data || typeof base64Data !== 'string' || base64Data.length < 100) {
+          console.log("📌 Invalid or missing Content field, creating fallback PDF");
           const fallbackPDF = createFallbackPDF(
             documentNumber, 
             documentType, 
-            `Invalid content type: ${contentType}`
+            `Document content not available in response`
           );
           return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
         }
 
-        // Success - convert to base64
-        const base64Data = await res.readFile("base64");
-        
-        // Validate PDF content
-        if (!base64Data || base64Data.length < 100) {
-          throw new Error("Invalid PDF content received - file too small or empty");
+        // Validate that it's base64 content (basic check)
+        try {
+          // Try to decode a small portion to verify it's valid base64
+          const testDecode = atob(base64Data.substring(0, 100));
+          console.log("✅ Base64 content validation successful");
+        } catch (base64Error) {
+          console.log("📌 Invalid base64 content, creating fallback PDF");
+          const fallbackPDF = createFallbackPDF(
+            documentNumber, 
+            documentType, 
+            `Invalid base64 content received`
+          );
+          return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
         }
 
         console.log("✅ SAP Document Success:", {
           documentNumber,
           documentType,
           base64Length: base64Data.length,
+          fileName: responseData.d?.FileName,
           attempt: attempt + 1
         });
 
-        return { pdfBase64: base64Data, documentNumber, documentType, isFallback: false };
+        return { 
+          pdfBase64: base64Data, 
+          documentNumber, 
+          documentType, 
+          fileName: responseData.d?.FileName,
+          isFallback: false 
+        };
 
       } catch (error: any) {
         console.error(`📌 SAP Fetch Error (Attempt ${attempt + 1}):`, error);
@@ -776,6 +900,25 @@ const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
   return result;
 };
 
+// Helper function to validate PDF blob
+const validatePDFBlob = async (blob: Blob): Promise<void> => {
+  if (!blob || blob.size === 0) {
+    throw new Error('PDF document is empty or not available');
+  }
+  
+  if (blob.size < 100) { // PDF files are typically larger than 100 bytes
+    console.warn('⚠️ PDF blob seems too small, might be empty or invalid');
+    // Check if it's actually a PDF by reading the first few bytes
+    const arrayBuffer = await blob.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+    const header = String.fromCharCode.apply(null, Array.from(uint8Array.slice(0, 4)));
+    
+    if (header !== '%PDF') {
+      throw new Error('Invalid PDF document received');
+    }
+  }
+};
+
 // Utility function to fetch PDF document from SAP
 const fetchPDFDocument = async (documentNumber: string, documentType: string = 'INV'): Promise<Blob> => {
   try {
@@ -822,27 +965,72 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
       }
     }
 
-    const blob = await response.blob();
-    console.log('✅ PDF blob received, size:', blob.size, 'bytes');
-    
-    // Check if blob is empty or too small to be a valid PDF
-    if (!blob || blob.size === 0) {
-      throw new Error('PDF document is empty or not available');
-    }
-    
-    if (blob.size < 100) { // PDF files are typically larger than 100 bytes
-      console.warn('⚠️ PDF blob seems too small, might be empty or invalid');
-      // Check if it's actually a PDF by reading the first few bytes
-      const arrayBuffer = await blob.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      const header = String.fromCharCode.apply(null, Array.from(uint8Array.slice(0, 4)));
+    // Check if response is JSON (new API format) or direct PDF blob (old format)
+    const contentType = response.headers.get('content-type') || '';
+    console.log('📄 Response content-type:', contentType);
+
+    if (contentType.includes('application/json')) {
+      console.log('📄 Detected JSON response - new API format');
       
-      if (header !== '%PDF') {
-        throw new Error('Invalid PDF document received');
+      // Parse JSON response to get media_src URL
+      const jsonResponse = await response.json();
+      console.log('📄 JSON response:', jsonResponse);
+      
+      const mediaSrc = jsonResponse?.d?.__metadata?.media_src;
+      const content = jsonResponse?.d?.Content;
+      
+      console.log('📄 Media src URL:', mediaSrc);
+      console.log('📄 Content field:', content ? 'Present' : 'Empty');
+      
+      if (content && content.trim() !== '') {
+        // If Content field has base64 data, create a simple blob from string
+        console.log('📄 Using base64 content from Content field');
+        const base64Data = content;
+        
+        try {
+          // Create a simple blob that works in React Native
+          const blob = new Blob([base64Data], { type: 'application/pdf;base64' } as any);
+          
+          console.log('✅ PDF blob created from base64, size:', blob.size, 'bytes');
+          return blob;
+        } catch (blobError) {
+          console.warn('⚠️ Failed to create blob from base64, falling back to media_src');
+          console.warn('Blob creation error:', blobError);
+          // Fall through to media_src approach
+        }
       }
+      
+      if (mediaSrc) {
+        // If no Content but media_src is available, fetch PDF from URL
+        console.log('📄 Fetching PDF from media_src URL:', mediaSrc);
+        
+        const pdfResponse = await fetch(mediaSrc, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Basic ${credentials}`,
+          },
+        });
+        
+        if (!pdfResponse.ok) {
+          throw new Error(`Failed to fetch PDF from media_src: ${pdfResponse.status}`);
+        }
+        
+        const blob = await pdfResponse.blob();
+        console.log('✅ PDF blob fetched from media_src, size:', blob.size, 'bytes');
+        await validatePDFBlob(blob);
+        return blob;
+      } else {
+        throw new Error('No PDF content or media_src URL found in response');
+      }
+    } else {
+      console.log('📄 Detected direct PDF blob response - old API format');
+      
+      // Handle direct PDF blob response (backward compatibility)
+      const blob = await response.blob();
+      console.log('✅ PDF blob received directly, size:', blob.size, 'bytes');
+      await validatePDFBlob(blob);
+      return blob;
     }
-    
-    return blob;
   } catch (error: any) {
     console.error('❌ Error fetching PDF document for document', documentNumber, ':', error);
     console.error('❌ Error details:', error.message);
@@ -909,27 +1097,72 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
       }
     }
 
-    const blob = await response.blob();
-    console.log('✅ Payment PDF blob received, size:', blob.size, 'bytes');
-    
-    // Check if blob is empty or too small to be a valid PDF
-    if (!blob || blob.size === 0) {
-      throw new Error('Payment PDF document is empty or not available');
-    }
-    
-    if (blob.size < 100) { // PDF files are typically larger than 100 bytes
-      console.warn('⚠️ Payment PDF blob seems too small, might be empty or invalid');
-      // Check if it's actually a PDF by reading the first few bytes
-      const arrayBuffer = await blob.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      const header = String.fromCharCode.apply(null, Array.from(uint8Array.slice(0, 4)));
+    // Check if response is JSON (new API format) or direct PDF blob (old format)
+    const contentType = response.headers.get('content-type') || '';
+    console.log('📄 Payment PDF Response content-type:', contentType);
+
+    if (contentType.includes('application/json')) {
+      console.log('📄 Detected JSON response - new payment API format');
       
-      if (header !== '%PDF') {
-        throw new Error('Invalid payment PDF document received');
+      // Parse JSON response to get media_src URL
+      const jsonResponse = await response.json();
+      console.log('📄 Payment JSON response:', jsonResponse);
+      
+      const mediaSrc = jsonResponse?.d?.__metadata?.media_src;
+      const content = jsonResponse?.d?.Content;
+      
+      console.log('📄 Payment Media src URL:', mediaSrc);
+      console.log('📄 Payment Content field:', content ? 'Present' : 'Empty');
+      
+      if (content && content.trim() !== '') {
+        // If Content field has base64 data, create a simple blob from string
+        console.log('📄 Using base64 content from Payment Content field');
+        const base64Data = content;
+        
+        try {
+          // Create a simple blob that works in React Native
+          const blob = new Blob([base64Data], { type: 'application/pdf;base64' } as any);
+          
+          console.log('✅ Payment PDF blob created from base64, size:', blob.size, 'bytes');
+          return blob;
+        } catch (blobError) {
+          console.warn('⚠️ Failed to create payment blob from base64, falling back to media_src');
+          console.warn('Payment blob creation error:', blobError);
+          // Fall through to media_src approach
+        }
       }
+      
+      if (mediaSrc) {
+        // If no Content but media_src is available, fetch PDF from URL
+        console.log('📄 Fetching payment PDF from media_src URL:', mediaSrc);
+        
+        const pdfResponse = await fetch(mediaSrc, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Basic ${credentials}`,
+          },
+        });
+        
+        if (!pdfResponse.ok) {
+          throw new Error(`Failed to fetch payment PDF from media_src: ${pdfResponse.status}`);
+        }
+        
+        const blob = await pdfResponse.blob();
+        console.log('✅ Payment PDF blob fetched from media_src, size:', blob.size, 'bytes');
+        await validatePDFBlob(blob);
+        return blob;
+      } else {
+        throw new Error('No payment PDF content or media_src URL found in response');
+      }
+    } else {
+      console.log('📄 Detected direct payment PDF blob response - old API format');
+      
+      // Handle direct PDF blob response (backward compatibility)
+      const blob = await response.blob();
+      console.log('✅ Payment PDF blob received directly, size:', blob.size, 'bytes');
+      await validatePDFBlob(blob);
+      return blob;
     }
-    
-    return blob;
   } catch (error: any) {
     console.error('❌ Error fetching payment PDF document for receipt', receiptNo, ':', error);
     console.error('❌ Error details:', error.message);
@@ -2155,11 +2388,32 @@ export interface UnitDetailsResponse1 {
 }
 
 export interface SapDocumentListResponse {
-
+  BookingDocumentListSet?: {
+    BookingDocumentList?: Array<{
+      SalesDocument?: string;
+      DocumentType?: string;
+      Content?: string; // Base64 content
+      hasContent?: boolean;
+      contentSize?: number;
+      estimatedFileSize?: number;
+      [key: string]: any;
+    }>;
+  };
+  processedAt?: string;
+  totalDocuments?: number;
+  documentsWithContent?: number;
 }
 
 export interface SapDocumentResponse {
-
+  pdfBase64?: string;
+  documentNumber: string;
+  documentType: string;
+  isFallback?: boolean;
+  content?: string; // Base64 content from Content field
+  hasContent?: boolean;
+  contentSize?: number;
+  estimatedFileSize?: number;
+  processedAt?: string;
 }
 
 

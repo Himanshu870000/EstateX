@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   Image,
   ScrollView,
 } from 'react-native';
@@ -16,49 +15,89 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import { ThemeContext } from '../theme/ThemeProvider';
 
-const ApplicantDetailsScreen = ({route}) => {
+const ApplicantDetailsScreen = ({route}: {route: any}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    const { colors } = useContext(ThemeContext);
-      const styles = style(colors);
+  const { colors } = useContext(ThemeContext);
+  const styles = style(colors);
 
   const {data} = route.params;
   console.log('data---->', data);
+
+  // Function to format date from YYYYMMDD to DD/MM/YYYY
+  const formatDate = (dateString: string): string => {
+    if (!dateString || dateString.length !== 8) return dateString;
+    const year = dateString.substring(0, 4);
+    const month = dateString.substring(4, 6);
+    const day = dateString.substring(6, 8);
+    return `${day}/${month}/${year}`;
+  };
+
   // Reusable InfoRow Component
-const InfoRow = ({label, value}: {label: string; value: string}) => (
-  <View style={styles.infoRow}>
-    <BaseTextBold style={styles.label}>{label}</BaseTextBold>
-    <BaseText style={styles.value}>{value}</BaseText>
-  </View>
-);
+  const InfoRow = ({label, value}: {label: string; value: string}) => (
+    <View style={styles.infoRow}>
+      <BaseTextBold style={styles.label}>{label}</BaseTextBold>
+      <BaseText style={styles.value}>{value || '-'}</BaseText>
+    </View>
+  );
+
+  // Render single applicant details
+  const renderApplicantDetails = () => (
+    <View style={styles.applicantContainer}>
+      {/* Profile Card */}
+      <View style={styles.profileCard}>
+        <View style={styles.avatarContainer}>
+          <Image
+            source={require('../assets/user.png')}
+            style={styles.avatar}
+          />
+        </View>
+        <View>
+          <BaseTextBold style={styles.profileName}>
+            {data?.sapName || data?.name || '-'}
+          </BaseTextBold>
+          <BaseText style={styles.profileRole}>
+            {data?.role || '-'}
+          </BaseText>
+        </View>
+      </View>
+
+      {/* Info Card */}
+      <View style={styles.infoCard}>
+        <InfoRow 
+          label="Date of Birth:" 
+          value={data?.sapDob ? formatDate(data.sapDob) : (data?.dob || '-')}
+        />
+        <InfoRow 
+          label="Mobile Number:" 
+          value={data?.sapMobile || data?.mobile || '-'}
+        />
+        <InfoRow 
+          label="Email ID:" 
+          value={data?.sapEmail || data?.email || '-'}
+        />
+        <InfoRow 
+          label="Aadhaar Number:" 
+          value={data?.sapAdhaar || data?.adhaar || '-'}
+        />
+        <InfoRow 
+          label="Pan Number:" 
+          value={data?.sapPan || data?.pan || '-'}
+        />
+        {data?.sapPassport && (
+          <InfoRow label="Passport:" value={data.sapPassport} />
+        )}
+      </View>
+    </View>
+  );
 
   return (
-    <View style={{flex: 1,backgroundColor:colors.background}}>
+    <View style={{flex: 1, backgroundColor: colors.background}}>
       <BackButton onPress={() => navigation.goBack()} />
 
       <ScrollView style={styles.container}>
-        {/* Profile Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarContainer}>
-            <Image
-              source={require('../assets/user.png')} // Replace with your avatar icon
-              style={styles.avatar}
-            />
-          </View>
-          <View>
-            <BaseTextBold style={styles.profileName}>{ data?.name ? data?.name :'-'}</BaseTextBold>
-            <BaseText style={styles.profileRole}>{data?.role ? data?.role :'-'}</BaseText>
-          </View>
-        </View>
-
-        {/* Info Card */}
-        <View style={styles.infoCard}>
-          <InfoRow label="Date of Birth:" value={data?.dob ? data?.dob :'-'} />
-          <InfoRow label="Mobile Number:" value={data?.mobile ? data?.mobile :'-'} />
-          <InfoRow label="Email ID:" value={data?.email ? data?.email :'-'} />
-          <InfoRow label="Aadhaar Number:" value={data?.adhaar ? data?.adhaar :'-'} />
-          <InfoRow label="Pan Number:" value={data?.pan ? data?.pan :'-'} />
-        </View>
+        {/* Single Applicant Details */}
+        {renderApplicantDetails()}
       </ScrollView>
     </View>
   );
@@ -69,9 +108,40 @@ const InfoRow = ({label, value}: {label: string; value: string}) => (
 const style = (colors:any)=>StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor:colors.background,
+    backgroundColor: colors.background,
     paddingHorizontal: 16,
     paddingTop: 16,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  loadingText: {
+    fontSize: RFValue(12),
+    color: colors.text3,
+    marginTop: 10,
+  },
+  applicantContainer: {
+    marginBottom: 20,
+  },
+  sectionHeader: {
+    marginVertical: 20,
+    paddingHorizontal: 4,
+  },
+  sectionTitle: {
+    fontSize: RFValue(16),
+    color: colors.text1,
+  },
+  noCoApplicantsContainer: {
+    padding: 20,
+    alignItems: 'center',
+  },
+  noCoApplicantsText: {
+    fontSize: RFValue(12),
+    color: colors.text3,
+    textAlign: 'center',
   },
   backButton: {
     flexDirection: 'row',
@@ -90,8 +160,8 @@ const style = (colors:any)=>StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     marginTop: 70,
-    borderWidth:1,
-    borderColor:colors.BorderColor
+    borderWidth: 1,
+    borderColor: colors.BorderColor
   },
   avatarContainer: {
     marginRight: 12,
@@ -103,7 +173,7 @@ const style = (colors:any)=>StyleSheet.create({
   },
   profileName: {
     fontSize: RFValue(14),
-    color:colors.text1
+    color: colors.text1
   },
   profileRole: {
     fontSize: RFValue(12),
@@ -119,8 +189,8 @@ const style = (colors:any)=>StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     marginBottom: 24,
-    borderWidth:1,
-    borderColor:colors.BorderColor
+    borderWidth: 1,
+    borderColor: colors.BorderColor
   },
   infoRow: {
     marginBottom: 12,
@@ -128,7 +198,7 @@ const style = (colors:any)=>StyleSheet.create({
   label: {
     fontSize: RFValue(12),
     marginBottom: 2,
-    color:colors.text1
+    color: colors.text1
   },
   value: {
     fontSize: RFValue(12),

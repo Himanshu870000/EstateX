@@ -6,6 +6,9 @@ import {
   SFDC_CLIENT_ID,
   SFDC_ENDPOINT,
   SFDC_TOKEN_ENDPOINT,
+  SAP_BASE_URL,
+  SAP_AUTHORIZATION,
+  SAP_COOKIE,
 } from '../constants/server_constants';
 import {SFDC_AUTH_TOKEN} from '../constants/async_constants';
 
@@ -134,3 +137,114 @@ api.interceptors.response.use(
     throw error;
   },
 );
+
+// SAP API Functions
+
+// Interface for Statement of Account response
+export interface StatementOfAccountResponse {
+  d: {
+    __metadata: any;
+    SalesDocument: string;
+    SalesOffice: string;
+    SalesOfficeDescription: string;
+    CustomerID: string;
+    CustomerName: string;
+    CoApplicant1ID: string;
+    CoApplicant1: string;
+    CoApplicant2ID: string;
+    CoApplicant2: string;
+    CoApplicant3ID: string;
+    CoApplicant3: string;
+    CoApplicant4ID: string;
+    CoApplicant4: string;
+    DateOfStatement: string;
+    UnitNumber: string;
+    UnitType: string;
+    NumberOfCarParking: string;
+    Area: string;
+    AgreementOfSaleDate: string;
+    AgreementOfSaleValue: string;
+    GSTOnAOS: string;
+    GSTValue: string;
+    TotalSaleValue: string;
+    AdvanceMaintenance: string;
+    CorpusFund: string;
+    LegalCharges: string;
+    ModificationCharges: string;
+    InterestPayable: string;
+    TransferFee: string;
+    AdditionalChargesTotal: string;
+    TotalCost: string;
+    InvoiceAmount: string;
+    ReceivedAmmount: string;
+    DuePayable: string;
+    InterestAmount: string;
+    TotalDue: string;
+    BookingDate: string;
+    Type: string;
+  };
+}
+
+// Interface for Customer Details response
+export interface CustomerDetailsResponse {
+  d: {
+    __metadata: any;
+    Customer: string;
+    Name: string;
+    DateOfBirth: string;
+    Phone: string;
+    Email: string;
+    Aadhar: string;
+    Pan: string;
+    Passport: string;
+  };
+}
+
+// Create SAP API instance
+const sapApi = axios.create({
+  baseURL: SAP_BASE_URL,
+  timeout: 30000,
+});
+
+// SAP API request interceptor
+sapApi.interceptors.request.use(
+  (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
+    if (config.headers) {
+      config.headers['Authorization'] = SAP_AUTHORIZATION;
+      config.headers['Cookie'] = SAP_COOKIE;
+    }
+    return config;
+  },
+  (error: AxiosError) => {
+    console.error('SAP API Request interceptor error:', error);
+    return Promise.reject(error);
+  },
+);
+
+// Get Statement of Account
+export const getStatementOfAccount = async (documentNumber: string): Promise<StatementOfAccountResponse> => {
+  try {
+    const response = await sapApi.get<StatementOfAccountResponse>(
+      `/StatementOfAccount?%24DocumentNumber=%27${documentNumber}%27&%24format=json`
+    );
+    console.log('Statement of Account response:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching Statement of Account:', error);
+    throw error;
+  }
+};
+
+// Get Customer Details
+export const getCustomerDetails = async (customerId: string): Promise<CustomerDetailsResponse> => {
+  try {
+    const response = await sapApi.get<CustomerDetailsResponse>(
+      `/CustomerDetails?%24Customer=%27${customerId}%27`
+    );
+    console.log('Customer Details response:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching Customer Details:', error);
+    throw error;
+  }
+};
