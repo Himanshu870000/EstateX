@@ -10,6 +10,22 @@ import {combineReducers} from 'redux';
 const persistConfig: PersistConfig<AuthState> = {
   key: 'auth',
   storage: AsyncStorage,
+  // Blacklist large data objects to prevent database overflow
+  blacklist: [
+    'SapDocumentList',        // Large PDF base64 data
+    'sapPaymentDetails',      // Large payment data
+    'bookingDetails',         // Large booking data  
+    'documents',              // Large document data
+    'SapDocument',            // Large individual document data
+    'bookingInvoices',        // Large invoice data
+    'AccountStatement',       // Large statement data
+    'projects',               // Large project data
+    'events',                 // Large events data
+    'blogs',                  // Large blog data
+    'services',               // Large services data
+    'handoverData',           // Large handover data
+    'newHandoverData',        // Large new handover data
+  ],
 };
 
 const rootReducer = combineReducers({

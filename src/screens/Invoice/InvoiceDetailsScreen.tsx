@@ -27,7 +27,7 @@ import {
 } from 'react-native-responsive-screen';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
-import PDFViewerNew from '../../ReusableComponents/PDFViewerNew';
+import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { getInvoices, fetchInvoicePDF } from '../../redux/Slices/authSlice/thunk';
@@ -74,6 +74,7 @@ interface InvoiceCardProps {
   status: string;
   tdsStatus: string;
   document_url: string;
+  invoiceId?: string; // Add InvoiceID field
 }
 
 interface RouteParams {
@@ -90,10 +91,8 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     useState<string>('All');
   
   // PDF viewer states
-  const [showPDFViewer, setShowPDFViewer] = useState(false);
-  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
-  const [pdfLoading, setPdfLoading] = useState(false);
-  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
   
   // Download states
   const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
@@ -184,42 +183,78 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
-  const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleViewButton = async (invoiceId: string, documentType: string = 'INV') => {
     try {
       // Validate input parameters
-      if (!receiptNo || receiptNo.trim() === '') {
-        Alert.alert('Error', 'Receipt number is required');
+      if (!invoiceId || invoiceId.trim() === '') {
+        Alert.alert('Error', 'Invoice ID is required');
         return;
       }
       
-      console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
+      console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'type:', documentType);
       
-      // Reset states
-      setPdfError(null);
-      setPdfBlob(null);
-      setPdfLoading(true);
-      setShowPDFViewer(true);
-      
-      // Fetch PDF from SAP API
-      const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
-        documentType: documentType
-      })).unwrap();
-      
-      console.log('✅ PDF fetched successfully, size:', result.size);
-      
-      // Validate PDF blob
-      if (!result || result.size === 0) {
-        throw new Error('PDF document is empty or not available');
+      try {
+        // Try to fetch PDF from SAP API
+        const result = await dispatch(fetchInvoicePDF({
+          documentNumber: invoiceId,
+          documentType: documentType
+        })).unwrap();
+        
+        console.log('✅ PDF fetched successfully, size:', result.size);
+        
+        // Validate PDF blob
+        if (!result || result.size === 0) {
+          throw new Error('PDF document is empty or not available');
+        }
+        
+        // Check if the blob contains base64 data (our custom handling)
+        if (result.type === 'application/pdf;base64') {
+          console.log('📄 Detected base64 blob, using direct base64 data');
+          
+          // Read the base64 content directly from the blob
+          const reader = new FileReader();
+          reader.onload = () => {
+            const base64Content = reader.result as string;
+            console.log('📄 Base64 content length:', base64Content.length);
+            
+            setSelectedDocumentUrl(base64Content);
+            setModalVisible(true);
+          };
+          
+          reader.onerror = () => {
+            console.error('❌ FileReader error:', reader.error);
+            Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
+          };
+          
+          reader.readAsText(result);
+        } else {
+          // Handle normal PDF blob
+          console.log('📄 Detected normal PDF blob, converting to base64');
+          
+          const reader = new FileReader();
+          reader.onload = () => {
+            const base64Data = reader.result as string;
+            const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
+            
+            setSelectedDocumentUrl(base64Content);
+            setModalVisible(true);
+          };
+          
+          reader.onerror = () => {
+            console.error('❌ FileReader error:', reader.error);
+            Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
+          };
+          
+          reader.readAsDataURL(result);
+        }
+        
+      } catch (fetchError: any) {
+        console.error('❌ Error fetching PDF from API:', fetchError);
+        throw fetchError;
       }
       
-      setPdfBlob(result);
-      setPdfLoading(false);
-      
     } catch (error: any) {
-      console.error('❌ Error fetching PDF:', error);
-      setPdfError(error.message || 'Failed to load PDF document');
-      setPdfLoading(false);
+      console.error('❌ Error in handleViewButton:', error);
       
       // Show user-friendly error message
       Alert.alert(
@@ -230,12 +265,6 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     }
   };
 
-  const handlePDFClose = () => {
-    setShowPDFViewer(false);
-    setPdfBlob(null);
-    setPdfError(null);
-    setPdfLoading(false);
-  };
 
   // Permission handling functions
   const checkStoragePermission = async (): Promise<boolean> => {
@@ -373,29 +402,29 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     }
   };
 
-  const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleDownloadButton = async (invoiceId: string, documentType: string = 'INV') => {
     try {
       // Validate input parameters
-      if (!receiptNo || receiptNo.trim() === '') {
-        Alert.alert('Error', 'Receipt number is required');
+      if (!invoiceId || invoiceId.trim() === '') {
+        Alert.alert('Error', 'Invoice ID is required');
         return;
       }
       
-      console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
+      console.log('📥 Starting download for InvoiceID:', invoiceId, 'type:', documentType);
       
-      setDownloadLoading(prev => ({ ...prev, [receiptNo]: true }));
+      setDownloadLoading(prev => ({ ...prev, [invoiceId]: true }));
       
       // Ensure we have storage permission before proceeding
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
         console.log('❌ Storage permission not granted');
-        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+        setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
         return;
       }
       
       // Fetch PDF from SAP API
       const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
+        documentNumber: invoiceId,
         documentType: documentType
       })).unwrap();
       
@@ -406,67 +435,128 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         throw new Error('PDF document is empty or not available');
       }
       
-      // Convert blob to base64
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64Data = reader.result as string;
-          
-          // Validate base64 data
-          if (!base64Data || base64Data.length < 100) {
-            throw new Error('PDF data is too small or invalid');
+      // Check if the blob contains base64 data (our custom handling)
+      if (result.type === 'application/pdf;base64') {
+        console.log('📄 Detected base64 blob for download, using direct base64 data');
+        
+        // Read the base64 content directly from the blob
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const base64Content = reader.result as string;
+            console.log('📄 Base64 content length for download:', base64Content.length);
+            
+            // Validate base64 data
+            if (!base64Content || base64Content.length < 100) {
+              throw new Error('PDF data is too small or invalid');
+            }
+            
+            // Create filename with timestamp
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
+            
+            // Determine download path based on platform
+            let downloadPath: string;
+            if (Platform.OS === 'android') {
+              // Use the system's public Downloads folder
+              downloadPath = `/storage/emulated/0/Download/${fileName}`;
+            } else {
+              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+            }
+            
+            console.log('📁 Saving PDF to:', downloadPath);
+            
+            // Write the file
+            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+            console.log('✅ PDF downloaded successfully to:', downloadPath);
+            
+            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+            Alert.alert(
+              'Download Complete',
+              `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+              [{ text: 'OK' }]
+            );
+            
+          } catch (writeError) {
+            console.error('❌ Error writing download file:', writeError);
+            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+            Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
           }
-          
-          const base64Content = base64Data.split(',')[1];
-          
-          if (!base64Content || base64Content.length < 50) {
-            throw new Error('Invalid PDF data format');
+        };
+        
+        reader.onerror = () => {
+          console.error('❌ FileReader error:', reader.error);
+          setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+          Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
+        };
+        
+        reader.readAsText(result);
+      } else {
+        // Handle normal PDF blob
+        console.log('📄 Detected normal PDF blob for download, converting to base64');
+        
+        // Convert blob to base64
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const base64Data = reader.result as string;
+            
+            // Validate base64 data
+            if (!base64Data || base64Data.length < 100) {
+              throw new Error('PDF data is too small or invalid');
+            }
+            
+            const base64Content = base64Data.split(',')[1];
+            
+            if (!base64Content || base64Content.length < 50) {
+              throw new Error('Invalid PDF data format');
+            }
+            
+            // Create filename with timestamp
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
+            
+            // Determine download path based on platform
+            let downloadPath: string;
+            if (Platform.OS === 'android') {
+              // Use the system's public Downloads folder
+              downloadPath = `/storage/emulated/0/Download/${fileName}`;
+            } else {
+              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+            }
+            
+            console.log('📁 Saving PDF to:', downloadPath);
+            
+            // Write the file
+            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+            console.log('✅ PDF downloaded successfully to:', downloadPath);
+            
+            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+            Alert.alert(
+              'Download Complete',
+              `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+              [{ text: 'OK' }]
+            );
+            
+          } catch (writeError) {
+            console.error('❌ Error writing download file:', writeError);
+            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+            Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
           }
-          
-          // Create filename with timestamp
-          const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const fileName = `Invoice_${receiptNo}_${timestamp}.pdf`;
-          
-          // Determine download path based on platform
-          let downloadPath: string;
-          if (Platform.OS === 'android') {
-            // Use the system's public Downloads folder
-            downloadPath = `/storage/emulated/0/Download/${fileName}`;
-          } else {
-            downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-          }
-          
-          console.log('📁 Saving PDF to:', downloadPath);
-          
-          // Write the file
-          await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-          console.log('✅ PDF downloaded successfully to:', downloadPath);
-          
-          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert(
-            'Download Complete',
-            `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-            [{ text: 'OK' }]
-          );
-          
-        } catch (writeError) {
-          console.error('❌ Error writing download file:', writeError);
-          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
-        }
-      };
-      
-      reader.onerror = () => {
-        console.error('❌ FileReader error:', reader.error);
-        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-        Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
-      };
-      
-      reader.readAsDataURL(result);
+        };
+        
+        reader.onerror = () => {
+          console.error('❌ FileReader error:', reader.error);
+          setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+          Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
+        };
+        
+        reader.readAsDataURL(result);
+      }
       
     } catch (error: any) {
       console.error('❌ Error downloading PDF:', error);
-      setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+      setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
       
       // Show user-friendly error message
       Alert.alert(
@@ -491,7 +581,8 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     daysOverdue,
     status,
     tdsStatus,
-    document_url
+    document_url,
+    invoiceId
   }: InvoiceCardProps) => {
     return (
       <View style={styles.card}>
@@ -522,10 +613,10 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         <BaseText style={styles.line}>
           Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText>
         </BaseText>
-        <BaseText style={styles.line}>
+        {/* <BaseText style={styles.line}>
           TDS Submission:{' '}
           <BaseText style={styles.value}>{tdsSubmission || '-'}</BaseText>
-        </BaseText>
+        </BaseText> */}
 
         <View style={styles.cardTags}>
           <BaseTextBold
@@ -540,7 +631,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           </BaseTextBold>
           
           {/* TDS Status with conditional styling */}
-          <BaseTextBold
+          {/* <BaseTextBold
             style={[
               styles.tagApproved,
               tdsStatus === 'TDS Not Submitted' && styles.tagTdsNotSubmitted,
@@ -548,7 +639,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               tdsStatus === 'TDS Approved' && styles.tagTdsApproved,
             ].filter(Boolean) as any}>
             {tdsStatus}
-          </BaseTextBold>
+          </BaseTextBold> */}
           
         </View>
 
@@ -560,18 +651,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               width: 100,
               marginRight: 10,
             }}>
-            <TouchableOpacity onPress={() => handleViewButton(receiptNo)}
+            <TouchableOpacity onPress={() => handleViewButton(invoiceId || invoiceNo)}
               style={styles.iconCircle}>
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
             <TouchableOpacity 
-              onPress={() => handleDownloadButton(receiptNo)}
+              onPress={() => handleDownloadButton(invoiceId || invoiceNo)}
               style={[
                 styles.iconCircle,
                 !hasStoragePermission && permissionChecked && styles.iconCircleDisabled
               ]}
-              disabled={downloadLoading[receiptNo] || (!hasStoragePermission && permissionChecked)}>
-              {downloadLoading[receiptNo] ? (
+              disabled={downloadLoading[invoiceId || invoiceNo] || (!hasStoragePermission && permissionChecked)}>
+              {downloadLoading[invoiceId || invoiceNo] ? (
                 <View style={styles.loadingIcon}>
                   <ActivityIndicator size="small" color={GlobalStyles.colors.White} />
                 </View>
@@ -765,6 +856,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
                     status={invoice.status?.[0] || 'N/A'}
                     tdsStatus={tdsStatus}
                     document_url={invoice.document_url}
+                    invoiceId={invoice.invoice_id || invoice.InvoiceID}
                   />
                 );
               })
@@ -781,12 +873,10 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         selectedDocumentUrl={selectedDoc}
         onClose={() => setShowViewer(false)}
       />
-      <PDFViewerNew
-        visible={showPDFViewer}
-        pdfBlob={pdfBlob}
-        onClose={handlePDFClose}
-        loading={pdfLoading}
-        error={pdfError}
+      <DocumentViewerPdf
+        modalVisible={modalVisible}
+        selectedDocumentUrl={selectedDocumentUrl}
+        onClose={() => setModalVisible(false)}
       />
     </>
   );

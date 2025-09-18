@@ -38,13 +38,23 @@ target 'Ramky' do
       # :ccache_enabled => true
     )
     
-    # Fix for RNDatePickerManager compatibility issue
+    # Fix for Folly compilation error
     installer.pods_project.targets.each do |target|
-      if target.name == 'react-native-date-picker'
-        target.build_configurations.each do |config|
-          config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+      target.build_configurations.each do |config|
+        # Fix for Folly compilation error with newer Xcode versions
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'FOLLY_NO_CONFIG=1'
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'FOLLY_MOBILE=1'
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'FOLLY_USE_LIBCPP=1'
+        
+        # Fix for RNDatePickerManager compatibility issue
+        if target.name == 'react-native-date-picker'
           config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'RCT_NEW_ARCH_ENABLED=0'
         end
+        
+        # Additional fixes for common compilation issues
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++20'
+        config.build_settings['CLANG_CXX_LIBRARY'] = 'libc++'
       end
     end
   end

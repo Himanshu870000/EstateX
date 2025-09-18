@@ -14,6 +14,7 @@
 		5BFE82659E43ED15CEB538CD /* Pods_Ramky.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A31C1E9B13F3709D2C6FDCA /* Pods_Ramky.framework */; };
 		641660805D3D44CBA23E6A44 /* SF-Pro-Rounded-Heavy.otf in Resources */ = {isa = PBXBuildFile; fileRef = E735EF8B35F641DB96999FDF /* SF-Pro-Rounded-Heavy.otf */; };
 		688FCF54391E41E98D393386 /* SF-Pro-Display-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 400E8F4207D54C249C852C8D /* SF-Pro-Display-Bold.otf */; };
+		6D69D483C74F08852EB51666 /* libPods-Ramky.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D49D6EA5DA6973B72307504A /* libPods-Ramky.a */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		8427540F2E7951900056D1B7 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8427540E2E7951900056D1B7 /* GoogleService-Info.plist */; };
@@ -33,7 +34,8 @@
 		8427540E2E7951900056D1B7 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Ramky/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		84A6EB817E2B438BA12D1A67 /* SF-Pro-Display-RegularItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SF-Pro-Display-RegularItalic.otf"; path = "../src/assets/fonts/SF-Pro-Display-RegularItalic.otf"; sourceTree = "<group>"; };
 		903EC985F0D04DF4A0EC2543 /* SF-Pro.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SF-Pro.ttf"; path = "../src/assets/fonts/SF-Pro.ttf"; sourceTree = "<group>"; };
-		E00D543CB8467DA9155194ED /* Pods-Ramky.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Ramky.debug.xcconfig"; path = "Target Support Files/Pods-Ramky/Pods-Ramky.debug.xcconfig"; sourceTree = "<group>"; };
+		D49D6EA5DA6973B72307504A /* libPods-Ramky.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Ramky.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D6D92AC1C2353CFA7348C35B /* Pods-Ramky.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Ramky.debug.xcconfig"; path = "Target Support Files/Pods-Ramky/Pods-Ramky.debug.xcconfig"; sourceTree = "<group>"; };
 		E735EF8B35F641DB96999FDF /* SF-Pro-Rounded-Heavy.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SF-Pro-Rounded-Heavy.otf"; path = "../src/assets/fonts/SF-Pro-Rounded-Heavy.otf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -44,6 +46,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5BFE82659E43ED15CEB538CD /* Pods_Ramky.framework in Frameworks */,
+				6D69D483C74F08852EB51666 /* libPods-Ramky.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,6 +70,7 @@
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				1A31C1E9B13F3709D2C6FDCA /* Pods_Ramky.framework */,
+				D49D6EA5DA6973B72307504A /* libPods-Ramky.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -130,7 +134,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Ramky" */;
 			buildPhases = (
-				1220449D28D4EFAC0D91BEAB /* [CP] Check Pods Manifest.lock */,
+				8B441DDEC179446AFF37FDE7 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
@@ -200,7 +204,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
+			buildActionMask = 8;
 			files = (
 			);
 			inputPaths = (
@@ -210,11 +214,11 @@
 			name = "Bundle React Native code and images";
 			outputPaths = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
+			runOnlyForDeploymentPostprocessing = 1;
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		1220449D28D4EFAC0D91BEAB /* [CP] Check Pods Manifest.lock */ = {
+		8B441DDEC179446AFF37FDE7 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -236,7 +240,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		42498D2E4DB28C1F2AAC4161 /* [CP] Embed Pods Frameworks */ = {
+		A6A100F29A0A2FEF5F1EAA3E /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (

@@ -32,6 +32,7 @@ import {
   getSapDocumentList,
   getSAPStatementOfAccount,
   fetchInvoicePDF,
+  fetchPaymentPDF,
   getSAPPaymentDetails,
 } from '../redux/Slices/authSlice/thunk';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
@@ -41,11 +42,11 @@ import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
 import {ThemeContext} from '../theme/ThemeProvider';
 import {wp} from '../Utils/Responsive';
 import DocumentViewerPdf from '../ReusableComponents/DocumentViewerPdf';
-import PDFViewerNew from '../ReusableComponents/PDFViewerNew';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { RootState } from '../redux/store';
 import { useAppDispatch } from '../screens/SplashScreen';
+import { getCustomerDetails, getStatementOfAccount } from '../Api/api';
 
 const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, item?: any}}}) => {
   const [activeTab, setActiveTab] = useState('Booking Details');
@@ -59,11 +60,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const [loading, setLoading] = useState(false); // for PDF fetch
   const [loadingDocId, setLoadingDocId] = useState<string | null>(null);
 
-  // Invoice states
-  const [showPDFViewer, setShowPDFViewer] = useState(false);
-  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
-  const [pdfLoading, setPdfLoading] = useState(false);
-  const [pdfError, setPdfError] = useState<string | null>(null);
+  // Payment PDF states (updated to match DocumentDetailsScreen approach)
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
+  const [paymentDocumentUrl, setPaymentDocumentUrl] = useState<string | null>(null);
+  const [paymentPdfLoading, setPaymentPdfLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
   const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
   const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
@@ -72,6 +72,9 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const {userInfo, bookingDetails, sapPaymentDetails, loading: paymentDetailsLoading, sapStatementData} = useSelector(
     (state: RootState) => state.user,
   );
+
+  // State for enhanced applicant data with SAP details
+  const [enhancedApplicants, setEnhancedApplicants] = useState<any[]>([]);
   
   // Debug logging for payment data
   console.log('🔍 Current sapPaymentDetails state:', sapPaymentDetails);
@@ -155,6 +158,130 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     }
   }, [documentNumber, dispatch]);
 
+  // Function to format date from YYYYMMDD to DD/MM/YYYY
+  const formatSapDate = (dateString: string): string => {
+    if (!dateString || dateString.length !== 8) return dateString;
+    const year = dateString.substring(0, 4);
+    const month = dateString.substring(4, 6);
+    const day = dateString.substring(6, 8);
+    return `${day}/${month}/${year}`;
+  };
+
+  // Function to enhance applicant data with SAP details
+  const enhanceApplicantData = async (applicantDataArray: any[]) => {
+    if (!documentNumber || !applicantDataArray.length) {
+      setEnhancedApplicants(applicantDataArray.map(app => ({...app, sales_document: documentNumber})));
+      return;
+    }
+
+    try {
+      console.log('🔄 Enhancing applicant data with SAP details...');
+      console.log('📊 Original applicant data:', applicantDataArray);
+      
+      // Fetch complete SAP statement data directly
+      const statementResponse = await getStatementOfAccount(documentNumber);
+      const statementData = statementResponse.d;
+      
+      console.log('📋 Full SAP statement data:', statementData);
+      
+      const enhanced = [];
+
+      // Process main applicant (first in array)
+      if (applicantDataArray[0]) {
+        enhanced.push({
+          ...applicantDataArray[0],
+          sapName: statementData.CustomerName,
+          role: applicantDataArray[0].role || 'Main Applicant',
+          sales_document: documentNumber
+        });
+        console.log('✅ Enhanced main applicant:', enhanced[0]);
+      }
+
+      // Process co-applicants from SAP data
+      const coApplicantIds = [
+        { id: statementData.CoApplicant1ID, name: statementData.CoApplicant1, role: 'Co-Applicant 1' },
+        { id: statementData.CoApplicant2ID, name: statementData.CoApplicant2, role: 'Co-Applicant 2' },
+        { id: statementData.CoApplicant3ID, name: statementData.CoApplicant3, role: 'Co-Applicant 3' },
+        { id: statementData.CoApplicant4ID, name: statementData.CoApplicant4, role: 'Co-Applicant 4' },
+      ];
+
+      console.log('🔍 Co-applicant IDs found:', coApplicantIds);
+
+      for (const coApplicant of coApplicantIds) {
+        if (coApplicant.id && coApplicant.id.trim() !== '') {
+          console.log(`🔄 Fetching details for co-applicant: ${coApplicant.id} (${coApplicant.name})`);
+          
+          try {
+            const customerDetails = await getCustomerDetails(coApplicant.id);
+            const sapData = customerDetails.d;
+            
+            console.log(`✅ Co-applicant details fetched for ${coApplicant.id}:`, sapData);
+            
+            // Find matching applicant in original array or create new one
+            const originalApplicant = applicantDataArray.find((app, index) => 
+              index > 0 && (app.name === coApplicant.name || app.role?.toLowerCase().includes('co-applicant'))
+            ) || {};
+
+            const enhancedCoApplicant = {
+              ...originalApplicant,
+              role: coApplicant.role,
+              sapName: sapData.Name,
+              sapDob: sapData.DateOfBirth,
+              sapMobile: sapData.Phone,
+              sapEmail: sapData.Email,
+              sapAdhaar: sapData.Aadhar,
+              sapPan: sapData.Pan,
+              sapPassport: sapData.Passport,
+              sales_document: documentNumber,
+              coApplicantId: coApplicant.id
+            };
+
+            enhanced.push(enhancedCoApplicant);
+            console.log(`✅ Enhanced co-applicant ${coApplicant.role}:`, enhancedCoApplicant);
+            
+          } catch (error) {
+            console.error(`❌ Error fetching details for co-applicant ${coApplicant.id}:`, error);
+            // Add fallback data
+            const originalApplicant = applicantDataArray.find((app, index) => 
+              index > 0 && app.name === coApplicant.name
+            ) || {};
+            
+            const fallbackCoApplicant = {
+              ...originalApplicant,
+              role: coApplicant.role,
+              sapName: coApplicant.name,
+              sales_document: documentNumber,
+              coApplicantId: coApplicant.id
+            };
+            
+            enhanced.push(fallbackCoApplicant);
+            console.log(`⚠️ Fallback co-applicant ${coApplicant.role}:`, fallbackCoApplicant);
+          }
+        }
+      }
+
+      console.log('🎉 Final enhanced applicants:', enhanced);
+      setEnhancedApplicants(enhanced);
+    } catch (error) {
+      console.error('❌ Error enhancing applicant data:', error);
+      setEnhancedApplicants(applicantDataArray.map(app => ({...app, sales_document: documentNumber})));
+    }
+  };
+
+  // Effect to enhance applicant data when booking details are available
+  useEffect(() => {
+    const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
+    if (documentNumber && applicantDataArray.length > 0) {
+      console.log('🚀 Triggering applicant data enhancement...');
+      enhanceApplicantData(applicantDataArray);
+    } else if (applicantDataArray.length > 0) {
+      // If no documentNumber but we have applicants, just add the document number
+      setEnhancedApplicants(applicantDataArray.map(app => ({...app, sales_document: documentNumber})));
+    } else {
+      console.log('⏳ Waiting for booking details or document number...');
+      setEnhancedApplicants([]);
+    }
+  }, [bookingDetails?.booking_data?.applicants, documentNumber]);
 
   useEffect(() => {
     if (!booking_id || !userInfo?.customerData?.matchedUser?.Email) return;
@@ -177,73 +304,167 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const handleToggle = ( item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
+
+    // Check if document already has Content field with base64 data
+    if (item.Content && item.hasContent) {
+      console.log('📄 Using cached Content field for document:', {
+        documentNumber: DocumentNumber,
+        documentType: DocumentType,
+        contentSize: item.contentSize,
+        estimatedFileSize: item.estimatedFileSize
+      });
+      
+      setSelectedDocumentUrl(item.Content);
+      setModalVisible(true);
+      return;
+    }
+
+    // If no Content field, fetch document via API
     setLoadingDocId(DocumentType); // mark which doc is loading
+    setLoading(true);
+    console.log('📄 Fetching document via API:', {
+      documentNumber: DocumentNumber,
+      documentType: DocumentType
+    });
  
-   
-    const fetchDocument = (retryCount = 0) => {
-      setLoading(true);
-   
-      dispatch(
-        getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
-      )
-        .unwrap()
-        .then((res) => {
-          setSelectedDocumentUrl(res.pdfBase64);
-          setModalVisible(true);
-          setLoadingDocId(null);
- 
-        })
-        .catch((err) => {
-          console.error(`Error fetching document (attempt ${retryCount + 1}):`, err);
-   
-          // Retry after 10 seconds
-          setTimeout(() => {
-            fetchDocument(retryCount + 1);
-          }, 10000);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-   
-    fetchDocument();
+    dispatch(
+      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+    )
+      .unwrap()
+      .then((res) => {
+        setSelectedDocumentUrl(res.pdfBase64);
+        setModalVisible(true);
+        setLoadingDocId(null);
+        setLoading(false);
+        
+        // Show warning if this is a fallback PDF
+        if (res.isFallback) {
+          Alert.alert(
+            'Document Notice', 
+            'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
+            [{ text: 'OK' }]
+          );
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching document:', err);
+        setLoadingDocId(null);
+        setLoading(false);
+        
+        // Show user-friendly error message
+        let errorMessage = 'Unable to load document. Please try again later.';
+        
+        if (err.message) {
+          if (err.message.includes('500')) {
+            errorMessage = 'Document service is temporarily unavailable. Please try again in a few minutes.';
+          } else if (err.message.includes('404')) {
+            errorMessage = 'Document not found. Please contact support if this issue persists.';
+          } else if (err.message.includes('401')) {
+            errorMessage = 'Authentication error. Please log out and log back in.';
+          } else if (err.message.includes('timeout')) {
+            errorMessage = 'Request timed out. Please check your internet connection and try again.';
+          } else if (err.message.includes('content-type')) {
+            errorMessage = 'Document format error. The server returned an unexpected response.';
+          }
+        }
+        
+        Alert.alert('Error', errorMessage);
+      });
   };
   const navigation = useNavigation();
 
-  // Invoice handlers
-  const handleViewButton = async (receiptNo: string, documentType: string = 'INV') => {
+  // Payment PDF handlers (updated to match DocumentDetailsScreen approach)
+  const handleViewButton = async (receiptNo: string, documentType: string = 'REC') => {
     try {
       console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
       
-      // Reset states
-      setPdfError(null);
-      setPdfBlob(null);
-      setPdfLoading(true);
-      setShowPDFViewer(true);
+      // Show loading state
+      setPaymentPdfLoading(true);
+      setPaymentModalVisible(true);
       
-      // Fetch PDF from SAP API
-      const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
-        documentType: documentType
+      // Get the booking ID - use SalesDocument from SAP payment details or fallback to booking_id
+      const bookingIdToUse = sapPaymentDetails?.details?.payments?.[0]?.sales_document || 
+                            bookingDetails?.booking_data?.booking_id || 
+                            booking_id || 
+                            '';
+      
+      console.log('🔍 Using booking ID for PDF fetch:', bookingIdToUse);
+      
+      // Fetch PDF from new SAP BookingDocuments API
+      const result = await dispatch(fetchPaymentPDF({
+        receiptNo: receiptNo,
+        documentType: documentType,
+        bookingId: bookingIdToUse
       })).unwrap();
       
-      console.log('✅ PDF fetched successfully, size:', result.size);
-      setPdfBlob(result);
-      setPdfLoading(false);
+      console.log('✅ Payment PDF fetched successfully, size:', result.size);
+      
+      // Validate PDF blob
+      if (!result || result.size === 0) {
+        throw new Error('PDF document is empty or not available');
+      }
+      
+      // Check if the blob contains base64 data (our custom handling)
+      if (result.type === 'application/pdf;base64') {
+        console.log('📄 Detected base64 blob, using direct base64 data');
+        
+        // Read the base64 content directly from the blob
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64Content = reader.result as string;
+          console.log('📄 Base64 content length:', base64Content.length);
+          
+          setPaymentDocumentUrl(base64Content);
+          setPaymentPdfLoading(false);
+        };
+        
+        reader.onerror = () => {
+          console.error('❌ FileReader error:', reader.error);
+          setPaymentPdfLoading(false);
+          setPaymentModalVisible(false);
+          Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
+        };
+        
+        reader.readAsText(result);
+      } else {
+        // Handle normal PDF blob
+        console.log('📄 Detected normal PDF blob, converting to base64');
+        
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64Data = reader.result as string;
+          const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
+          
+          setPaymentDocumentUrl(base64Content);
+          setPaymentPdfLoading(false);
+        };
+        
+        reader.onerror = () => {
+          console.error('❌ FileReader error:', reader.error);
+          setPaymentPdfLoading(false);
+          setPaymentModalVisible(false);
+          Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
+        };
+        
+        reader.readAsDataURL(result);
+      }
       
     } catch (error: any) {
-      console.error('❌ Error fetching PDF:', error);
-      setPdfError(error.message || 'Failed to load PDF document');
-      setPdfLoading(false);
+      console.error('❌ Error fetching payment PDF:', error);
+      
+      // Hide loading state
+      setPaymentPdfLoading(false);
+      setPaymentModalVisible(false);
+      
+      // Show user-friendly error message
+      Alert.alert(
+        'PDF Error',
+        error.message || 'Failed to load payment PDF document. Please try again.',
+        [{ text: 'OK' }]
+      );
     }
   };
 
-  const handlePDFClose = () => {
-    setShowPDFViewer(false);
-    setPdfBlob(null);
-    setPdfError(null);
-    setPdfLoading(false);
-  };
 
   // Permission handling functions
   const checkStoragePermission = async (): Promise<boolean> => {
@@ -372,7 +593,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     }
   };
 
-  const handleDownloadButton = async (receiptNo: string, documentType: string = 'INV') => {
+  const handleDownloadButton = async (receiptNo: string, documentType: string = 'REC') => {
     try {
       console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
       
@@ -385,60 +606,126 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         return;
       }
       
-      const result = await dispatch(fetchInvoicePDF({
-        documentNumber: receiptNo,
-        documentType: documentType
+      // Get the booking ID - use SalesDocument from SAP payment details or fallback to booking_id
+      const bookingIdToUse = sapPaymentDetails?.details?.payments?.[0]?.sales_document || 
+                            bookingDetails?.booking_data?.booking_id || 
+                            booking_id || 
+                            '';
+      
+      console.log('🔍 Using booking ID for PDF download:', bookingIdToUse);
+      
+      const result = await dispatch(fetchPaymentPDF({
+        receiptNo: receiptNo,
+        documentType: documentType,
+        bookingId: bookingIdToUse
       })).unwrap();
       
-      console.log('✅ PDF fetched for download, size:', result.size);
+      console.log('✅ Payment PDF fetched for download, size:', result.size);
       
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64Data = reader.result as string;
-          const base64Content = base64Data.split(',')[1];
-          
-          const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
-          
-          let downloadPath: string;
-          if (Platform.OS === 'android') {
-            downloadPath = `/storage/emulated/0/Download/${fileName}`;
-          } else {
-            downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+      // Validate PDF blob
+      if (!result || result.size === 0) {
+        throw new Error('PDF document is empty or not available');
+      }
+      
+      // Check if the blob contains base64 data (our custom handling)
+      if (result.type === 'application/pdf;base64') {
+        console.log('📄 Detected base64 blob for download, using direct base64 data');
+        
+        // Read the base64 content directly from the blob
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const base64Content = reader.result as string;
+            console.log('📄 Base64 content length for download:', base64Content.length);
+            
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
+            
+            let downloadPath: string;
+            if (Platform.OS === 'android') {
+              downloadPath = `/storage/emulated/0/Download/${fileName}`;
+            } else {
+              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+            }
+            
+            console.log('📁 Saving PDF to:', downloadPath);
+            
+            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+            console.log('✅ PDF downloaded successfully to:', downloadPath);
+            
+            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+            Alert.alert(
+              'Download Complete',
+              `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+              [{ text: 'OK' }]
+            );
+            
+          } catch (writeError) {
+            console.error('❌ Error writing download file:', writeError);
+            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+            Alert.alert('Download Failed', 'Failed to save PDF file to device.');
           }
-          
-          console.log('📁 Saving PDF to:', downloadPath);
-          
-          await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-          console.log('✅ PDF downloaded successfully to:', downloadPath);
-          
+        };
+        
+        reader.onerror = () => {
+          console.error('❌ FileReader error:', reader.error);
           setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert(
-            'Download Complete',
-            `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-            [{ text: 'OK' }]
-          );
-          
-        } catch (writeError) {
-          console.error('❌ Error writing download file:', writeError);
+          Alert.alert('Download Failed', 'Failed to process PDF data.');
+        };
+        
+        reader.readAsText(result);
+      } else {
+        // Handle normal PDF blob
+        console.log('📄 Detected normal PDF blob for download, converting to base64');
+        
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const base64Data = reader.result as string;
+            const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
+            
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
+            
+            let downloadPath: string;
+            if (Platform.OS === 'android') {
+              downloadPath = `/storage/emulated/0/Download/${fileName}`;
+            } else {
+              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+            }
+            
+            console.log('📁 Saving PDF to:', downloadPath);
+            
+            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+            console.log('✅ PDF downloaded successfully to:', downloadPath);
+            
+            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+            Alert.alert(
+              'Download Complete',
+              `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+              [{ text: 'OK' }]
+            );
+            
+          } catch (writeError) {
+            console.error('❌ Error writing download file:', writeError);
+            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+            Alert.alert('Download Failed', 'Failed to save PDF file to device.');
+          }
+        };
+        
+        reader.onerror = () => {
+          console.error('❌ FileReader error:', reader.error);
           setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert('Download Failed', 'Failed to save PDF file to device.');
-        }
-      };
-      
-      reader.onerror = () => {
-        console.error('❌ FileReader error:', reader.error);
-        setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-        Alert.alert('Download Failed', 'Failed to process PDF data.');
-      };
-      
-      reader.readAsDataURL(result);
+          Alert.alert('Download Failed', 'Failed to process PDF data.');
+        };
+        
+        reader.readAsDataURL(result);
+      }
       
     } catch (error: any) {
-      console.error('❌ Error downloading PDF:', error);
+      console.error('❌ Error downloading payment PDF:', error);
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-      Alert.alert('Download Failed', error.message || 'Failed to download PDF document.');
+      Alert.alert('Download Failed', error.message || 'Failed to download payment PDF document.');
     }
   };
 
@@ -543,23 +830,23 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     return filtered;
   }, [sapPaymentDetails?.details?.payments, paymentData, selectedMonth, searchText]);
 
-  const renderTab = (label: any, index: number) => (
-    <TouchableOpacity
-      key={`key_${index}`}
-      onPress={() => setActiveTab(label)}
-      style={styles.tabItem}>
-      <BaseTextBold
-        style={[
-          styles.tabBaseText,
-          activeTab === label && styles.activeTabBaseText,
-        ]}
-        numberOfLines={1}>
-        {label}
-      </BaseTextBold>
-    </TouchableOpacity>
-  );
+  const renderTab = (label: any, index: number) => {
+    const isActive = activeTab === label;
+    return (
+      <TouchableOpacity
+        key={`key_${index}`}
+        onPress={() => setActiveTab(label)}
+        style={styles.tabItem}>
+        <BaseTextBold
+          style={isActive ? styles.activeTabBaseText : styles.tabBaseText}
+          numberOfLines={1}>
+          {label}
+        </BaseTextBold>
+      </TouchableOpacity>
+    );
+  };
 
-  const renderItem = ({item, index}) => {
+  const renderItem = ({item, index}: {item: any, index: number}) => {
     console.log('🔍 renderItem called for index:', index);
     console.log('🔍 renderItem item:', item);
     
@@ -702,10 +989,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     console.log('Month filter changed to:', month);
   };
 
-  const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
-  console.log(applicantDataArray);
+  // Use enhanced applicants data instead of original
+  console.log('Enhanced applicants:', enhancedApplicants);
 
-  const documents = SapDocumentList?.BookingDocumentListSet?.BookingDocumentList || [];
+  const documents = (SapDocumentList as any)?.BookingDocumentListSet?.BookingDocumentList || [];
 
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';
@@ -775,12 +1062,12 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             </View>
           )}
 
-          {applicantDataArray.map((applicant: any, index: number) => (
+          {enhancedApplicants.map((applicant: any, index: number) => (
             <ApplicantCard
               key={index}
               data={applicant}
               label={applicant?.role}
-              name={applicant?.name ? applicant?.name : '-'}
+              name={applicant?.sapName || applicant?.name || '-'}
               icon={
                 index % 2 === 0
                   ? Imagepath.BLUE_PERSON_SVG
@@ -1064,12 +1351,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         selectedDocumentUrl={selectedDocumentUrl}
         onClose={() => setModalVisible(false)}
       />
-      <PDFViewerNew
-        visible={showPDFViewer}
-        pdfBlob={pdfBlob}
-        onClose={handlePDFClose}
-        loading={pdfLoading}
-        error={pdfError}
+      <DocumentViewerPdf
+        modalVisible={paymentModalVisible}
+        selectedDocumentUrl={paymentDocumentUrl}
+        onClose={() => {
+          setPaymentModalVisible(false);
+          setPaymentPdfLoading(false);
+          setPaymentDocumentUrl(null);
+        }}
+        loading={paymentPdfLoading}
       />
       </View>
     </KeyboardAvoidingView>
@@ -1522,7 +1812,7 @@ const style = (colors: any) =>
       marginBottom: 6,
       color: colors.text1,
     },
-    value: {
+    valueStrong: {
       fontWeight: '600',
       color: colors.text4
     },
