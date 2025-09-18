@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   Alert,
   AppState,
+  Platform,
+  Linking,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import BaseTextBold from '../components/Common/BaseTextBold';
@@ -22,8 +24,9 @@ import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
 import type {RootState, AppDispatch} from '../redux/store';
-import {getOtp} from '../redux/Slices/authSlice/thunk';
+import {getAppVersion, getMaintainaceInfo, getOtp} from '../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import DeviceInfo from 'react-native-device-info';
 import {updateIsLogin} from '../redux/Slices/authSlice/authSlice';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {
@@ -31,6 +34,10 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { navigate } from '../navigation/RootNavigation';
+import LastCardItemModal from '../components/LastCardItemModal/LastCardItemModal';
+import ForceUpdateModal from '../components/ForceUpdateModal';
+import MaintenanceModal from '../components/MaintenanceCard';
+import UpdateAvailable from '../components/UpdateAvailable';
 
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
@@ -51,8 +58,13 @@ const SplashScreen = () => {
   const [showLogin, setShowLogin] = useState<boolean>(false);
   const [currentModal, setCurrentModal] = useState<ModalState>('none');
   const [tempMail, setTempMail] = useState('');
-
+  const [versionDetail, setVersionDetail] = useState(null);
   const {userInfo, is_login} = useSelector((state: RootState) => state.user);
+  const [isUnderMaintenance, setIsUnderMaintenance] = useState(false);
+  const [underMaintenanceInfo, setUnderMaintenanceInfo] = useState(null);
+  const [isForceUpdate, setIsForceUpdate] = useState(false);
+  const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
+
 
   useEffect(() => {
     setTimeout(() => setShowLogin(true), 800);
@@ -98,6 +110,71 @@ const SplashScreen = () => {
         setLoading(false); 
       });
   };
+
+  useEffect(() => {
+    handleVersioning();
+  }, []);
+
+  const handleVersioning = () => {
+    dispatch(getAppVersion())
+      .unwrap()
+      .then(res => {
+        console.log("response in app version ---->", res);
+  
+        const readableVersion = parseInt(
+          DeviceInfo.getReadableVersion().replaceAll('.', '')
+        );
+  
+        console.log("Readable version:", readableVersion);
+        console.log("Firestore Android version:", res?.android?.appUrl);
+        console.log("Firestore iOS version:", res?.iOS?.appUrl);
+  
+        const version = Platform.select({
+          android: res?.android,
+          ios: res?.iOS,
+        });
+
+        setVersionDetail(version);
+        dispatch(getMaintainaceInfo())
+          .unwrap()
+          .then(response => {
+            console.log("maintenance response ---->", response?.underMaintenance)
+            if (response?.underMaintenance) {
+                setTimeout(() => {
+                  setIsUnderMaintenance(response?.underMaintenance);
+                  console.log("maintenance setime out true ---->")
+                  setUnderMaintenanceInfo(response);
+                }, 1000);
+            } else {
+              if (readableVersion < version?.currentVersion) {
+                if (version?.forceUpdate) {
+                  setTimeout(() => {
+                    setIsForceUpdate(true);
+                  }, 1000);
+                } else {
+                  setTimeout(() => {
+                    setIsUpdateAvailable(true);
+                  }, 1000);
+                }
+              } else {
+                setIsUpdateAvailable(false);
+                setIsForceUpdate(false);
+              }
+            }
+          });
+      });
+  };
+
+  const handleForceUpdate = useCallback(() => {
+    console.log("IOS app URL ---->",versionDetail.appUrl)
+    Linking.openURL(versionDetail?.appUrl);
+  });
+
+  const handleContinueClick = ()=>{
+    setIsUnderMaintenance(false)
+  }
+
+  console.log("Version details --->", versionDetail)
 
   useEffect(() => {
     if (currentModal === 'verification' && is_login == true) {
@@ -206,6 +283,22 @@ const SplashScreen = () => {
         isVisible={currentModal === 'feedback'}
         onClose={closeModal}
         onOpenLoginModal={goBackToLogin}
+      />
+
+      <UpdateAvailable
+        visible={isUpdateAvailable}
+        onLater={() => setIsUpdateAvailable(false)}   
+        onInstallNow={handleForceUpdate}                                       
+      />
+
+      <ForceUpdateModal
+       visible={isForceUpdate}
+        onInstallNow={handleForceUpdate}                                       
+      />
+       <MaintenanceModal
+        onPressBackDrop={closeModal}
+        visible={isUnderMaintenance}
+        onInstallNow={handleContinueClick}
       />
     </ImageBackground>
   );

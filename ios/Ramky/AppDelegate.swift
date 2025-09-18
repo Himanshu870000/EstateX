@@ -1,3 +1,4 @@
+import Firebase
 import UIKit
 import React
 import React_RCTAppDelegate
@@ -28,7 +29,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       in: window,
       launchOptions: launchOptions
     )
-
+    FirebaseApp.configure()
     return true
   }
 }

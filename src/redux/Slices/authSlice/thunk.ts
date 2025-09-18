@@ -4,6 +4,8 @@ import {USER} from './authSlice';
 import RNFetchBlob from "react-native-blob-util";
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { firebase } from '@react-native-firebase/firestore';
+import { firestore } from '../../../config/firebaseConfig';
 
 
 // SAP API Credentials
@@ -733,10 +735,9 @@ export const postFaceIssue = createAsyncThunk<
 );
 
 
-// ✅ Get Dashboard Data
 export const getDashboardData = createAsyncThunk<
-  DashboardData, // Returned value
-  DashboardRequestParams, // Params passed in
+  DashboardData, 
+  DashboardRequestParams, 
   {rejectValue: any}
 >(`${USER}/getDashboardData`, async (params, {rejectWithValue}) => {
   try {
@@ -2045,5 +2046,95 @@ export const submitHandoverData = createAsyncThunk<
   }
 });
 
+interface PlatformVersion {
+  currentVersion: number | null;
+  latestVersion?: string;
+  forceUpdate?: boolean;
+}
+
+interface AppVersion {
+  android: PlatformVersion;
+  ios: PlatformVersion;
+  [key: string]: any; // in case Firestore has extra fields
+}
+
+interface PlatformVersion {
+  currentVersion: number | null;
+  latestVersion?: string;
+  forceUpdate?: boolean;
+}
+
+interface AppVersion {
+  android: PlatformVersion;
+  ios: PlatformVersion;
+}
+
+export const getAppVersion = createAsyncThunk<AppVersion, void>(
+  USER + '/getAppVersion',
+  async (_, { rejectWithValue }) => {
+    try {
+      const firebaseSnapshot = await firestore()
+        .collection('app_constants')   // ✅ your collection name is `app_constants`
+        .doc('appUpdate')              // ✅ document name is `appUpdate`
+        .get();
+
+      const response = firebaseSnapshot.data();
+
+      if (!response) throw new Error("No data found in Firestore");
+
+      const version: AppVersion = {
+        android: {
+          ...response?.android,
+          currentVersion: parseInt(
+            response?.android?.currentVersion?.replaceAll('.', '') || '0'
+          ),
+        },
+        iOS: {
+          ...response?.ios,
+          currentVersion: parseInt(
+            response?.ios?.currentVersion?.replaceAll('.', '') || '0'
+          ),
+        },
+      };
+
+      console.log("Parsed Firestore version ---->", version);
+
+      return version;
+    } catch (error: any) {
+      return rejectWithValue(error.message ?? 'Unknown error');
+    }
+  },
+);
+
+
+
+interface MaintenanceInfo {
+  isActive: boolean;
+  message: string;
+}
+
+export const getMaintainaceInfo = createAsyncThunk<
+  MaintenanceInfo | null, // ✅ Return type
+  void,                   // ✅ Argument type (no args here)
+  { rejectValue: string } // ✅ Error type
+>(
+  "user/getMaintainaceInfo",
+  async (_, { rejectWithValue }) => {
+    try {
+      const firebaseSnapshot = await firestore()
+        .collection("app_constants")
+        .doc("maintenanceInfo")
+        .get();
+
+      console.log("firebaseSnapshot", firebaseSnapshot);
+
+      const response = firebaseSnapshot.data() as MaintenanceInfo | undefined;
+      return response ?? null;
+    } catch (error: any) {
+      console.log("Error: ", error);
+      return rejectWithValue(error.message ?? "Unknown error");
+    }
+  }
+);
 
 

@@ -173,6 +173,8 @@ import DOWN_ARROW_WHITE from "../assets/SVGImages/dark_mode_icons/downArrow.svg"
 import HOME_WHITE from '../assets/SVGImages/dark_mode_icons/Home.svg'
 import UP_ARROW_WHITE from '../assets/SVGImages/Arrow/Up_Arrow_White.svg'
 import UP_ARROW_BLACK from '../assets/SVGImages/Arrow/Up_Arrow_black.svg'
+import FORCE_UPDATE_ICON from '../assets/SVGImages/ForceUpdate/ForceUpdate.svg'
+import FORCE_UPDATE_BACKGROUND from '../assets/SVGImages/ForceUpdate/ForceUpdateBack.svg'
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -374,6 +376,8 @@ const Imagepath = {
   HOME_ICON_SVG:HOME_WHITE,
   UP_ARROW_WHITE: UP_ARROW_WHITE,
   UP_ARROW_BLACK: UP_ARROW_BLACK,
+  FORCE_UPDATE_ICON:FORCE_UPDATE_ICON,
+  FORCE_UPDATE_BACK:FORCE_UPDATE_BACKGROUND
 };
 
 export default Imagepath;

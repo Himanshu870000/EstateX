@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "810703376735",
+    "project_id": "ramky-4aca7",
+    "storage_bucket": "ramky-4aca7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:810703376735:android:706ffc96f742b7cd6766ea",
+        "android_client_info": {
+          "package_name": "com.ramky"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1nV5JvvJSaopxDwVsglwCQczYG9mrZO4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

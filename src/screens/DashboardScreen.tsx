@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -10,6 +10,7 @@ import {
   Image,
   Platform,
   RefreshControl,
+  Linking,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import {useNavigation} from '@react-navigation/native';
@@ -22,7 +23,7 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
 import {useDispatch, useSelector} from 'react-redux';
-import {getDashboardData} from '../redux/Slices/authSlice/thunk';
+import {getAppVersion, getDashboardData, getMaintainaceInfo} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
@@ -36,6 +37,12 @@ import {ThemeContext} from '../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EmptyList from '../ReusableComponents/EmptyList';
 import SmartImage from '../components/Common/SmartImage';
+import LastCardItemModal from '../components/LastCardItemModal/LastCardItemModal';
+import DeviceInfo from 'react-native-device-info';
+import ForceUpdateModal from '../components/ForceUpdateModal';
+import UpdateAvailable from '../components/UpdateAvailable';
+import MaintenanceModal from '../components/MaintenanceCard';
+
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -56,13 +63,21 @@ const DashboardScreen = () => {
   const projects = dashboardData?.projects_data || [];
   const [activeIndex, setActiveIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [versionDetail, setVersionDetail] = useState(null);
+  const {userInfo, is_login} = useSelector((state: RootState) => state.user);
+  const [isUnderMaintenance, setIsUnderMaintenance] = useState(false);
+  const [underMaintenanceInfo, setUnderMaintenanceInfo] = useState(null);
+  const [isForceUpdate, setIsForceUpdate] = useState(false);
+  const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
   console.log('currentProjectId', currentProjectId, styles);
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
   const isProgrammaticScroll = useRef(false);
+  const handleContinueClick = ()=>{
+    setIsUnderMaintenance(false)
+  }
 
-  // Set initial currentProjectId on mount or when projects change
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {
       console.log(
@@ -76,7 +91,6 @@ const DashboardScreen = () => {
 
   console.log(projects);
 
-  // Restore cached indices on mount
   useEffect(() => {
     const restoreIndices = async () => {
       try {
@@ -161,6 +175,65 @@ const DashboardScreen = () => {
   useEffect(() => {
     fetchDashboardData();
   }, [dispatch]);
+
+  useEffect(() => {
+    handleVersioning();
+  }, []);
+
+  const handleVersioning = () => {
+    dispatch(getAppVersion())
+      .unwrap()
+      .then(res => {
+        console.log("response in app version ---->", res);
+  
+        const readableVersion = parseInt(
+          DeviceInfo.getReadableVersion().replaceAll('.', '')
+        );
+  
+        console.log("Readable version:", readableVersion);
+        console.log("Firestore Android version:", res?.android?.appUrl);
+        console.log("Firestore iOS version:", res?.iOS?.appUrl);
+  
+        const version = Platform.select({
+          android: res?.android,
+          ios: res?.iOS,
+        });
+
+        setVersionDetail(version);
+        dispatch(getMaintainaceInfo())
+          .unwrap()
+          .then(response => {
+            console.log("maintenance response ---->", response?.underMaintenance)
+            if (response?.underMaintenance) {
+                setTimeout(() => {
+                  setIsUnderMaintenance(response?.underMaintenance);
+                  console.log("maintenance setime out true ---->")
+                  setUnderMaintenanceInfo(response);
+                }, 1000);
+            } else {
+              if (readableVersion < version?.currentVersion) {
+                if (version?.forceUpdate) {
+                  setTimeout(() => {
+                    setIsForceUpdate(true);
+                  }, 1000);
+                } else {
+                  setTimeout(() => {
+                    setIsUpdateAvailable(true);
+                  }, 1000);
+                }
+              } else {
+                setIsUpdateAvailable(false);
+                setIsForceUpdate(false);
+              }
+            }
+          });
+      });
+  };
+
+  const handleForceUpdate = useCallback(() => {
+    console.log("IOS app URL ---->",versionDetail.appUrl)
+    Linking.openURL(versionDetail?.appUrl);
+  });
 
   // const renderProgressCard = (
   //   title: string,
@@ -705,6 +778,21 @@ const DashboardScreen = () => {
           </View>
         </View>
       </ScrollView>
+
+      <UpdateAvailable
+        visible={isUpdateAvailable}
+        onLater={() => setIsUpdateAvailable(false)}   
+        onInstallNow={handleForceUpdate}                                       
+      />
+
+      <ForceUpdateModal
+       visible={isForceUpdate}
+        onInstallNow={handleForceUpdate}                                       
+      />
+       <MaintenanceModal
+        visible={isUnderMaintenance}
+        onInstallNow={handleContinueClick}
+      />
     </View>
   );
 };
