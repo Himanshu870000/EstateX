@@ -135,14 +135,14 @@ const DocumentDetailList = ({ route }: any) => {
   }, [documentsData?.item?.SapId, dispatch]);
 
   // Monitor TDS upload state changes
-  useEffect(() => {
-    if (tdsUploadSuccess) {
-      Alert.alert('Success', 'TDS document uploaded successfully!');
-    }
-    if (tdsUploadError) {
-      Alert.alert('Error', `Failed to upload TDS document: ${tdsUploadError}`);
-    }
-  }, [tdsUploadSuccess, tdsUploadError]);
+  // useEffect(() => {
+  //   if (tdsUploadSuccess) {
+  //     // Alert.alert('Success', 'TDS document uploaded successfully!');
+  //   }
+  //   if (tdsUploadError) {
+  //     Alert.alert('Error', `Failed to upload TDS document: ${tdsUploadError}`);
+  //   }
+  // }, [tdsUploadSuccess, tdsUploadError]);
 
   // Cleanup function to handle TextInput focus on unmount
   useEffect(() => {
