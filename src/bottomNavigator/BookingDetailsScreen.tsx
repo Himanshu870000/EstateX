@@ -1373,7 +1373,6 @@ const style = (colors: any) =>
     backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
       paddingHorizontal: 16,
       paddingTop: 8,
-      marginTop:'10%'
     },
     backButton: {
       flexDirection: 'row',
@@ -1387,7 +1386,7 @@ const style = (colors: any) =>
     },
     projectTitle: {
       fontSize: RFValue(16),
-      marginTop: wp('2'),
+      marginTop: '12%',
       color: colors.text1,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
@@ -1427,7 +1426,7 @@ const style = (colors: any) =>
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     cardName: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(10),
       color: colors.text3,
       marginBottom: 8,
       marginTop: Platform.OS === 'ios' ? 5 :  -wp('1.5')
@@ -1438,7 +1437,7 @@ const style = (colors: any) =>
     },
     detailsLink: {
       fontSize: RFValue(9),
-      color: GlobalStyles.colors.Dark_Blue,
+      color: colors?.currentTheme === 'dark' ? '#fff' : '#03468f',
       marginRight: 8,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },

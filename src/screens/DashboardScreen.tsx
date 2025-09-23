@@ -8,6 +8,7 @@ import {
   AppState,
   FlatList,
   Image,
+  useColorScheme,
   Platform,
   RefreshControl,
   Linking,
@@ -47,12 +48,14 @@ import MaintenanceModal from '../components/MaintenanceCard';
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
 const {width} = Dimensions.get('window');
+
 const DashboardScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
+    const scheme = useColorScheme();
   const {colors} = useContext(ThemeContext);
-  const styles = style(colors);
+  const styles = style(colors, scheme);
+
 
   const dispatch = useDispatch();
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
@@ -799,8 +802,9 @@ const DashboardScreen = () => {
 
 export default DashboardScreen;
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
+const style = (colors: any, scheme: 'light' | 'dark' | null) =>
+  StyleSheet.create({
+    container: {
     flex: 1, 
     backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey
   },
@@ -855,7 +859,7 @@ const style = (colors: any) => StyleSheet.create({
   shortcutsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
     paddingVertical: 24,
     marginBottom: 10,
     borderRadius: 20,
@@ -899,7 +903,7 @@ const style = (colors: any) => StyleSheet.create({
     marginHorizontal: 16,
     // marginTop: 12,
     padding: 30,
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -929,7 +933,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   progressCard: {
     width: width / 2.2,
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
     borderRadius: 12,
     padding: Platform.OS === 'ios' ? 15 : 16,
     alignItems: 'center',
@@ -988,7 +992,7 @@ const style = (colors: any) => StyleSheet.create({
     },
 
   referralBaseText: {
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.White,
+    color: scheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.White,
     fontSize: RFValue(14),
     fontWeight: '600',
     marginBottom: 10,
@@ -1017,7 +1021,7 @@ const style = (colors: any) => StyleSheet.create({
 
   faqCard: {
     flexDirection: 'row',
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
     borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 20,
@@ -1040,7 +1044,7 @@ const style = (colors: any) => StyleSheet.create({
     left: 8,
   },
   helpCard: {
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 16,

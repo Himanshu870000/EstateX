@@ -106,7 +106,8 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
 
                   <OTPInputView
                     ref={otpInputRef}
-                    style={{ width: '100%', height: hp(8),
+                    style={{ width: Platform.OS === 'ios' ? '100%' : '120%', height: hp(8),
+                    marginRight:Platform.OS === 'ios' ? '10%' : 0,
                     paddingHorizontal: Platform.OS === 'ios' ? 0 : 15,
                      }}
                     pinCount={6}

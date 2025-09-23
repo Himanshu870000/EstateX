@@ -337,67 +337,28 @@ const DocumentDetailList = ({ route }: any) => {
   const checkAndRequestPermissions = async (): Promise<boolean> => {
     try {
       if (Platform.OS === 'ios') {
-        // For iOS, check photo library permission which is required for document picker
-        const photoPermission = PERMISSIONS.IOS.PHOTO_LIBRARY;
-        const permissionStatus = await check(photoPermission);
         
-        console.log('iOS Photo Library Permission Status:', permissionStatus);
-        
-        switch (permissionStatus) {
-          case RESULTS.GRANTED:
-            console.log('Photo library permission already granted');
-            return true;
-            
-          case RESULTS.DENIED:
-            console.log('Photo library permission denied, requesting...');
-            // Show a custom alert explaining why we need permission
-            return new Promise((resolve) => {
-              Alert.alert(
-                'Permission Required',
-                'This app needs access to your photo library to select documents. Please grant permission to continue.',
-                [
-                  {
-                    text: 'Cancel',
-                    style: 'cancel',
-                    onPress: () => {
-                      console.log('User canceled permission request');
-                      resolve(false);
-                    }
-                  },
-                  {
-                    text: 'Grant Permission',
-                    onPress: async () => {
-                      try {
-                        const requestResult = await request(photoPermission);
-                        console.log('Permission request result:', requestResult);
-                        resolve(requestResult === RESULTS.GRANTED);
-                      } catch (error) {
-                        console.log('Error requesting permission:', error);
-                        resolve(false);
-                      }
-                    }
-                  }
-                ]
-              );
-            });
-            
-          case RESULTS.BLOCKED:
-          case RESULTS.UNAVAILABLE:
-            console.log('Photo library permission blocked or unavailable');
-            Alert.alert(
-              'Permission Required',
-              'File access permission is required to select documents. Please enable it in your device settings.',
-              [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Open Settings', onPress: openIOSSettings }
-              ]
-            );
-            return false;
-            
-          default:
-            console.log('Unexpected permission status:', permissionStatus);
-            return false;
-        }
+      //   const photoPermission = PERMISSIONS.IOS.PHOTO_LIBRARY;
+      // const status = await check(photoPermission);
+
+      // if (status === RESULTS.GRANTED) {
+      //   return true;
+      // } else if (status === RESULTS.DENIED) {
+      //   const requestResult = await request(photoPermission);
+      //   return requestResult === RESULTS.GRANTED;
+      // } else if (status === RESULTS.BLOCKED || status === RESULTS.UNAVAILABLE) {
+      //   Alert.alert(
+      //     'Permission Required',
+      //     'Photo library access is required to pick images from gallery. You can still select PDFs from Files app.',
+      //     [
+      //       { text: 'Cancel', style: 'cancel' },
+      //       { text: 'Open Settings', onPress: () => Linking.openSettings() },
+      //     ]
+      //   );
+      //   return false;
+      // }
+
+      return true;
       }
 
       // For Android, check permissions based on API level
@@ -532,7 +493,7 @@ const DocumentDetailList = ({ route }: any) => {
       if (Platform.OS === 'ios') {
         // iOS-specific configuration with multiple fallback options
         pickerConfig = {
-          type: ['public.pdf'], // Use UTI type for iOS
+          type: ['public.item'], // Use UTI type for iOS
           allowMultiSelection: false,
           mode: 'open' as const,
           presentationStyle: 'pageSheet' as const,
@@ -543,7 +504,7 @@ const DocumentDetailList = ({ route }: any) => {
       } else {
         // Android configuration
         pickerConfig = {
-          type: ['application/pdf', 'image/*'],
+          type: ['*/*'],
           allowMultiSelection: false,
           mode: 'open' as const,
         };
@@ -1129,7 +1090,7 @@ const style = (colors: any) => StyleSheet.create({
   // TDS Upload Styles
   tdsContainer: {
     padding: 20,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors.currentTheme === 'dark' ? '#262626' :  GlobalStyles.colors.White,
     borderRadius: 12,
     marginHorizontal: 16,
     marginVertical: 10,
@@ -1144,7 +1105,7 @@ const style = (colors: any) => StyleSheet.create({
   },
   tdsTitle: {
     fontSize: RFValue(18),
-    color: colors.text1,
+    color: colors.currentTheme === 'dark' ? '#fff' : colors.text1,
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -1172,7 +1133,7 @@ const style = (colors: any) => StyleSheet.create({
     paddingVertical: 12,
     fontSize: RFValue(14),
     color: colors.text1,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
   },
   textInputError: {
     borderColor: '#dc3545',

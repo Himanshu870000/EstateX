@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleSignature</key>
-	<string>????</string>
+	<string>RAmk</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -32,7 +32,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>This app needs your location while using the app.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SF-Pro.ttf</string>
@@ -40,7 +40,6 @@
 		<string>SF-Pro-Rounded-Heavy.otf</string>
 		<string>SF-Pro-Display-Bold.otf</string>
 	</array>
-	<string/>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>This app needs access to documents folder to select and upload files.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -4,6 +4,7 @@ import {
   StyleSheet,
   Image,
   ScrollView,
+  Platform,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -178,7 +179,7 @@ const style = (colors:any)=>StyleSheet.create({
   profileRole: {
     fontSize: RFValue(12),
     color: colors.text3,
-    marginTop: 2,
+    marginTop: Platform.OS === 'ios' ? 4 : -10,
   },
   infoCard: {
     backgroundColor: colors.bgcard,
