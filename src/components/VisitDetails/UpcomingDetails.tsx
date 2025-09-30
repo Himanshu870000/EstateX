@@ -21,9 +21,6 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {useSelector} from 'react-redux';
 import {ThemeContext} from '../../theme/ThemeProvider';
 
-
-
-
 const UpcomingDetails: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -31,8 +28,6 @@ const UpcomingDetails: React.FC = () => {
   // Use the correct Redux state structure based on the JSON data
   const fullVisitsState = useSelector((state: any) => state.user.visits);
   const visit_details = fullVisitsState?.current_visit?.visit_details;
-  
-
 
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
@@ -42,20 +37,20 @@ const UpcomingDetails: React.FC = () => {
       if (!date || date.trim() === '') {
         return 'N/A';
       }
-      
+
       const d = new Date(date);
-      
+
       // Check if the date is valid
       if (isNaN(d.getTime())) {
         console.warn('Invalid date format:', date);
         return 'Invalid Date';
       }
-      
+
       // Format as DD/MM/YYYY
       const day = d.getDate().toString().padStart(2, '0');
       const month = (d.getMonth() + 1).toString().padStart(2, '0');
       const year = d.getFullYear();
-      
+
       return `${day}/${month}/${year}`;
     } catch (error) {
       console.error('Error formatting date:', error, 'for date:', date);
@@ -67,11 +62,11 @@ const UpcomingDetails: React.FC = () => {
     if (!time) {
       return 'N/A';
     }
-    
+
     try {
       // Handle different time formats
       let date: Date;
-      
+
       if (time.includes('Z') || time.includes('+')) {
         // This is a UTC time string, parse it directly
         date = new Date(time);
@@ -82,7 +77,7 @@ const UpcomingDetails: React.FC = () => {
         // This is a time-only string, assume it's local time
         date = new Date(`1970-01-01T${time}`);
       }
-      
+
       // Check if the date is valid
       if (isNaN(date.getTime())) {
         // Try alternative parsing approaches
@@ -105,10 +100,10 @@ const UpcomingDetails: React.FC = () => {
         } catch (altError) {
           // Alternative parsing failed
         }
-        
+
         return 'N/A';
       }
-      
+
       // Format time in 12-hour format with AM/PM
       const hours = date.getHours();
       const minutes = date.getMinutes();
@@ -116,7 +111,7 @@ const UpcomingDetails: React.FC = () => {
       const displayHours = hours % 12 || 12;
       const displayMinutes = minutes.toString().padStart(2, '0');
       const formattedTime = `${displayHours}:${displayMinutes} ${ampm}`;
-      
+
       return formattedTime;
     } catch (error) {
       console.error('Error formatting time:', error);
@@ -150,14 +145,16 @@ const UpcomingDetails: React.FC = () => {
     }
   };
 
-
-
   // Show loading or error state if data is not available
   if (!visit_details) {
     return (
       <View style={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
-        <View style={[styles.scrollContainer, { justifyContent: 'center', alignItems: 'center' }]}>
+        <View
+          style={[
+            styles.scrollContainer,
+            {justifyContent: 'center', alignItems: 'center'},
+          ]}>
           <BaseText>Loading visit details...</BaseText>
         </View>
       </View>
@@ -196,13 +193,15 @@ const UpcomingDetails: React.FC = () => {
           <View style={styles.cardContent}>
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{'Unit Number'}:</BaseText>
+                <BaseTextBold style={styles.label}>
+                  {'Unit Number'}:
+                </BaseTextBold>
                 <BaseText style={styles.value}>
                   {visit_details?.unit_details?.unit_number || 'Not Available'}
                 </BaseText>
               </View>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{'Type'}:</BaseText>
+                <BaseTextBold style={styles.label}>{'Type'}:</BaseTextBold>
                 <BaseText style={styles.value}>
                   {visit_details?.unit_details?.type || 'Not Available'}
                 </BaseText>
@@ -211,17 +210,20 @@ const UpcomingDetails: React.FC = () => {
 
             <View style={styles.row}>
               <View style={styles.column}>
-                <BaseText style={styles.label}>{'Customer ID'}:</BaseText>
+                <BaseTextBold style={styles.label}>
+                  {'Customer ID'}:
+                </BaseTextBold>
                 <BaseText style={styles.value}>
                   {visit_details?.unit_details?.customer_id || 'Not Available'}
                 </BaseText>
               </View>
               <View style={styles.column}>
-                <BaseText style={styles.label}>
+                <BaseTextBold style={styles.label}>
                   {'Super Built-up Area'}:
-                </BaseText>
+                </BaseTextBold>
                 <BaseText style={styles.value}>
-                  {visit_details?.unit_details?.super_built_up_area || 'Not Available'}
+                  {visit_details?.unit_details?.super_built_up_area ||
+                    'Not Available'}
                 </BaseText>
               </View>
             </View>
@@ -247,14 +249,14 @@ const UpcomingDetails: React.FC = () => {
                 <BaseTextBold style={styles.valueText}>
                   {formatDate(visit_details?.visit_info?.visit_date)}
                 </BaseTextBold>
-                <BaseTextBold style={styles.labelText}>Visit Date</BaseTextBold>
+                <BaseText style={styles.labelText}>Visit Date</BaseText>
               </View>
 
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold style={styles.valueText}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseTextBold style={styles.labelText}>Visit Time</BaseTextBold>
+                <BaseText style={styles.labelText}>Visit Time</BaseText>
               </View>
             </View>
 
@@ -264,9 +266,9 @@ const UpcomingDetails: React.FC = () => {
                   ? visit_details?.visit_info?.crm_person
                   : '-'}
               </BaseTextBold>
-              <BaseTextBold style={styles.labelText}>
+              <BaseText style={styles.labelText}>
                 {'CRM-Handover Person'}
-              </BaseTextBold>
+              </BaseText>
             </View>
           </View>
         </Card>
@@ -432,14 +434,14 @@ const style = (colors: any) =>
       marginTop: 4,
     },
     valueText: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(18),
       fontFamily: 'SF Pro',
       color: colors.text5,
       marginBottom: 4,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'bold',
     },
     labelText: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(14),
       color: colors.text,
     },
   });

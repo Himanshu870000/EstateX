@@ -2,7 +2,7 @@ import {useNavigation} from '@react-navigation/native';
 import {useSelector} from 'react-redux';
 import {useAppDispatch} from '../SplashScreen';
 import {getReferrals, Referral} from '../../redux/Slices/authSlice/thunk';
-import React, {useState, useContext,useCallback, useEffect} from 'react';
+import React, {useState, useContext, useCallback, useEffect} from 'react';
 import {
   View,
   StyleSheet,
@@ -25,7 +25,7 @@ import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {ThemeContext} from '../../theme/ThemeProvider';
-import { wp } from '../../Utils/Responsive';
+import {wp} from '../../Utils/Responsive';
 
 const renderShimmer = () => (
   <View>
@@ -65,23 +65,23 @@ const ReferralList = () => {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-  
+
     if (userInfo?.customerData?.matchedUser?.Email) {
-      fetchReferrals(); 
-      setSelectedFilter('This Month')
+      fetchReferrals();
+      setSelectedFilter('This Month');
     } else {
       setRefreshing(false);
     }
   }, [userInfo]);
-  
+
   const fetchReferrals = (filterValue?: string) => {
     if (userInfo?.customerData?.matchedUser?.Email) {
       const apiFilterValue = filterValue
         ? filterValue.toUpperCase().replace(/\s+/g, '_')
         : 'THIS_MONTH'; // ✅ default filter
-  
+
       console.log('selected filter --->', apiFilterValue);
-  
+
       dispatch(
         getReferrals({
           userEmail: userInfo.customerData.matchedUser.Email,
@@ -94,13 +94,12 @@ const ReferralList = () => {
       setRefreshing(false);
     }
   };
-  
+
   useFocusEffect(
     useCallback(() => {
-      fetchReferrals(); 
-    }, [userInfo])
+      fetchReferrals();
+    }, [userInfo]),
   );
-  
 
   const handleFilterSelect = (filterValue: string) => {
     setSelectedFilter(filterValue);
@@ -156,12 +155,12 @@ const ReferralList = () => {
                   </BaseText>
                 </View>
               </View>
-              {/* <BaseText style={styles.info}>
+              <BaseText style={styles.info}>
                 Email ID:{' '}
                 <BaseText style={styles.infoValue}>
                   {item.email || '-'}
                 </BaseText>
-              </BaseText> */}
+              </BaseText>
               <BaseText style={styles.info}>
                 Phone Number:{' '}
                 <BaseText style={styles.infoValue}>{item.phone}</BaseText>
@@ -180,12 +179,10 @@ const ReferralList = () => {
           ListEmptyComponent={
             <View style={{alignItems: 'center', marginTop: 60}}>
               <Imagepath.REFERRAL_NO_DATA />
-              <BaseTextBold
-                style={styles.empty_title}>
+              <BaseTextBold style={styles.empty_title}>
                 No Referrals Yet
               </BaseTextBold>
-              <BaseText
-                style={styles.empty_sub_title}>
+              <BaseText style={styles.empty_sub_title}>
                 Refer your friends and earn exciting rewards when they book a
                 property.
               </BaseText>
@@ -213,7 +210,10 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Black
+          : GlobalStyles.colors.Light_Grey,
       paddingHorizontal: 16,
     },
     heading: {
@@ -323,15 +323,21 @@ const style = (colors: any) =>
       fontWeight: '600',
     },
     empty_title: {
-      fontSize: 20, 
-      marginBottom: 8, 
+      fontSize: 20,
+      marginBottom: 8,
       textAlign: 'center',
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
     },
     empty_sub_title: {
       fontSize: 16,
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       textAlign: 'center',
       maxWidth: 328,
-    }
+    },
   });

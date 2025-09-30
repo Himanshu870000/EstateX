@@ -1,4 +1,5 @@
-import React, { useContext } from 'react';
+/* eslint-disable react/no-unstable-nested-components */
+import React, {useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -17,13 +18,12 @@ import {RootStackParamList} from '../navigation/type';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {ThemeContext} from '../theme/ThemeProvider';
 type StepProps = {
   number: number;
   description?: string;
   ImageComponent: React.FC;
 };
-
 
 const TdsScreen: React.FC = () => {
   const openWebsite = () => {
@@ -32,22 +32,24 @@ const TdsScreen: React.FC = () => {
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const Step: React.FC<StepProps> = ({number, description, ImageComponent}) => (
-  <View style={{marginBottom: 24}}>
-    {description && (
-      <BaseText style={styles.stepBaseText}>
-        <BaseTextBold style={styles.boldBaseText}>Step {number}:</BaseTextBold>{' '}
-        {description}
-      </BaseText>
-    )}
-    <View style={{marginTop: 10}}>
-      <ImageComponent />
+    <View style={{marginBottom: 24}}>
+      {description && (
+        <BaseText style={styles.stepBaseText}>
+          <BaseTextBold style={styles.boldBaseText}>
+            Step {number}:
+          </BaseTextBold>{' '}
+          {description}
+        </BaseText>
+      )}
+      <View style={{marginTop: 10}}>
+        <ImageComponent />
+      </View>
     </View>
-  </View>
-);
+  );
 
   return (
     <View style={styles.container1}>
@@ -84,97 +86,114 @@ const TdsScreen: React.FC = () => {
             description="Log in to your account on the Income Tax e-filing portal. Select e-File > click on e-Pay Tax from the dropdown as shown below"
             ImageComponent={Imagepath.STEP1_SVG}
           />
-          <Step number={2}
-          description="Click on ‘+ New Payment’"
-          ImageComponent={Imagepath.STEP2_SVG} />
-          <Step number={3}
-          description="Click on the proceed button on the tab ‘26QB- TDS on Property’ as highlighted below"
-          ImageComponent={Imagepath.STEP3_SVG} />
-          <View style={{ paddingBottom: 20}}>
-      <BaseText style={styles.stepBaseText}>
-        <BaseText style={styles.stepBaseText}>Note:</BaseText> In the next few steps, you will have to add the following details:
-      </BaseText>
+          <Step
+            number={2}
+            description="Click on ‘+ New Payment’"
+            ImageComponent={Imagepath.STEP2_SVG}
+          />
+          <Step
+            number={3}
+            description="Click on the proceed button on the tab ‘26QB- TDS on Property’ as highlighted below"
+            ImageComponent={Imagepath.STEP3_SVG}
+          />
+          <View style={{paddingBottom: 20}}>
+            <BaseText style={styles.stepBaseText}>
+              <BaseText style={styles.stepBaseText}>Note:</BaseText> In the next
+              few steps, you will have to add the following details:
+            </BaseText>
 
-      <View style={{ paddingLeft: 10 }}>
-        <BaseText style={styles.stepBaseText}>
-          • Add Buyer's Details
-        </BaseText>
-        <BaseText style={styles.stepBaseText}>
-          • Add Seller's Details
-        </BaseText>
-        <BaseText style={styles.stepBaseText}>
-          • Add Property Transferred Details
-        </BaseText>
-        <BaseText style={styles.stepBaseText}>
-          • Add Payment Details
-        </BaseText>
-      </View>
-    </View>
-          <Step number={4} 
-          description=" Add buyer’s details All your details will be auto-filled, but you can also change them if needed. After entering the details, click on ‘Continue’"
-          ImageComponent={Imagepath.STEP4_SVG} />
-          <Step number={5} 
-          description="Add Seller’s details Add all the details of the Seller like their PAN, address"
-          ImageComponent={Imagepath.STEP5_SVG} />
-          <Step number={6} 
-          description=" Add Property details Add all the property details like type, address and also the sale details like date of agreement, value etc. The tax amount will be calculated automatically. Once done, click on 'continue'"
-          ImageComponent={Imagepath.STEP6_SVG} />
-          <Step number={7} 
-          description="Add Payment details Select the payment mode and proceed to complete the payment. Once the payment is done, a challan will be generated."
-          ImageComponent={Imagepath.STEP7_SVG} />
+            <View style={{paddingLeft: 10}}>
+              <BaseText style={styles.stepBaseText}>
+                • Add Buyer's Details
+              </BaseText>
+              <BaseText style={styles.stepBaseText}>
+                • Add Seller's Details
+              </BaseText>
+              <BaseText style={styles.stepBaseText}>
+                • Add Property Transferred Details
+              </BaseText>
+              <BaseText style={styles.stepBaseText}>
+                • Add Payment Details
+              </BaseText>
+            </View>
+          </View>
+          <Step
+            number={4}
+            description=" Add buyer’s details
+            All your details will be auto-filled, but you can also change them if needed. After entering the details, click on ‘Continue’"
+            ImageComponent={Imagepath.STEP4_SVG}
+          />
+          <Step
+            number={5}
+            description="Add Seller’s details
+            Add all the details of the Seller like their PAN, address"
+            ImageComponent={Imagepath.STEP5_SVG}
+          />
+          <Step
+            number={6}
+            description=" Add Property details
+            Add all the property details like type, address and also the sale details like date of agreement, value etc. The tax amount will be calculated automatically. Once done, click on 'continue'"
+            ImageComponent={Imagepath.STEP6_SVG}
+          />
+          <Step
+            number={7}
+            description="Add Payment details
+            Select the payment mode and proceed to complete the payment. Once the payment is done, a challan will be generated."
+            ImageComponent={Imagepath.STEP7_SVG}
+          />
         </Card>
       </ScrollView>
     </View>
   );
 };
 
-
 export default TdsScreen;
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
-    backgroundColor: colors.background,
-  },
-  container1:{
-    backgroundColor:colors.background
-  },
-  heading: {
-    fontSize: RFValue(18),
-    marginBottom: 12,
-    marginTop:Platform.OS === 'ios' ? '15%': '10%',
-    color:colors.text1,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  paragraph: {
-    fontSize: RFValue(13),
-    color:colors.text3,
-    lineHeight: 20,
-    marginBottom: 10,
-  },
-  linkLabel: {
-    fontSize: RFValue(12),
-    color:colors.text3,
-  },
-  linkUrl: {
-    fontSize: RFValue(11),
-    color: GlobalStyles.colors.Light_blue,
-    textDecorationLine: 'none',
-  },
-  boldBaseText: {
-    fontSize: RFValue(12),
-    color:colors.text1
-  },
-  stepBaseText: {
-    fontSize: RFValue(13),
-    lineHeight: 22,
-    flexShrink: 1,
-    color:colors.text4,
-  },
-  stepContainer:{
-    flexDirection: 'row',
-    alignItems:'center',
-    marginBottom: 14,
-  }
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      paddingHorizontal: 16,
+      paddingBottom: 24,
+      backgroundColor: colors.background,
+    },
+    container1: {
+      backgroundColor: colors.background,
+    },
+    heading: {
+      fontSize: RFValue(18),
+      marginBottom: 12,
+      marginTop: Platform.OS === 'ios' ? '15%' : '10%',
+      color: colors.text1,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    paragraph: {
+      fontSize: RFValue(13),
+      color: colors.text3,
+      lineHeight: 20,
+      marginBottom: 10,
+    },
+    linkLabel: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+    },
+    linkUrl: {
+      fontSize: RFValue(11),
+      color: GlobalStyles.colors.Light_blue,
+      textDecorationLine: 'none',
+    },
+    boldBaseText: {
+      fontSize: RFValue(12),
+      color: colors.text1,
+    },
+    stepBaseText: {
+      fontSize: RFValue(13),
+      lineHeight: 22,
+      flexShrink: 1,
+      color: colors.text4,
+    },
+    stepContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 14,
+    },
+  });

@@ -1,4 +1,5 @@
-import React, {useContext,useCallback, useEffect, useState} from 'react';
+/* eslint-disable react/no-unstable-nested-components */
+import React, {useContext, useCallback, useEffect, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -26,7 +27,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import SmartImage from '../../components/Common/SmartImage';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import {ThemeContext} from '../../theme/ThemeProvider';
 
 const BlogList = () => {
   const navigation =
@@ -34,7 +35,7 @@ const BlogList = () => {
   const dispatch = useDispatch<AppDispatch>();
   const {blogs} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const [refreshing, setRefreshing] = useState(false);
 
   const styles = style(colors);
@@ -42,16 +43,17 @@ const BlogList = () => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
+
+    const day = date.toLocaleDateString('en-GB', {day: 'numeric'});
+    const month = date.toLocaleDateString('en-GB', {month: 'long'});
+    const year = date.toLocaleDateString('en-GB', {year: 'numeric'});
+
+    return `${day} ${month}, ${year}`;
   };
+
   const fetchBlogs = useCallback(() => {
     setLoading(true);
-    return dispatch(getBlogs())
-      .finally(() => setLoading(false));
+    return dispatch(getBlogs()).finally(() => setLoading(false));
   }, [dispatch]);
 
   useEffect(() => {
@@ -60,8 +62,7 @@ const BlogList = () => {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    dispatch(getBlogs())
-      .finally(() => setRefreshing(false));
+    dispatch(getBlogs()).finally(() => setRefreshing(false));
   }, [dispatch]);
 
   useEffect(() => {
@@ -87,8 +88,12 @@ const BlogList = () => {
               style={styles.image}
               showLoader={true}
               useDataUrl={false}
-              onLoad={() => console.log('Blog image loaded successfully:', item?.title)}
-              onError={(error) => console.error('Blog image failed to load:', item?.title, error)}
+              onLoad={() =>
+                console.log('Blog image loaded successfully:', item?.title)
+              }
+              onError={error =>
+                console.error('Blog image failed to load:', item?.title, error)
+              }
             />
             <View style={styles.typeRow}>
               <BaseText style={styles.typeBaseText}>
@@ -107,7 +112,9 @@ const BlogList = () => {
               {formatDate(item?.createdDate)}
             </BaseTextBold>
             <TouchableOpacity
-              onPress={() => navigation.navigate('BlogScreen', {blogData: item})}>
+              onPress={() =>
+                navigation.navigate('BlogScreen', {blogData: item})
+              }>
               <BaseTextBold style={styles.readMore}>Read more</BaseTextBold>
             </TouchableOpacity>
           </View>
@@ -169,111 +176,112 @@ const BlogList = () => {
 
 export default BlogList;
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    paddingHorizontal: 16,
-    paddingBottom: 40,
-    backgroundColor: colors.Light_Grey,
-  },
-  heading: {
-    fontSize: RFValue(18),
-    marginBottom: 10,
-    marginTop: 60,
-    marginLeft:'2%',
-    color: colors.text1,
-    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  cardContainer: {
-    marginBottom: 20,
-  },
-  card: {
-    backgroundColor: 'transparent',
-    borderRadius: 16,
-    padding: 12,
-    // shadowColor: GlobalStyles.colors.ShadowColor,
-    // shadowOffset: { width: 0, height: 2 },
-    // shadowOpacity: 0.08,
-    // shadowRadius: 6,
-    // elevation: 2,
-    // borderWidth: 1,
-    // borderColor: colors.grey,
-  },
-  imageWrapper: {
-    position: 'relative',
-    width: '100%',
-    aspectRatio: 1.6,
-    marginBottom: 12,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 12,
-    resizeMode: 'cover',
-    backgroundColor: colors.grey,
-  },
-  typeRow: {
-    position: 'absolute',
-    top: 15,
-    left: 10,
-  },
-  typeBaseText: {
-    fontSize: RFValue(11),
-    fontWeight: '600',
-    color: GlobalStyles.colors.White,
-    backgroundColor: '#00000066',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  bookmarkIcon: {
-    position: 'absolute',
-    top: 20,
-    right: 10,
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  content: {
-    fontSize: RFValue(15),
-    textAlign: 'left',
-    marginBottom: 8,
-    color: colors.text1,
-    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
-    lineHeight: 20,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  date: {
-    fontSize: RFValue(11),
-    color: 'gray',
-    fontWeight: '400',
-    fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
-    marginTop:'3%'
-  },
-  readMore: {
-    fontSize: RFValue(13),
-    color: colors.Sky_Blue,
-    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  shimmerWrapper: {
-    padding: 16,
-    paddingTop: 60,
-  },
-  shimmer: {
-    marginBottom: 20,
-    height: 220,
-    borderRadius: 12,
-    width: '100%',
-  },
-  emptyContainer: {
-    marginTop: 80,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: RFValue(16),
-    marginVertical: 12,
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      paddingHorizontal: 16,
+      paddingBottom: 40,
+      backgroundColor: colors.Light_Grey,
+    },
+    heading: {
+      fontSize: RFValue(18),
+      marginBottom: 10,
+      marginTop: 60,
+      marginLeft: '2%',
+      color: colors.text1,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    cardContainer: {
+      marginBottom: 20,
+    },
+    card: {
+      backgroundColor: 'transparent',
+      borderRadius: 16,
+      padding: 12,
+      // shadowColor: GlobalStyles.colors.ShadowColor,
+      // shadowOffset: { width: 0, height: 2 },
+      // shadowOpacity: 0.08,
+      // shadowRadius: 6,
+      // elevation: 2,
+      // borderWidth: 1,
+      // borderColor: colors.grey,
+    },
+    imageWrapper: {
+      position: 'relative',
+      width: '100%',
+      aspectRatio: 1.6,
+      marginBottom: 12,
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+      borderRadius: 12,
+      resizeMode: 'cover',
+      backgroundColor: colors.grey,
+    },
+    typeRow: {
+      position: 'absolute',
+      top: 15,
+      left: 10,
+    },
+    typeBaseText: {
+      fontSize: RFValue(11),
+      fontWeight: '600',
+      color: GlobalStyles.colors.White,
+      backgroundColor: '#00000066',
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 6,
+    },
+    bookmarkIcon: {
+      position: 'absolute',
+      top: 20,
+      right: 10,
+      width: 20,
+      height: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    content: {
+      fontSize: RFValue(15),
+      textAlign: 'left',
+      marginBottom: 8,
+      color: colors.text1,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+      lineHeight: 20,
+    },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    date: {
+      fontSize: RFValue(11),
+      color: 'gray',
+      fontWeight: '400',
+      fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
+      marginTop: '3%',
+    },
+    readMore: {
+      fontSize: RFValue(13),
+      color: colors.Sky_Blue,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    shimmerWrapper: {
+      padding: 16,
+      paddingTop: 60,
+    },
+    shimmer: {
+      marginBottom: 20,
+      height: 220,
+      borderRadius: 12,
+      width: '100%',
+    },
+    emptyContainer: {
+      marginTop: 80,
+      alignItems: 'center',
+    },
+    emptyText: {
+      fontSize: RFValue(16),
+      marginVertical: 12,
+    },
+  });

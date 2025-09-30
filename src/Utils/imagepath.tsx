@@ -165,16 +165,17 @@ import MapIcon from '../assets/SVGImages/Map/MapIcon.svg';
 import Logo from '../assets/Logo.svg';
 import Logo_Dark from '../assets/Logo_Dark.svg';
 import InvoiceEmptyScreen from '../assets/SVGImages/EmptyScreenImages/InvoiceEmptyScreen.svg';
-import Right_Arrow_White from "../assets/SVGImages/Arrow/Right_Arrow_White.svg"
-import Calendar_White from "../assets/SVGImages/dark_mode_icons/calendar.svg"
-import Clock_White from "../assets/SVGImages/dark_mode_icons/clock.svg"
-import Location_White from "../assets/SVGImages/dark_mode_icons/location.svg"
-import DOWN_ARROW_WHITE from "../assets/SVGImages/dark_mode_icons/downArrow.svg"
-import HOME_WHITE from '../assets/SVGImages/dark_mode_icons/Home.svg'
-import UP_ARROW_WHITE from '../assets/SVGImages/Arrow/Up_Arrow_White.svg'
-import UP_ARROW_BLACK from '../assets/SVGImages/Arrow/Up_Arrow_black.svg'
-import FORCE_UPDATE_ICON from '../assets/SVGImages/ForceUpdate/ForceUpdate.svg'
-import FORCE_UPDATE_BACKGROUND from '../assets/SVGImages/ForceUpdate/ForceUpdateBack.svg'
+import Right_Arrow_White from '../assets/SVGImages/Arrow/Right_Arrow_White.svg';
+import Calendar_White from '../assets/SVGImages/dark_mode_icons/calendar.svg';
+import Clock_White from '../assets/SVGImages/dark_mode_icons/clock.svg';
+import Location_White from '../assets/SVGImages/dark_mode_icons/location.svg';
+import DOWN_ARROW_WHITE from '../assets/SVGImages/dark_mode_icons/downArrow.svg';
+import HOME_WHITE from '../assets/SVGImages/dark_mode_icons/Home.svg';
+import UP_ARROW_WHITE from '../assets/SVGImages/Arrow/Up_Arrow_White.svg';
+import UP_ARROW_BLACK from '../assets/SVGImages/Arrow/Up_Arrow_black.svg';
+import FORCE_UPDATE_ICON from '../assets/SVGImages/ForceUpdate/ForceUpdate.svg';
+import FORCE_UPDATE_BACKGROUND from '../assets/SVGImages/ForceUpdate/ForceUpdateBack.svg';
+import Eye_p from '../assets/SVGImages/Documents/Eye_p.svg';
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -315,6 +316,7 @@ const Imagepath = {
   Services: Services,
   Notification_E: Notification_E,
   EmptyBlog: Notification_E,
+  EYE_P: Eye_p,
 
   BANK_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/bank.png'),
   UNIT_DETAILS_EMPTY_SCREEN: require('../assets/SVGImages/EmptyScreen/Unit_Details.png'),
@@ -364,20 +366,20 @@ const Imagepath = {
   Support_D: Support_D,
   Tds_D: Tds_D,
   Faq_D: Faq_D,
-  RIGHT_ARROW_WHITE_SVG:Right_Arrow_White,
-  CALENDAR_WHITE_SVG:Calendar_White,
-  CLOCK_WHITE_SVG:Clock_White,
-  Booking_Logo_D:Booking_Logo_D,
-  Project_Logo_D:Project_Logo_D,
-  Event_Logo_D:Event_Logo_D,
-  Visit_Logo_D:Visit_Logo_D,
-  LOCATION_WHITE_SVG:Location_White,
-  DOWN_ARROW_ICON_SVG:DOWN_ARROW_WHITE,
-  HOME_ICON_SVG:HOME_WHITE,
+  RIGHT_ARROW_WHITE_SVG: Right_Arrow_White,
+  CALENDAR_WHITE_SVG: Calendar_White,
+  CLOCK_WHITE_SVG: Clock_White,
+  Booking_Logo_D: Booking_Logo_D,
+  Project_Logo_D: Project_Logo_D,
+  Event_Logo_D: Event_Logo_D,
+  Visit_Logo_D: Visit_Logo_D,
+  LOCATION_WHITE_SVG: Location_White,
+  DOWN_ARROW_ICON_SVG: DOWN_ARROW_WHITE,
+  HOME_ICON_SVG: HOME_WHITE,
   UP_ARROW_WHITE: UP_ARROW_WHITE,
   UP_ARROW_BLACK: UP_ARROW_BLACK,
-  FORCE_UPDATE_ICON:FORCE_UPDATE_ICON,
-  FORCE_UPDATE_BACK:FORCE_UPDATE_BACKGROUND
+  FORCE_UPDATE_ICON: FORCE_UPDATE_ICON,
+  FORCE_UPDATE_BACK: FORCE_UPDATE_BACKGROUND,
 };
 
 export default Imagepath;

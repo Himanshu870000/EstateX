@@ -1,4 +1,10 @@
-import React, {useCallback, useContext, useEffect, useRef, useState} from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   View,
   StyleSheet,
@@ -24,7 +30,11 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import FastImage from 'react-native-fast-image';
 import {useDispatch, useSelector} from 'react-redux';
-import {getAppVersion, getDashboardData, getMaintainaceInfo} from '../redux/Slices/authSlice/thunk';
+import {
+  getAppVersion,
+  getDashboardData,
+  getMaintainaceInfo,
+} from '../redux/Slices/authSlice/thunk';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
@@ -44,7 +54,6 @@ import ForceUpdateModal from '../components/ForceUpdateModal';
 import UpdateAvailable from '../components/UpdateAvailable';
 import MaintenanceModal from '../components/MaintenanceCard';
 
-
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
 const {width} = Dimensions.get('window');
@@ -52,10 +61,9 @@ const {width} = Dimensions.get('window');
 const DashboardScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    const scheme = useColorScheme();
+  const scheme = useColorScheme();
   const {colors} = useContext(ThemeContext);
   const styles = style(colors, scheme);
-
 
   const dispatch = useDispatch();
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
@@ -77,9 +85,9 @@ const DashboardScreen = () => {
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
   const isProgrammaticScroll = useRef(false);
-  const handleContinueClick = ()=>{
-    setIsUnderMaintenance(false)
-  }
+  const handleContinueClick = () => {
+    setIsUnderMaintenance(false);
+  };
 
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {
@@ -187,16 +195,16 @@ const DashboardScreen = () => {
     dispatch(getAppVersion())
       .unwrap()
       .then(res => {
-        console.log("response in app version ---->", res);
-  
+        console.log('response in app version ---->', res);
+
         const readableVersion = parseInt(
-          DeviceInfo.getReadableVersion().replaceAll('.', '')
+          DeviceInfo.getReadableVersion().replaceAll('.', ''),
         );
-  
-        console.log("Readable version:", readableVersion);
-        console.log("Firestore Android version:", res?.android?.appUrl);
-        console.log("Firestore iOS version:", res?.iOS?.appUrl);
-  
+
+        console.log('Readable version:', readableVersion);
+        console.log('Firestore Android version:', res?.android?.appUrl);
+        console.log('Firestore iOS version:', res?.iOS?.appUrl);
+
         const version = Platform.select({
           android: res?.android,
           ios: res?.iOS,
@@ -206,13 +214,16 @@ const DashboardScreen = () => {
         dispatch(getMaintainaceInfo())
           .unwrap()
           .then(response => {
-            console.log("maintenance response ---->", response?.underMaintenance)
+            console.log(
+              'maintenance response ---->',
+              response?.underMaintenance,
+            );
             if (response?.underMaintenance) {
-                setTimeout(() => {
-                  setIsUnderMaintenance(response?.underMaintenance);
-                  console.log("maintenance setime out true ---->")
-                  setUnderMaintenanceInfo(response);
-                }, 1000);
+              setTimeout(() => {
+                setIsUnderMaintenance(response?.underMaintenance);
+                console.log('maintenance setime out true ---->');
+                setUnderMaintenanceInfo(response);
+              }, 1000);
             } else {
               if (readableVersion < version?.currentVersion) {
                 if (version?.forceUpdate) {
@@ -234,7 +245,7 @@ const DashboardScreen = () => {
   };
 
   const handleForceUpdate = useCallback(() => {
-    console.log("IOS app URL ---->",versionDetail.appUrl)
+    console.log('IOS app URL ---->', versionDetail.appUrl);
     Linking.openURL(versionDetail?.appUrl);
   });
 
@@ -285,7 +296,7 @@ const DashboardScreen = () => {
     referValue?: string | number,
   ) => {
     const isPercentage = title === 'Payments' || title === 'Handover';
-  
+
     // ✅ Determine display value
     let displayValue: string;
     if (title === 'Support') {
@@ -297,7 +308,7 @@ const DashboardScreen = () => {
     } else {
       displayValue = `${percent}`;
     }
-  
+
     // ✅ Calculate progress value
     let progressValue = 0;
     if (isPercentage) {
@@ -313,10 +324,10 @@ const DashboardScreen = () => {
     } else {
       progressValue = 0.5; // fallback
     }
-  
+
     // ✅ Disable card if Handover is 0
     const isDisabled = title === 'Handover' && Number(percent) === 0;
-  
+
     return (
       <TouchableOpacity
         style={[
@@ -331,13 +342,10 @@ const DashboardScreen = () => {
         }}
         disabled={isDisabled}>
         <BaseTextBold
-          style={[
-            styles.progressTitle,
-            isDisabled && {color: '#999'},
-          ]}>
+          style={[styles.progressTitle, isDisabled && {color: '#999'}]}>
           {title}
         </BaseTextBold>
-  
+
         <View style={styles.progressCircleContainer}>
           <Progress.Circle
             size={Platform.OS === 'ios' ? 100 : 110}
@@ -365,7 +373,6 @@ const DashboardScreen = () => {
       </TouchableOpacity>
     );
   };
-  
 
   const SHORTCUTS: {
     label: string;
@@ -404,8 +411,8 @@ const DashboardScreen = () => {
   console.log('currentProject', currentProject);
   return (
     <View style={styles.container}>
-      <ScrollView 
-        contentContainerStyle={{ paddingBottom: 150 }} 
+      <ScrollView
+        contentContainerStyle={{paddingBottom: 150}}
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -414,18 +421,26 @@ const DashboardScreen = () => {
             onRefresh={onRefresh}
             colors={[GlobalStyles.colors.Dark_Blue]}
             tintColor={GlobalStyles.colors.Dark_Blue}
-            progressBackgroundColor={colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White}
+            progressBackgroundColor={
+              colors?.currentTheme === 'dark'
+                ? GlobalStyles.colors.Dark_Grey
+                : GlobalStyles.colors.White
+            }
           />
-        }
-      >
-        <View style={{ padding: 12, paddingTop: -10,  }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -5 }}>
+        }>
+        <View style={{padding: 12, paddingTop: -10}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: -5,
+            }}>
             <BaseTextBold style={styles.welcomeBaseText}>
-              Welcome {currentUser?.customerData?.matchedUser?.Name}
+              Welcome {currentUser?.customerData?.matchedUser?.Name}!
             </BaseTextBold>
             <FastImage
               source={Imagepath.HI_GIF}
-              style={{width: 60, height: 60, marginTop: '4%',}}
+              style={{width: 60, height: 60, marginTop: '2%'}}
             />
           </View>
           <BaseTextBold style={styles.dateBaseText}>
@@ -433,7 +448,9 @@ const DashboardScreen = () => {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
-            }).format(new Date())}
+            })
+              .format(new Date())
+              .replace(/ (\w+) (\d{4})$/, ' $1, $2')}
           </BaseTextBold>
         </View>
 
@@ -448,7 +465,10 @@ const DashboardScreen = () => {
               flex: 1,
               justifyContent: 'center',
               elevation: 2,
-              backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White
+              backgroundColor:
+                colors?.currentTheme === 'dark'
+                  ? GlobalStyles.colors.Dark_Grey
+                  : GlobalStyles.colors.White,
             }}>
             <View
               style={{
@@ -552,58 +572,78 @@ const DashboardScreen = () => {
               value: parseFloat(status.value),
             }));
             return (
-              <View style={{ width: wp(100) }}>
+              <View style={{width: wp(100)}}>
                 {item.construction_status?.length > 0 ? (
-                  <ConstructionChart
-                    construction_status={mappedData}
-                  />
+                  <ConstructionChart construction_status={mappedData} />
                 ) : (
-                  <View style={{
-                    width: SCREEN_WIDTH - 40, 
-                    alignSelf: 'center', 
-                    paddingVertical: 30,
-                    marginBottom: 20,
-                    marginTop:10,
-                    borderRadius: 16, 
-                    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White, 
-                    elevation: 4,
-                    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-                    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
-                    shadowOffset: {width: 0, height: 2},
-                    shadowRadius: 6,
-                  }}>
-                                          <BaseTextBold style={{
-                        fontSize: RFValue(16), 
-                        fontWeight: '600', 
+                  <View
+                    style={{
+                      width: SCREEN_WIDTH - 40,
+                      alignSelf: 'center',
+                      paddingVertical: 30,
+                      marginBottom: 20,
+                      marginTop: 10,
+                      borderRadius: 16,
+                      backgroundColor:
+                        colors?.currentTheme === 'dark'
+                          ? GlobalStyles.colors.Dark_Grey
+                          : GlobalStyles.colors.White,
+                      elevation: 4,
+                      shadowColor:
+                        colors?.currentTheme === 'dark'
+                          ? GlobalStyles.colors.White
+                          : GlobalStyles.colors.Black,
+                      shadowOpacity:
+                        colors?.currentTheme === 'dark' ? 0.1 : 0.1,
+                      shadowOffset: {width: 0, height: 2},
+                      shadowRadius: 6,
+                    }}>
+                    <BaseTextBold
+                      style={{
+                        fontSize: RFValue(16),
+                        fontWeight: '600',
                         marginBottom: 20,
                         textAlign: 'center',
-                        color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
+                        color:
+                          colors?.currentTheme === 'dark'
+                            ? GlobalStyles.colors.White
+                            : GlobalStyles.colors.Black,
                       }}>
-                        Construction Status
-                      </BaseTextBold>
-                    <View style={{
-                      justifyContent: 'center',
-                      width: '100%',
-                      alignItems: 'center',
-                      paddingHorizontal: 30,
-                      gap: 24
-                    }}>
+                      Construction Status
+                    </BaseTextBold>
+                    <View
+                      style={{
+                        justifyContent: 'center',
+                        width: '100%',
+                        alignItems: 'center',
+                        paddingHorizontal: 30,
+                        gap: 24,
+                      }}>
                       <Imagepath.NoConstruction width={60} height={60} />
-                      <BaseTextBold style={{ 
-                        textAlign: 'center', 
-                        fontSize: RFValue(14),
-                        marginBottom: 8,
-                        color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
-                      }}>
+                      <BaseTextBold
+                        style={{
+                          textAlign: 'center',
+                          fontSize: RFValue(14),
+                          marginBottom: 8,
+                          color:
+                            colors?.currentTheme === 'dark'
+                              ? GlobalStyles.colors.White
+                              : GlobalStyles.colors.Black,
+                        }}>
                         Construction Updates Coming Soon
                       </BaseTextBold>
-                      <BaseText style={{ 
-                        textAlign: 'center', 
-                        fontSize: RFValue(12),
-                        color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-                        lineHeight: 18
-                      }}>
-                        We'll update this section once construction begins or data is shared.
+                      <BaseText
+                        style={{
+                          textAlign: 'center',
+                          fontSize: RFValue(12),
+                          color:
+                            colors?.currentTheme === 'dark'
+                              ? GlobalStyles.colors.White
+                              : GlobalStyles.colors.Dark_Grey,
+                          lineHeight: 18,
+                        }}>
+                        We'll update this section once construction begins or
+                        data is shared.
                       </BaseText>
                     </View>
                   </View>
@@ -613,8 +653,7 @@ const DashboardScreen = () => {
           }}
           onMomentumScrollEnd={handleScroll}
         />
-        {console.log(projects)
-        }
+        {console.log(projects)}
 
         <TouchableOpacity
           style={[styles.infoCard, {marginBottom: '5%'}]}
@@ -631,7 +670,7 @@ const DashboardScreen = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.infoCard,{marginBottom: 0}]}
+          style={[styles.infoCard, {marginBottom: 0}]}
           onPress={() => navigation.navigate('TdsScreen')}>
           <View style={{marginLeft: '2%'}}>
             <BaseTextBold style={styles.infoTitle}>
@@ -668,7 +707,7 @@ const DashboardScreen = () => {
               '#ff7e19',
               'Pending',
               'SupportScreen',
-              dashboardData?.supportValue,   
+              dashboardData?.supportValue,
             )}
             {renderProgressCard(
               'Refer & Earn',
@@ -677,11 +716,10 @@ const DashboardScreen = () => {
               'Accepted',
               'ReferralList',
               undefined,
-              dashboardData?.referValue,    
+              dashboardData?.referValue,
             )}
           </View>
         )}
-
 
         {/* Refer & Earn */}
         <LinearGradient
@@ -735,9 +773,9 @@ const DashboardScreen = () => {
               {
                 icon:
                   colors?.currentTheme == 'dark' ? (
-                    <Imagepath.Blogs_D />
+                    <Imagepath.Blogs_D width={50} height={50} />
                   ) : (
-                    <Imagepath.BLOGS_SVG />
+                    <Imagepath.BLOGS_SVG width={50} height={50} />
                   ),
                 label: 'Blogs',
                 screen: 'BlogList',
@@ -747,9 +785,9 @@ const DashboardScreen = () => {
               {
                 icon:
                   colors?.currentTheme == 'dark' ? (
-                    <Imagepath.Service_D />
+                    <Imagepath.Service_D width={50} height={50} />
                   ) : (
-                    <Imagepath.SERVICE_HOME_SVG />
+                    <Imagepath.SERVICE_HOME_SVG width={50} height={50} />
                   ),
                 label: 'Services',
                 screen: 'Service',
@@ -784,15 +822,15 @@ const DashboardScreen = () => {
 
       <UpdateAvailable
         visible={isUpdateAvailable}
-        onLater={() => setIsUpdateAvailable(false)}   
-        onInstallNow={handleForceUpdate}                                       
+        onLater={() => setIsUpdateAvailable(false)}
+        onInstallNow={handleForceUpdate}
       />
 
       <ForceUpdateModal
-       visible={isForceUpdate}
-        onInstallNow={handleForceUpdate}                                       
+        visible={isForceUpdate}
+        onInstallNow={handleForceUpdate}
       />
-       <MaintenanceModal
+      <MaintenanceModal
         visible={isUnderMaintenance}
         onInstallNow={handleContinueClick}
       />
@@ -805,185 +843,241 @@ export default DashboardScreen;
 const style = (colors: any, scheme: 'light' | 'dark' | null) =>
   StyleSheet.create({
     container: {
-    flex: 1, 
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: GlobalStyles.colors.White,
-    borderBottomWidth: 0.5,
-  },
-  logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
-  welcomeBaseText: {
-    fontSize: RFValue(16),
-    marginTop: 10,
-    paddingRight:'10%',
-    width:'80%',
-    marginLeft: 10,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal',
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-  },
-  dateBaseText: {
-    fontSize: RFValue(12),
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-    marginLeft: 10,
-    marginTop: -5,
-    marginBottom: 0,
-  },
-  card: {
-    flexDirection: 'row',
+      flex: 1,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Black
+          : GlobalStyles.colors.Light_Grey,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 16,
+      backgroundColor: GlobalStyles.colors.White,
+      borderBottomWidth: 0.5,
+    },
+    logo: {width: 36, height: 36, resizeMode: 'contain', marginRight: 12},
+    welcomeBaseText: {
+      fontSize: RFValue(16),
+      marginTop: 10,
+      paddingRight: '10%',
+      width: '80%',
+      marginLeft: 10,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    dateBaseText: {
+      fontSize: RFValue(12),
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Dark_Grey,
+      marginLeft: 10,
+      marginTop: -5,
+      marginBottom: 0,
+    },
+    card: {
+      flexDirection: 'row',
       justifyContent: 'space-around',
-      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : colors.background,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Dark_Grey
+          : colors.background,
       paddingVertical: 16,
       marginBottom: '5%',
       borderRadius: 16,
       marginHorizontal: 16,
       elevation: 4,
-      shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      shadowColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       shadowOffset: {width: 0, height: 2},
-       shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
+      shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
       shadowRadius: 8,
-  },
-  shortcutsWrapper: {
-    alignItems: 'center',
-  },
-  shortcutsIndicator: {
-    width: 40,
-    height: 6,
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    borderRadius: 3,
-    marginBottom: 8,
-  },
-  shortcutsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-    paddingVertical: 24,
-    marginBottom: 10,
-    borderRadius: 20,
-    marginHorizontal: 16,
-    elevation: 4,
-    shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-    shadowOffset: {width: 0, height: 4},
-    shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.15,
-    shadowRadius: 12,
-  },
-  shortcutItem: {
-    alignItems: 'center',
-    flex: 1,
-    paddingHorizontal: 8,
-    minHeight: 80,
-  },
-  iconContainer: {
-    marginBottom: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shortcutLabel: {
-    fontSize: RFValue(12),
-    textAlign: 'center',
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-    fontWeight: '500',
-    lineHeight: 16,
-    maxWidth: 80,
-  },
-  item: {
-    alignItems: 'center',
-    width: 80,
-  },
-  label: {
-    fontSize: RFValue(11),
-    textAlign: 'center',
-    marginTop: 6,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-  },
-  infoCard: {
-    marginHorizontal: 16,
-    // marginTop: 12,
-    padding: 30,
-    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-    borderRadius: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    elevation: 2,
-    marginBottom: 10,
-  },
-  infoTitle: {
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    right: 20,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
-  },
-  infoSub: {
-    fontSize: RFValue(12),
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-    width: width * 0.55,
-    right: 20,
-  },
-  progressGrid: {
+    },
+    shortcutsWrapper: {
+      alignItems: 'center',
+    },
+    shortcutsIndicator: {
+      width: 40,
+      height: 6,
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      borderRadius: 3,
+      marginBottom: 8,
+    },
+    shortcutsContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      paddingVertical: 24,
+      marginBottom: 10,
+      borderRadius: 20,
+      marginHorizontal: 16,
+      elevation: 4,
+      shadowColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+      shadowOffset: {width: 0, height: 4},
+      shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.15,
+      shadowRadius: 12,
+    },
+    shortcutItem: {
+      alignItems: 'center',
+      flex: 1,
+      paddingHorizontal: 8,
+      minHeight: 80,
+    },
+    iconContainer: {
+      marginBottom: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    shortcutLabel: {
+      fontSize: RFValue(12),
+      textAlign: 'center',
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+      fontWeight: '500',
+      lineHeight: 16,
+      maxWidth: 80,
+    },
+    item: {
+      alignItems: 'center',
+      width: 80,
+    },
+    label: {
+      fontSize: RFValue(11),
+      textAlign: 'center',
+      marginTop: 6,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    infoCard: {
+      marginHorizontal: 16,
+      // marginTop: 12,
+      padding: 30,
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      borderRadius: 12,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      elevation: 2,
+      marginBottom: 10,
+    },
+    infoTitle: {
+      fontSize: RFValue(14),
+      fontWeight: '600',
+      right: 20,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    infoSub: {
+      fontSize: RFValue(12),
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Dark_Grey,
+      width: width * 0.55,
+      right: 20,
+    },
+    progressGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-around',
       marginTop: 20,
       marginHorizontal: Platform.OS === 'ios' ? 9 : 10,
       paddingHorizontal: 0,
-  },
-  progressCard: {
-    width: width / 2.2,
-    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-    borderRadius: 12,
-    padding: Platform.OS === 'ios' ? 15 : 16,
-    alignItems: 'center',
-    marginBottom: 20,
-    elevation: 2,
-    shadowColor: Platform.OS === 'ios' ? (colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black) : undefined,
-    shadowOffset: Platform.OS === 'ios' ? {width: 0, height: 2} : undefined,
-    shadowOpacity: Platform.OS === 'ios' ? (colors?.currentTheme === 'dark' ? 0.1 : 0.1) : undefined,
-    shadowRadius: Platform.OS === 'ios' ? 4 : undefined,
-  },
-  progressCircleContainer: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 8,
-  },
-  progressBaseTextWrap: {
-    position: 'absolute',
-    top: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+    },
+    progressCard: {
+      width: width / 2.2,
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      borderRadius: 12,
+      padding: Platform.OS === 'ios' ? 15 : 16,
+      alignItems: 'center',
+      marginBottom: 20,
+      elevation: 2,
+      shadowColor:
+        Platform.OS === 'ios'
+          ? colors?.currentTheme === 'dark'
+            ? GlobalStyles.colors.White
+            : GlobalStyles.colors.Black
+          : undefined,
+      shadowOffset: Platform.OS === 'ios' ? {width: 0, height: 2} : undefined,
+      shadowOpacity:
+        Platform.OS === 'ios'
+          ? colors?.currentTheme === 'dark'
+            ? 0.1
+            : 0.1
+          : undefined,
+      shadowRadius: Platform.OS === 'ios' ? 4 : undefined,
+    },
+    progressCircleContainer: {
+      position: 'relative',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginVertical: 8,
+    },
+    progressBaseTextWrap: {
+      position: 'absolute',
+      top: 28,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     progressLabel: {
-    fontSize: RFValue(10),
-    fontWeight: 'bold',
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-    textAlign: 'center',
-    marginBottom: Platform.OS === 'ios' ? 2 : 3,
-  },
-  progressSubBaseText: {
-    fontSize: RFValue(11),
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-    textAlign: 'center',
-  },
-  progressTitle: {
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    marginBottom: 20,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-  },
-  referralCard: {
+      fontSize: RFValue(10),
+      fontWeight: 'bold',
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Dark_Grey,
+      textAlign: 'center',
+      marginBottom: Platform.OS === 'ios' ? 2 : 3,
+    },
+    progressSubBaseText: {
+      fontSize: RFValue(11),
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Dark_Grey,
+      textAlign: 'center',
+    },
+    progressTitle: {
+      fontSize: RFValue(14),
+      fontWeight: '600',
+      marginBottom: 20,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    referralCard: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       borderRadius: 16,
       padding: Platform.OS == 'ios' ? -20 : 20,
       marginHorizontal: 16,
-       backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Dark_Grey : GlobalStyles.colors.White,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Dark_Grey
+          : GlobalStyles.colors.White,
       marginTop: 0,
-      shadowColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : '#000',
+      shadowColor:
+        colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : '#000',
       shadowOffset: {width: 0, height: 4},
       shadowOpacity: colors?.currentTheme === 'dark' ? 0.1 : 0.1,
       shadowRadius: 6,
@@ -991,122 +1085,142 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       height: 150,
     },
 
-  referralBaseText: {
-    color: scheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    marginBottom: 10,
-    marginLeft: Platform.OS === 'ios' ? 20 : 0
-  },
-  referralButton: {
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.White,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === 'ios' ? 10 : 5,
-    alignSelf: 'flex-start',
-    borderRadius: 50,
-    marginLeft:Platform.OS === 'ios' ? 20 : 0,
-    marginTop:Platform.OS === 'ios' ? 10 : 0,
-    marginBottom:Platform.OS === 'android' ? 10 : 0
-  },
-  referralButtonBaseText: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Blue,
-    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
+    referralBaseText: {
+      color:
+        scheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+      fontWeight: '600',
+      marginBottom: 10,
+      marginLeft: Platform.OS === 'ios' ? 20 : 0,
+    },
+    referralButton: {
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.White,
+      paddingHorizontal: 14,
+      paddingVertical: Platform.OS === 'ios' ? 10 : 5,
+      alignSelf: 'flex-start',
+      borderRadius: 50,
+      marginLeft: Platform.OS === 'ios' ? 20 : 0,
+      marginTop: Platform.OS === 'ios' ? 10 : 0,
+      marginBottom: Platform.OS === 'android' ? 10 : 0,
+    },
+    referralButtonBaseText: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Dark_Blue,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
 
     referralImage: {
       marginLeft: 10,
       right: Platform.OS === 'ios' ? 10 : -10,
     },
 
-  faqCard: {
-    flexDirection: 'row',
-    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-    borderRadius: 16,
-    marginHorizontal: 16,
-    marginTop: 20,
-    padding: 8,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    elevation: 2,
-  },
-  faqTitle: {
-    fontSize: RFValue(14),
-    fontWeight: '700',
-    left: 8,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
-  },
-  faqSubtitle: {
-    fontSize: RFValue(12),
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-    marginTop: 4,
-    width: '60%',
-    left: 8,
-  },
-  helpCard: {
-    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-    marginHorizontal: 16,
-    marginTop: 16,
-    padding: 16,
-    borderRadius: 16,
-    elevation: 2,
-  },
-  helpTitle: {
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    marginBottom: 16,
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black
-  },
-  helpRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  helpItem: {
-    alignItems: 'center',
-    width: 60,
-  },
-  helpLabel: {
-    fontSize: RFValue(10),
-    color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Grey,
-    marginTop: 6,
-    textAlign: 'center',
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  hiEmoji: {
-    width: 36,
-    height: 36,
-    resizeMode: 'contain',
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#d3d3d3',
-    marginHorizontal: 3,
-  },
-  dotActive: {
-    width: 16, // 👈 Wider width for active dot
-    height: 8,
-    borderRadius: 4, // Keep the pill shape
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    marginHorizontal: 4,
-  },
-  pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginVertical: 8,
-    marginBottom: 15,
-  },
-   carouselBaseText: {
-    position: 'absolute',
-    bottom: 24,
-    left: 40,
-    color: colors.white,
-    fontSize: RFValue(20),
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: {width: 1, height: 1},
-    textShadowRadius: 4,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-});
+    faqCard: {
+      flexDirection: 'row',
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      borderRadius: 16,
+      marginHorizontal: 16,
+      marginTop: 20,
+      padding: 8,
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      elevation: 2,
+    },
+    faqTitle: {
+      fontSize: RFValue(14),
+      fontWeight: '700',
+      left: 8,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    faqSubtitle: {
+      fontSize: RFValue(12),
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+      marginTop: 4,
+      width: '60%',
+      left: 8,
+    },
+    helpCard: {
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      marginHorizontal: 16,
+      marginTop: 16,
+      padding: 16,
+      borderRadius: 16,
+      elevation: 2,
+    },
+    helpTitle: {
+      fontSize: RFValue(14),
+      fontWeight: '600',
+      marginBottom: 16,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    helpRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+    },
+    helpItem: {
+      alignItems: 'center',
+      width: 60,
+    },
+    helpLabel: {
+      fontSize: RFValue(11),
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Dark_Grey,
+      marginTop: 6,
+      textAlign: 'center',
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    hiEmoji: {
+      width: 36,
+      height: 36,
+      resizeMode: 'contain',
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: '#d3d3d3',
+      marginHorizontal: 3,
+    },
+    dotActive: {
+      width: 16, // 👈 Wider width for active dot
+      height: 8,
+      borderRadius: 4, // Keep the pill shape
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      marginHorizontal: 4,
+    },
+    pagination: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginVertical: 8,
+      marginBottom: 15,
+    },
+    carouselBaseText: {
+      position: 'absolute',
+      bottom: 24,
+      left: 40,
+      color: colors.white,
+      fontSize: RFValue(20),
+      textShadowColor: 'rgba(0,0,0,0.5)',
+      textShadowOffset: {width: 1, height: 1},
+      textShadowRadius: 4,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+  });

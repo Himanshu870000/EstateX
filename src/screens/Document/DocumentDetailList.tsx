@@ -24,30 +24,36 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {WebView} from 'react-native-webview';
-import { wp } from '../../Utils/Responsive';
+import {wp} from '../../Utils/Responsive';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { useSelector } from 'react-redux';
-import { useAppDispatch } from '../../screens/SplashScreen';
-import { getSapDocument, getSapDocumentList, uploadTDSDocument } from '../../redux/Slices/authSlice/thunk';
+import {ThemeContext} from '../../theme/ThemeProvider';
+import {useSelector} from 'react-redux';
+import {useAppDispatch} from '../../screens/SplashScreen';
+import {
+  getSapDocument,
+  getSapDocumentList,
+  uploadTDSDocument,
+} from '../../redux/Slices/authSlice/thunk';
 import DropDown from '../../ReusableComponents/DropDown';
 import RNFetchBlob from 'react-native-blob-util';
 import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { pick, keepLocalCopy } from '@react-native-documents/picker';
-import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import {pick, keepLocalCopy} from '@react-native-documents/picker';
+import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 
-const TABS = ["My Documents", "Property Documents", "TDS"];
+const TABS = ['My Documents', 'Property Documents', 'TDS'];
 
-const DocumentDetailList = ({ route }: any) => {
-  const [activeTab, setActiveTab] = useState("My Documents");
+const DocumentDetailList = ({route}: any) => {
+  const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
+  const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(
+    null,
+  );
   const [loading, setLoading] = useState(false); // for PDF fetch
   const [loadingDocs, setLoadingDocs] = useState(true); // for docs list fetch
-  
+
   // TDS Upload States
   const [selectedProject, setSelectedProject] = useState<any>(null);
   const [selectedTDSFile, setSelectedTDSFile] = useState<any>(null);
@@ -56,18 +62,24 @@ const DocumentDetailList = ({ route }: any) => {
   const [uploadingTDS, setUploadingTDS] = useState(false);
   const [checkingPermissions, setCheckingPermissions] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
-  
+
   // TextInput ref for proper focus management
   const invoiceNumberRef = useRef<TextInput>(null);
 
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const dispatch = useAppDispatch();
-  const { SapDocumentList, userInfo, tdsUploadLoading, tdsUploadError, tdsUploadSuccess } = useSelector((state: any) => state.user);
+  const {
+    SapDocumentList,
+    userInfo,
+    tdsUploadLoading,
+    tdsUploadError,
+    tdsUploadSuccess,
+  } = useSelector((state: any) => state.user);
   const dashboardData = useSelector((state: any) => state.user.dashboardData);
   const projects = dashboardData?.projects_data || [];
 
@@ -82,53 +94,54 @@ const DocumentDetailList = ({ route }: any) => {
   const dummyDocuments = [
     {
       id: 1,
-      FileName: "Test Document 1.pdf",
-      SalesDocument: "3000004349",
-      DocumentType: "S01",
+      FileName: 'Test Document 1.pdf',
+      SalesDocument: '3000004349',
+      DocumentType: 'S01',
       Content: dummyPdfBase64,
       hasContent: true,
       contentSize: dummyPdfBase64.length,
-      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4)
+      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4),
     },
     {
       id: 2,
-      FileName: "Test Document 2.pdf",
-      SalesDocument: "3000004350",
-      DocumentType: "S02",
+      FileName: 'Test Document 2.pdf',
+      SalesDocument: '3000004350',
+      DocumentType: 'S02',
       Content: dummyPdfBase64,
       hasContent: true,
       contentSize: dummyPdfBase64.length,
-      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4)
+      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4),
     },
     {
       id: 3,
-      FileName: "Test Document 3.pdf",
-      SalesDocument: "3000004351",
-      DocumentType: "S03",
+      FileName: 'Test Document 3.pdf',
+      SalesDocument: '3000004351',
+      DocumentType: 'S03',
       Content: dummyPdfBase64,
       hasContent: true,
       contentSize: dummyPdfBase64.length,
-      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4)
-    }
+      estimatedFileSize: Math.round((dummyPdfBase64.length * 3) / 4),
+    },
   ];
 
   // ✅ Normalize SAP docs
-  const sapDocs =
-    Array.isArray(SapDocumentList?.BookingDocumentListSet?.BookingDocumentList)
-      ? SapDocumentList.BookingDocumentListSet.BookingDocumentList
-      : SapDocumentList?.BookingDocumentListSet?.BookingDocumentList
-      ? [SapDocumentList.BookingDocumentListSet.BookingDocumentList]
-      : [];
+  const sapDocs = Array.isArray(
+    SapDocumentList?.BookingDocumentListSet?.BookingDocumentList,
+  )
+    ? SapDocumentList.BookingDocumentListSet.BookingDocumentList
+    : SapDocumentList?.BookingDocumentListSet?.BookingDocumentList
+    ? [SapDocumentList.BookingDocumentListSet.BookingDocumentList]
+    : [];
 
-  const documents =
-    activeTab === "My Documents" ? sapDocs : propertyDocuments;
+  const documents = activeTab === 'My Documents' ? sapDocs : propertyDocuments;
 
   // API calling logic for document list
   useEffect(() => {
     if (documentsData?.item?.SapId) {
       setLoadingDocs(true);
-      dispatch(getSapDocumentList({ documentNumber: documentsData.item.SapId }))
-        .finally(() => setLoadingDocs(false));
+      dispatch(
+        getSapDocumentList({documentNumber: documentsData.item.SapId}),
+      ).finally(() => setLoadingDocs(false));
     } else {
       setLoadingDocs(false);
     }
@@ -166,14 +179,18 @@ const DocumentDetailList = ({ route }: any) => {
     const DocumentType = item.DocumentType;
 
     // Check if document already has Content field with base64 data
-    if (item.Content && typeof item.Content === 'string' && item.Content.length > 100) {
+    if (
+      item.Content &&
+      typeof item.Content === 'string' &&
+      item.Content.length > 100
+    ) {
       console.log('📄 Using cached Content field for document:', {
         documentNumber: DocumentNumber,
         documentType: DocumentType,
         contentSize: item.Content.length,
-        fileName: item.FileName
+        fileName: item.FileName,
       });
-      
+
       setSelectedDocumentUrl(item.Content);
       setModalVisible(true);
       return;
@@ -183,11 +200,14 @@ const DocumentDetailList = ({ route }: any) => {
     setLoading(true);
     console.log('📄 Fetching document via API:', {
       documentNumber: DocumentNumber,
-      documentType: DocumentType
+      documentType: DocumentType,
     });
-   
+
     dispatch(
-      getSapDocument({ documentNumber: DocumentNumber, documentType: DocumentType })
+      getSapDocument({
+        documentNumber: DocumentNumber,
+        documentType: DocumentType,
+      }),
     )
       .unwrap()
       .then((res: any) => {
@@ -196,43 +216,48 @@ const DocumentDetailList = ({ route }: any) => {
           documentType: res.documentType,
           fileName: res.fileName,
           base64Length: res.pdfBase64?.length,
-          isFallback: res.isFallback
+          isFallback: res.isFallback,
         });
 
         setSelectedDocumentUrl(res.pdfBase64);
         setModalVisible(true);
         setLoading(false);
-        
+
         // Show warning if this is a fallback PDF
         if (res.isFallback) {
           Alert.alert(
-            'Document Notice', 
+            'Document Notice',
             'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
-            [{ text: 'OK' }]
+            [{text: 'OK'}],
           );
         }
       })
       .catch((err: any) => {
         console.error('Error fetching document:', err);
         setLoading(false);
-        
+
         // Show user-friendly error message
         let errorMessage = 'Unable to load document. Please try again later.';
-        
+
         if (err.message) {
           if (err.message.includes('500')) {
-            errorMessage = 'Document service is temporarily unavailable. Please try again in a few minutes.';
+            errorMessage =
+              'Document service is temporarily unavailable. Please try again in a few minutes.';
           } else if (err.message.includes('404')) {
-            errorMessage = 'Document not found. Please contact support if this issue persists.';
+            errorMessage =
+              'Document not found. Please contact support if this issue persists.';
           } else if (err.message.includes('401')) {
-            errorMessage = 'Authentication error. Please log out and log back in.';
+            errorMessage =
+              'Authentication error. Please log out and log back in.';
           } else if (err.message.includes('timeout')) {
-            errorMessage = 'Request timed out. Please check your internet connection and try again.';
+            errorMessage =
+              'Request timed out. Please check your internet connection and try again.';
           } else if (err.message.includes('content-type')) {
-            errorMessage = 'Document format error. The server returned an unexpected response.';
+            errorMessage =
+              'Document format error. The server returned an unexpected response.';
           }
         }
-        
+
         Alert.alert('Error', errorMessage);
       });
   };
@@ -266,7 +291,7 @@ const DocumentDetailList = ({ route }: any) => {
         'App-Prefs:root=Privacy',
         'App-Prefs:root=General',
       ];
-      
+
       console.log('Checking available settings URLs:');
       for (const url of urls) {
         try {
@@ -290,7 +315,7 @@ const DocumentDetailList = ({ route }: any) => {
           'App-Prefs:root=Privacy', // Privacy settings (iOS 10+)
           'App-Prefs:root=General', // General settings (iOS 10+)
         ];
-        
+
         for (const url of settingsUrls) {
           try {
             const canOpen = await Linking.canOpenURL(url);
@@ -304,23 +329,23 @@ const DocumentDetailList = ({ route }: any) => {
             continue;
           }
         }
-        
+
         // If all URLs fail, show manual instructions
         Alert.alert(
           'Open Settings Manually',
           'Please go to:\n\nSettings > Privacy & Security > Photos\n\nThen find "Ramky" and enable photo access.',
           [
-            { text: 'OK' },
-            { 
-              text: 'Try Again', 
+            {text: 'OK'},
+            {
+              text: 'Try Again',
               onPress: () => {
                 // Try one more time with a simpler approach
                 Linking.openURL('App-Prefs:root=General').catch(() => {
                   console.log('Final attempt to open settings failed');
                 });
-              }
-            }
-          ]
+              },
+            },
+          ],
         );
       }
     } catch (error) {
@@ -328,7 +353,7 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert(
         'Settings',
         'Unable to open settings automatically. Please go to Settings > Privacy & Security > Photos to enable permission for this app.',
-        [{ text: 'OK' }]
+        [{text: 'OK'}],
       );
     }
   };
@@ -337,28 +362,27 @@ const DocumentDetailList = ({ route }: any) => {
   const checkAndRequestPermissions = async (): Promise<boolean> => {
     try {
       if (Platform.OS === 'ios') {
-        
-      //   const photoPermission = PERMISSIONS.IOS.PHOTO_LIBRARY;
-      // const status = await check(photoPermission);
+        //   const photoPermission = PERMISSIONS.IOS.PHOTO_LIBRARY;
+        // const status = await check(photoPermission);
 
-      // if (status === RESULTS.GRANTED) {
-      //   return true;
-      // } else if (status === RESULTS.DENIED) {
-      //   const requestResult = await request(photoPermission);
-      //   return requestResult === RESULTS.GRANTED;
-      // } else if (status === RESULTS.BLOCKED || status === RESULTS.UNAVAILABLE) {
-      //   Alert.alert(
-      //     'Permission Required',
-      //     'Photo library access is required to pick images from gallery. You can still select PDFs from Files app.',
-      //     [
-      //       { text: 'Cancel', style: 'cancel' },
-      //       { text: 'Open Settings', onPress: () => Linking.openSettings() },
-      //     ]
-      //   );
-      //   return false;
-      // }
+        // if (status === RESULTS.GRANTED) {
+        //   return true;
+        // } else if (status === RESULTS.DENIED) {
+        //   const requestResult = await request(photoPermission);
+        //   return requestResult === RESULTS.GRANTED;
+        // } else if (status === RESULTS.BLOCKED || status === RESULTS.UNAVAILABLE) {
+        //   Alert.alert(
+        //     'Permission Required',
+        //     'Photo library access is required to pick images from gallery. You can still select PDFs from Files app.',
+        //     [
+        //       { text: 'Cancel', style: 'cancel' },
+        //       { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        //     ]
+        //   );
+        //   return false;
+        // }
 
-      return true;
+        return true;
       }
 
       // For Android, check permissions based on API level
@@ -367,12 +391,12 @@ const DocumentDetailList = ({ route }: any) => {
         const mediaPermissions = [
           PERMISSIONS.ANDROID.READ_MEDIA_IMAGES,
           PERMISSIONS.ANDROID.READ_MEDIA_VIDEO,
-          PERMISSIONS.ANDROID.READ_MEDIA_AUDIO
+          PERMISSIONS.ANDROID.READ_MEDIA_AUDIO,
         ];
 
         for (const permission of mediaPermissions) {
           const permissionStatus = await check(permission);
-          
+
           switch (permissionStatus) {
             case RESULTS.GRANTED:
               continue; // Permission already granted
@@ -382,7 +406,7 @@ const DocumentDetailList = ({ route }: any) => {
                 Alert.alert(
                   'Permission Required',
                   'File access permission is required to select documents. Please grant the permission when prompted.',
-                  [{ text: 'OK' }]
+                  [{text: 'OK'}],
                 );
                 return false;
               }
@@ -393,12 +417,15 @@ const DocumentDetailList = ({ route }: any) => {
                 'Permission Required',
                 'File access permission is required to select documents. Please enable it in your device settings.',
                 [
-                  { text: 'Cancel', style: 'cancel' },
-                  { text: 'Open Settings', onPress: () => {
-                    // You can use Linking.openSettings() here if needed
-                    console.log('User should open settings');
-                  }}
-                ]
+                  {text: 'Cancel', style: 'cancel'},
+                  {
+                    text: 'Open Settings',
+                    onPress: () => {
+                      // You can use Linking.openSettings() here if needed
+                      console.log('User should open settings');
+                    },
+                  },
+                ],
               );
               return false;
             default:
@@ -409,7 +436,7 @@ const DocumentDetailList = ({ route }: any) => {
         // Older Android versions - Use storage permission
         const permission = PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
         const permissionStatus = await check(permission);
-        
+
         switch (permissionStatus) {
           case RESULTS.GRANTED:
             break; // Permission already granted
@@ -419,7 +446,7 @@ const DocumentDetailList = ({ route }: any) => {
               Alert.alert(
                 'Permission Required',
                 'File access permission is required to select documents. Please grant the permission when prompted.',
-                [{ text: 'OK' }]
+                [{text: 'OK'}],
               );
               return false;
             }
@@ -430,12 +457,15 @@ const DocumentDetailList = ({ route }: any) => {
               'Permission Required',
               'File access permission is required to select documents. Please enable it in your device settings.',
               [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Open Settings', onPress: () => {
-                  // You can use Linking.openSettings() here if needed
-                  console.log('User should open settings');
-                }}
-              ]
+                {text: 'Cancel', style: 'cancel'},
+                {
+                  text: 'Open Settings',
+                  onPress: () => {
+                    // You can use Linking.openSettings() here if needed
+                    console.log('User should open settings');
+                  },
+                },
+              ],
             );
             return false;
           default:
@@ -451,7 +481,7 @@ const DocumentDetailList = ({ route }: any) => {
     }
   };
 
-  // @https://react-native-documents.github.io/docs/install  go through the link and use the @react-native-documents/picker package and implement the logic 
+  // @https://react-native-documents.github.io/docs/install  go through the link and use the @react-native-documents/picker package and implement the logic
   const handleInvoiceNumberChange = (text: string) => {
     setInvoiceNumber(text);
     validateInvoiceNumber(text);
@@ -461,35 +491,33 @@ const DocumentDetailList = ({ route }: any) => {
     try {
       // Show loading state while checking permissions
       setCheckingPermissions(true);
-      
+
       // Always check and request permissions first, especially for iOS
       const hasPermission = await checkAndRequestPermissions();
-      
+
       if (!hasPermission) {
         console.log('Permission denied or not granted');
         setCheckingPermissions(false);
         setPermissionDenied(true);
-        
+
         // Show a helpful message to the user
         Alert.alert(
           'Permission Required',
           'File access permission is required to select documents. You can try again or enable the permission in your device settings.',
-          [
-            { text: 'OK', style: 'default' }
-          ]
+          [{text: 'OK', style: 'default'}],
         );
         return; // Don't proceed if permission is not granted
       }
-      
+
       // Reset permission denied state if permission is granted
       setPermissionDenied(false);
-      
+
       console.log('Permission granted, proceeding with file picker');
       setCheckingPermissions(false);
 
       // Try different configurations for iOS
       let pickerConfig;
-      
+
       if (Platform.OS === 'ios') {
         // iOS-specific configuration with multiple fallback options
         pickerConfig = {
@@ -512,12 +540,15 @@ const DocumentDetailList = ({ route }: any) => {
 
       console.log('Using picker config:', pickerConfig);
       let results;
-      
+
       try {
         results = await pick(pickerConfig);
       } catch (firstError) {
-        console.log('First picker attempt failed, trying fallback:', firstError);
-        
+        console.log(
+          'First picker attempt failed, trying fallback:',
+          firstError,
+        );
+
         // Fallback configuration for iOS
         if (Platform.OS === 'ios') {
           // Try different UTI types that might work better
@@ -536,9 +567,9 @@ const DocumentDetailList = ({ route }: any) => {
               type: ['public.item'],
               allowMultiSelection: false,
               mode: 'open' as const,
-            }
+            },
           ];
-          
+
           for (const fallbackConfig of fallbackConfigs) {
             try {
               console.log('Trying fallback config:', fallbackConfig);
@@ -549,7 +580,7 @@ const DocumentDetailList = ({ route }: any) => {
               continue; // Try next config
             }
           }
-          
+
           // If all fallback configs failed, throw the original error
           if (!results || results.length === 0) {
             throw firstError;
@@ -562,19 +593,22 @@ const DocumentDetailList = ({ route }: any) => {
       if (results && results.length > 0) {
         const file = results[0];
         console.log('Selected file:', file);
-        
+
         try {
           let fileUri = file.uri;
           let base64Data: string;
-          
+
           // Try to read the file directly first
           try {
             base64Data = await RNFetchBlob.fs.readFile(file.uri, 'base64');
             fileUri = file.uri;
             console.log('Successfully read file directly from:', file.uri);
           } catch (directReadError) {
-            console.log('Direct read failed, creating local copy:', directReadError);
-            
+            console.log(
+              'Direct read failed, creating local copy:',
+              directReadError,
+            );
+
             // If direct read fails, create local copy
             const [localCopy] = await keepLocalCopy({
               files: [
@@ -587,21 +621,29 @@ const DocumentDetailList = ({ route }: any) => {
             });
 
             if (localCopy.status === 'success') {
-              base64Data = await RNFetchBlob.fs.readFile(localCopy.localUri, 'base64');
+              base64Data = await RNFetchBlob.fs.readFile(
+                localCopy.localUri,
+                'base64',
+              );
               fileUri = localCopy.localUri;
-              console.log('Successfully created local copy at:', localCopy.localUri);
+              console.log(
+                'Successfully created local copy at:',
+                localCopy.localUri,
+              );
             } else {
-              throw new Error(localCopy.copyError || 'Failed to create local copy');
+              throw new Error(
+                localCopy.copyError || 'Failed to create local copy',
+              );
             }
           }
-          
+
           console.log('File processed successfully:', {
             name: file.name,
             size: file.size,
             uri: fileUri,
-            base64Length: base64Data.length
+            base64Length: base64Data.length,
           });
-          
+
           setSelectedTDSFile({
             name: file.name || 'Document.pdf',
             uri: fileUri,
@@ -609,12 +651,17 @@ const DocumentDetailList = ({ route }: any) => {
             size: file.size || 0,
             base64Data: base64Data,
           });
-          
-          Alert.alert('Success', `File selected: ${file.name || 'Document.pdf'}`);
-          
+
+          Alert.alert(
+            'Success',
+            `File selected: ${file.name || 'Document.pdf'}`,
+          );
         } catch (fileError: any) {
           console.error('Error processing file:', fileError);
-          Alert.alert('Error', `Failed to process file: ${fileError.message || 'Unknown error'}`);
+          Alert.alert(
+            'Error',
+            `Failed to process file: ${fileError.message || 'Unknown error'}`,
+          );
         }
       } else {
         console.log('User dismissed picker');
@@ -622,23 +669,28 @@ const DocumentDetailList = ({ route }: any) => {
     } catch (error: any) {
       console.error('File picker error:', error);
       setCheckingPermissions(false);
-      
+
       // Handle specific error cases
-      if (error.code === 'DOCUMENT_PICKER_CANCELED' || 
-          error.message?.includes('user canceled') ||
-          error.message?.includes('cancelled') ||
-          error.message?.includes('NSCocoaErrorDomain')) {
+      if (
+        error.code === 'DOCUMENT_PICKER_CANCELED' ||
+        error.message?.includes('user canceled') ||
+        error.message?.includes('cancelled') ||
+        error.message?.includes('NSCocoaErrorDomain')
+      ) {
         console.log('User canceled file picker');
         return;
       }
-      
+
       // Handle iOS-specific errors
       if (Platform.OS === 'ios' && error.message?.includes('3072')) {
         console.log('iOS document picker canceled by user');
         return;
       }
-      
-      Alert.alert('Error', `Failed to pick file: ${error.message || 'Unknown error'}`);
+
+      Alert.alert(
+        'Error',
+        `Failed to pick file: ${error.message || 'Unknown error'}`,
+      );
     }
   };
 
@@ -647,7 +699,7 @@ const DocumentDetailList = ({ route }: any) => {
     if (invoiceNumberRef.current) {
       invoiceNumberRef.current.blur();
     }
-    
+
     if (!selectedProject) {
       Alert.alert('Error', 'Please select a project first.');
       return;
@@ -670,7 +722,7 @@ const DocumentDetailList = ({ route }: any) => {
     try {
       // Use the base64 data from the selected file
       let fileData: string;
-      
+
       if (selectedTDSFile.base64Data) {
         // Use the base64 data from DocumentPicker
         fileData = selectedTDSFile.base64Data;
@@ -680,8 +732,9 @@ const DocumentDetailList = ({ route }: any) => {
       }
 
       // Get user email from Redux state
-      const userEmail = userInfo?.customerData?.matchedUser?.Email || userInfo?.email || '';
-      
+      const userEmail =
+        userInfo?.customerData?.matchedUser?.Email || userInfo?.email || '';
+
       if (!userEmail) {
         Alert.alert('Error', 'User email not found. Please login again.');
         setUploadingTDS(false);
@@ -694,30 +747,37 @@ const DocumentDetailList = ({ route }: any) => {
         invoiceNumber: invoiceNumber.trim(),
         fileName: selectedTDSFile.name,
         fileSize: selectedTDSFile.size,
-        base64Length: fileData.length
+        base64Length: fileData.length,
       });
 
       // Call the API
-      const result = await dispatch(uploadTDSDocument({
-        userEmail,
-        projectName: selectedProject.project_name,
-        invoiceNumber: invoiceNumber.trim(),
-        fileBody: fileData,
-      })).unwrap();
+      const result = await dispatch(
+        uploadTDSDocument({
+          userEmail,
+          projectName: selectedProject.project_name,
+          invoiceNumber: invoiceNumber.trim(),
+          fileBody: fileData,
+        }),
+      ).unwrap();
 
       console.log('TDS upload result:', result);
-      
-      Alert.alert('Success', `TDS document uploaded successfully for Invoice ${invoiceNumber.trim()}!`);
-      
+
+      Alert.alert(
+        'Success',
+        `TDS document uploaded successfully for Invoice ${invoiceNumber.trim()}!`,
+      );
+
       // Clear form
       setSelectedTDSFile(null);
       setInvoiceNumber('');
       setInvoiceNumberError('');
       setSelectedProject(null);
-      
     } catch (error: any) {
       console.error('TDS upload error:', error);
-      Alert.alert('Error', `Failed to upload TDS document: ${error.message || 'Unknown error'}`);
+      Alert.alert(
+        'Error',
+        `Failed to upload TDS document: ${error.message || 'Unknown error'}`,
+      );
     } finally {
       setUploadingTDS(false);
     }
@@ -748,25 +808,23 @@ const DocumentDetailList = ({ route }: any) => {
         <View
           style={{
             ...styles.loaderOverlay,
-            position: "absolute",
+            position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.3)",
-            justifyContent: "center",
-            alignItems: "center",
+            backgroundColor: 'rgba(0,0,0,0.3)',
+            justifyContent: 'center',
+            alignItems: 'center',
             zIndex: 9999,
-          }}
-        >
+          }}>
           <ActivityIndicator size="large" color={colors.Primary_Blue} />
         </View>
       )}
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        style={{ width: wp("100") }}
-      >
+        style={{width: wp('100')}}>
         <BackButton onPress={() => navigation.goBack()} />
         <BaseTextBold style={styles.headerTitle}>
           {documentsData?.item?.project_name}
@@ -774,21 +832,19 @@ const DocumentDetailList = ({ route }: any) => {
 
         {/* Tabs */}
         <View style={styles.tabRow}>
-          {TABS.map((tab) => (
+          {TABS.map(tab => (
             <TouchableOpacity
               key={tab}
               onPress={() => {
                 setActiveTab(tab);
                 setOpenIndex(null);
               }}
-              style={styles.tabItem}
-            >
+              style={styles.tabItem}>
               <BaseTextBold
                 style={StyleSheet.flatten([
                   styles.tabBaseText,
                   activeTab === tab && styles.activeTabBaseText,
-                ])}
-              >
+                ])}>
                 {tab}
               </BaseTextBold>
               {activeTab === tab && <View style={styles.underline} />}
@@ -798,30 +854,32 @@ const DocumentDetailList = ({ route }: any) => {
 
         {/* Documents List */}
         <View style={styles.list}>
-          {activeTab === "TDS" ? (
+          {activeTab === 'TDS' ? (
             <KeyboardAvoidingView
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               style={styles.keyboardAvoidingView}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-            >
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
               <ScrollView
                 contentContainerStyle={styles.tdsScrollContent}
                 showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-              >
+                keyboardShouldPersistTaps="handled">
                 <View style={styles.tdsContainer}>
-                  <BaseTextBold style={styles.tdsTitle}>Upload TDS Document</BaseTextBold>
+                  <BaseTextBold style={styles.tdsTitle}>
+                    Upload TDS Document
+                  </BaseTextBold>
                   <BaseText style={styles.tdsDescription}>
                     Please select a project and upload your TDS document.
                   </BaseText>
-                    {/* Invoice Number Input */}
-                    <View style={styles.inputContainer}>
-                    <BaseText style={styles.inputLabel}>Invoice Number</BaseText>
+                  {/* Invoice Number Input */}
+                  <View style={styles.inputContainer}>
+                    <BaseText style={styles.inputLabel}>
+                      Invoice Number
+                    </BaseText>
                     <TextInput
                       ref={invoiceNumberRef}
                       style={[
                         styles.textInput,
-                        invoiceNumberError ? styles.textInputError : null
+                        invoiceNumberError ? styles.textInputError : null,
                       ]}
                       placeholder="Enter Invoice No (min 8 digits)"
                       value={invoiceNumber}
@@ -844,58 +902,72 @@ const DocumentDetailList = ({ route }: any) => {
                       }}
                     />
                     {invoiceNumberError ? (
-                      <BaseText style={styles.inputErrorText}>{invoiceNumberError}</BaseText>
+                      <BaseText style={styles.inputErrorText}>
+                        {invoiceNumberError}
+                      </BaseText>
                     ) : null}
                   </View>
                   {/* Project Selection Dropdown */}
                   <View style={styles.inputContainer}>
-                    <BaseText style={styles.inputLabel}>Select Project</BaseText>
+                    <BaseText style={styles.inputLabel}>
+                      Select Project
+                    </BaseText>
                     <DropDown
-                      options={projects.map((project: any) => project.project_name)}
-                      selected={selectedProject?.project_name || "Choose Project"}
+                      options={projects.map(
+                        (project: any) => project.project_name,
+                      )}
+                      selected={
+                        selectedProject?.project_name || 'Choose Project'
+                      }
                       onSelect={(projectName: string) => {
-                        const project = projects.find((p: any) => p.project_name === projectName);
+                        const project = projects.find(
+                          (p: any) => p.project_name === projectName,
+                        );
                         setSelectedProject(project);
                       }}
                     />
                   </View>
-                  
-                
-                  
+
                   {/* File Selection */}
                   <TouchableOpacity
                     style={[
                       styles.filePickerButton,
-                      permissionDenied && styles.filePickerButtonError
+                      permissionDenied && styles.filePickerButtonError,
                     ]}
                     onPress={() => {
                       // Ensure TextInput is blurred before opening file picker
                       if (invoiceNumberRef.current) {
                         invoiceNumberRef.current.blur();
                       }
-                      setTimeout(() => {
-                        handleFilePicker();
-                      }, Platform.OS === 'ios' ? 100 : 0);
+                      setTimeout(
+                        () => {
+                          handleFilePicker();
+                        },
+                        Platform.OS === 'ios' ? 100 : 0,
+                      );
                     }}
-                    disabled={uploadingTDS || checkingPermissions}
-                  >
+                    disabled={uploadingTDS || checkingPermissions}>
                     <BaseText style={styles.filePickerText}>
-                      {checkingPermissions 
-                        ? (Platform.OS === 'ios' ? 'Requesting Permission...' : 'Checking Permissions...')
+                      {checkingPermissions
+                        ? Platform.OS === 'ios'
+                          ? 'Requesting Permission...'
+                          : 'Checking Permissions...'
                         : permissionDenied
-                          ? 'Permission Required - Tap to Retry'
-                          : selectedTDSFile 
-                            ? selectedTDSFile.name 
-                            : 'Select Document'
-                      }
+                        ? 'Permission Required - Tap to Retry'
+                        : selectedTDSFile
+                        ? selectedTDSFile.name
+                        : 'Select Document'}
                     </BaseText>
                     {checkingPermissions ? (
-                      <ActivityIndicator size="small" color={colors.Primary_Blue} />
+                      <ActivityIndicator
+                        size="small"
+                        color={colors.Primary_Blue}
+                      />
                     ) : (
                       <Imagepath.ATTACHMENT_SVG width={20} height={20} />
                     )}
                   </TouchableOpacity>
-                  
+
                   {/* Clear Selection Button */}
                   {/* {selectedTDSFile && (
                     <TouchableOpacity
@@ -910,22 +982,35 @@ const DocumentDetailList = ({ route }: any) => {
                       <BaseText style={styles.clearButtonText}>Clear Selection</BaseText>
                     </TouchableOpacity>
                   )} */}
-                  
+
                   {/* Upload Button */}
                   <TouchableOpacity
                     style={[
                       styles.uploadButton,
-                      (!selectedProject || !selectedTDSFile || !isInvoiceNumberValid(invoiceNumber) || uploadingTDS || tdsUploadLoading) && styles.uploadButtonDisabled
+                      (!selectedProject ||
+                        !selectedTDSFile ||
+                        !isInvoiceNumberValid(invoiceNumber) ||
+                        uploadingTDS ||
+                        tdsUploadLoading) &&
+                        styles.uploadButtonDisabled,
                     ]}
                     onPress={() => {
                       // Add small delay to ensure TextInput focus is properly handled
-                      setTimeout(() => {
-                        handleTDSUpload();
-                      }, Platform.OS === 'ios' ? 150 : 0);
+                      setTimeout(
+                        () => {
+                          handleTDSUpload();
+                        },
+                        Platform.OS === 'ios' ? 150 : 0,
+                      );
                     }}
-                    disabled={!selectedProject || !selectedTDSFile || !isInvoiceNumberValid(invoiceNumber) || uploadingTDS || tdsUploadLoading}
-                  >
-                    {(uploadingTDS || tdsUploadLoading) ? (
+                    disabled={
+                      !selectedProject ||
+                      !selectedTDSFile ||
+                      !isInvoiceNumberValid(invoiceNumber) ||
+                      uploadingTDS ||
+                      tdsUploadLoading
+                    }>
+                    {uploadingTDS || tdsUploadLoading ? (
                       <ActivityIndicator size="small" color="white" />
                     ) : (
                       <BaseTextBold style={styles.uploadButtonText}>
@@ -946,18 +1031,17 @@ const DocumentDetailList = ({ route }: any) => {
                 </BaseText>
                 <TouchableOpacity
                   onPress={() => handleToggle(index, item)}
-                  style={styles.iconButton}
-                >
-                  {colors.currentTheme === "light" ? (
-                    <Imagepath.ATTACHMENT_SVG width={28} height={28} />
+                  style={styles.iconButton}>
+                  {colors.currentTheme === 'light' ? (
+                    <Imagepath.EYE_P width={28} height={28} />
                   ) : (
-                    <Imagepath.Eye_D width={28} height={28} />
+                    <Imagepath.EYE_P width={28} height={28} />
                   )}
                 </TouchableOpacity>
               </View>
             ))
           ) : (
-            <BaseText style={{ color: "#000", padding: "32%" }}>
+            <BaseText style={{color: '#000', padding: '32%'}}>
               No documents available
             </BaseText>
           )}
@@ -974,248 +1058,256 @@ const DocumentDetailList = ({ route }: any) => {
   );
 };
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
-  },
-  scrollContent: {
-    paddingTop: 10,
-    paddingBottom: 24,
-  },
-  headerTitle: {
-    fontSize: RFValue(20),
-    paddingHorizontal: 16,
-    marginVertical: 12,
-    marginTop: wp('12'),
-    marginBottom: 5,
-    color:colors.text1,
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  tabRow: {
-    flexDirection: 'row',
-    justifyContent:'space-between',
-    borderBottomWidth: 1,
-    borderBottomColor: GlobalStyles.colors.Primary_Grey,
-    width:'92%',
-    alignSelf:'center',
-    marginTop:'5%'
-  },
-  tabItem: {
-    // marginRight: 50,
-    flex:1,
-    justifyContent:'space-between'
-  },
-  tabBaseText: {
-    fontSize: RFValue(14),
-    color: GlobalStyles.colors.Cement_Gray,
-    textAlign:'center',
-    fontWeight:Platform.OS === 'ios' ? 'bold' : 'normal'
-  },
-  activeTabBaseText: {
-    color: colors.text5,
-  },
-  underline: {
-    marginTop: 6,
-    height: 3,
-    backgroundColor: colors.text5,
-    bottom:-2,
-    width: '100%',
-  },
-  list: {
-    paddingTop: 8,
-    width:wp('90'),
-    alignSelf:'center'
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 18,
-    backgroundColor: GlobalStyles.colors.Light_Gray,
-  },
-  itemBaseText: {
-    fontSize: RFValue(15),
-    color: colors.text1,
-    flex: 1,
-    marginRight: 12,
-  },
-  iconButton: {
-    paddingLeft: 8,
-    paddingRight: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalBackground: {
-    flex: 1,
-    backgroundColor: GlobalStyles.colors.Black6,
-    justifyContent: 'center',
-    padding: RFValue(16),
-  },
-  modalInner: {
-    backgroundColor: GlobalStyles.colors.White,
-    borderRadius: RFValue(10),
-    overflow: 'hidden',
-    flex: 0.85,
-  },
-  closeButton: {
-    alignSelf: 'flex-end',
-    padding: RFValue(10),
-  },
-  webviewWrapper: {
-    flex: 1,
-    paddingBottom: RFValue(10),
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  shimmer: {
-    marginHorizontal: 20,
-    marginBottom: 16,
-    height: 200,
-    borderRadius: 8,
-    width: '90%',
-  },
-  errorText: {
-    color: 'red',
-    fontSize: RFValue(14),
-  },
-  loaderOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  // TDS Upload Styles
-  tdsContainer: {
-    padding: 20,
-    backgroundColor: colors.currentTheme === 'dark' ? '#262626' :  GlobalStyles.colors.White,
-    borderRadius: 12,
-    marginHorizontal: 16,
-    marginVertical: 10,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Black
+          : GlobalStyles.colors.Light_Grey,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  tdsTitle: {
-    fontSize: RFValue(18),
-    color: colors.currentTheme === 'dark' ? '#fff' : colors.text1,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  tdsDescription: {
-    fontSize: RFValue(14),
-    color: colors.text2,
-    marginBottom: 20,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  inputContainer: {
-    marginBottom: 16,
-  },
-  inputLabel: {
-    fontSize: RFValue(14),
-    color: colors.text1,
-    marginBottom: 8,
-    fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
-  },
-  textInput: {
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.Primary_Grey,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: RFValue(14),
-    color: colors.text1,
-    backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-  },
-  textInputError: {
-    borderColor: '#dc3545',
-    borderWidth: 2,
-  },
-  inputErrorText: {
-    color: '#dc3545',
-    fontSize: RFValue(12),
-    marginTop: 4,
-    marginLeft: 4,
-  },
-  filePickerButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: GlobalStyles.colors.Light_Gray,
-    padding: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.Primary_Grey,
-    borderStyle: 'dashed',
-    marginBottom: 16,
-  },
-  filePickerButtonError: {
-    borderColor: '#FF6B6B',
-    backgroundColor: '#FFF5F5',
-  },
-  filePickerText: {
-    fontSize: RFValue(14),
-    color: colors.text1,
-    flex: 1,
-    marginRight: 10,
-  },
-  uploadButton: {
-    backgroundColor: GlobalStyles.colors.Light_blue,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 20,
-    marginBottom: 10,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
+    scrollContent: {
+      paddingTop: 10,
+      paddingBottom: 24,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  uploadButtonDisabled: {
-    backgroundColor: GlobalStyles.colors.Cement_Gray,
-    opacity: 0.6,
-  },
-  uploadButtonText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(16),
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
-  clearButton: {
-    backgroundColor: GlobalStyles.colors.Cement_Gray,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  clearButtonText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  tdsScrollContent: {
-    flexGrow: 1,
-    paddingBottom: 30,
-    paddingHorizontal: 20,
-  },
-});
+    headerTitle: {
+      fontSize: RFValue(20),
+      paddingHorizontal: 16,
+      marginVertical: 12,
+      marginTop: wp('12'),
+      marginBottom: 3,
+      color: colors.text1,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    tabRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+      alignItems: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: GlobalStyles.colors.Primary_Grey,
+      width: '92%',
+      alignSelf: 'center',
+      marginTop: '3%',
+    },
+    tabItem: {
+      paddingVertical: 10,
+      paddingHorizontal: 8,
+    },
+
+    tabBaseText: {
+      fontSize: RFValue(13),
+      color: GlobalStyles.colors.Cement_Gray,
+      textAlign: 'center',
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+      flexWrap: 'nowrap',
+    },
+    activeTabBaseText: {
+      color: colors.text5,
+    },
+    underline: {
+      marginTop: 6,
+      height: 3,
+      backgroundColor: colors.text5,
+      bottom: -2,
+      width: '100%',
+    },
+    list: {
+      paddingTop: 8,
+      width: wp('90'),
+      alignSelf: 'center',
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 18,
+      backgroundColor: GlobalStyles.colors.Light_Gray,
+    },
+    itemBaseText: {
+      fontSize: RFValue(15),
+      color: colors.text1,
+      flex: 1,
+      marginRight: 12,
+    },
+    iconButton: {
+      paddingLeft: 8,
+      paddingRight: 4,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    modalBackground: {
+      flex: 1,
+      backgroundColor: GlobalStyles.colors.Black6,
+      justifyContent: 'center',
+      padding: RFValue(16),
+    },
+    modalInner: {
+      backgroundColor: GlobalStyles.colors.White,
+      borderRadius: RFValue(10),
+      overflow: 'hidden',
+      flex: 0.85,
+    },
+    closeButton: {
+      alignSelf: 'flex-end',
+      padding: RFValue(10),
+    },
+    webviewWrapper: {
+      flex: 1,
+      paddingBottom: RFValue(10),
+    },
+    errorContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    shimmer: {
+      marginHorizontal: 20,
+      marginBottom: 16,
+      height: 200,
+      borderRadius: 8,
+      width: '90%',
+    },
+    errorText: {
+      color: 'red',
+      fontSize: RFValue(14),
+    },
+    loaderOverlay: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    // TDS Upload Styles
+    tdsContainer: {
+      padding: 20,
+      backgroundColor:
+        colors.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      borderRadius: 12,
+      marginHorizontal: 16,
+      marginVertical: 10,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.1,
+      shadowRadius: 3.84,
+      elevation: 5,
+    },
+    tdsTitle: {
+      fontSize: RFValue(18),
+      color: colors.currentTheme === 'dark' ? '#fff' : colors.text1,
+      marginBottom: 8,
+      textAlign: 'center',
+    },
+    tdsDescription: {
+      fontSize: RFValue(14),
+      color: colors.text2,
+      marginBottom: 20,
+      textAlign: 'center',
+      lineHeight: 20,
+    },
+    inputContainer: {
+      marginBottom: 16,
+    },
+    inputLabel: {
+      fontSize: RFValue(14),
+      color: colors.text1,
+      marginBottom: 8,
+      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    },
+    textInput: {
+      borderWidth: 1,
+      borderColor: GlobalStyles.colors.Primary_Grey,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 12,
+      fontSize: RFValue(14),
+      color: colors.text1,
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+    },
+    textInputError: {
+      borderColor: '#dc3545',
+      borderWidth: 2,
+    },
+    inputErrorText: {
+      color: '#dc3545',
+      fontSize: RFValue(12),
+      marginTop: 4,
+      marginLeft: 4,
+    },
+    filePickerButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: GlobalStyles.colors.Light_Gray,
+      padding: 16,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: GlobalStyles.colors.Primary_Grey,
+      borderStyle: 'dashed',
+      marginBottom: 16,
+    },
+    filePickerButtonError: {
+      borderColor: '#FF6B6B',
+      backgroundColor: '#FFF5F5',
+    },
+    filePickerText: {
+      fontSize: RFValue(14),
+      color: colors.text1,
+      flex: 1,
+      marginRight: 10,
+    },
+    uploadButton: {
+      backgroundColor: GlobalStyles.colors.Light_blue,
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 20,
+      marginBottom: 10,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    uploadButtonDisabled: {
+      backgroundColor: GlobalStyles.colors.Cement_Gray,
+      opacity: 0.6,
+    },
+    uploadButtonText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(16),
+      fontWeight: '600',
+      letterSpacing: 0.5,
+    },
+    clearButton: {
+      backgroundColor: GlobalStyles.colors.Cement_Gray,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: 6,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+    },
+    clearButtonText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+    },
+    keyboardAvoidingView: {
+      flex: 1,
+    },
+    tdsScrollContent: {
+      flexGrow: 1,
+      paddingBottom: 30,
+      paddingHorizontal: 20,
+    },
+  });
 
 export default DocumentDetailList;
