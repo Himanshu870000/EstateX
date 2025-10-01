@@ -17,6 +17,85 @@ const SAP_STATEMENT_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-
 const SAP_PAYMENT_DETAILS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/PaymentDetails';
 const SAP_BOOKING_DOCUMENTS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments';
 
+// Standardized SAP API Retry Configuration
+const SAP_RETRY_CONFIG = {
+  MAX_RETRIES: 2,
+  RETRY_DELAYS: [2000, 3000], // 2s, 3s delays
+  TIMEOUTS: [20000, 25000, 20000], // Progressive timeouts: 20s, 25s, 20s
+  PDF_TIMEOUTS: [25000, 30000, 25000], // Longer timeouts for PDF files: 25s, 30s, 25s
+};
+
+// Standardized SAP API Retry Function
+export const executeSapApiWithRetry = async <T>(
+  apiCall: () => Promise<T>,
+  apiName: string,
+  isPdfRequest: boolean = false
+): Promise<T> => {
+  const { MAX_RETRIES, RETRY_DELAYS, TIMEOUTS, PDF_TIMEOUTS } = SAP_RETRY_CONFIG;
+  const timeouts = isPdfRequest ? PDF_TIMEOUTS : TIMEOUTS;
+  
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`📌 ${apiName} - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`);
+      
+      const result = await apiCall();
+      console.log(`✅ ${apiName} - Success on attempt ${attempt + 1}`);
+      return result;
+      
+    } catch (error: any) {
+      console.error(`📌 ${apiName} Error (Attempt ${attempt + 1}):`, error);
+      
+      // If it's the last attempt, throw the error
+      if (attempt === MAX_RETRIES) {
+        console.error(`📌 ${apiName} Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+        throw error;
+      }
+      
+      // Calculate retry delay for current attempt
+      const retryDelay = RETRY_DELAYS[attempt] || RETRY_DELAYS[RETRY_DELAYS.length - 1];
+      const usedTimeout = timeouts[attempt] || timeouts[timeouts.length - 1];
+      
+      // Handle Axios errors
+      if (axios.isAxiosError(error)) {
+        // Handle timeout errors
+        if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT' || error.message.includes('timeout')) {
+          console.log(`🔄 ${apiName} Timeout Error - Retrying in ${retryDelay}ms... (${usedTimeout}ms timeout failed)`);
+          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          continue;
+        }
+        
+        // Handle network errors
+        if (
+          error.code === 'ERR_NETWORK' || 
+          error.code === 'NETWORK_ERROR' || 
+          error.message === 'Network Error' ||
+          error.message.includes('Network Error') ||
+          !error.response
+        ) {
+          console.log(`🔄 ${apiName} Network Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
+          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          continue;
+        }
+
+        // Handle HTTP error responses (4xx, 5xx) - retry these as well
+        if (error.response && error.response.status >= 400) {
+          console.log(`🔄 ${apiName} HTTP Error ${error.response.status} - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
+          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          continue;
+        }
+      }
+      
+      // Handle generic errors that might be temporary (parsing, processing, etc.)
+      console.log(`🔄 ${apiName} Generic Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
+      await new Promise(resolve => setTimeout(resolve, retryDelay));
+      continue;
+    }
+  }
+  
+  // This should never be reached, but just in case
+  throw new Error(`Unexpected error in ${apiName}`);
+};
+
 // Test function to verify SAP credentials match curl
 const testSAPCredentials = () => {
   const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
@@ -290,147 +369,405 @@ export interface SAPPaymentDetailsResponse {
 }
 
 const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoiceDetail[]> => {
-  try {
-    console.log('🔍 Starting SAP API call for document:', documentNumber);
-    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
-    
-    const url = `${SAP_BASE_URL}?%24DocumentNumber=%27${documentNumber}%27`;
-    console.log('🌐 SAP API URL:', url);
-    
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Basic ${credentials}`,
-        'Content-Type': 'application/json',
-      },
-    });
+  // Standardized retry mechanism for SAP APIs
+  const MAX_RETRIES = 2;
+  const RETRY_DELAYS = [2000, 3000]; // 2s, 3s delays
+  const TIMEOUTS = [20000, 25000, 20000]; // Progressive timeouts
+  
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`📌 SAP Invoice Details Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+        documentNumber,
+        attempt
+      });
 
-    console.log('📡 SAP API Response status:', response.status);
-    console.log('📡 SAP API Response headers:', response.headers);
+      // const credentials = await encodeSapCredentials();
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      
+      const url = `${SAP_BASE_URL}?%24DocumentNumber=%27${documentNumber}%27`;
+      console.log('🌐 SAP API URL:', url);
+      
+      const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
+      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ SAP API error response:', errorText);
-      throw new Error(`SAP API error: ${response.status} - ${errorText}`);
+      clearTimeout(timeoutId);
+
+      console.log('📡 SAP API Response status:', response.status);
+      console.log('📡 SAP API Response headers:', response.headers);
+
+      // Handle different response statuses with retry logic
+      if (response.status === 500) {
+        const errorText = await response.text();
+        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES) {
+          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      if (response.status === 404) {
+        throw new Error(`Invoice details not found (404). Document: ${documentNumber}`);
+      }
+
+      if (response.status === 401) {
+        throw new Error(`Authentication failed (401). Please check SAP credentials.`);
+      }
+
+      if (response.status >= 400) {
+        const errorText = await response.text();
+        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
+          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP API error (${response.status}): ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      const data: SAPInvoiceResponse = await response.json();
+      console.log('✅ SAP API Response data:', data);
+      
+      const invoiceDetails = data.InvoiceDetailsSet?.InvoiceDetails || [];
+      console.log('📋 Invoice details extracted:', invoiceDetails);
+      
+      // Handle case where InvoiceDetails is a single object instead of array
+      const invoiceDetailsArray = Array.isArray(invoiceDetails) ? invoiceDetails : [invoiceDetails];
+      console.log('📋 Invoice details as array:', invoiceDetailsArray);
+      
+      if (invoiceDetailsArray.length === 0) {
+        console.log('⚠️ No invoice details found in SAP response');
+      }
+      
+      console.log(`🎉 Invoice details fetch completed successfully on attempt ${attempt + 1}`);
+      return invoiceDetailsArray;
+      
+    } catch (error: any) {
+      console.error(`📌 SAP Invoice Details Fetch Error (Attempt ${attempt + 1}):`, error);
+      
+      // Handle AbortError (timeout)
+      if (error.name === 'AbortError') {
+        console.log(`🔄 Invoice Details Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Request timeout. Please try again.');
+        }
+      }
+      
+      // Handle network errors
+      if (error.message.includes('Network') || error.message.includes('fetch')) {
+        console.log(`🔄 Invoice Details Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Network error. Please check your internet connection and try again.');
+        }
+      }
+      
+      // If it's the last attempt, throw the error
+      if (attempt === MAX_RETRIES) {
+        console.error(`📌 SAP Invoice Details Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+        throw error;
+      }
+      
+      // Generic retry for other errors
+      console.log(`🔄 Invoice Details Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+      continue;
     }
-
-    const data: SAPInvoiceResponse = await response.json();
-    console.log('✅ SAP API Response data:', data);
-    
-    const invoiceDetails = data.InvoiceDetailsSet?.InvoiceDetails || [];
-    console.log('📋 Invoice details extracted:', invoiceDetails);
-    
-    // Handle case where InvoiceDetails is a single object instead of array
-    const invoiceDetailsArray = Array.isArray(invoiceDetails) ? invoiceDetails : [invoiceDetails];
-    console.log('📋 Invoice details as array:', invoiceDetailsArray);
-    
-    if (invoiceDetailsArray.length === 0) {
-      console.log('⚠️ No invoice details found in SAP response');
-    }
-    
-    return invoiceDetailsArray;
-  } catch (error: any) {
-    console.error('❌ Error fetching SAP invoice details for document', documentNumber, ':', error);
-    console.error('❌ Error details:', error.message);
-    // Don't return empty array, throw the error so it can be handled properly
-    throw error;
   }
+  
+  // This should never be reached, but just in case
+  throw new Error("Unexpected error in SAP invoice details fetch");
 };
 
 const fetchSAPStatementOfAccount = async (documentNumber: string): Promise<SAPStatementOfAccount | null> => {
-  try {
-    console.log('🔍 Starting SAP Statement API call for document:', documentNumber);
-    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
-    
-    const url = `${SAP_STATEMENT_URL}?%24DocumentNumber=%27${documentNumber}%27&%24format=json`;
-    console.log('🌐 SAP Statement API URL:', url);
-    
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Basic ${credentials}`,
-        'Content-Type': 'application/json',
-      },
-    });
+  // Standardized retry mechanism for SAP APIs
+  const MAX_RETRIES = 2;
+  const RETRY_DELAYS = [2000, 3000]; // 2s, 3s delays
+  const TIMEOUTS = [20000, 25000, 20000]; // Progressive timeouts
+  
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`📌 SAP Statement Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+        documentNumber,
+        attempt
+      });
 
-    console.log('📡 SAP Statement API Response status:', response.status);
-    console.log('📡 SAP Statement API Response headers:', response.headers);
+      // const credentials = await encodeSapCredentials();
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      
+      const url = `${SAP_STATEMENT_URL}?%24DocumentNumber=%27${documentNumber}%27&%24format=json`;
+      console.log('🌐 SAP Statement API URL:', url);
+      
+      const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
+      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ SAP Statement API error response:', errorText);
-      throw new Error(`SAP Statement API error: ${response.status} - ${errorText}`);
+      clearTimeout(timeoutId);
+
+      console.log('📡 SAP Statement API Response status:', response.status);
+      console.log('📡 SAP Statement API Response headers:', response.headers);
+
+      // Handle different response statuses with retry logic
+      if (response.status === 500) {
+        const errorText = await response.text();
+        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES) {
+          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      if (response.status === 404) {
+        throw new Error(`Statement not found (404). Document: ${documentNumber}`);
+      }
+
+      if (response.status === 401) {
+        throw new Error(`Authentication failed (401). Please check SAP credentials.`);
+      }
+
+      if (response.status >= 400) {
+        const errorText = await response.text();
+        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
+          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP API error (${response.status}): ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      const data: SAPStatementResponse = await response.json();
+      console.log('✅ SAP Statement API Response data:', data);
+      
+      const statementData = data.d;
+      console.log('📋 Statement data extracted:', statementData);
+      
+      console.log(`🎉 Statement fetch completed successfully on attempt ${attempt + 1}`);
+      return statementData;
+      
+    } catch (error: any) {
+      console.error(`📌 SAP Statement Fetch Error (Attempt ${attempt + 1}):`, error);
+      
+      // Handle AbortError (timeout)
+      if (error.name === 'AbortError') {
+        console.log(`🔄 Statement Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Request timeout. Please try again.');
+        }
+      }
+      
+      // Handle network errors
+      if (error.message.includes('Network') || error.message.includes('fetch')) {
+        console.log(`🔄 Statement Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Network error. Please check your internet connection and try again.');
+        }
+      }
+      
+      // If it's the last attempt, return null (this function returns null on error)
+      if (attempt === MAX_RETRIES) {
+        console.error(`📌 SAP Statement Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+        return null;
+      }
+      
+      // Generic retry for other errors
+      console.log(`🔄 Statement Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+      continue;
     }
-
-    const data: SAPStatementResponse = await response.json();
-    console.log('✅ SAP Statement API Response data:', data);
-    
-    const statementData = data.d;
-    console.log('📋 Statement data extracted:', statementData);
-    
-    return statementData;
-  } catch (error: any) {
-    console.error('❌ Error fetching SAP statement for document', documentNumber, ':', error);
-    console.error('❌ Error details:', error.message);
-    return null;
   }
+  
+  // This should never be reached, but just in case
+  return null;
 };
 
 const fetchSAPPaymentDetails = async (documentNumber: string): Promise<SAPPaymentDetail[]> => {
-  try {
-    console.log('🔍 Starting SAP Payment Details API call for document:', documentNumber);
-    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
-    
-    const url = `${SAP_PAYMENT_DETAILS_URL}?%24DocumentNumber=%27${documentNumber}%27`;
-    console.log('🌐 SAP Payment Details API URL:', url);
-    
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Basic ${credentials}`,
-        'Content-Type': 'application/json',
-      },
-    });
+  // Standardized retry mechanism for SAP APIs
+  const MAX_RETRIES = 2;
+  const RETRY_DELAYS = [2000, 3000]; // 2s, 3s delays
+  const TIMEOUTS = [20000, 25000, 20000]; // Progressive timeouts
+  
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`📌 SAP Payment Details Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+        documentNumber,
+        attempt
+      });
 
-    console.log('📡 SAP Payment Details API Response status:', response.status);
-    console.log('📡 SAP Payment Details API Response headers:', response.headers);
+      // const credentials = await encodeSapCredentials();
+      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      
+      const url = `${SAP_PAYMENT_DETAILS_URL}?%24DocumentNumber=%27${documentNumber}%27`;
+      console.log('🌐 SAP Payment Details API URL:', url);
+      
+      const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
+      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ SAP Payment Details API error response:', errorText);
-      throw new Error(`SAP Payment Details API error: ${response.status} - ${errorText}`);
+      clearTimeout(timeoutId);
+
+      console.log('📡 SAP Payment Details API Response status:', response.status);
+      console.log('📡 SAP Payment Details API Response headers:', response.headers);
+
+      // Handle different response statuses with retry logic
+      if (response.status === 500) {
+        const errorText = await response.text();
+        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES) {
+          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      if (response.status === 404) {
+        throw new Error(`Payment details not found (404). Document: ${documentNumber}`);
+      }
+
+      if (response.status === 401) {
+        throw new Error(`Authentication failed (401). Please check SAP credentials.`);
+      }
+
+      if (response.status >= 400) {
+        const errorText = await response.text();
+        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
+          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP API error (${response.status}): ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      const data: SAPPaymentDetailsResponse = await response.json();
+      console.log('✅ SAP Payment Details API Response data:', data);
+      
+      const paymentDetails = data.PaymentDetailsSet?.PaymentDetails || [];
+      console.log('📋 Payment details extracted:', paymentDetails);
+      
+      // Handle case where PaymentDetails is a single object instead of array
+      const paymentDetailsArray = Array.isArray(paymentDetails) ? paymentDetails : [paymentDetails];
+      console.log('📋 Payment details as array:', paymentDetailsArray);
+      
+      if (paymentDetailsArray.length === 0) {
+        console.log('⚠️ No payment details found in SAP response');
+      }
+      
+      console.log(`🎉 Payment details fetch completed successfully on attempt ${attempt + 1}`);
+      return paymentDetailsArray;
+      
+    } catch (error: any) {
+      console.error(`📌 SAP Payment Details Fetch Error (Attempt ${attempt + 1}):`, error);
+      
+      // Handle AbortError (timeout)
+      if (error.name === 'AbortError') {
+        console.log(`🔄 Payment Details Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Request timeout. Please try again.');
+        }
+      }
+      
+      // Handle network errors
+      if (error.message.includes('Network') || error.message.includes('fetch')) {
+        console.log(`🔄 Payment Details Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Network error. Please check your internet connection and try again.');
+        }
+      }
+      
+      // If it's the last attempt, throw the error
+      if (attempt === MAX_RETRIES) {
+        console.error(`📌 SAP Payment Details Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+        throw error;
+      }
+      
+      // Generic retry for other errors
+      console.log(`🔄 Payment Details Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+      continue;
     }
-
-    const data: SAPPaymentDetailsResponse = await response.json();
-    console.log('✅ SAP Payment Details API Response data:', data);
-    
-    const paymentDetails = data.PaymentDetailsSet?.PaymentDetails || [];
-    console.log('📋 Payment details extracted:', paymentDetails);
-    
-    // Handle case where PaymentDetails is a single object instead of array
-    const paymentDetailsArray = Array.isArray(paymentDetails) ? paymentDetails : [paymentDetails];
-    console.log('📋 Payment details as array:', paymentDetailsArray);
-    
-    if (paymentDetailsArray.length === 0) {
-      console.log('⚠️ No payment details found in SAP response');
-    }
-    
-    return paymentDetailsArray;
-  } catch (error: any) {
-    console.error('❌ Error fetching SAP payment details for document', documentNumber, ':', error);
-    console.error('❌ Error details:', error.message);
-    throw error;
   }
+  
+  // This should never be reached, but just in case
+  throw new Error("Unexpected error in SAP payment details fetch");
 };
 
 export const getSapDocumentList = createAsyncThunk(
   "user/getSapDocumentList",
-  async ({ documentNumber }: { documentNumber: string }, { rejectWithValue }) => {
+  async ({ documentNumber, signal }: { documentNumber: string; signal?: AbortSignal }, { rejectWithValue }) => {
     const MAX_RETRIES = 3;
     const RETRY_DELAYS = [2000, 5000, 10000]; // Progressive delays: 2s, 5s, 10s
+    const TIMEOUTS = [20000, 25000, 30000]; // Progressive timeouts: 20s, 25s, 30s
     
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       try {
@@ -445,6 +782,23 @@ export const getSapDocumentList = createAsyncThunk(
         console.log("🌐 SAP Document List URL:", url);
         console.log("🔑 Credentials (first 50 chars):", credentials.substring(0, 50));
 
+        // Create abort controller for timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => {
+          console.log(`⏰ Document list request timeout after ${TIMEOUTS[attempt]}ms on attempt ${attempt + 1}`);
+          controller.abort();
+        }, TIMEOUTS[attempt]);
+
+        // Combine external signal with timeout signal
+        const combinedSignal = signal ? 
+          (() => {
+            const combinedController = new AbortController();
+            signal.addEventListener('abort', () => combinedController.abort());
+            controller.signal.addEventListener('abort', () => combinedController.abort());
+            return combinedController.signal;
+          })() : 
+          controller.signal;
+
         const response = await fetch(url, {
           method: "GET",
           headers: {
@@ -452,7 +806,11 @@ export const getSapDocumentList = createAsyncThunk(
             "Content-Type": "application/json",
             "Cookie": "SAP_SESSIONID_RD1_300=bbjX3G3VsmKHhjYUIs4MYQugB82TtBHwgXcROYEGlFM%3d; sap-usercontext=sap-client=300"
           },
+          signal: combinedSignal
         });
+
+        // Clear timeout since request completed
+        clearTimeout(timeoutId);
 
         console.log("📡 SAP Document List Response:", {
           status: response.status,
@@ -577,15 +935,28 @@ export const getSapDocumentList = createAsyncThunk(
       } catch (error: any) {
         console.error(`📌 SAP Document List Fetch Error (Attempt ${attempt + 1}):`, error);
         
+        // Handle abort/timeout errors
+        if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+          console.log(`📌 Document list request was aborted on attempt ${attempt + 1}`);
+          return rejectWithValue("Request was cancelled");
+        }
+        
         // If it's the last attempt, throw the error
         if (attempt === MAX_RETRIES) {
           console.error(`📌 SAP Document List Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
           return rejectWithValue(error.message || "Failed to fetch SAP document list after multiple attempts");
         }
         
-        // For network errors or timeouts, retry with progressive delay
-        if (error.message.includes("timeout") || error.message.includes("network") || error.message.includes("fetch")) {
-          console.log(`🔄 Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        // For network errors, timeouts, or connection issues, retry with progressive delay
+        if (error.message?.includes("timeout") || 
+            error.message?.includes("network") || 
+            error.message?.includes("fetch") ||
+            error.message?.includes("Failed to fetch") ||
+            error.message?.includes("Connection") ||
+            error.message?.includes("ECONNRESET") ||
+            error.message?.includes("ENOTFOUND") ||
+            error.message?.includes("ETIMEDOUT")) {
+          console.log(`🔄 Network/Connection Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
         }
@@ -603,11 +974,12 @@ export const getSapDocumentList = createAsyncThunk(
 export const getSapDocument = createAsyncThunk(
   "user/getSapDocument",
   async (
-    { documentNumber, documentType }: { documentNumber: string; documentType: string },
+    { documentNumber, documentType, signal }: { documentNumber: string; documentType: string; signal?: AbortSignal },
     { rejectWithValue }
   ) => {
     const MAX_RETRIES = 3;
     const RETRY_DELAYS = [2000, 5000, 10000]; // Progressive delays: 2s, 5s, 10s
+    const TIMEOUTS = [25000, 30000, 35000]; // Progressive timeouts: 25s, 30s, 35s
     
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       try {
@@ -644,6 +1016,23 @@ export const getSapDocument = createAsyncThunk(
           credentialsLength: credentials.length
         });
 
+        // Create abort controller for timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => {
+          console.log(`⏰ Request timeout after ${TIMEOUTS[attempt]}ms on attempt ${attempt + 1}`);
+          controller.abort();
+        }, TIMEOUTS[attempt]);
+
+        // Combine external signal with timeout signal
+        const combinedSignal = signal ? 
+          (() => {
+            const combinedController = new AbortController();
+            signal.addEventListener('abort', () => combinedController.abort());
+            controller.signal.addEventListener('abort', () => combinedController.abort());
+            return combinedController.signal;
+          })() : 
+          controller.signal;
+
         // Use regular fetch to get JSON response with Content field containing base64
         console.log("🧪 Using regular fetch to get JSON response with Content field...");
         const fetchResponse = await fetch(url, {
@@ -655,8 +1044,12 @@ export const getSapDocument = createAsyncThunk(
             'Cache-Control': 'no-cache',
             'Pragma': 'no-cache',
             'Cookie': 'JSESSIONID=36918DF235FAC2AAF3D0AA11ABC75067; __VCAP_ID__=f1c8acfc-3a79-47ff-5350-badc; SAP_SESSIONID_RD1_300=Dk0OON5UnmBV6LRMLowuh5KpFauT4hHwk0sROYEGlFM%3d; sap-usercontext=sap-client=300'
-          }
+          },
+          signal: combinedSignal
         });
+
+        // Clear timeout since request completed
+        clearTimeout(timeoutId);
         
         console.log("📡 SAP Document Response:", {
           status: fetchResponse.status,
@@ -764,15 +1157,28 @@ export const getSapDocument = createAsyncThunk(
       } catch (error: any) {
         console.error(`📌 SAP Fetch Error (Attempt ${attempt + 1}):`, error);
         
+        // Handle abort/timeout errors
+        if (error.name === 'AbortError' || error.message?.includes('aborted')) {
+          console.log(`📌 Request was aborted on attempt ${attempt + 1}`);
+          return rejectWithValue("Request was cancelled");
+        }
+        
         // If it's the last attempt, throw the error
         if (attempt === MAX_RETRIES) {
           console.error(`📌 SAP Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
           return rejectWithValue(error.message || "Failed to fetch SAP document after multiple attempts");
         }
         
-        // For network errors or timeouts, retry with progressive delay
-        if (error.message.includes("timeout") || error.message.includes("network") || error.message.includes("fetch")) {
-          console.log(`🔄 Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        // For network errors, timeouts, or connection issues, retry with progressive delay
+        if (error.message?.includes("timeout") || 
+            error.message?.includes("network") || 
+            error.message?.includes("fetch") ||
+            error.message?.includes("Failed to fetch") ||
+            error.message?.includes("Connection") ||
+            error.message?.includes("ECONNRESET") ||
+            error.message?.includes("ENOTFOUND") ||
+            error.message?.includes("ETIMEDOUT")) {
+          console.log(`🔄 Network/Connection Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
         }
@@ -923,181 +1329,293 @@ const validatePDFBlob = async (blob: Blob): Promise<void> => {
 
 // Utility function to fetch PDF document from SAP
 const fetchPDFDocument = async (documentNumber: string, documentType: string = 'INV'): Promise<Blob> => {
-  try {
-    // Validate input parameters
-    if (!documentNumber || documentNumber.trim() === '') {
-      throw new Error('Document number is required');
-    }
-    
-    if (!documentType || documentType.trim() === '') {
-      throw new Error('Document type is required');
-    }
-    
-    console.log('🔍 Starting PDF API call for document:', documentNumber, 'type:', documentType);
-    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
-    
-    const url = `${SAP_PDF_BASE_URL}/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=''`;
-    console.log('🌐 PDF API URL:', url);
-    
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Basic ${credentials}`,
-        'Content-Type': 'application/json',
-      },
-    });
+  // Standardized retry mechanism for SAP APIs
+  const MAX_RETRIES = 2;
+  const RETRY_DELAYS = [2000, 3000]; // 2s, 3s delays
+  const TIMEOUTS = [25000, 30000, 25000]; // Progressive timeouts for PDF files
+  
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`📌 SAP PDF Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+        documentNumber,
+        documentType,
+        attempt
+      });
 
-    console.log('📡 PDF API Response status:', response.status);
-    console.log('📡 PDF API Response headers:', response.headers);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ PDF API error response:', errorText);
+      // Validate input parameters
+      if (!documentNumber || documentNumber.trim() === '') {
+        throw new Error('Document number is required');
+      }
       
-      // Handle specific error cases
+      if (!documentType || documentType.trim() === '') {
+        throw new Error('Document type is required');
+      }
+      
+      console.log('🔍 Starting PDF API call for document:', documentNumber, 'type:', documentType);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      
+      const url = `${SAP_PDF_BASE_URL}/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=''`;
+      console.log('🌐 PDF API URL:', url);
+      
+      const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
+      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      console.log('📡 PDF API Response status:', response.status);
+      console.log('📡 PDF API Response headers:', response.headers);
+
+      // Handle different response statuses with retry logic
+      if (response.status === 500) {
+        const errorText = await response.text();
+        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES) {
+          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
+        }
+      }
+
       if (response.status === 404) {
         throw new Error('PDF document not found. Please check the document number and type.');
-      } else if (response.status === 401) {
+      }
+
+      if (response.status === 401) {
         throw new Error('Authentication failed. Please try again later.');
-      } else if (response.status === 500) {
-        throw new Error('Server error. Please try again later.');
-      } else {
-        throw new Error(`PDF API error: ${response.status} - ${errorText}`);
       }
-    }
 
-    // Check if response is JSON (new API format) or direct PDF blob (old format)
-    const contentType = response.headers.get('content-type') || '';
-    console.log('📄 Response content-type:', contentType);
-
-    if (contentType.includes('application/json')) {
-      console.log('📄 Detected JSON response - new API format');
-      
-      // Parse JSON response to get media_src URL
-      const jsonResponse = await response.json();
-      console.log('📄 JSON response:', jsonResponse);
-      
-      const mediaSrc = jsonResponse?.d?.__metadata?.media_src;
-      const content = jsonResponse?.d?.Content;
-      
-      console.log('📄 Media src URL:', mediaSrc);
-      console.log('📄 Content field:', content ? 'Present' : 'Empty');
-      
-      if (content && content.trim() !== '') {
-        // If Content field has base64 data, create a simple blob from string
-        console.log('📄 Using base64 content from Content field');
-        const base64Data = content;
+      if (response.status >= 400) {
+        const errorText = await response.text();
+        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
         
-        try {
-          // Create a simple blob that works in React Native
-          const blob = new Blob([base64Data], { type: 'application/pdf;base64' } as any);
+        if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
+          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`PDF API error: ${response.status} - ${errorText}`);
+        }
+      }
+
+      // Check if response is JSON (new API format) or direct PDF blob (old format)
+      const contentType = response.headers.get('content-type') || '';
+      console.log('📄 Response content-type:', contentType);
+
+      if (contentType.includes('application/json')) {
+        console.log('📄 Detected JSON response - new API format');
+        
+        // Parse JSON response to get media_src URL
+        const jsonResponse = await response.json();
+        console.log('📄 JSON response:', jsonResponse);
+        
+        const mediaSrc = jsonResponse?.d?.__metadata?.media_src;
+        const content = jsonResponse?.d?.Content;
+        
+        console.log('📄 Media src URL:', mediaSrc);
+        console.log('📄 Content field:', content ? 'Present' : 'Empty');
+        
+        if (content && content.trim() !== '') {
+          // If Content field has base64 data, create a simple blob from string
+          console.log('📄 Using base64 content from Content field');
+          const base64Data = content;
           
-          console.log('✅ PDF blob created from base64, size:', blob.size, 'bytes');
+          try {
+            // Create a simple blob that works in React Native
+            const blob = new Blob([base64Data], { type: 'application/pdf;base64' } as any);
+            
+            console.log('✅ PDF blob created from base64, size:', blob.size, 'bytes');
+            console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
+            return blob;
+          } catch (blobError) {
+            console.warn('⚠️ Failed to create blob from base64, falling back to media_src');
+            console.warn('Blob creation error:', blobError);
+            // Fall through to media_src approach
+          }
+        }
+        
+        if (mediaSrc) {
+          // If no Content but media_src is available, fetch PDF from URL
+          console.log('📄 Fetching PDF from media_src URL:', mediaSrc);
+          
+          const pdfResponse = await fetch(mediaSrc, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Basic ${credentials}`,
+            },
+          });
+          
+          if (!pdfResponse.ok) {
+            throw new Error(`Failed to fetch PDF from media_src: ${pdfResponse.status}`);
+          }
+          
+          const blob = await pdfResponse.blob();
+          console.log('✅ PDF blob fetched from media_src, size:', blob.size, 'bytes');
+          await validatePDFBlob(blob);
+          console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
           return blob;
-        } catch (blobError) {
-          console.warn('⚠️ Failed to create blob from base64, falling back to media_src');
-          console.warn('Blob creation error:', blobError);
-          // Fall through to media_src approach
+        } else {
+          throw new Error('No PDF content or media_src URL found in response');
         }
-      }
-      
-      if (mediaSrc) {
-        // If no Content but media_src is available, fetch PDF from URL
-        console.log('📄 Fetching PDF from media_src URL:', mediaSrc);
-        
-        const pdfResponse = await fetch(mediaSrc, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Basic ${credentials}`,
-          },
-        });
-        
-        if (!pdfResponse.ok) {
-          throw new Error(`Failed to fetch PDF from media_src: ${pdfResponse.status}`);
-        }
-        
-        const blob = await pdfResponse.blob();
-        console.log('✅ PDF blob fetched from media_src, size:', blob.size, 'bytes');
-        await validatePDFBlob(blob);
-        return blob;
       } else {
-        throw new Error('No PDF content or media_src URL found in response');
+        console.log('📄 Detected direct PDF blob response - old API format');
+        
+        // Handle direct PDF blob response (backward compatibility)
+        const blob = await response.blob();
+        console.log('✅ PDF blob received directly, size:', blob.size, 'bytes');
+        await validatePDFBlob(blob);
+        console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
+        return blob;
       }
-    } else {
-      console.log('📄 Detected direct PDF blob response - old API format');
       
-      // Handle direct PDF blob response (backward compatibility)
-      const blob = await response.blob();
-      console.log('✅ PDF blob received directly, size:', blob.size, 'bytes');
-      await validatePDFBlob(blob);
-      return blob;
-    }
-  } catch (error: any) {
-    console.error('❌ Error fetching PDF document for document', documentNumber, ':', error);
-    console.error('❌ Error details:', error.message);
-    
-    // Provide user-friendly error messages
-    if (error.message.includes('Network') || error.message.includes('fetch')) {
-      throw new Error('Network error. Please check your internet connection and try again.');
-    } else if (error.message.includes('timeout')) {
-      throw new Error('Request timeout. Please try again.');
-    } else {
-      throw error; // Re-throw the original error for other cases
+    } catch (error: any) {
+      console.error(`📌 SAP PDF Document Fetch Error (Attempt ${attempt + 1}):`, error);
+      
+      // Handle AbortError (timeout)
+      if (error.name === 'AbortError') {
+        console.log(`🔄 PDF Document Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Request timeout. Please try again.');
+        }
+      }
+      
+      // Handle network errors
+      if (error.message.includes('Network') || error.message.includes('fetch')) {
+        console.log(`🔄 PDF Document Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Network error. Please check your internet connection and try again.');
+        }
+      }
+      
+      // If it's the last attempt, throw the error
+      if (attempt === MAX_RETRIES) {
+        console.error(`📌 SAP PDF Document Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+        throw error;
+      }
+      
+      // Generic retry for other errors
+      console.log(`🔄 PDF Document Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+      continue;
     }
   }
+  
+  // This should never be reached, but just in case
+  throw new Error("Unexpected error in SAP PDF document fetch");
 };
 
 // New utility function to fetch payment document PDFs using BookingDocuments endpoint
 const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string = 'REC', bookingId: string): Promise<Blob> => {
-  try {
-    // Validate input parameters
-    if (!receiptNo || receiptNo.trim() === '') {
-      throw new Error('Receipt number is required');
-    }
-    
-    if (!documentType || documentType.trim() === '') {
-      throw new Error('Document type is required');
-    }
-    
-    if (!bookingId || bookingId.trim() === '') {
-      throw new Error('Booking ID is required');
-    }
-    
-    console.log('🔍 Starting Payment PDF API call for receipt:', receiptNo, 'type:', documentType, 'booking:', bookingId);
-    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-    console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
-    
-    // Use the new BookingDocuments endpoint with ReceiptNo as DocumentNumber
-    const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${receiptNo}%27&DocumentType=%27${documentType}%27&BookingID=%27${bookingId}%27`;
-    console.log('🌐 Payment PDF API URL:', url);
-    
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Basic ${credentials}`,
-        'Cookie': 'SAP_SESSIONID_RD1_300=0d7XghvdV4sWoTdyJr2uqUjUcduThBHwr2kROYEGlFM%3d; sap-usercontext=sap-client=300'
-      },
-    });
+  // Standardized retry mechanism for SAP APIs
+  const MAX_RETRIES = 2;
+  const RETRY_DELAYS = [2000, 3000]; // 2s, 3s delays
+  const TIMEOUTS = [25000, 30000, 25000]; // Progressive timeouts for PDF files
+  
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`📌 SAP Payment PDF Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+        receiptNo,
+        documentType,
+        bookingId,
+        attempt
+      });
 
-    console.log('📡 Payment PDF API Response status:', response.status);
-    console.log('📡 Payment PDF API Response headers:', response.headers);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ Payment PDF API error response:', errorText);
-      
-      // Handle specific error cases
-      if (response.status === 404) {
-        throw new Error('Payment document not found. Please check the receipt number and booking ID.');
-      } else if (response.status === 401) {
-        throw new Error('Authentication failed. Please try again later.');
-      } else if (response.status === 500) {
-        throw new Error('Server error. Please try again later.');
-      } else {
-        throw new Error(`Payment PDF API error: ${response.status} - ${errorText}`);
+      // Validate input parameters
+      if (!receiptNo || receiptNo.trim() === '') {
+        throw new Error('Receipt number is required');
       }
-    }
+      
+      if (!documentType || documentType.trim() === '') {
+        throw new Error('Document type is required');
+      }
+      
+      if (!bookingId || bookingId.trim() === '') {
+        throw new Error('Booking ID is required');
+      }
+      
+      console.log('🔍 Starting Payment PDF API call for receipt:', receiptNo, 'type:', documentType, 'booking:', bookingId);
+    const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
+      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      
+      // Use the new BookingDocuments endpoint with ReceiptNo as DocumentNumber
+      const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${receiptNo}%27&DocumentType=%27${documentType}%27&BookingID=%27${bookingId}%27`;
+      console.log('🌐 Payment PDF API URL:', url);
+      
+      const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
+      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Cookie': 'SAP_SESSIONID_RD1_300=0d7XghvdV4sWoTdyJr2uqUjUcduThBHwr2kROYEGlFM%3d; sap-usercontext=sap-client=300'
+        },
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeoutId);
+
+      console.log('📡 Payment PDF API Response status:', response.status);
+      console.log('📡 Payment PDF API Response headers:', response.headers);
+
+      // Handle different response statuses with retry logic
+      if (response.status === 500) {
+        const errorText = await response.text();
+        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES) {
+          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
+        }
+      }
+
+      if (response.status === 404) {
+        throw new Error(`Payment document not found (404). Receipt: ${receiptNo}, Booking: ${bookingId}`);
+      }
+
+      if (response.status === 401) {
+        throw new Error(`Authentication failed (401). Please check SAP credentials.`);
+      }
+
+      if (response.status >= 400) {
+        const errorText = await response.text();
+        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+        
+        if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
+          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error(`SAP API error (${response.status}): ${errorText.slice(0, 200)}`);
+        }
+      }
 
     // Check if response is JSON (new API format) or direct PDF blob (old format)
     const contentType = response.headers.get('content-type') || '';
@@ -1163,21 +1681,50 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
       const blob = await response.blob();
       console.log('✅ Payment PDF blob received directly, size:', blob.size, 'bytes');
       await validatePDFBlob(blob);
+      console.log(`🎉 Payment PDF fetch completed successfully on attempt ${attempt + 1}`);
       return blob;
     }
-  } catch (error: any) {
-    console.error('❌ Error fetching payment PDF document for receipt', receiptNo, ':', error);
-    console.error('❌ Error details:', error.message);
-    
-    // Provide user-friendly error messages
-    if (error.message.includes('Network') || error.message.includes('fetch')) {
-      throw new Error('Network error. Please check your internet connection and try again.');
-    } else if (error.message.includes('timeout')) {
-      throw new Error('Request timeout. Please try again.');
-    } else {
-      throw error; // Re-throw the original error for other cases
+      
+    } catch (error: any) {
+      console.error(`📌 SAP Payment PDF Document Fetch Error (Attempt ${attempt + 1}):`, error);
+      
+      // Handle AbortError (timeout)
+      if (error.name === 'AbortError') {
+        console.log(`🔄 Payment PDF Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Request timeout. Please try again.');
+        }
+      }
+      
+      // Handle network errors
+      if (error.message.includes('Network') || error.message.includes('fetch')) {
+        console.log(`🔄 Payment PDF Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+          continue;
+        } else {
+          throw new Error('Network error. Please check your internet connection and try again.');
+        }
+      }
+      
+      // If it's the last attempt, throw the error
+      if (attempt === MAX_RETRIES) {
+        console.error(`📌 SAP Payment PDF Document Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
+        throw error;
+      }
+      
+      // Generic retry for other errors
+      console.log(`🔄 Payment PDF Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+      continue;
     }
   }
+  
+  // This should never be reached, but just in case
+  throw new Error("Unexpected error in SAP payment PDF document fetch");
 };
 
 // Thunk to fetch PDF document
@@ -2807,12 +3354,6 @@ interface PlatformVersion {
   forceUpdate?: boolean;
 }
 
-interface AppVersion {
-  android: PlatformVersion;
-  ios: PlatformVersion;
-  [key: string]: any; // in case Firestore has extra fields
-}
-
 interface PlatformVersion {
   currentVersion: number | null;
   latestVersion?: string;
@@ -2821,7 +3362,7 @@ interface PlatformVersion {
 
 interface AppVersion {
   android: PlatformVersion;
-  ios: PlatformVersion;
+  iOS: PlatformVersion;
 }
 
 export const getAppVersion = createAsyncThunk<AppVersion, void>(

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -6,6 +6,8 @@ import {
   ActivityIndicator,
   Text,
   StyleSheet,
+  ScrollView,
+  Alert,
 } from 'react-native';
 import Pdf from 'react-native-pdf';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
@@ -19,12 +21,122 @@ interface DocumentViewerWebProps {
   loading?: boolean; // Optional loading prop
 }
 
+interface PerformanceMetrics {
+  loadTime: number;
+  pageCount: number;
+  cacheHitCount: number;
+  preloadedPages: number;
+  cacheSize: number;
+}
+
 const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
   modalVisible,
   selectedDocumentUrl,
   onClose,
   loading = false,
 }) => {
+  const pdfRef = useRef<Pdf>(null);
+  const [performanceMetrics, setPerformanceMetrics] = useState<PerformanceMetrics | null>(null);
+  const [showMetrics, setShowMetrics] = useState(false);
+  const [preloadProgress, setPreloadProgress] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [isPreloading, setIsPreloading] = useState(false);
+  
+  // Load time tracking
+  const [loadStartTime, setLoadStartTime] = useState<number | null>(null);
+  const [loadEndTime, setLoadEndTime] = useState<number | null>(null);
+  const [actualLoadTime, setActualLoadTime] = useState<number | null>(null);
+
+  // Enhanced progressive loading methods
+  const handleGetPerformanceMetrics = async () => {
+    try {
+      if (pdfRef.current) {
+        console.log('🔍 [Enhanced PDF] Getting performance metrics...');
+        const metrics = await pdfRef.current.getPerformanceMetrics();
+        setPerformanceMetrics(metrics);
+        console.log('📊 [Enhanced PDF] Performance metrics:', metrics);
+        setShowMetrics(true);
+      }
+    } catch (error) {
+      console.error('❌ [Enhanced PDF] Error getting performance metrics:', error);
+    }
+  };
+
+  const handleClearCache = async () => {
+    try {
+      if (pdfRef.current) {
+        console.log('🗑️ [Enhanced PDF] Clearing cache...');
+        await pdfRef.current.clearCache();
+        setPerformanceMetrics(null);
+        console.log('✅ [Enhanced PDF] Cache cleared successfully');
+        Alert.alert('Success', 'Cache cleared successfully');
+      }
+    } catch (error) {
+      console.error('❌ [Enhanced PDF] Error clearing cache:', error);
+      Alert.alert('Error', 'Failed to clear cache');
+    }
+  };
+
+  const handlePreloadPages = async (startPage: number = 1, endPage: number = 5) => {
+    try {
+      if (pdfRef.current && totalPages > 0) {
+        setIsPreloading(true);
+        setPreloadProgress(0);
+        console.log(`🚀 [Enhanced PDF] Preloading pages ${startPage}-${endPage}...`);
+        
+        await pdfRef.current.preloadPages(startPage, endPage);
+        
+        console.log(`✅ [Enhanced PDF] Pages ${startPage}-${endPage} preloaded successfully`);
+        setPreloadProgress(100);
+        setTimeout(() => {
+          setPreloadProgress(0);
+          setIsPreloading(false);
+        }, 1000);
+      }
+    } catch (error) {
+      console.error('❌ [Enhanced PDF] Error preloading pages:', error);
+      setIsPreloading(false);
+      setPreloadProgress(0);
+    }
+  };
+
+  const handleSearchText = async (searchTerm: string = 'test') => {
+    try {
+      if (pdfRef.current) {
+        console.log(`🔍 [Enhanced PDF] Searching for text: "${searchTerm}"`);
+        const results = await pdfRef.current.searchText(searchTerm);
+        console.log('🔍 [Enhanced PDF] Search results:', results);
+        Alert.alert(
+          'Search Results',
+          `Found ${results.totalMatches} matches for "${searchTerm}"`,
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (error) {
+      console.error('❌ [Enhanced PDF] Error searching text:', error);
+      Alert.alert('Error', 'Failed to search text');
+    }
+  };
+
+  // Auto-preload pages when document loads
+  useEffect(() => {
+    if (totalPages > 0 && !isPreloading) {
+      console.log(`🔄 [Enhanced PDF] Auto-preloading pages 1-${Math.min(5, totalPages)} for ${totalPages} page document`);
+      handlePreloadPages(1, Math.min(5, totalPages));
+    }
+  }, [totalPages]);
+
+  // Reset load time tracking when modal closes
+  useEffect(() => {
+    if (!modalVisible) {
+      setLoadStartTime(null);
+      setLoadEndTime(null);
+      setActualLoadTime(null);
+      console.log(`🔄 [Enhanced PDF] Load time tracking reset`);
+    }
+  }, [modalVisible]);
+
   // Function to detect if the data is base64 or URL
   const isBase64Data = (data: string): boolean => {
     // Check if it's a URL (starts with http/https)
@@ -87,32 +199,106 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
                 <Text style={styles.loadingText}>Loading PDF...</Text>
               </View>
             ) : pdfSource ? (
-              <Pdf
-                source={pdfSource}
-                style={{flex: 1}}
-                onLoadComplete={pages => {
-                  console.log(`✅ PDF loaded successfully with ${pages} pages`);
-                }}
-                onError={error => {
-                  console.error('❌ PDF load error:', error);
-                  console.error('❌ PDF source that failed:', pdfSource);
-                }}
-                onLoadProgress={progress => {
-                  console.log(`📄 PDF loading progress: ${Math.round(progress * 100)}%`);
-                }}
+              <View style={{flex: 1}}>
+                <Pdf
+                  ref={pdfRef}
+                  source={pdfSource}
+                  style={{flex: 1}}
+                  onLoadStart={() => {
+                    const startTime = Date.now();
+                    setLoadStartTime(startTime);
+                    console.log(`🚀 [Enhanced PDF] Load started at: ${startTime}`);
+                    console.log(`📊 [Enhanced PDF] Load tracking initialized`);
+                  }}
+                  onLoadComplete={(numberOfPages, filePath, size, tableContents) => {
+                    const endTime = Date.now();
+                    const loadTime = loadStartTime ? endTime - loadStartTime : 0;
+                    
+                    setLoadEndTime(endTime);
+                    setActualLoadTime(loadTime);
+                    
+                    console.log(`✅ [Enhanced PDF] Load completed successfully:`, {
+                      pages: numberOfPages,
+                      filePath: filePath,
+                      size: size,
+                      tableContents: tableContents,
+                      loadTime: `${loadTime}ms`,
+                      startTime: loadStartTime,
+                      endTime: endTime
+                    });
+                    
+                    console.log(`⚡ [Enhanced PDF] Total load time: ${loadTime}ms`);
+                    console.log(`📈 [Enhanced PDF] Load performance: ${loadTime < 2000 ? 'EXCELLENT' : loadTime < 5000 ? 'GOOD' : 'NEEDS OPTIMIZATION'}`);
+                    
+                    setTotalPages(numberOfPages);
+                    // Auto-get performance metrics after load
+                    setTimeout(() => handleGetPerformanceMetrics(), 1000);
+                  }}
+                  onError={error => {
+                    console.error('❌ [Enhanced PDF] Load error:', error);
+                    console.error('❌ [Enhanced PDF] PDF source that failed:', pdfSource);
+                  }}
+                  onLoadProgress={progress => {
+                    console.log(`📄 [Enhanced PDF] Loading progress: ${Math.round(progress * 100)}%`);
+                  }}
+                  onPageChanged={(page, numberOfPages) => {
+                    console.log(`📖 [Enhanced PDF] Page changed: ${page}/${numberOfPages}`);
+                    setCurrentPage(page);
+                    setTotalPages(numberOfPages);
+                  }}
+                  onScaleChanged={(scale) => {
+                    console.log(`🔍 [Enhanced PDF] Scale changed: ${scale}`);
+                  }}
+                  onPageSingleTap={(page, x, y) => {
+                    console.log(`👆 [Enhanced PDF] Page single tap: page ${page} at (${x}, ${y})`);
+                  }}
+                  
+                  // Enhanced progressive loading properties
+                  enableCaching={true}
+                  enablePreloading={true}
+                  preloadRadius={3}
+                  enableTextSelection={false}
+                  showPerformanceMetrics={true}
+                  cacheSize={32768} // 32MB
+                  renderQuality={2} // High quality
+                  
+                  // Standard properties
+                  enablePaging={true}
+                  enableRTL={false}
+                  enableAnnotationRendering={true}
+                  enableAntialiasing={true}
+                  fitPolicy={0} // Fit to width
+                  spacing={10}
+                  password=""
+                  scale={1.0}
+                  minScale={0.5}
+                  maxScale={3.0}
+                  horizontal={false}
+                />
                 
-                enablePaging={true}
-                enableRTL={false}
-                enableAnnotationRendering={true}
-                enableAntialiasing={true}
-                fitPolicy={0} // Fit to width
-                spacing={10}
-                password=""
-                scale={1.0}
-                minScale={0.5}
-                maxScale={3.0}
-                horizontal={false}
-              />
+                {/* Progressive Loading UI */}
+                {isPreloading && (
+                  <View style={styles.preloadOverlay}>
+                    <View style={styles.preloadContainer}>
+                      <ActivityIndicator
+                        size="large"
+                        color={GlobalStyles.colors.Primary_Blue}
+                      />
+                      <Text style={styles.preloadText}>
+                        Preloading pages... {preloadProgress}%
+                      </Text>
+                      <View style={styles.progressBar}>
+                        <View 
+                          style={[
+                            styles.progressFill, 
+                            {width: `${preloadProgress}%`}
+                          ]} 
+                        />
+                      </View>
+                    </View>
+                  </View>
+                )}
+              </View>
             ) : (
               <View style={styles.errorContainer}>
                 <Text style={styles.errorText}>
@@ -122,6 +308,94 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
             )}
           </View>
         </View>
+        
+        {/* Enhanced Control Panel */}
+        <View style={styles.controlPanel}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <TouchableOpacity 
+              style={styles.controlButton} 
+              onPress={handleGetPerformanceMetrics}
+            >
+              <Text style={styles.controlButtonText}>📊 Metrics</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.controlButton} 
+              onPress={() => handlePreloadPages(1, Math.min(10, totalPages))}
+              disabled={!totalPages}
+            >
+              <Text style={styles.controlButtonText}>🚀 Preload</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.controlButton} 
+              onPress={handleClearCache}
+            >
+              <Text style={styles.controlButtonText}>🗑️ Clear Cache</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.controlButton} 
+              onPress={() => handleSearchText('test')}
+            >
+              <Text style={styles.controlButtonText}>🔍 Search</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.controlButton} 
+              onPress={() => setShowMetrics(!showMetrics)}
+            >
+              <Text style={styles.controlButtonText}>
+                {showMetrics ? '📊 Hide' : '📊 Show'} Metrics
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+
+                {/* Performance Metrics Display */}
+                {showMetrics && (
+                  <View style={styles.metricsPanel}>
+                    <Text style={styles.metricsTitle}>📊 Performance Metrics</Text>
+                    <View style={styles.metricsGrid}>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Load Time (RN)</Text>
+                        <Text style={[styles.metricValue, {color: actualLoadTime && actualLoadTime < 2000 ? '#4CAF50' : actualLoadTime && actualLoadTime < 5000 ? '#FF9800' : '#F44336'}]}>
+                          {actualLoadTime ? `${actualLoadTime}ms` : 'N/A'}
+                        </Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Load Time (Native)</Text>
+                        <Text style={styles.metricValue}>{performanceMetrics?.loadTime || 0}ms</Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Page Count</Text>
+                        <Text style={styles.metricValue}>{performanceMetrics?.pageCount || totalPages}</Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Cache Hits</Text>
+                        <Text style={styles.metricValue}>{performanceMetrics?.cacheHitCount || 0}</Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Preloaded</Text>
+                        <Text style={styles.metricValue}>{performanceMetrics?.preloadedPages || 0}</Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Cache Size</Text>
+                        <Text style={styles.metricValue}>{Math.round((performanceMetrics?.cacheSize || 0) / 1024)}KB</Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Current Page</Text>
+                        <Text style={styles.metricValue}>{currentPage}/{totalPages}</Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={styles.metricLabel}>Performance</Text>
+                        <Text style={[styles.metricValue, {color: actualLoadTime && actualLoadTime < 2000 ? '#4CAF50' : actualLoadTime && actualLoadTime < 5000 ? '#FF9800' : '#F44336'}]}>
+                          {actualLoadTime ? (actualLoadTime < 2000 ? 'EXCELLENT' : actualLoadTime < 5000 ? 'GOOD' : 'NEEDS OPTIMIZATION') : 'N/A'}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
       </View>
     </Modal>
   );
@@ -172,5 +446,106 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     textAlign: 'center',
     marginHorizontal: RFValue(20),
+  },
+  // Enhanced progressive loading styles
+  preloadOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  preloadContainer: {
+    backgroundColor: 'white',
+    padding: RFValue(20),
+    borderRadius: RFValue(10),
+    alignItems: 'center',
+    minWidth: RFValue(200),
+  },
+  preloadText: {
+    marginTop: RFValue(10),
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.Primary_Blue,
+    fontWeight: '500',
+  },
+  progressBar: {
+    width: '100%',
+    height: RFValue(4),
+    backgroundColor: '#e0e0e0',
+    borderRadius: RFValue(2),
+    marginTop: RFValue(10),
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: GlobalStyles.colors.Primary_Blue,
+    borderRadius: RFValue(2),
+  },
+  // Control panel styles
+  controlPanel: {
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    paddingVertical: RFValue(8),
+    paddingHorizontal: RFValue(4),
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+  },
+  controlButton: {
+    paddingHorizontal: RFValue(12),
+    paddingVertical: RFValue(8),
+    backgroundColor: GlobalStyles.colors.Primary_Blue,
+    borderRadius: RFValue(6),
+    marginHorizontal: RFValue(4),
+    minWidth: RFValue(80),
+    alignItems: 'center',
+  },
+  controlButtonText: {
+    color: 'white',
+    fontSize: RFValue(11),
+    fontWeight: '600',
+  },
+  // Metrics panel styles
+  metricsPanel: {
+    backgroundColor: 'rgba(248, 249, 250, 0.95)',
+    padding: RFValue(12),
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+    maxHeight: RFValue(150),
+  },
+  metricsTitle: {
+    fontSize: RFValue(14),
+    fontWeight: 'bold',
+    color: GlobalStyles.colors.Primary_Blue,
+    marginBottom: RFValue(8),
+    textAlign: 'center',
+  },
+  metricsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  metricItem: {
+    width: '30%',
+    backgroundColor: 'white',
+    padding: RFValue(8),
+    borderRadius: RFValue(6),
+    marginBottom: RFValue(6),
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  metricLabel: {
+    fontSize: RFValue(10),
+    color: '#666',
+    fontWeight: '500',
+    marginBottom: RFValue(2),
+  },
+  metricValue: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Primary_Blue,
+    fontWeight: 'bold',
   },
 });

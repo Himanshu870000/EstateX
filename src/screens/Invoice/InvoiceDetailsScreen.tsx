@@ -28,12 +28,97 @@ import {
 import {ThemeContext} from '../../theme/ThemeProvider';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
 import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
-import {useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
-import {getInvoices, fetchInvoicePDF} from '../../redux/Slices/authSlice/thunk';
-import {useAppDispatch} from '../SplashScreen';
+import EnhancedPdfModal from '../../ReusableComponents/EnhancedPdfModal';
+import usePDFCache from '../../hooks/usePDFCache';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { getInvoices, fetchInvoicePDF } from '../../redux/Slices/authSlice/thunk';
+import { useAppDispatch } from '../SplashScreen';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+
+// 🚀 Enhanced PDF JSI Integration with Release Build Safety
+// Test module resolution with detailed logging and fallback handling
+let PDFJSI: any = null;
+let usePDFJSI: any = null;
+let isReleaseBuild = false;
+
+console.log('🧪 InvoiceDetailsScreen: Testing JSI Module Resolution...');
+
+// Detect release build environment
+try {
+  isReleaseBuild = !__DEV__ && !global.__DEV__;
+  console.log(`🏗️ InvoiceDetailsScreen: Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
+} catch (error) {
+  isReleaseBuild = true;
+  console.log('🏗️ InvoiceDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)');
+}
+
+try {
+  const pdfModule = require('react-native-pdf');
+  
+  console.log('📦 InvoiceDetailsScreen: PDF Module loaded successfully');
+  console.log('📋 InvoiceDetailsScreen: Available exports:', Object.keys(pdfModule));
+  
+  // Test different ways to access JSI modules
+  PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
+  usePDFJSI = pdfModule.usePDFJSI || pdfModule.default?.usePDFJSI;
+  
+  console.log(`🔍 InvoiceDetailsScreen: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
+  console.log(`🔍 InvoiceDetailsScreen: usePDFJSI found: ${usePDFJSI ? '✅' : '❌'} (type: ${typeof usePDFJSI})`);
+  
+  if (PDFJSI) {
+    console.log('🚀 InvoiceDetailsScreen: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
+  }
+  
+  if (!PDFJSI || !usePDFJSI) {
+    console.log('📱 InvoiceDetailsScreen: PDFJSI not available in static exports, using fallback');
+  } else {
+    console.log('🎉 InvoiceDetailsScreen: PDFJSI modules loaded successfully!');
+  }
+} catch (error) {
+  console.log('📱 InvoiceDetailsScreen: PDFJSI not available, using fallback - Error:', (error as Error).message);
+}
+
+// 🚀 Release Build Safety: Create fallback JSI functions
+if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
+  console.log('🛡️ InvoiceDetailsScreen: RELEASE BUILD - Creating JSI fallback functions');
+  
+  PDFJSI = {
+    checkJSIAvailability: async () => false,
+    getJSIStats: async () => ({
+      version: '1.0.0-fallback',
+      performanceLevel: 'FALLBACK',
+      directMemoryAccess: false,
+      bridgeOptimized: false,
+      jsiEnabled: false,
+      availableMethods: 0,
+      buildDate: '2024-01-01',
+      isFallback: true
+    })
+  };
+  
+  usePDFJSI = () => ({
+    isJSIAvailable: false,
+    isInitialized: true,
+    renderPage: () => Promise.resolve({ success: false, error: 'JSI not available in release build' }),
+    getPageMetrics: () => Promise.resolve({ success: false, error: 'JSI not available in release build' }),
+    preloadPages: () => Promise.resolve(false),
+    searchText: () => Promise.resolve([]),
+    getCacheMetrics: () => Promise.resolve({ success: false, error: 'JSI not available in release build' }),
+    clearCache: () => Promise.resolve(false),
+    optimizeMemory: () => Promise.resolve(false),
+    setRenderQuality: () => Promise.resolve(false),
+    updatePerformanceMetrics: () => {},
+    getPerformanceHistory: () => [],
+    clearPerformanceHistory: () => {},
+    createPDFInstance: () => Promise.resolve('fallback'),
+    removePDFInstance: () => {},
+    getPDFInstances: () => []
+  });
+  
+  console.log('🛡️ InvoiceDetailsScreen: JSI fallback functions created');
+}
 
 // Function to format numbers with Indian comma system
 const formatIndianNumber = (num: string | number): string => {
@@ -108,14 +193,60 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
   const [hasStoragePermission, setHasStoragePermission] =
     useState<boolean>(false);
   const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
-
+  
+  // 🚀 JSI Integration States
+  const [jsiPerformanceMode, setJsiPerformanceMode] = useState<'auto' | 'jsi' | 'bridge'>('auto');
+  const [jsiStats, setJsiStats] = useState<any>(null);
+  const [jsiInitializationComplete, setJsiInitializationComplete] = useState(false);
+  
+  // 🚀 PDF Cache Integration
+  const {
+    isCached: isPDFCached,
+    getCachedPDF,
+    cachePDF,
+    getCacheStats,
+    isReady: isCacheReady
+  } = usePDFCache({
+    enableCache: true,
+    autoCache: true,
+    cacheTimeout: 5000
+  });
+  
   const dispatch = useAppDispatch();
 
-  const {selectedFilter} = route.params;
-  const {invoices, loading, userInfo} = useSelector(
-    (state: RootState) => state.user,
-  );
+  const { selectedFilter } = route.params;
+  const { invoices, loading, userInfo } = useSelector((state: RootState) => state.user);
+  
+  // 🚀 JSI Hook Integration with Fallback
+  const jsiHookResult = usePDFJSI ? usePDFJSI({
+    autoInitialize: true,
+    enablePerformanceTracking: true,
+    enableCaching: true,
+    maxCacheSize: 200
+  }) : {
+    isJSIAvailable: false,
+    isInitialized: false,
+    renderPage: () => Promise.resolve({ success: false, error: 'JSI not available' }),
+    getPageMetrics: () => Promise.resolve({ success: false, error: 'JSI not available' }),
+    preloadPages: () => Promise.resolve(false),
+    searchText: () => Promise.resolve([]),
+    getCacheMetrics: () => Promise.resolve({ success: false, error: 'JSI not available' }),
+    clearCache: () => Promise.resolve(false),
+    optimizeMemory: () => Promise.resolve(false),
+    setRenderQuality: () => Promise.resolve(false),
+    updatePerformanceMetrics: () => {},
+    getPerformanceHistory: () => [],
+    clearPerformanceHistory: () => {},
+    createPDFInstance: () => Promise.resolve('fallback'),
+    removePDFInstance: () => {},
+    getPDFInstances: () => []
+  };
 
+  const {
+    isJSIAvailable,
+    isInitialized
+  } = jsiHookResult;
+  
   // Extract the correct data structure from the API response
   const item: any = useMemo(() => {
     console.log('Raw invoices data:', invoices);
@@ -175,6 +306,85 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
     checkPermissionsOnMount();
   }, [permissionChecked]);
 
+  // 🚀 JSI Initialization and Performance Monitoring
+  React.useEffect(() => {
+    const initializeJSI = async () => {
+      console.log('🚀 InvoiceDetailsScreen: JSI initialization check:', {
+        isInitialized,
+        isJSIAvailable,
+        hasPDFJSI: !!PDFJSI
+      });
+
+      if (isInitialized) {
+        if (isJSIAvailable && PDFJSI) {
+          console.log('🚀 InvoiceDetailsScreen: JSI initialized successfully - High performance mode enabled!');
+          
+          try {
+            // Get JSI statistics
+            const stats = await PDFJSI.getJSIStats();
+            setJsiStats(stats);
+            
+            // Set performance mode based on JSI availability
+            setJsiPerformanceMode('jsi');
+            
+            console.log('🚀 InvoiceDetailsScreen: JSI Stats:', {
+              version: stats?.version,
+              performanceLevel: stats?.performanceLevel,
+              directMemoryAccess: stats?.directMemoryAccess,
+              bridgeOptimized: stats?.bridgeOptimized
+            });
+            
+          } catch (error) {
+            console.error('🚀 InvoiceDetailsScreen: Error getting JSI stats:', error);
+            setJsiPerformanceMode('bridge');
+          }
+        } else {
+          console.log('🚀 InvoiceDetailsScreen: JSI not available - Using bridge mode');
+          setJsiPerformanceMode('bridge');
+        }
+        
+        // Mark JSI initialization as complete (whether JSI is available or not)
+        setJsiInitializationComplete(true);
+      } else {
+        console.log('🚀 InvoiceDetailsScreen: JSI still initializing...');
+        setJsiPerformanceMode('auto');
+      }
+    };
+    
+    initializeJSI();
+  }, [isInitialized, isJSIAvailable, PDFJSI]);
+
+  // 🚀 Fallback JSI Detection - Check directly if JSI is available
+  React.useEffect(() => {
+    const checkJSIDirectly = async () => {
+      if (!isInitialized && PDFJSI) {
+        try {
+          console.log('🚀 InvoiceDetailsScreen: Checking JSI availability directly...');
+          const isAvailable = await PDFJSI.checkJSIAvailability();
+          
+          if (isAvailable) {
+            console.log('🚀 InvoiceDetailsScreen: JSI detected directly - Setting to JSI mode');
+            setJsiPerformanceMode('jsi');
+          } else {
+            console.log('🚀 InvoiceDetailsScreen: JSI not available directly - Setting to bridge mode');
+            setJsiPerformanceMode('bridge');
+          }
+          
+          // Mark JSI initialization as complete
+          setJsiInitializationComplete(true);
+        } catch (error) {
+          console.log('🚀 InvoiceDetailsScreen: JSI check failed - Using bridge mode');
+          setJsiPerformanceMode('bridge');
+          setJsiInitializationComplete(true);
+        }
+      }
+    };
+
+    // Run after a short delay to allow for hook initialization
+    const timer = setTimeout(checkJSIDirectly, 1000);
+    return () => clearTimeout(timer);
+  }, [PDFJSI]);
+
   const filterOptions = ['This Month', 'This Year', 'Last Month', 'Last Year'];
 
   // Filter invoices based on selected status
@@ -206,14 +416,32 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
         Alert.alert('Error', 'Invoice ID is required');
         return;
       }
+      
+      console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'type:', documentType);
 
-      console.log(
-        '🔍 Opening PDF for InvoiceID:',
-        invoiceId,
-        'type:',
-        documentType,
-      );
+      // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
+      if (isCacheReady) {
+        try {
+          console.log('📄 Checking file cache for invoice:', {
+            invoiceId,
+            documentType
+          });
 
+          const cachedData = await getCachedPDF(invoiceId, documentType);
+          if (cachedData) {
+            console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
+            
+            setSelectedDocumentUrl(cachedData);
+            setModalVisible(true);
+            return;
+          } else {
+            console.log('📄 PDF Cache: Cache MISS for invoice:', invoiceId, documentType);
+          }
+        } catch (cacheError) {
+          console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
+        }
+      }
+      
       try {
         // Try to fetch PDF from SAP API
         const result = await dispatch(
@@ -230,16 +458,29 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
           throw new Error('PDF document is empty or not available');
         }
 
+        // 🚀 Cache the fetched PDF data for future use (SLOWEST - ~19 seconds, but cached for next time)
+        let base64Content = '';
+        
         // Check if the blob contains base64 data (our custom handling)
         if (result.type === 'application/pdf;base64') {
           console.log('📄 Detected base64 blob, using direct base64 data');
 
           // Read the base64 content directly from the blob
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
             const base64Content = reader.result as string;
             console.log('📄 Base64 content length:', base64Content.length);
-
+            
+            // 🚀 Cache the PDF data for future use
+            if (isCacheReady) {
+              try {
+                await cachePDF(invoiceId, documentType, `Invoice_${invoiceId}.pdf`, base64Content);
+                console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
+              } catch (cacheError) {
+                console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
+              }
+            }
+            
             setSelectedDocumentUrl(base64Content);
             setModalVisible(true);
           };
@@ -258,10 +499,20 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
           console.log('📄 Detected normal PDF blob, converting to base64');
 
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
             const base64Data = reader.result as string;
             const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
-
+            
+            // 🚀 Cache the PDF data for future use
+            if (isCacheReady) {
+              try {
+                await cachePDF(invoiceId, documentType, `Invoice_${invoiceId}.pdf`, base64Content);
+                console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
+              } catch (cacheError) {
+                console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
+              }
+            }
+            
             setSelectedDocumentUrl(base64Content);
             setModalVisible(true);
           };
@@ -988,11 +1239,31 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
         selectedDocumentUrl={selectedDoc}
         onClose={() => setShowViewer(false)}
       />
-      <DocumentViewerPdf
-        modalVisible={modalVisible}
-        selectedDocumentUrl={selectedDocumentUrl}
-        onClose={() => setModalVisible(false)}
-      />
+      {/* PDF Viewer with JSI Integration */}
+      {modalVisible && (
+        <>
+          {jsiInitializationComplete && isJSIAvailable && jsiPerformanceMode === 'jsi' ? (
+            <EnhancedPdfModal
+              visible={modalVisible}
+              onClose={() => setModalVisible(false)}
+              documentUrl={selectedDocumentUrl || ''}
+              documentName="Invoice Document"
+              enableJSICaching={true}
+              enableJSIPreloading={true}
+              jsiPerformanceMode={jsiPerformanceMode}
+              onJSIStatsUpdate={setJsiStats}
+              onPerformanceMetricsUpdate={() => {}}
+            />
+          ) : (
+            // Fallback to regular PDF viewer if JSI is not available or not initialized
+            <DocumentViewerPdf
+              modalVisible={modalVisible}
+              selectedDocumentUrl={selectedDocumentUrl}
+              onClose={() => setModalVisible(false)}
+            />
+          )}
+        </>
+      )}
     </>
   );
 };
