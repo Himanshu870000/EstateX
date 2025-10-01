@@ -73,20 +73,18 @@ const SupportType = ({filter}: any) => {
   const styles = style(colors);
   const [refreshing, setRefreshing] = useState(false);
 
-
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-  
+
     dispatch(
       getSupportDetails({
         userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
         filter: selectedMonth.toUpperCase().replace(/\s+/g, '_'),
-      })
+      }),
     ).finally(() => {
       setRefreshing(false); // stop loader once API call completes
     });
   }, [dispatch, userInfo, selectedMonth]);
-  
 
   const dispatch: AppDispatch = useDispatch();
   const {
@@ -177,25 +175,23 @@ const SupportType = ({filter}: any) => {
       try {
         // Prevent multiple submissions
         setIsSubmittingRating(true);
-        console.log('selectedComplaint',selectedComplaint)
+        console.log('selectedComplaint', selectedComplaint);
         const response = await dispatch(
           postSupportRating({
             CaseId: selectedComplaint.caseId,
             rating: selectedRating.toString(),
           }),
         ).unwrap();
-        
+
         // Show thank you message
         setShowThankYou(true);
-        
+
         // Refresh support data after successful rating
         if (userInfo?.customerData?.matchedUser?.Email) {
           dispatch(
             getSupportDetails({
               userEmail: userInfo.customerData.matchedUser.Email,
-              filter: selectedMonth
-                .toUpperCase()
-                .replace(/\s+/g, '_'),
+              filter: selectedMonth.toUpperCase().replace(/\s+/g, '_'),
             }),
           );
         }
@@ -212,100 +208,106 @@ const SupportType = ({filter}: any) => {
   return (
     <>
       <View style={styles.container}>
-      <Dropdown
-        options={filterOptions}
-        selected={selectedMonth}
-        onSelect={val => setSelectedMonth(val)}
-      />
-      <FlatList
-        data={complaints}
-        showsVerticalScrollIndicator={false}
-        keyExtractor={item => item.id.toString()}
-        contentContainerStyle={{paddingVertical: '14%', paddingTop: 20,}} // padding instead of margin
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={['#2196F3']} // Android spinner color
-            tintColor="#2196F3" // iOS spinner color
-          />
-        }
-        renderItem={({item}) => {
-          const rating = Number((item as any).rating_given);
-          return (
-            <Card>
-              <View style={styles.headerRow}>
-                <Imagepath.SUPPORT_SVG />
-                <View style={styles.titleContainer}>
-                  <View style={styles.titleRow}>
-                    <BaseTextBold style={styles.title}>
-                      {item.type}
-                    </BaseTextBold>
-                    <View
-                      style={[
-                        styles.statusBadge,
-                        item.status === 'Resolved' || item.status === 'Closed'
-                          ? styles.resolved
-                          : styles.pending,
-                      ]}>
-                      <BaseTextBold style={styles.statusBaseText}>
-                        {item.status}
+        <Dropdown
+          options={filterOptions}
+          selected={selectedMonth}
+          onSelect={val => setSelectedMonth(val)}
+        />
+        <FlatList
+          data={complaints}
+          showsVerticalScrollIndicator={false}
+          keyExtractor={item => item.id.toString()}
+          contentContainerStyle={{paddingVertical: '14%', paddingTop: 20}} // padding instead of margin
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#2196F3']} // Android spinner color
+              tintColor="#2196F3" // iOS spinner color
+            />
+          }
+          renderItem={({item}) => {
+            const rating = Number((item as any).rating_given);
+            return (
+              <Card>
+                <View style={styles.headerRow}>
+                  <Imagepath.SUPPORT_SVG />
+                  <View style={styles.titleContainer}>
+                    <View style={styles.titleRow}>
+                      <BaseTextBold style={styles.title}>
+                        {item.type}
                       </BaseTextBold>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          item.status === 'Resolved' || item.status === 'Closed'
+                            ? styles.resolved
+                            : styles.pending,
+                        ]}>
+                        <BaseTextBold style={styles.statusBaseText}>
+                          {item.status}
+                        </BaseTextBold>
+                      </View>
                     </View>
+                    <BaseText style={styles.id}>{item.id}</BaseText>
                   </View>
-                  <BaseText style={styles.id}>{item.id}</BaseText>
                 </View>
-              </View>
 
-              <View style={styles.infoRow}>
-                <BaseText style={styles.label}>Description: </BaseText>
-                <BaseText style={styles.description}>
-                  {item.description || '-'}
-                </BaseText>
-              </View>
-
-              <View style={styles.infoRow}>
-                <BaseText style={styles.label}>Created Date: </BaseText>
-                <BaseText style={styles.date}>{item.created_date}</BaseText>
-              </View>
-
-              {item.status === 'Closed' && (!rating || rating === 0) ? (
-                <TouchableOpacity
-                  style={styles.rateUsButton}
-                  onPress={() => openRatingModal(item)}
-                  activeOpacity={0.8}>
-                  <BaseTextBold style={styles.rateUsButtonText}>
-                    Rate us
-                  </BaseTextBold>
-                </TouchableOpacity>
-              ) : null}
-
-              {item.status === 'Closed' && rating > 0 ? (
-                <View style={{flexDirection: 'row', alignItems: 'center',       marginTop: Platform.OS === 'ios' ? '2%' : '0%',
-              }}>
-                  <BaseText style={styles.rateUsButtonText}>Ratings:-</BaseText>
-                  {showCustomStars(rating)}
+                <View style={styles.infoRow}>
+                  <BaseText style={styles.label}>Description: </BaseText>
+                  <BaseText style={styles.description}>
+                    {item.description || '-'}
+                  </BaseText>
                 </View>
-              ) : null}
-            </Card>
-          );
-        }}
-        // ✅ This adds spacing between cards
-        ItemSeparatorComponent={() => <View style={{height: 16}} />}
-        ListEmptyComponent={
-          <EmptyList
-            title="No Support Requests Yet"
-            description="Need help with bookings or documents? Raise a request."
-            SvgIcon={Imagepath.SUPPORT_NO_DATA}
-          />
-        }
-      />
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.navigate('ServiceRequest')}>
-        <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
-      </TouchableOpacity>
+                <View style={styles.infoRow}>
+                  <BaseText style={styles.label}>Created Date: </BaseText>
+                  <BaseText style={styles.date}>{item.created_date}</BaseText>
+                </View>
+
+                {item.status === 'Closed' && (!rating || rating === 0) ? (
+                  <TouchableOpacity
+                    style={styles.rateUsButton}
+                    onPress={() => openRatingModal(item)}
+                    activeOpacity={0.8}>
+                    <BaseTextBold style={styles.rateUsButtonText}>
+                      Rate us
+                    </BaseTextBold>
+                  </TouchableOpacity>
+                ) : null}
+
+                {item.status === 'Closed' && rating > 0 ? (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      marginTop: Platform.OS === 'ios' ? '2%' : '0%',
+                    }}>
+                    <BaseText style={styles.rateUsButtonText}>
+                      Ratings:-
+                    </BaseText>
+                    {showCustomStars(rating)}
+                  </View>
+                ) : null}
+              </Card>
+            );
+          }}
+          // ✅ This adds spacing between cards
+          ItemSeparatorComponent={() => <View style={{height: 16}} />}
+          ListEmptyComponent={
+            <EmptyList
+              title="No Support Requests Yet"
+              description="Need help with bookings or documents? Raise a request."
+              SvgIcon={Imagepath.SUPPORT_NO_DATA}
+            />
+          }
+        />
+
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => navigation.navigate('ServiceRequest')}>
+          <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
+        </TouchableOpacity>
       </View>
 
       {/* Modals rendered outside the main container for proper overlay positioning */}
@@ -313,7 +315,7 @@ const SupportType = ({filter}: any) => {
         showModal={showPreRateModal}
         onPressBackDrop={() => setShowPreRateModal(false)}>
         <View style={styles.closeButtonContainer}>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => setShowPreRateModal(false)}
             style={styles.closeButtonTouchable}>
             <Imagepath.CLOSE_SVG height={20} width={20} />
@@ -328,29 +330,30 @@ const SupportType = ({filter}: any) => {
         </BaseText>
 
         {raiseCaseAgainError && (
-          <BaseText style={styles.errorText}>
-            {raiseCaseAgainError}
-          </BaseText>
+          <BaseText style={styles.errorText}>{raiseCaseAgainError}</BaseText>
         )}
-
-
 
         <View style={styles.actionRow}>
           <TouchableOpacity
-            style={[styles.raiseButton, raiseCaseAgainLoading && styles.disabledButton]}
+            style={[
+              styles.raiseButton,
+              raiseCaseAgainLoading && styles.disabledButton,
+            ]}
             onPress={async () => {
               if (selectedComplaint) {
                 // Clear any previous errors
-                
+
                 try {
-                  await dispatch(raiseCaseAgain({
-                    caseId: selectedComplaint.caseId
-                  })).unwrap();
+                  await dispatch(
+                    raiseCaseAgain({
+                      caseId: selectedComplaint.caseId,
+                    }),
+                  ).unwrap();
                   console.log('Case raised again successfully');
-                  
+
                   // Show success modal
                   setShowSuccessModal(true);
-                  
+
                   // Close the pre-rate modal
                   setShowPreRateModal(false);
                 } catch (error) {
@@ -363,7 +366,6 @@ const SupportType = ({filter}: any) => {
             <BaseTextBold style={styles.blueBaseText}>
               {raiseCaseAgainLoading ? 'Raising...' : 'Raise Again'}
             </BaseTextBold>
-
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -386,7 +388,7 @@ const SupportType = ({filter}: any) => {
         {!showThankYou ? (
           <>
             <View style={styles.closeButtonContainer}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => setRatingModalVisible(false)}
                 style={styles.closeButtonTouchable}>
                 <Imagepath.CLOSE_SVG height={20} width={20} />
@@ -395,20 +397,20 @@ const SupportType = ({filter}: any) => {
             <BaseText style={styles.modalTitle}>Rate Us</BaseText>
             <BaseText style={styles.modalSubtitle}>Help us improve</BaseText>
             <BaseText style={styles.modalNote}>We are here for you</BaseText>
-            
-            <View style={styles.starsContainer}>
-              {renderCustomStars()}
-            </View>
+
+            <View style={styles.starsContainer}>{renderCustomStars()}</View>
 
             <TouchableOpacity
               style={[
                 styles.blueButton,
-                isSubmittingRating && styles.disabledButton
+                isSubmittingRating && styles.disabledButton,
               ]}
               onPress={handleSubmitRating}
               disabled={isSubmittingRating || supportRatingLoading}>
               <BaseTextBold style={styles.whiteBaseText}>
-                {isSubmittingRating || supportRatingLoading ? 'Submitting...' : 'Submit'}
+                {isSubmittingRating || supportRatingLoading
+                  ? 'Submitting...'
+                  : 'Submit'}
               </BaseTextBold>
             </TouchableOpacity>
           </>
@@ -455,19 +457,17 @@ const SupportType = ({filter}: any) => {
           We have received your service request and it is now being reviewed by
           our team. Thank you for contacting Ramky Estates.
         </BaseText>
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => {
             setShowSuccessModal(false);
             // Call getSupportDetails when closing the success modal
             dispatch(
               getSupportDetails({
                 userEmail: (userInfo as any)?.customerData?.matchedUser?.Email,
-                filter: selectedMonth
-                  .toUpperCase()
-                  .replace(/\s+/g, '_'),
+                filter: selectedMonth.toUpperCase().replace(/\s+/g, '_'),
               }),
             );
-          }} 
+          }}
           style={styles.successModalButton}>
           <BaseTextBold style={styles.successModalButtonText}>
             Close
@@ -484,11 +484,14 @@ const style = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Black
+          : GlobalStyles.colors.Light_Grey,
     },
     headerRow: {
       flexDirection: 'row',
-      // alignItems: 'flex-start',
+      alignItems: 'center',
       marginBottom: 12,
     },
     titleContainer: {
@@ -508,7 +511,7 @@ const style = (colors: any) =>
     id: {
       fontSize: RFValue(12),
       color: colors.text3,
-      marginTop: 4,
+      marginTop: '-3%',
     },
     infoRow: {
       flexDirection: 'row',
@@ -522,14 +525,12 @@ const style = (colors: any) =>
     description: {
       fontSize: RFValue(12),
       color: colors.text3,
-
     },
     date: {
       fontSize: RFValue(12),
       color: colors?.currentTheme === 'dark' ? '#EBEAEA' : colors.text3,
       fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
-      marginTop:'1%'
-
+      marginTop: '1%',
     },
     statusBadge: {
       paddingHorizontal: 20,
@@ -626,7 +627,7 @@ const style = (colors: any) =>
       minWidth: 200,
       elevation: 3,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: {width: 0, height: 2},
       shadowOpacity: 0.1,
       shadowRadius: 4,
     },
@@ -743,7 +744,7 @@ const style = (colors: any) =>
       textAlign: 'center',
       fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
       lineHeight: 20,
-      letterSpacing:0,
+      letterSpacing: 0,
     },
     errorText: {
       color: 'red',

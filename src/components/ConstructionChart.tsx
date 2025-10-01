@@ -1,11 +1,19 @@
-import React, { useContext } from 'react';
-import {View, StyleSheet, Dimensions,Platform} from 'react-native';
+import React, {useContext} from 'react';
+import {
+  View,
+  StyleSheet,
+  Dimensions,
+  Platform,
+  TouchableOpacity,
+} from 'react-native';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import LinearGradient from 'react-native-linear-gradient';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import {RFValue} from 'react-native-responsive-fontsize';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {ThemeContext} from '../theme/ThemeProvider';
+import {useNavigation} from '@react-navigation/native';
+import {navigate} from '../navigation/RootNavigation';
 
 const MAX_BAR_HEIGHT = 140;
 const CHART_HEIGHT = 180;
@@ -14,6 +22,11 @@ const GRID_LINE_COUNT = 5;
 const ConstructionChart = ({construction_status}: any) => {
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
+  const Navigation = useNavigation();
+
+  const handleBarPress = () => {
+    Navigation.navigate('Projects');
+  };
   return (
     <View style={[styles.card, {bottom: 5}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
@@ -36,7 +49,9 @@ const ConstructionChart = ({construction_status}: any) => {
         ))}
 
         {/* Bars */}
-        <View style={styles.chartContainer}>
+        <TouchableOpacity
+          onPress={handleBarPress}
+          style={styles.chartContainer}>
           {construction_status?.map((bar, index) => {
             const barHeight = (bar.value / 100) * MAX_BAR_HEIGHT;
             const isFuture = !bar?.isCompleted;
@@ -95,93 +110,99 @@ const ConstructionChart = ({construction_status}: any) => {
               </View>
             );
           })}
-        </View>
+        </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const style = (colors: any) => StyleSheet.create({
-  card: {
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.BlackBg : GlobalStyles.colors.White,
-    borderRadius: 16,
-    padding: 16,
-    margin: 16,
-    elevation: 4,
-    shadowColor: GlobalStyles.colors.Black3,
-    shadowOpacity: 0.1,
-    shadowOffset: {width: 0, height: 2},
-    shadowRadius: 6,
-  },
-  title: {
-    fontSize: RFValue(14),
-    fontWeight: '600',
-    color:  colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-    marginBottom: Platform.OS === 'ios' ? 35 : 12,
-  },
-  chartWrapper: {
-    height: CHART_HEIGHT,
-    position: 'relative',
-  },
-  chartContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    height: MAX_BAR_HEIGHT + 20,
-    paddingHorizontal: 4,
-    marginTop: '7%',
-  },
-  barItem: {
-    alignItems: 'center',
-    width:40,
-    position: 'relative',
-  },
-  bar: {
-    width: 30,
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    marginBottom:Platform.OS === 'ios' ? 7 : -3
-  },
-  barLabel: {
-    marginTop: 18,
-    fontSize: RFValue(9),
-    color: GlobalStyles.colors.Bright_Grey,
-    textAlign: 'center',
-    fontWeight: '500',
-  },
-  dotContainer: {
-    alignItems: 'center',
-    position: 'absolute',
-    top: -24,
-  },
-  orangeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: GlobalStyles.colors.Primary_Orange,
-  },
-  verticalLine: {
-    width: 1,
-    height: 20,
-    backgroundColor: GlobalStyles.colors.Black,
-    marginBottom: 2,
-  },
-  dottedLineRow: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  dot: {
-  width: 6,            
-  height: 1,            
-  backgroundColor: '#B0B0B0',
-  borderRadius: 0,
-},
-
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.BlackBg
+          : GlobalStyles.colors.White,
+      borderRadius: 16,
+      padding: 16,
+      margin: 16,
+      elevation: 4,
+      shadowColor: GlobalStyles.colors.Black3,
+      shadowOpacity: 0.1,
+      shadowOffset: {width: 0, height: 2},
+      shadowRadius: 6,
+    },
+    title: {
+      fontSize: RFValue(14),
+      fontWeight: '600',
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+      marginBottom: Platform.OS === 'ios' ? 35 : 12,
+    },
+    chartWrapper: {
+      height: CHART_HEIGHT,
+      position: 'relative',
+    },
+    chartContainer: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between',
+      height: MAX_BAR_HEIGHT + 20,
+      paddingHorizontal: 4,
+      marginTop: '7%',
+    },
+    barItem: {
+      alignItems: 'center',
+      width: 40,
+      position: 'relative',
+    },
+    bar: {
+      width: 30,
+      borderTopLeftRadius: 6,
+      borderTopRightRadius: 6,
+      marginBottom: Platform.OS === 'ios' ? 7 : -3,
+    },
+    barLabel: {
+      marginTop: 18,
+      fontSize: RFValue(9),
+      color: GlobalStyles.colors.Bright_Grey,
+      textAlign: 'center',
+      fontWeight: '500',
+    },
+    dotContainer: {
+      alignItems: 'center',
+      position: 'absolute',
+      top: -24,
+    },
+    orangeDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: GlobalStyles.colors.Primary_Orange,
+    },
+    verticalLine: {
+      width: 1,
+      height: 20,
+      backgroundColor: GlobalStyles.colors.Black,
+      marginBottom: 2,
+    },
+    dottedLineRow: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 4,
+    },
+    dot: {
+      width: 6,
+      height: 1,
+      backgroundColor: '#B0B0B0',
+      borderRadius: 0,
+    },
+  });
 
 export default ConstructionChart;

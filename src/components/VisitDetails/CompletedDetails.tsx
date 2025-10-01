@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, {useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -8,39 +8,46 @@ import {
   Linking,
 } from 'react-native';
 import Card from '../../ReusableComponents/Card';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/type';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BackButton from '../../ReusableComponents/BackButton';
 import BaseText from '../Common/BaseText';
 import BaseTextBold from '../Common/BaseTextBold';
-import { useSelector } from 'react-redux';
+import {useSelector} from 'react-redux';
 import MaskedView from '@react-native-masked-view/masked-view';
 import LinearGradient from 'react-native-linear-gradient';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { openLocation } from '../../Utils/Helper';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {openLocation} from '../../Utils/Helper';
+import {ThemeContext} from '../../theme/ThemeProvider';
 
 const CompletedDetails: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const visit_details = useSelector(
     (state: any) => state.user.visits?.current_visit?.visit_details,
   );
   const visits = useSelector((state: any) => state.user.visits);
-  const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
+  const currentFeedbackStatus = useSelector(
+    (state: any) => state.user.currentFeedbackStatus,
+  );
   console.log('🔍 CompletedDetails - visit_details:', visit_details);
-  console.log('🔍 CompletedDetails - currentFeedbackStatus from Redux:', currentFeedbackStatus);
+  console.log(
+    '🔍 CompletedDetails - currentFeedbackStatus from Redux:',
+    currentFeedbackStatus,
+  );
 
   // Use feedBackStatus directly from current_visit instead of Redux state
   const feedbackStatus = visit_details?.visit_info?.feedBackStatus ?? false;
-  console.log('🔍 CompletedDetails - feedBackStatus from current_visit:', feedbackStatus);
+  console.log(
+    '🔍 CompletedDetails - feedBackStatus from current_visit:',
+    feedbackStatus,
+  );
 
   // Remove hasFeedback and related logic
   // Use feedBackStatus from visit_details directly
@@ -49,20 +56,20 @@ const CompletedDetails: React.FC = () => {
       if (!date || date.trim() === '') {
         return 'N/A';
       }
-      
+
       const d = new Date(date);
-      
+
       // Check if the date is valid
       if (isNaN(d.getTime())) {
         console.warn('Invalid date format:', date);
         return 'Invalid Date';
       }
-      
+
       // Format as DD/MM/YYYY
       const day = d.getDate().toString().padStart(2, '0');
       const month = (d.getMonth() + 1).toString().padStart(2, '0');
       const year = d.getFullYear();
-      
+
       return `${day}/${month}/${year}`;
     } catch (error) {
       console.error('Error formatting date:', error, 'for date:', date);
@@ -74,11 +81,11 @@ const CompletedDetails: React.FC = () => {
     if (!time) {
       return 'N/A';
     }
-    
+
     try {
       // Handle different time formats
       let date: Date;
-      
+
       if (time.includes('Z') || time.includes('+')) {
         // This is a UTC time string, parse it directly
         date = new Date(time);
@@ -89,7 +96,7 @@ const CompletedDetails: React.FC = () => {
         // This is a time-only string, assume it's local time
         date = new Date(`1970-01-01T${time}`);
       }
-      
+
       // Check if the date is valid
       if (isNaN(date.getTime())) {
         // Try alternative parsing approaches
@@ -112,10 +119,10 @@ const CompletedDetails: React.FC = () => {
         } catch (altError) {
           // Alternative parsing failed
         }
-        
+
         return 'N/A';
       }
-      
+
       // Format time in 12-hour format with AM/PM
       const hours = date.getHours();
       const minutes = date.getMinutes();
@@ -123,23 +130,26 @@ const CompletedDetails: React.FC = () => {
       const displayHours = hours % 12 || 12;
       const displayMinutes = minutes.toString().padStart(2, '0');
       const formattedTime = `${displayHours}:${displayMinutes} ${ampm}`;
-      
+
       return formattedTime;
     } catch (error) {
       console.error('Error formatting time:', error);
       return 'N/A';
     }
   };
-  const GradientText = ({ text }: { text: string }) => (
+  const GradientText = ({text}: {text: string}) => (
     <MaskedView
       maskElement={
-        <BaseText style={{ fontSize: RFValue(16), fontWeight: 'bold' }}>{text}</BaseText>
+        <BaseText style={{fontSize: RFValue(16), fontWeight: 'bold'}}>
+          {text}
+        </BaseText>
       }>
       <LinearGradient
         colors={['#161324', '#1C144F', '#3426AD']}
-        start={{ x: 1, y: 2 }}
-        end={{ x: 1, y: 0 }}>
-        <BaseText style={{ fontSize: RFValue(18), fontWeight: '400', opacity: 0 }}>
+        start={{x: 1, y: 2}}
+        end={{x: 1, y: 0}}>
+        <BaseText
+          style={{fontSize: RFValue(18), fontWeight: '400', opacity: 0}}>
           {text}
         </BaseText>
       </LinearGradient>
@@ -162,11 +172,10 @@ const CompletedDetails: React.FC = () => {
               if (mapLink) {
                 Linking.openURL(mapLink);
               }
-            }}
-          >
+            }}>
             <Image
               source={require('../../assets/SVGImages/Map/Map.png')}
-              style={{ width: 90, height: 90, bottom: -30 }}
+              style={{width: 90, height: 90, bottom: -30}}
             />
           </TouchableOpacity>
         </View>
@@ -223,19 +232,21 @@ const CompletedDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                    <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
+                <BaseTextBold
+                  style={{...styles.value, ...styles.centeredValue}}>
                   {formatDate(visit_details?.visit_info?.visit_date)}
                 </BaseTextBold>
-                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Date
                 </BaseText>
               </View>
 
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
+                <BaseTextBold
+                  style={{...styles.value, ...styles.centeredValue}}>
                   {formatTime(visit_details?.visit_info?.visit_time)}
                 </BaseTextBold>
-                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Time
                 </BaseText>
               </View>
@@ -243,38 +254,41 @@ const CompletedDetails: React.FC = () => {
 
             <View style={styles.centerRow}>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
+                <BaseTextBold
+                  style={{...styles.value, ...styles.centeredValue}}>
                   {formatDate(visit_details?.visit_info?.visit_completed_date)}
                 </BaseTextBold>
-                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Completed Date
                 </BaseText>
               </View>
               <View style={styles.fixedInnerCard}>
-                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
+                <BaseTextBold
+                  style={{...styles.value, ...styles.centeredValue}}>
                   {formatTime(visit_details?.visit_info?.visit_completed_time)}
                 </BaseTextBold>
-                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Completed Time
                 </BaseText>
               </View>
             </View>
 
             <View style={styles.centeredInnerCard}>
-              <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
+              <BaseTextBold style={{...styles.value, ...styles.centeredValue}}>
                 {visit_details?.visit_info?.crm_person || '-'}
               </BaseTextBold>
-              <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
+              <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                 CRM-Handover Person
               </BaseText>
             </View>
 
             {visit_details?.visit_info?.comments ? (
-              <View style={[styles.centeredInnerCard, { marginTop: 20 }]}>
-                <BaseTextBold style={{ ...styles.value, ...styles.centeredValue }}>
+              <View style={[styles.centeredInnerCard, {marginTop: 20}]}>
+                <BaseTextBold
+                  style={{...styles.value, ...styles.centeredValue}}>
                   {visit_details?.visit_info?.comments}
                 </BaseTextBold>
-                <BaseText style={{ ...styles.label, ...styles.centeredLabel }}>
+                <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Feedback
                 </BaseText>
               </View>
@@ -288,7 +302,7 @@ const CompletedDetails: React.FC = () => {
           onPress={() => navigation.navigate('Feedback')}
           style={[
             styles.feedbackButton,
-            feedbackStatus ? styles.viewFeedbackButton : null
+            feedbackStatus ? styles.viewFeedbackButton : null,
           ]}>
           <BaseTextBold style={styles.feedbackButtonText}>
             {feedbackStatus ? 'View Feedback' : 'Give Feedback'}
@@ -301,132 +315,132 @@ const CompletedDetails: React.FC = () => {
 
 export default CompletedDetails;
 
-
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.Light_Grey,
-  },
-  scrollContainer: {
-    padding: 16,
-    marginTop: -5,
-    paddingBottom: 100,
-  },
-  title: {
-    fontSize: RFValue(18),
-    marginBottom: 15,
-    color: colors.text,
-    marginTop: 40,
-  },
-  fixedButtonContainer: {
-    position: 'absolute',
-    flex: 1,
-    bottom: 1,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 12,
-    backgroundColor: colors.background,
-    padding: 16,
-    borderTopWidth: 0.5,
-    borderColor: GlobalStyles.colors.Dark_Grey,
-    elevation: 10,
-    alignItems: 'center',
-  },
-  bookingId: {
-    fontSize: RFValue(11),
-    marginBottom: 30,
-    color: colors.text1,
-    marginTop: -20,
-  },
-  cardContent: {
-    padding: 8,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginRight: 1,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  column: {
-    width: '48%',
-  },
-  label: {
-    fontSize: RFValue(12),
-    color: colors.text,
-  },
-  value: {
-    fontSize: RFValue(12),
-    color: colors.text2
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: RFValue(14),
-    color:colors.text
-  },
-  completedBadge: {
-    backgroundColor: GlobalStyles.colors.Primary_Green,
-    paddingVertical: 2,
-    paddingHorizontal: 16,
-    borderRadius: 50,
-  },
-  completedBaseText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(12),
-  },
-  centerRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 16,
-    marginBottom: 16,
-  },
-  fixedInnerCard: {
-    width: '48%',
-    backgroundColor:colors.Light_Grey,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  centeredInnerCard: {
-    backgroundColor: colors.Light_Grey,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  centeredValue: {
-    color: colors.text5,
-    fontSize: RFValue(12),
-  },
-  centeredLabel: {
-    fontWeight: 'normal',
-    fontSize: RFValue(12),
-    textAlign: 'center',
-  },
-  feedbackButton: {
-    alignSelf: 'center',
-    paddingVertical: 10,
-    alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    borderRadius: 50,
-    paddingHorizontal: 60,
-  },
-  viewFeedbackButton: {
-    backgroundColor: GlobalStyles.colors.Primary_Green,
-    alignSelf: 'center',
-  },
-  feedbackButtonText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.Light_Grey,
+    },
+    scrollContainer: {
+      padding: 16,
+      marginTop: -5,
+      paddingBottom: 100,
+    },
+    title: {
+      fontSize: RFValue(18),
+      marginBottom: 15,
+      color: colors.text,
+      marginTop: 40,
+    },
+    fixedButtonContainer: {
+      position: 'absolute',
+      flex: 1,
+      bottom: 1,
+      left: 0,
+      right: 0,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 12,
+      backgroundColor: colors.background,
+      padding: 16,
+      borderTopWidth: 0.5,
+      borderColor: GlobalStyles.colors.Dark_Grey,
+      elevation: 10,
+      alignItems: 'center',
+    },
+    bookingId: {
+      fontSize: RFValue(11),
+      marginBottom: 30,
+      color: colors.text1,
+      marginTop: -20,
+    },
+    cardContent: {
+      padding: 8,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginRight: 1,
+    },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: 16,
+    },
+    column: {
+      width: '48%',
+    },
+    label: {
+      fontSize: RFValue(12),
+      color: colors.text,
+    },
+    value: {
+      fontSize: RFValue(12),
+      color: colors.text2,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 20,
+    },
+    sectionTitle: {
+      fontSize: RFValue(14),
+      color: colors.text,
+    },
+    completedBadge: {
+      backgroundColor: GlobalStyles.colors.Primary_Green,
+      paddingVertical: 2,
+      paddingHorizontal: 16,
+      borderRadius: 50,
+    },
+    completedBaseText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(12),
+    },
+    centerRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 16,
+      marginBottom: 16,
+    },
+    fixedInnerCard: {
+      width: '48%',
+      backgroundColor: colors.Light_Grey,
+      padding: 16,
+      borderRadius: 12,
+      alignItems: 'center',
+    },
+    centeredInnerCard: {
+      backgroundColor: colors.Light_Grey,
+      padding: 16,
+      borderRadius: 8,
+      alignItems: 'center',
+    },
+    centeredValue: {
+      color: colors.text5,
+      fontSize: RFValue(12),
+    },
+    centeredLabel: {
+      fontWeight: 'normal',
+      fontSize: RFValue(12),
+      textAlign: 'center',
+    },
+    feedbackButton: {
+      alignSelf: 'center',
+      paddingVertical: 10,
+      alignItems: 'center',
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      borderRadius: 50,
+      paddingHorizontal: 60,
+    },
+    viewFeedbackButton: {
+      backgroundColor: GlobalStyles.colors.Primary_Green,
+      alignSelf: 'center',
+    },
+    feedbackButtonText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+    },
+  });

@@ -23,6 +23,7 @@ type StepProps = {
   number: number;
   description?: string;
   ImageComponent: React.FC;
+  subTitle: string;
 };
 
 const TdsScreen: React.FC = () => {
@@ -35,12 +36,18 @@ const TdsScreen: React.FC = () => {
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
-  const Step: React.FC<StepProps> = ({number, description, ImageComponent}) => (
+  const Step: React.FC<StepProps> = ({
+    number,
+    description,
+    ImageComponent,
+    subTitle,
+  }) => (
     <View style={{marginBottom: 24}}>
       {description && (
         <BaseText style={styles.stepBaseText}>
           <BaseTextBold style={styles.boldBaseText}>
-            Step {number}:
+            Step {number} :
+            <BaseTextBold style={styles.prop}>{subTitle}</BaseTextBold>
           </BaseTextBold>{' '}
           {description}
         </BaseText>
@@ -98,8 +105,8 @@ const TdsScreen: React.FC = () => {
           />
           <View style={{paddingBottom: 20}}>
             <BaseText style={styles.stepBaseText}>
-              <BaseText style={styles.stepBaseText}>Note:</BaseText> In the next
-              few steps, you will have to add the following details:
+              <BaseTextBold style={styles.stepBaseText}>Note:</BaseTextBold> In
+              the next few steps, you will have to add the following details:
             </BaseText>
 
             <View style={{paddingLeft: 10}}>
@@ -117,28 +124,30 @@ const TdsScreen: React.FC = () => {
               </BaseText>
             </View>
           </View>
-          <Step
-            number={4}
-            description=" Add buyer’s details
-            All your details will be auto-filled, but you can also change them if needed. After entering the details, click on ‘Continue’"
-            ImageComponent={Imagepath.STEP4_SVG}
-          />
+          <View>
+            <Step
+              number={4}
+              subTitle="Add buyer’s details"
+              description="All your details will be auto-filled, but you can also change them if needed. After entering the details, click on ‘Continue’"
+              ImageComponent={Imagepath.STEP4_SVG}
+            />
+          </View>
           <Step
             number={5}
-            description="Add Seller’s details
-            Add all the details of the Seller like their PAN, address"
+            subTitle="Add buyer’s details"
+            description="Add all the details of the Seller like their PAN, address"
             ImageComponent={Imagepath.STEP5_SVG}
           />
           <Step
             number={6}
-            description=" Add Property details
-            Add all the property details like type, address and also the sale details like date of agreement, value etc. The tax amount will be calculated automatically. Once done, click on 'continue'"
+            subTitle="Add buyer’s details"
+            description="Add all the property details like type, address and also the sale details like date of agreement, value etc. The tax amount will be calculated automatically. Once done, click on 'continue'"
             ImageComponent={Imagepath.STEP6_SVG}
           />
           <Step
             number={7}
-            description="Add Payment details
-            Select the payment mode and proceed to complete the payment. Once the payment is done, a challan will be generated."
+            subTitle="Add buyer’s details"
+            description="Select the payment mode and proceed to complete the payment. Once the payment is done, a challan will be generated."
             ImageComponent={Imagepath.STEP7_SVG}
           />
         </Card>
@@ -195,5 +204,8 @@ const style = (colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       marginBottom: 14,
+    },
+    prop: {
+      paddingRight: 10,
     },
   });
