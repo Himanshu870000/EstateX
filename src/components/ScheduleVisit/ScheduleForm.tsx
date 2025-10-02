@@ -11,6 +11,7 @@ import {
   ScrollView,
   Alert,
   AppState,
+  Keyboard,
 } from 'react-native';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
@@ -114,6 +115,7 @@ const ScheduleForm: React.FC = () => {
             }}
             validationSchema={validationSchema}
             onSubmit={(values, {setSubmitting}) => {
+              Keyboard.dismiss();
               console.log('🔍 ScheduleForm - Form submission started');
               console.log('🔍 ScheduleForm - Raw date value:', date);
               console.log(
