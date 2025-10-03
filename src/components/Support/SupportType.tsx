@@ -306,7 +306,7 @@ const SupportType = ({filter}: any) => {
         <TouchableOpacity
           style={styles.button}
           onPress={() => navigation.navigate('ServiceRequest')}>
-          <BaseText style={styles.buttonBaseText}>Create New Request</BaseText>
+          <BaseText style={styles.buttonBaseText}>Raise a Request</BaseText>
         </TouchableOpacity>
       </View>
 
@@ -562,7 +562,7 @@ const style = (colors: any) =>
     rateButtonBaseText: {
       color: GlobalStyles.colors.Dark_Blue,
       fontSize: RFValue(12),
-      fontWeight: '600',
+      fontWeight: '700',
     },
     button: {
       position: 'absolute',
@@ -726,7 +726,7 @@ const style = (colors: any) =>
     rateUsButton: {
       marginTop: 16,
       alignSelf: 'center',
-      backgroundColor: colors.bgcard,
+      backgroundColor: colors.white,
       paddingVertical: 8,
       borderRadius: 24,
       borderColor: colors.BorderColor,
