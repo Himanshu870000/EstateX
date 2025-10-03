@@ -1874,7 +1874,7 @@ const DocumentDetailList = ({route}: any) => {
                       backgroundColor:
                         colors.currentTheme === 'dark'
                           ? GlobalStyles.colors.White
-                          : GlobalStyles.colors.Dark_Grey,
+                          : GlobalStyles.colors.Dark_Blue,
                     },
                     (() => {
                       const hasFile = !!selectedTDSFile;

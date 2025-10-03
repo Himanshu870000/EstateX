@@ -174,7 +174,8 @@ const style = (colors:any)=>StyleSheet.create({
   },
   profileName: {
     fontSize: RFValue(14),
-    color: colors.text1
+    color: colors.text1,
+    maxWidth:'80%'
   },
   profileRole: {
     fontSize: RFValue(12),

@@ -155,12 +155,12 @@ const ReferralList = () => {
                   </BaseText>
                 </View>
               </View>
-              <BaseText style={styles.info}>
+              {/* <BaseText style={styles.info}>
                 Email ID:{' '}
                 <BaseText style={styles.infoValue}>
                   {item.email || '-'}
                 </BaseText>
-              </BaseText>
+              </BaseText> */}
               <BaseText style={styles.info}>
                 Phone Number:{' '}
                 <BaseText style={styles.infoValue}>{item.phone}</BaseText>
@@ -293,7 +293,7 @@ const style = (colors: any) =>
     property: {
       fontSize: RFValue(12),
       color: colors.text3,
-      marginTop: 2,
+      marginTop: -7,
     },
     info: {
       fontSize: RFValue(11),

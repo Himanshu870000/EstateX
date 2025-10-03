@@ -434,7 +434,7 @@ const style = (colors: any) =>
       marginTop: 4,
     },
     valueText: {
-      fontSize: RFValue(18),
+      fontSize: RFValue(14),
       fontFamily: 'SF Pro',
       color: colors.text5,
       marginBottom: 4,
