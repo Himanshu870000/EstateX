@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { 
+import React, {useState} from 'react';
+import {
   View,
-  TextInput, 
-  TouchableOpacity, 
+  TextInput,
+  TouchableOpacity,
   StyleSheet,
   Modal,
   ImageBackground,
@@ -12,17 +12,21 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { Formik } from 'formik';
+import {Formik} from 'formik';
 import * as Yup from 'yup';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import { useAppDispatch } from '../screens/SplashScreen';
-import { postFaceIssue } from '../redux/Slices/authSlice/thunk';
+import {useAppDispatch} from '../screens/SplashScreen';
+import {postFaceIssue} from '../redux/Slices/authSlice/thunk';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import Imagepath from '../Utils/imagepath';
-const {width} = Dimensions.get('window')
+const {width} = Dimensions.get('window');
 
 // Validation schema
 const validationSchema = Yup.object().shape({
@@ -37,18 +41,17 @@ const validationSchema = Yup.object().shape({
     .required('Feedback is required'),
 });
 
-const FeedbackModal = ({ 
-  isVisible, 
-  onClose, 
-  onOpenLoginModal 
-}: { 
-  isVisible: boolean; 
+const FeedbackModal = ({
+  isVisible,
+  onClose,
+  onOpenLoginModal,
+}: {
+  isVisible: boolean;
   onClose: () => void;
   onOpenLoginModal?: () => void;
 }) => {
   const dispatch = useAppDispatch();
   const [loading, setLoading] = useState(false);
-
 
   const handleSubmit = (values: any) => {
     console.log('Form values:', values);
@@ -66,8 +69,8 @@ const FeedbackModal = ({
         console.log('response---->', response);
 
         Alert.alert(
-          "Submitted Successfully",
-          "Please wait while our executive will connect with you"
+          'Submitted Successfully',
+          'Please wait while our executive will connect with you',
         );
       })
       .catch(error => {
@@ -79,7 +82,6 @@ const FeedbackModal = ({
       });
   };
 
-
   return (
     <Modal
       visible={isVisible}
@@ -90,31 +92,28 @@ const FeedbackModal = ({
         // onOpenLoginModal?.(); // Open LoginModal if provided
       }}
       statusBarTranslucent={true}
-      presentationStyle="overFullScreen"
-    >
+      presentationStyle="overFullScreen">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-      >
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
         <View style={styles.overlay}>
           {/* Invisible backdrop that covers the entire screen */}
-          <TouchableOpacity 
-            style={styles.backdrop} 
+          <TouchableOpacity
+            style={styles.backdrop}
             activeOpacity={1}
             onPress={() => {
               onClose(); // Close FeedbackModal
               onOpenLoginModal?.(); // Open LoginModal if provided
-            }} 
+            }}
           />
-          
+
           {/* Modal content */}
           <View style={styles.modalContainer}>
             <ImageBackground
               source={Imagepath.MODAL_BACKGROUND}
               style={styles.backgroundImage}
-              resizeMode="cover"
-            >
+              resizeMode="cover">
               <Formik
                 initialValues={{
                   email: '',
@@ -122,8 +121,7 @@ const FeedbackModal = ({
                   feedback: '',
                 }}
                 validationSchema={validationSchema}
-                onSubmit={handleSubmit}
-              >
+                onSubmit={handleSubmit}>
                 {({
                   handleChange,
                   handleBlur,
@@ -134,13 +132,17 @@ const FeedbackModal = ({
                   isValid,
                 }) => (
                   <View style={styles.contentContainer}>
-                    <BaseTextBold style={styles.title}>Facing an issue?</BaseTextBold>
-                    <BaseTextBold style={styles.subtitle}>Tell us the issue you're facing</BaseTextBold>
+                    <BaseTextBold style={styles.title}>
+                      Facing an issue?
+                    </BaseTextBold>
+                    <BaseTextBold style={styles.subtitle}>
+                      Tell us the issue you're facing
+                    </BaseTextBold>
 
                     <TextInput
                       style={[
                         styles.input,
-                        errors.email && touched.email && styles.errorInput
+                        errors.email && touched.email && styles.errorInput,
                       ]}
                       placeholder="Enter Email"
                       placeholderTextColor={GlobalStyles.colors.Cement_Gray}
@@ -150,13 +152,15 @@ const FeedbackModal = ({
                       keyboardType="email-address"
                     />
                     {errors.email && touched.email && (
-                      <BaseText style={styles.errorText}>{errors.email}</BaseText>
+                      <BaseText style={styles.errorText}>
+                        {errors.email}
+                      </BaseText>
                     )}
 
                     <TextInput
                       style={[
                         styles.input,
-                        errors.mobile && touched.mobile && styles.errorInput
+                        errors.mobile && touched.mobile && styles.errorInput,
                       ]}
                       placeholder="Enter mobile number"
                       placeholderTextColor={GlobalStyles.colors.Cement_Gray}
@@ -167,16 +171,22 @@ const FeedbackModal = ({
                       keyboardType="phone-pad"
                     />
                     {errors.mobile && touched.mobile && (
-                      <BaseText style={styles.errorText}>{errors.mobile}</BaseText>
+                      <BaseText style={styles.errorText}>
+                        {errors.mobile}
+                      </BaseText>
                     )}
 
-                    <BaseTextBold style={styles.label}>Please let us know where we went wrong.</BaseTextBold>
+                    <BaseTextBold style={styles.label}>
+                      Please let us know where we went wrong.
+                    </BaseTextBold>
 
                     <TextInput
                       style={[
-                        styles.input, 
+                        styles.input,
                         styles.multilineInput,
-                        errors.feedback && touched.feedback && styles.errorInput
+                        errors.feedback &&
+                          touched.feedback &&
+                          styles.errorInput,
                       ]}
                       placeholder="Write"
                       placeholderTextColor={GlobalStyles.colors.Cement_Gray}
@@ -187,33 +197,47 @@ const FeedbackModal = ({
                       numberOfLines={4}
                     />
                     {errors.feedback && touched.feedback && (
-                      <BaseText style={styles.errorText}>{errors.feedback}</BaseText>
+                      <BaseText style={styles.errorText}>
+                        {errors.feedback}
+                      </BaseText>
                     )}
 
                     <View style={styles.buttonContainer}>
+                      {/* Back Button */}
                       <TouchableOpacity
                         style={[styles.button, styles.backButton]}
                         onPress={() => {
-                          onClose(); // Close FeedbackModal
-                          onOpenLoginModal?.(); // Open LoginModal if provided
-                        }}
-                      >
-                        <BaseTextBold style={styles.backBaseText}>Back</BaseTextBold>
+                          onClose();
+                          onOpenLoginModal?.();
+                        }}>
+                        <BaseTextBold
+                          style={{
+                            color: GlobalStyles.colors.White,
+                            fontSize: RFValue(14),
+                          }}>
+                          Back
+                        </BaseTextBold>
                       </TouchableOpacity>
 
+                      {/* Submit Button */}
                       <TouchableOpacity
                         style={[
-                          styles.button, 
-                          styles.backButton,
-                          !isValid && styles.disabledButton
+                          styles.button,
+                          styles.submitButton,
+                          !isValid && styles.disabledButton,
                         ]}
                         onPress={() => handleSubmit()}
-                        disabled={loading || !isValid} // disable button while API is running or form is invalid
-                      >
+                        disabled={loading || !isValid}>
                         {loading ? (
-                          <ActivityIndicator size="small" color="#000" />
+                          <ActivityIndicator size="small" color="#fff" />
                         ) : (
-                          <BaseTextBold style={styles.backBaseText}>Submit</BaseTextBold>
+                          <BaseTextBold
+                            style={{
+                              color: GlobalStyles.colors.Dark_Blue,
+                              fontSize: RFValue(14),
+                            }}>
+                            Submit
+                          </BaseTextBold>
                         )}
                       </TouchableOpacity>
                     </View>
@@ -255,14 +279,13 @@ const styles = StyleSheet.create({
     maxHeight: 700, // Maximum height for larger screens
     minWidth: 300, // Minimum width for smaller screens
     minHeight: 500, // Minimum height for smaller screens,
-    padding: 20
+    padding: 20,
   },
   backgroundImage: {
     flex: 1,
     borderRadius: RFValue(18),
     overflow: 'hidden',
   },
-
 
   contentContainer: {
     flex: 0.9,
@@ -279,16 +302,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: RFValue(4),
     textShadowColor: GlobalStyles.colors.Black3,
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   subtitle: {
-    fontSize: RFValue(9),
+    fontSize: RFValue(12),
     color: GlobalStyles.colors.White,
     textAlign: 'center',
     marginBottom: RFValue(15),
     textShadowColor: GlobalStyles.colors.Black3,
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   input: {
@@ -311,28 +334,29 @@ const styles = StyleSheet.create({
   label: {
     color: GlobalStyles.colors.White,
     marginBottom: RFValue(8),
-    fontSize: RFValue(9),
+    fontSize: RFValue(10),
     width: '100%',
     textShadowColor: GlobalStyles.colors.Black3,
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: RFValue(12),
-    width: '100%',
+    width: '120%',
   },
   button: {
     width: '48%',
-    paddingVertical: RFValue(12),
+    paddingVertical: RFValue(6),
+    paddingHorizontal: RFValue(20),
     borderRadius: RFValue(25),
     alignItems: 'center',
   },
   backButton: {
     borderWidth: 1,
     borderColor: GlobalStyles.colors.White,
-    backgroundColor: GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.Transparent,
   },
   backBaseText: {
     color: GlobalStyles.colors.Dark_Blue,
@@ -356,6 +380,12 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.6,
+  },
+
+  submitButton: {
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.White,
+    backgroundColor: GlobalStyles.colors.White,
   },
 });
 

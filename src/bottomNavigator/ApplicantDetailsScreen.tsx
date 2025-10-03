@@ -1,25 +1,19 @@
-import React, { useContext } from 'react';
-import {
-  View,
-  StyleSheet,
-  Image,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import React, {useContext} from 'react';
+import {View, StyleSheet, Image, ScrollView, Platform} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../navigation/type';
 import BackButton from '../ReusableComponents/BackButton';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
-import { RFValue } from 'react-native-responsive-fontsize';
+import {RFValue} from 'react-native-responsive-fontsize';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {ThemeContext} from '../theme/ThemeProvider';
 
 const ApplicantDetailsScreen = ({route}: {route: any}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const {data} = route.params;
@@ -48,43 +42,35 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
       {/* Profile Card */}
       <View style={styles.profileCard}>
         <View style={styles.avatarContainer}>
-          <Image
-            source={require('../assets/user.png')}
-            style={styles.avatar}
-          />
+          <Image source={require('../assets/user.png')} style={styles.avatar} />
         </View>
         <View>
           <BaseTextBold style={styles.profileName}>
             {data?.sapName || data?.name || '-'}
           </BaseTextBold>
-          <BaseText style={styles.profileRole}>
-            {data?.role || '-'}
-          </BaseText>
+          <BaseText style={styles.profileRole}>{data?.role || '-'}</BaseText>
         </View>
       </View>
 
       {/* Info Card */}
       <View style={styles.infoCard}>
-        <InfoRow 
-          label="Date of Birth:" 
-          value={data?.sapDob ? formatDate(data.sapDob) : (data?.dob || '-')}
+        <InfoRow
+          label="Date of Birth:"
+          value={data?.sapDob ? formatDate(data.sapDob) : data?.dob || '-'}
         />
-        <InfoRow 
-          label="Mobile Number:" 
+        <InfoRow
+          label="Mobile Number:"
           value={data?.sapMobile || data?.mobile || '-'}
         />
-        <InfoRow 
-          label="Email ID:" 
+        <InfoRow
+          label="Email ID:"
           value={data?.sapEmail || data?.email || '-'}
         />
-        <InfoRow 
-          label="Aadhaar Number:" 
+        <InfoRow
+          label="Aadhaar Number:"
           value={data?.sapAdhaar || data?.adhaar || '-'}
         />
-        <InfoRow 
-          label="Pan Number:" 
-          value={data?.sapPan || data?.pan || '-'}
-        />
+        <InfoRow label="Pan Number:" value={data?.sapPan || data?.pan || '-'} />
         {data?.sapPassport && (
           <InfoRow label="Passport:" value={data.sapPassport} />
         )}
@@ -104,107 +90,108 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
   );
 };
 
-
-
-const style = (colors:any)=>StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 50,
-  },
-  loadingText: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginTop: 10,
-  },
-  applicantContainer: {
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    marginVertical: 20,
-    paddingHorizontal: 4,
-  },
-  sectionTitle: {
-    fontSize: RFValue(16),
-    color: colors.text1,
-  },
-  noCoApplicantsContainer: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  noCoApplicantsText: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    textAlign: 'center',
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  profileCard: {
-    backgroundColor: colors.bgcard,
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    marginTop: 70,
-    borderWidth: 1,
-    borderColor: colors.BorderColor
-  },
-  avatarContainer: {
-    marginRight: 12,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    resizeMode: 'contain',
-  },
-  profileName: {
-    fontSize: RFValue(14),
-    color: colors.text1
-  },
-  profileRole: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginTop: Platform.OS === 'ios' ? 4 : -10,
-  },
-  infoCard: {
-    backgroundColor: colors.bgcard,
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: colors.BorderColor
-  },
-  infoRow: {
-    marginBottom: 12,
-  },
-  label: {
-    fontSize: RFValue(12),
-    marginBottom: 2,
-    color: colors.text1
-  },
-  value: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: 50,
+    },
+    loadingText: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginTop: 10,
+    },
+    applicantContainer: {
+      marginBottom: 20,
+    },
+    sectionHeader: {
+      marginVertical: 20,
+      paddingHorizontal: 4,
+    },
+    sectionTitle: {
+      fontSize: RFValue(16),
+      color: colors.text1,
+    },
+    noCoApplicantsContainer: {
+      padding: 20,
+      alignItems: 'center',
+    },
+    noCoApplicantsText: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      textAlign: 'center',
+    },
+    backButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    profileCard: {
+      backgroundColor: colors.bgcard,
+      borderRadius: 16,
+      padding: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 16,
+      shadowColor: GlobalStyles.colors.Black,
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+      marginTop: 70,
+      borderWidth: 1,
+      borderColor: colors.BorderColor,
+    },
+    avatarContainer: {
+      marginRight: 12,
+    },
+    avatar: {
+      width: 40,
+      height: 40,
+      resizeMode: 'contain',
+    },
+    profileName: {
+      fontSize: RFValue(14),
+      color: colors.text1,
+      flexShrink: 1,
+      maxWidth: '95%',
+    },
+    profileRole: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginTop: Platform.OS === 'ios' ? 4 : -10,
+    },
+    infoCard: {
+      backgroundColor: colors.bgcard,
+      borderRadius: 16,
+      padding: 16,
+      shadowColor: GlobalStyles.colors.Black,
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+      marginBottom: 24,
+      borderWidth: 1,
+      borderColor: colors.BorderColor,
+    },
+    infoRow: {
+      marginBottom: 12,
+    },
+    label: {
+      fontSize: RFValue(12),
+      marginBottom: 2,
+      color: colors.text1,
+    },
+    value: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+    },
+  });
 
 export default ApplicantDetailsScreen;
