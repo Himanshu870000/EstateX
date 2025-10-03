@@ -1668,8 +1668,8 @@ const DocumentDetailList = ({route}: any) => {
                     backgroundColor:
                       colors.currentTheme === 'dark'
                         ? GlobalStyles.colors.Black
-                        : GlobalStyles.colors.Blue,
-                    width: wp('70'),
+                        : GlobalStyles.colors.Dark_Blue,
+                    width: wp('90'),
                   },
                 ]}
                 onPress={handleOpenTDSModal}>
@@ -1822,6 +1822,7 @@ const DocumentDetailList = ({route}: any) => {
                       style={[
                         styles.filePickerButton,
                         permissionDenied && styles.filePickerButtonError,
+                        {justifyContent: 'center'},
                       ]}
                       onPress={() => {
                         if (invoiceNumberRef.current) {
@@ -1880,8 +1881,15 @@ const DocumentDetailList = ({route}: any) => {
                       const validInvoice = isInvoiceNumberValid(invoiceNumber);
                       const isUploading = uploadingTDS || tdsUploadLoading;
                       return (
-                        (!hasFile || !validInvoice || isUploading) &&
-                        styles.uploadButtonDisabled
+                        (!hasFile || !validInvoice || isUploading) && [
+                          styles.uploadButtonDisabled,
+                          {
+                            backgroundColor: selectedTDSFile?.name
+                              ? GlobalStyles.colors.Dark_Blue
+                              : GlobalStyles.colors.Cement_Gray,
+                            opacity: selectedTDSFile?.name ? 1 : 0.6,
+                          },
+                        ]
                       );
                     })(),
                   ]}
@@ -2153,9 +2161,9 @@ const style = (colors: any) =>
     },
     uploadButton: {
       backgroundColor: GlobalStyles.colors.Light_blue,
-      paddingVertical: 12,
+      paddingVertical: 5,
       paddingHorizontal: 14,
-      borderRadius: 12,
+      borderRadius: 40,
       alignItems: 'center',
       justifyContent: 'center',
       marginTop: 20,
@@ -2175,7 +2183,7 @@ const style = (colors: any) =>
     },
     uploadButtonText: {
       color: GlobalStyles.colors.White,
-      fontSize: RFValue(16),
+      fontSize: RFValue(14),
       fontWeight: '600',
       letterSpacing: 0.5,
     },
@@ -2213,9 +2221,9 @@ const style = (colors: any) =>
     },
     uploadTDSButton: {
       backgroundColor: GlobalStyles.colors.Grey,
-      paddingVertical: 12,
+      paddingVertical: 6,
       paddingHorizontal: 32,
-      borderRadius: 12,
+      borderRadius: 50,
       alignItems: 'center',
       justifyContent: 'center',
       shadowColor: '#000',
@@ -2229,7 +2237,7 @@ const style = (colors: any) =>
     },
     uploadTDSButtonText: {
       color: GlobalStyles.colors.White,
-      fontSize: RFValue(16),
+      fontSize: RFValue(12),
       fontWeight: '600',
       letterSpacing: 0.5,
     },
@@ -2558,34 +2566,34 @@ const style = (colors: any) =>
       flex: 1,
       marginRight: 10,
     },
-    uploadButton: {
-      backgroundColor: GlobalStyles.colors.Light_blue,
-      paddingVertical: 16,
-      paddingHorizontal: 16,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginTop: 20,
-      marginBottom: 10,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3,
-    },
-    uploadButtonDisabled: {
-      backgroundColor: GlobalStyles.colors.Cement_Gray,
-      opacity: 0.6,
-    },
-    uploadButtonText: {
-      color: GlobalStyles.colors.White,
-      fontSize: RFValue(16),
-      fontWeight: '600',
-      letterSpacing: 0.5,
-    },
+    // uploadButton: {
+    //   backgroundColor: GlobalStyles.colors.Light_blue,
+    //   paddingVertical: 16,
+    //   paddingHorizontal: 16,
+    //   borderRadius: 12,
+    //   alignItems: 'center',
+    //   justifyContent: 'center',
+    //   marginTop: 20,
+    //   marginBottom: 10,
+    //   shadowColor: '#000',
+    //   shadowOffset: {
+    //     width: 0,
+    //     height: 2,
+    //   },
+    //   shadowOpacity: 0.1,
+    //   shadowRadius: 4,
+    //   elevation: 3,
+    // },
+    // uploadButtonDisabled: {
+    //   backgroundColor: GlobalStyles.colors.Cement_Gray,
+    //   opacity: 0.6,
+    // },
+    // uploadButtonText: {
+    //   color: GlobalStyles.colors.White,
+    //   fontSize: RFValue(16),
+    //   fontWeight: '600',
+    //   letterSpacing: 0.5,
+    // },
     clearButton: {
       backgroundColor: GlobalStyles.colors.Cement_Gray,
       paddingVertical: 8,
