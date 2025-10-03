@@ -202,9 +202,9 @@ const UnitDetailScreen = () => {
             <BaseText
               style={styles.linkBaseText}
               onPress={() =>
-                Linking.openURL(project?.website ?? 'https://example.com')
+                Linking.openURL('https://www.ramkyestates.com')
               }>
-              {project?.website ?? 'Visit Website'}
+              {`https://www.ramkyestates.com` ?? 'Visit Website'}
             </BaseText>
           </InfoCard>
         </View>
@@ -454,7 +454,7 @@ const style = (colors: any) =>
       color: colors.text1,
     },
     cardContent: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(11),
       color: colors.text2,
     },
     clickableText: {
@@ -462,7 +462,7 @@ const style = (colors: any) =>
       textDecorationLine: 'underline',
     },
     linkBaseText: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(11),
       color: '#007AFF',
       textDecorationLine: 'underline',
     },

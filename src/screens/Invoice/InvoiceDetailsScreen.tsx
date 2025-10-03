@@ -1052,7 +1052,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
           </BaseTextBold>
 
           {/* TDS Status with conditional styling */}
-          <BaseTextBold
+          {/* <BaseTextBold
             style={
               [
                 styles.tagApproved,
@@ -1062,7 +1062,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
               ].filter(Boolean) as any
             }>
             {tdsStatus}
-          </BaseTextBold>
+          </BaseTextBold> */}
         </View>
 
         <View style={styles.actionRow}>

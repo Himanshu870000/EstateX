@@ -14,6 +14,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { RFValue } from "react-native-responsive-fontsize";
 import CustomLoader from '../components/Common/CustomLoader';
 import { ThemeContext } from '../theme/ThemeProvider';
+import FastImage from 'react-native-fast-image';
 
 const renderShimmer = () => (
   <View>
@@ -108,14 +109,15 @@ const EventScreen: React.FC = () => {
         modalHandler={() => setModalVisible(false)}
         onPressBackDrop={() => {}}>
         {/* ✅ Render GIF properly */}
-        <SmartImage
-          source={Imagepath.EVENT_CALENDAR_GIF}
-          style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
-          showLoader={true}
-          useDataUrl={false}
-          onLoad={() => console.log('Modal GIF loaded successfully')}
-          onError={(error) => console.error('Modal GIF failed to load:', error)}
-        />
+        <FastImage
+                    source={Imagepath.EVENT_CALENDAR_GIF}
+                    style={{
+                      width: RFValue(70),
+                      height: RFValue(70),
+                      alignSelf: 'center',
+                      marginBottom: RFValue(24),
+                    }}
+                  />
         <Text style={styles.modalTitle}>Registration Complete</Text>
         <Text style={styles.modalText}>
           Congratulations! You are registered for the event. Please find the

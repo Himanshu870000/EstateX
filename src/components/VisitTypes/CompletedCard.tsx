@@ -165,7 +165,7 @@ const CompletedCard: React.FC<{
           </View>
           <View style={styles.detailRow}>
             <BaseTextBold style={styles.label}>Completed Date: </BaseTextBold>
-            <BaseText style={styles.value}>{formatDate(ele.completed_date )}</BaseText>
+            <BaseText style={styles.value}>{formatDate(ele.visit_CompletedDate )}</BaseText>
           </View>
           <View style={styles.detailRow}>
             <BaseTextBold style={styles.label}>CRM/Handover Person: </BaseTextBold>
