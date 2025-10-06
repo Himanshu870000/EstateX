@@ -2098,13 +2098,6 @@ const BookingDetailsScreen = ({
                     selected={selectedMonth}
                     onSelect={val => setSelectedMonth(val)}
                     isIconRight={true}
-                    renderIcon={() => (
-                      <Imagepath.DOWN_ARROW_BLACK_SVG
-                        width={18}
-                        height={18}
-                        style={{marginLeft: 8}}
-                      />
-                    )}
                   />
 
                   <View style={styles.searchBox}>

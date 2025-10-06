@@ -27,7 +27,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {ThemeContext} from '../theme/ThemeProvider';
 
 if (
   Platform.OS === 'android' &&
@@ -44,16 +44,15 @@ const FaqScreen: React.FC = () => {
   const faq = useSelector((state: any) => state.user?.faqs);
   const faqs = faq?.faqCategories || {};
   const sortedKeys = Object.keys(faqs).sort();
-  const [selectedTab, setSelectedTab] = useState<string>("");
+  const [selectedTab, setSelectedTab] = useState<string>('');
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-    const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
-  useEffect(()=>{
-    setSelectedTab(sortedKeys[0])
-  }, [faq])
-  
+  useEffect(() => {
+    setSelectedTab(sortedKeys[0]);
+  }, [faq]);
 
   useEffect(() => {
     setLoading(true);
@@ -130,10 +129,10 @@ const FaqScreen: React.FC = () => {
             </BaseText>
 
             <View style={styles.icon}>
-              {isExpanded ? (
-                <Imagepath.DOWN_ARROW_WHITE_SVG />
+              {colors?.currentTheme === 'dark' ? (
+                <Imagepath.DownArrow_D width={18} height={18} />
               ) : (
-                <Imagepath.DOWN_ARROW_BLACK_SVG />
+                <Imagepath.DOWN_ARROW_BLACK_SVG width={18} height={18} />
               )}
             </View>
           </View>
@@ -178,104 +177,105 @@ const FaqScreen: React.FC = () => {
     </View>
   );
 };
- 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.Light_Grey,
-  },
-  scrollContent: {
-    padding: 10,
-  },
-  heading: {
-    fontSize: RFValue(20),
-    fontWeight: 'bold',
-    marginBottom: '8%',
-    marginTop: '17%',
-    color:colors.text1
-  },
-  tabRow: {
-    flexDirection: 'row',
-    gap: 24,
-    borderBottomColor: 'gray',
-    borderBottomWidth: 0.2,
-  },  
-  tabItem: {
-    color: colors.text3,
-  },
-  activeTabItem: {
-    color: colors.text5,
-    borderBottomWidth: 3,
-    borderBottomColor: colors.text5,
-  },
-  contentContainer: {
-    marginTop: 10,
-    marginHorizontal: '1%',
-  },
-  card: {
-    backgroundColor: colors.bgcard,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    marginBottom: 4,
-    elevation: 2,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.1,
-    borderColor:colors.card,
-    borderWidth:1
-  },
 
-  activeCard: {
-    backgroundColor: colors.Sky_Blue,
-  },
-  questionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.Light_Grey,
+    },
+    scrollContent: {
+      padding: 10,
+    },
+    heading: {
+      fontSize: RFValue(20),
+      fontWeight: 'bold',
+      marginBottom: '8%',
+      marginTop: '17%',
+      color: colors.text1,
+    },
+    tabRow: {
+      flexDirection: 'row',
+      gap: 24,
+      borderBottomColor: 'gray',
+      borderBottomWidth: 0.2,
+    },
+    tabItem: {
+      color: colors.text3,
+    },
+    activeTabItem: {
+      color: colors.text5,
+      borderBottomWidth: 3,
+      borderBottomColor: colors.text5,
+    },
+    contentContainer: {
+      marginTop: 10,
+      marginHorizontal: '1%',
+    },
+    card: {
+      backgroundColor: colors.bgcard,
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+      marginBottom: 4,
+      elevation: 2,
+      shadowColor: GlobalStyles.colors.Black,
+      shadowOffset: {width: 0, height: 1},
+      shadowOpacity: 0.1,
+      borderColor: colors.card,
+      borderWidth: 1,
+    },
 
-  questionText: {
-    fontSize: RFValue(13),
-    color: colors.text1,
-    flex: 1, // Ensures text doesn't push icon out
-  },
+    activeCard: {
+      backgroundColor: colors.Sky_Blue,
+    },
+    questionRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
 
-  icon: {
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+    questionText: {
+      fontSize: RFValue(13),
+      color: colors.text1,
+      flex: 1, // Ensures text doesn't push icon out
+    },
 
-  activeQuestion: {
-    color: GlobalStyles.colors.White,
-  },
-  answerBox: {
-    backgroundColor: GlobalStyles.colors.Light_Blue,
-    padding: 14,
-    borderRadius: 10,
-    marginTop: 6,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.1,
-  },
-  answerText: {
-    fontSize: RFValue(13),
-    color: GlobalStyles.colors.Black,
-    lineHeight: 20
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 40,
-  },
-  emptyText: {
-    fontSize: RFValue(13),
-    color: '#999',
-  },
-});
+    icon: {
+      width: 24,
+      height: 24,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+
+    activeQuestion: {
+      color: GlobalStyles.colors.White,
+    },
+    answerBox: {
+      backgroundColor: GlobalStyles.colors.Light_Blue,
+      padding: 14,
+      borderRadius: 10,
+      marginTop: 6,
+      marginBottom: 12,
+      elevation: 2,
+      shadowColor: GlobalStyles.colors.Black,
+      shadowOffset: {width: 0, height: 1},
+      shadowOpacity: 0.1,
+    },
+    answerText: {
+      fontSize: RFValue(13),
+      color: GlobalStyles.colors.Black,
+      lineHeight: 20,
+    },
+    emptyContainer: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 40,
+    },
+    emptyText: {
+      fontSize: RFValue(13),
+      color: '#999',
+    },
+  });
 
 export default FaqScreen;
