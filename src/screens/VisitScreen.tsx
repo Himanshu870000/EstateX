@@ -465,7 +465,7 @@ const style = (colors: any) =>
     scheduleButton: {
       backgroundColor: GlobalStyles.colors.Dark_Blue,
       position: 'absolute',
-      bottom: 80,
+      bottom: 95,
       alignSelf: 'center',
       width: wp('100') - 32,
       paddingVertical: Platform.OS === 'ios' ? 15 : 10,

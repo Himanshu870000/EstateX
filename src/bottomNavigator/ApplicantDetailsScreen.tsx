@@ -1,25 +1,19 @@
-import React, { useContext } from 'react';
-import {
-  View,
-  StyleSheet,
-  Image,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import React, {useContext} from 'react';
+import {View, StyleSheet, Image, ScrollView, Platform} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../navigation/type';
 import BackButton from '../ReusableComponents/BackButton';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
-import { RFValue } from 'react-native-responsive-fontsize';
+import {RFValue} from 'react-native-responsive-fontsize';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {ThemeContext} from '../theme/ThemeProvider';
 
 const ApplicantDetailsScreen = ({route}: {route: any}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const {data} = route.params;
@@ -48,43 +42,35 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
       {/* Profile Card */}
       <View style={styles.profileCard}>
         <View style={styles.avatarContainer}>
-          <Image
-            source={require('../assets/user.png')}
-            style={styles.avatar}
-          />
+          <Image source={require('../assets/user.png')} style={styles.avatar} />
         </View>
         <View>
           <BaseTextBold style={styles.profileName}>
             {data?.sapName || data?.name || '-'}
           </BaseTextBold>
-          <BaseText style={styles.profileRole}>
-            {data?.role || '-'}
-          </BaseText>
+          <BaseText style={styles.profileRole}>{data?.role || '-'}</BaseText>
         </View>
       </View>
 
       {/* Info Card */}
       <View style={styles.infoCard}>
-        <InfoRow 
-          label="Date of Birth:" 
-          value={data?.sapDob ? formatDate(data.sapDob) : (data?.dob || '-')}
+        <InfoRow
+          label="Date of Birth:"
+          value={data?.sapDob ? formatDate(data.sapDob) : data?.dob || '-'}
         />
-        <InfoRow 
-          label="Mobile Number:" 
+        <InfoRow
+          label="Mobile Number:"
           value={data?.sapMobile || data?.mobile || '-'}
         />
-        <InfoRow 
-          label="Email ID:" 
+        <InfoRow
+          label="Email ID:"
           value={data?.sapEmail || data?.email || '-'}
         />
-        <InfoRow 
-          label="Aadhaar Number:" 
+        <InfoRow
+          label="Aadhaar Number:"
           value={data?.sapAdhaar || data?.adhaar || '-'}
         />
-        <InfoRow 
-          label="Pan Number:" 
-          value={data?.sapPan || data?.pan || '-'}
-        />
+        <InfoRow label="Pan Number:" value={data?.sapPan || data?.pan || '-'} />
         {data?.sapPassport && (
           <InfoRow label="Passport:" value={data.sapPassport} />
         )}

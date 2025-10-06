@@ -55,91 +55,132 @@ const BookingDetailsScreen = ({
 }: {
   route: {params: {booking_id: string; item?: any}};
 }) => {
-// 🚀 Enhanced PDF JSI Integration with Release Build Safety
-// Test module resolution with detailed logging and fallback handling
-let PDFJSI: any = null;
-let usePDFJSI: any = null;
-let isReleaseBuild = false;
+  // 🚀 Enhanced PDF JSI Integration with Release Build Safety
+  // Test module resolution with detailed logging and fallback handling
+  let PDFJSI: any = null;
+  let usePDFJSI: any = null;
+  let isReleaseBuild = false;
 
-console.log('🧪 BookingDetailsScreen: Testing JSI Module Resolution...');
+  console.log('🧪 BookingDetailsScreen: Testing JSI Module Resolution...');
 
-// Detect release build environment
-try {
-  isReleaseBuild = !__DEV__ && !global.__DEV__;
-  console.log(`🏗️ BookingDetailsScreen: Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
-} catch (error) {
-  isReleaseBuild = true;
-  console.log('🏗️ BookingDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)');
-}
-
-try {
-  const pdfModule = require('react-native-pdf');
-  
-  console.log('📦 BookingDetailsScreen: PDF Module loaded successfully');
-  console.log('📋 BookingDetailsScreen: Available exports:', Object.keys(pdfModule));
-  
-  // Test different ways to access JSI modules
-  PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
-  usePDFJSI = pdfModule.usePDFJSI || pdfModule.default?.usePDFJSI;
-  
-  console.log(`🔍 BookingDetailsScreen: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
-  console.log(`🔍 BookingDetailsScreen: usePDFJSI found: ${usePDFJSI ? '✅' : '❌'} (type: ${typeof usePDFJSI})`);
-  
-  if (PDFJSI) {
-    console.log('🚀 BookingDetailsScreen: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
+  // Detect release build environment
+  try {
+    isReleaseBuild = !__DEV__ && !global.__DEV__;
+    console.log(
+      `🏗️ BookingDetailsScreen: Build Environment: ${
+        isReleaseBuild ? 'RELEASE' : 'DEBUG'
+      }`,
+    );
+  } catch (error) {
+    isReleaseBuild = true;
+    console.log(
+      '🏗️ BookingDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)',
+    );
   }
-  
-  if (!PDFJSI || !usePDFJSI) {
-    console.log('📱 BookingDetailsScreen: PDFJSI not available in static exports, using fallback');
-  } else {
-    console.log('🎉 BookingDetailsScreen: PDFJSI modules loaded successfully!');
+
+  try {
+    const pdfModule = require('react-native-pdf');
+
+    console.log('📦 BookingDetailsScreen: PDF Module loaded successfully');
+    console.log(
+      '📋 BookingDetailsScreen: Available exports:',
+      Object.keys(pdfModule),
+    );
+
+    // Test different ways to access JSI modules
+    PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
+    usePDFJSI = pdfModule.usePDFJSI || pdfModule.default?.usePDFJSI;
+
+    console.log(
+      `🔍 BookingDetailsScreen: PDFJSI found: ${
+        PDFJSI ? '✅' : '❌'
+      } (type: ${typeof PDFJSI})`,
+    );
+    console.log(
+      `🔍 BookingDetailsScreen: usePDFJSI found: ${
+        usePDFJSI ? '✅' : '❌'
+      } (type: ${typeof usePDFJSI})`,
+    );
+
+    if (PDFJSI) {
+      console.log(
+        '🚀 BookingDetailsScreen: PDFJSI methods available:',
+        Object.getOwnPropertyNames(PDFJSI),
+      );
+    }
+
+    if (!PDFJSI || !usePDFJSI) {
+      console.log(
+        '📱 BookingDetailsScreen: PDFJSI not available in static exports, using fallback',
+      );
+    } else {
+      console.log(
+        '🎉 BookingDetailsScreen: PDFJSI modules loaded successfully!',
+      );
+    }
+  } catch (error) {
+    console.log(
+      '📱 BookingDetailsScreen: PDFJSI not available, using fallback - Error:',
+      (error as Error).message,
+    );
   }
-} catch (error) {
-  console.log('📱 BookingDetailsScreen: PDFJSI not available, using fallback - Error:', (error as Error).message);
-}
 
-// 🚀 Release Build Safety: Create fallback JSI functions
-if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
-  console.log('🛡️ BookingDetailsScreen: RELEASE BUILD - Creating JSI fallback functions');
-  
-  PDFJSI = {
-    checkJSIAvailability: async () => false,
-    getJSIStats: async () => ({
-      version: '1.0.0-fallback',
-      performanceLevel: 'FALLBACK',
-      directMemoryAccess: false,
-      bridgeOptimized: false,
-      jsiEnabled: false,
-      availableMethods: 0,
-      buildDate: '2024-01-01',
-      isFallback: true
-    })
-  };
-  
-  usePDFJSI = () => ({
-    isJSIAvailable: false,
-    isInitialized: true,
-    renderPage: () => Promise.resolve({ success: false, error: 'JSI not available in release build' }),
-    getPageMetrics: () => Promise.resolve({ success: false, error: 'JSI not available in release build' }),
-    preloadPages: () => Promise.resolve(false),
-    searchText: () => Promise.resolve([]),
-    getCacheMetrics: () => Promise.resolve({ success: false, error: 'JSI not available in release build' }),
-    clearCache: () => Promise.resolve(false),
-    optimizeMemory: () => Promise.resolve(false),
-    setRenderQuality: () => Promise.resolve(false),
-    updatePerformanceMetrics: () => {},
-    getPerformanceHistory: () => [],
-    clearPerformanceHistory: () => {},
-    createPDFInstance: () => Promise.resolve('fallback'),
-    removePDFInstance: () => {},
-    getPDFInstances: () => []
-  });
-  
-  console.log('🛡️ BookingDetailsScreen: JSI fallback functions created');
-}
+  // 🚀 Release Build Safety: Create fallback JSI functions
+  if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
+    console.log(
+      '🛡️ BookingDetailsScreen: RELEASE BUILD - Creating JSI fallback functions',
+    );
 
-// const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, item?: any}}}) => {
-  
+    PDFJSI = {
+      checkJSIAvailability: async () => false,
+      getJSIStats: async () => ({
+        version: '1.0.0-fallback',
+        performanceLevel: 'FALLBACK',
+        directMemoryAccess: false,
+        bridgeOptimized: false,
+        jsiEnabled: false,
+        availableMethods: 0,
+        buildDate: '2024-01-01',
+        isFallback: true,
+      }),
+    };
+
+    usePDFJSI = () => ({
+      isJSIAvailable: false,
+      isInitialized: true,
+      renderPage: () =>
+        Promise.resolve({
+          success: false,
+          error: 'JSI not available in release build',
+        }),
+      getPageMetrics: () =>
+        Promise.resolve({
+          success: false,
+          error: 'JSI not available in release build',
+        }),
+      preloadPages: () => Promise.resolve(false),
+      searchText: () => Promise.resolve([]),
+      getCacheMetrics: () =>
+        Promise.resolve({
+          success: false,
+          error: 'JSI not available in release build',
+        }),
+      clearCache: () => Promise.resolve(false),
+      optimizeMemory: () => Promise.resolve(false),
+      setRenderQuality: () => Promise.resolve(false),
+      updatePerformanceMetrics: () => {},
+      getPerformanceHistory: () => [],
+      clearPerformanceHistory: () => {},
+      createPDFInstance: () => Promise.resolve('fallback'),
+      removePDFInstance: () => {},
+      getPDFInstances: () => [],
+    });
+
+    console.log('🛡️ BookingDetailsScreen: JSI fallback functions created');
+  }
+
+  // const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, item?: any}}}) => {
+
   const [activeTab, setActiveTab] = useState('Booking Details');
   const [showViewer, setShowViewer] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -165,25 +206,28 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
   const [hasStoragePermission, setHasStoragePermission] =
     useState<boolean>(false);
   const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
-  
+
   // 🚀 JSI Integration States
-  const [jsiPerformanceMode, setJsiPerformanceMode] = useState<'auto' | 'jsi' | 'bridge'>('auto');
+  const [jsiPerformanceMode, setJsiPerformanceMode] = useState<
+    'auto' | 'jsi' | 'bridge'
+  >('auto');
   const [jsiStats, setJsiStats] = useState<any>(null);
-  const [jsiInitializationComplete, setJsiInitializationComplete] = useState(false);
-  
+  const [jsiInitializationComplete, setJsiInitializationComplete] =
+    useState(false);
+
   // 🚀 PDF Cache Integration
   const {
     isCached: isPDFCached,
     getCachedPDF,
     cachePDF,
     getCacheStats,
-    isReady: isCacheReady
+    isReady: isCacheReady,
   } = usePDFCache({
     enableCache: true,
     autoCache: true,
-    cacheTimeout: 5000
+    cacheTimeout: 5000,
   });
-  
+
   // Abort controller for cleanup
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -198,36 +242,38 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
   // const {userInfo, bookingDetails, sapPaymentDetails, loading: paymentDetailsLoading, sapStatementData} = useSelector(
   //   (state: RootState) => state.user,
   // );
-  
-  // 🚀 JSI Hook Integration with Fallback
-  const jsiHookResult = usePDFJSI ? usePDFJSI({
-    autoInitialize: true,
-    enablePerformanceTracking: true,
-    enableCaching: true,
-    maxCacheSize: 200
-  }) : {
-    isJSIAvailable: false,
-    isInitialized: false,
-    renderPage: () => Promise.resolve({ success: false, error: 'JSI not available' }),
-    getPageMetrics: () => Promise.resolve({ success: false, error: 'JSI not available' }),
-    preloadPages: () => Promise.resolve(false),
-    searchText: () => Promise.resolve([]),
-    getCacheMetrics: () => Promise.resolve({ success: false, error: 'JSI not available' }),
-    clearCache: () => Promise.resolve(false),
-    optimizeMemory: () => Promise.resolve(false),
-    setRenderQuality: () => Promise.resolve(false),
-    updatePerformanceMetrics: () => {},
-    getPerformanceHistory: () => [],
-    clearPerformanceHistory: () => {},
-    createPDFInstance: () => Promise.resolve('fallback'),
-    removePDFInstance: () => {},
-    getPDFInstances: () => []
-  };
 
-  const {
-    isJSIAvailable,
-    isInitialized
-  } = jsiHookResult;
+  // 🚀 JSI Hook Integration with Fallback
+  const jsiHookResult = usePDFJSI
+    ? usePDFJSI({
+        autoInitialize: true,
+        enablePerformanceTracking: true,
+        enableCaching: true,
+        maxCacheSize: 200,
+      })
+    : {
+        isJSIAvailable: false,
+        isInitialized: false,
+        renderPage: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        getPageMetrics: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        preloadPages: () => Promise.resolve(false),
+        searchText: () => Promise.resolve([]),
+        getCacheMetrics: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        clearCache: () => Promise.resolve(false),
+        optimizeMemory: () => Promise.resolve(false),
+        setRenderQuality: () => Promise.resolve(false),
+        updatePerformanceMetrics: () => {},
+        getPerformanceHistory: () => [],
+        clearPerformanceHistory: () => {},
+        createPDFInstance: () => Promise.resolve('fallback'),
+        removePDFInstance: () => {},
+        getPDFInstances: () => [],
+      };
+
+  const {isJSIAvailable, isInitialized} = jsiHookResult;
 
   // State for enhanced applicant data with SAP details
   const [enhancedApplicants, setEnhancedApplicants] = useState<any[]>([]);
@@ -266,35 +312,45 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
   useEffect(() => {
     if (documentNumber) {
       setLoadingDocs(true);
-      
+
       // Create abort controller for document list fetch
       const abortController = new AbortController();
       abortControllerRef.current = abortController;
-      
-      console.log('📌 BookingDetailsScreen: Starting document list fetch with retry mechanism');
-      
+
+      console.log(
+        '📌 BookingDetailsScreen: Starting document list fetch with retry mechanism',
+      );
+
       // Use retry mechanism for document list fetch
       executeSapApiWithRetry(
-        () => dispatch(getSapDocumentList({ documentNumber: documentNumber})).unwrap(),
+        () =>
+          dispatch(
+            getSapDocumentList({documentNumber: documentNumber}),
+          ).unwrap(),
         'Booking Document List Fetch',
-        false // isPdfRequest = false
+        false, // isPdfRequest = false
       )
         .finally(() => {
           setLoadingDocs(false);
           abortControllerRef.current = null;
         })
         .catch((error: any) => {
-          console.error('📌 BookingDetailsScreen: Document list fetch failed after retries:', error);
+          console.error(
+            '📌 BookingDetailsScreen: Document list fetch failed after retries:',
+            error,
+          );
           setLoadingDocs(false);
         });
     } else {
       setLoadingDocs(false);
     }
-    
+
     // Cleanup function
     return () => {
       if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting document list fetch on cleanup');
+        console.log(
+          '📌 BookingDetailsScreen: Aborting document list fetch on cleanup',
+        );
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
       }
@@ -304,27 +360,41 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
   // Fetch payment details when component mounts
   useEffect(() => {
     if (paymentDocumentNumber) {
-      console.log('🔍 Fetching payment details for paymentDocumentNumber:', paymentDocumentNumber);
-      console.log('🔍 paymentDocumentNumber type:', typeof paymentDocumentNumber);
-      console.log('🔍 paymentDocumentNumber length:', paymentDocumentNumber?.length);
-      
+      console.log(
+        '🔍 Fetching payment details for paymentDocumentNumber:',
+        paymentDocumentNumber,
+      );
+      console.log(
+        '🔍 paymentDocumentNumber type:',
+        typeof paymentDocumentNumber,
+      );
+      console.log(
+        '🔍 paymentDocumentNumber length:',
+        paymentDocumentNumber?.length,
+      );
+
       // Create abort controller for payment details fetch
       const paymentAbortController = new AbortController();
       abortControllerRef.current = paymentAbortController;
-      
+
       // Use retry mechanism for payment details fetch
       executeSapApiWithRetry(
-        () => dispatch(getSAPPaymentDetails({ documentNumber: paymentDocumentNumber })).unwrap(),
+        () =>
+          dispatch(
+            getSAPPaymentDetails({documentNumber: paymentDocumentNumber}),
+          ).unwrap(),
         'Payment Details Fetch',
-        false // isPdfRequest = false
+        false, // isPdfRequest = false
       )
         .then((response: any) => {
           // Check if request was aborted
           if (paymentAbortController.signal.aborted) {
-            console.log('📌 Payment details fetch was aborted, ignoring result');
+            console.log(
+              '📌 Payment details fetch was aborted, ignoring result',
+            );
             return;
           }
-          
+
           console.log('✅ Payment details fetched successfully:', response);
           console.log(
             '✅ Payment details structure:',
@@ -361,7 +431,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
             console.log('📌 Payment details fetch was aborted, ignoring error');
             return;
           }
-          
+
           console.error('❌ Error fetching payment details:', error);
           console.error('❌ Error details:', JSON.stringify(error, null, 2));
         })
@@ -371,11 +441,13 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     } else {
       console.log('❌ paymentDocumentNumber is falsy:', paymentDocumentNumber);
     }
-    
+
     // Cleanup function
     return () => {
       if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting payment details fetch on cleanup');
+        console.log(
+          '📌 BookingDetailsScreen: Aborting payment details fetch on cleanup',
+        );
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
       }
@@ -385,17 +457,23 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
   // Fetch SAP Statement of Account data when component mounts
   useEffect(() => {
     if (documentNumber) {
-      console.log('🔍 Fetching SAP statement data for documentNumber:', documentNumber);
-      
+      console.log(
+        '🔍 Fetching SAP statement data for documentNumber:',
+        documentNumber,
+      );
+
       // Create abort controller for statement fetch
       const statementAbortController = new AbortController();
       abortControllerRef.current = statementAbortController;
-      
+
       // Use retry mechanism for statement fetch
       executeSapApiWithRetry(
-        () => dispatch(getSAPStatementOfAccount({ documentNumber: documentNumber })).unwrap(),
+        () =>
+          dispatch(
+            getSAPStatementOfAccount({documentNumber: documentNumber}),
+          ).unwrap(),
         'SAP Statement Fetch',
-        false // isPdfRequest = false
+        false, // isPdfRequest = false
       )
         .then((response: any) => {
           // Check if request was aborted
@@ -403,7 +481,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
             console.log('📌 SAP statement fetch was aborted, ignoring result');
             return;
           }
-          
+
           console.log('✅ SAP statement data fetched successfully:', response);
         })
         .catch((error: any) => {
@@ -412,18 +490,20 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
             console.log('📌 SAP statement fetch was aborted, ignoring error');
             return;
           }
-          
+
           console.error('❌ Error fetching SAP statement data:', error);
         })
         .finally(() => {
           abortControllerRef.current = null;
         });
     }
-    
+
     // Cleanup function
     return () => {
       if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting SAP statement fetch on cleanup');
+        console.log(
+          '📌 BookingDetailsScreen: Aborting SAP statement fetch on cleanup',
+        );
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
       }
@@ -436,37 +516,43 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       console.log('🚀 BookingDetailsScreen: JSI initialization check:', {
         isInitialized,
         isJSIAvailable,
-        hasPDFJSI: !!PDFJSI
+        hasPDFJSI: !!PDFJSI,
       });
 
       if (isInitialized) {
         if (isJSIAvailable && PDFJSI) {
-          console.log('🚀 BookingDetailsScreen: JSI initialized successfully - High performance mode enabled!');
-          
+          console.log(
+            '🚀 BookingDetailsScreen: JSI initialized successfully - High performance mode enabled!',
+          );
+
           try {
             // Get JSI statistics
             const stats = await PDFJSI.getJSIStats();
             setJsiStats(stats);
-            
+
             // Set performance mode based on JSI availability
             setJsiPerformanceMode('jsi');
-            
+
             console.log('🚀 BookingDetailsScreen: JSI Stats:', {
               version: stats?.version,
               performanceLevel: stats?.performanceLevel,
               directMemoryAccess: stats?.directMemoryAccess,
-              bridgeOptimized: stats?.bridgeOptimized
+              bridgeOptimized: stats?.bridgeOptimized,
             });
-            
           } catch (error) {
-            console.error('🚀 BookingDetailsScreen: Error getting JSI stats:', error);
+            console.error(
+              '🚀 BookingDetailsScreen: Error getting JSI stats:',
+              error,
+            );
             setJsiPerformanceMode('bridge');
           }
         } else {
-          console.log('🚀 BookingDetailsScreen: JSI not available - Using bridge mode');
+          console.log(
+            '🚀 BookingDetailsScreen: JSI not available - Using bridge mode',
+          );
           setJsiPerformanceMode('bridge');
         }
-        
+
         // Mark JSI initialization as complete (whether JSI is available or not)
         setJsiInitializationComplete(true);
       } else {
@@ -474,7 +560,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
         setJsiPerformanceMode('auto');
       }
     };
-    
+
     initializeJSI();
   }, [isInitialized, isJSIAvailable, PDFJSI]);
 
@@ -483,21 +569,29 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     const checkJSIDirectly = async () => {
       if (!isInitialized && PDFJSI) {
         try {
-          console.log('🚀 BookingDetailsScreen: Checking JSI availability directly...');
+          console.log(
+            '🚀 BookingDetailsScreen: Checking JSI availability directly...',
+          );
           const isAvailable = await PDFJSI.checkJSIAvailability();
-          
+
           if (isAvailable) {
-            console.log('🚀 BookingDetailsScreen: JSI detected directly - Setting to JSI mode');
+            console.log(
+              '🚀 BookingDetailsScreen: JSI detected directly - Setting to JSI mode',
+            );
             setJsiPerformanceMode('jsi');
           } else {
-            console.log('🚀 BookingDetailsScreen: JSI not available directly - Setting to bridge mode');
+            console.log(
+              '🚀 BookingDetailsScreen: JSI not available directly - Setting to bridge mode',
+            );
             setJsiPerformanceMode('bridge');
           }
-          
+
           // Mark JSI initialization as complete
           setJsiInitializationComplete(true);
         } catch (error) {
-          console.log('🚀 BookingDetailsScreen: JSI check failed - Using bridge mode');
+          console.log(
+            '🚀 BookingDetailsScreen: JSI check failed - Using bridge mode',
+          );
           setJsiPerformanceMode('bridge');
           setJsiInitializationComplete(true);
         }
@@ -699,7 +793,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     executeSapApiWithRetry(
       () => dispatch(getBookingListDetails(params)).unwrap(),
       'Booking Details Fetch',
-      false // isPdfRequest = false
+      false, // isPdfRequest = false
     )
       .then(response => {
         // Check if request was aborted
@@ -707,7 +801,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
           console.log('📌 Booking details fetch was aborted, ignoring result');
           return;
         }
-        
+
         console.log('booking details inside data', response);
       })
       .catch(error => {
@@ -716,24 +810,26 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
           console.log('📌 Booking details fetch was aborted, ignoring error');
           return;
         }
-        
+
         console.error('Error fetching booking data:', error);
       })
       .finally(() => {
         abortControllerRef.current = null;
       });
-      
+
     // Cleanup function
     return () => {
       if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting booking details fetch on cleanup');
+        console.log(
+          '📌 BookingDetailsScreen: Aborting booking details fetch on cleanup',
+        );
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
       }
     };
   }, []);
 
-  const handleToggle = async ( item: any) => {
+  const handleToggle = async (item: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
 
@@ -742,18 +838,24 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       try {
         console.log('📄 Checking file cache for booking document:', {
           documentNumber: DocumentNumber,
-          documentType: DocumentType
+          documentType: DocumentType,
         });
 
         const cachedData = await getCachedPDF(DocumentNumber, DocumentType);
         if (cachedData) {
-          console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
-          
+          console.log(
+            '🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)',
+          );
+
           setSelectedDocumentUrl(cachedData);
           setModalVisible(true);
           return;
         } else {
-          console.log('📄 PDF Cache: Cache MISS for booking document:', DocumentNumber, DocumentType);
+          console.log(
+            '📄 PDF Cache: Cache MISS for booking document:',
+            DocumentNumber,
+            DocumentType,
+          );
         }
       } catch (cacheError) {
         console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
@@ -768,17 +870,25 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
         contentSize: item.contentSize,
         estimatedFileSize: item.estimatedFileSize,
       });
-      
+
       // 🚀 Cache this data for future use
       if (isCacheReady) {
         try {
-          await cachePDF(DocumentNumber, DocumentType, item.FileName || `Document_${DocumentNumber}.pdf`, item.Content);
+          await cachePDF(
+            DocumentNumber,
+            DocumentType,
+            item.FileName || `Document_${DocumentNumber}.pdf`,
+            item.Content,
+          );
           console.log('📄 PDF Cache: Cached Content field data for future use');
         } catch (cacheError) {
-          console.warn('⚠️ PDF Cache: Failed to cache Content field data:', cacheError);
+          console.warn(
+            '⚠️ PDF Cache: Failed to cache Content field data:',
+            cacheError,
+          );
         }
       }
-      
+
       setSelectedDocumentUrl(item.Content);
       setModalVisible(true);
       return;
@@ -791,34 +901,47 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       documentNumber: DocumentNumber,
       documentType: DocumentType,
     });
-    
+
     // Create abort controller for this specific document fetch
     const documentAbortController = new AbortController();
     abortControllerRef.current = documentAbortController;
- 
+
     // Use retry mechanism for document fetch
     executeSapApiWithRetry(
-      () => dispatch(getSapDocument({ 
-        documentNumber: DocumentNumber, 
-        documentType: DocumentType 
-      })).unwrap(),
+      () =>
+        dispatch(
+          getSapDocument({
+            documentNumber: DocumentNumber,
+            documentType: DocumentType,
+          }),
+        ).unwrap(),
       'Booking Document Fetch',
-      true // isPdfRequest = true
+      true, // isPdfRequest = true
     )
-      .then(async (res) => {
+      .then(async res => {
         // Check if request was aborted
         if (documentAbortController.signal.aborted) {
           console.log('📌 Booking document fetch was aborted, ignoring result');
           return;
         }
-        
+
         // 🚀 Cache the fetched PDF data for future use (SLOWEST - ~19 seconds, but cached for next time)
         if (isCacheReady && res.pdfBase64 && !res.isFallback) {
           try {
-            await cachePDF(DocumentNumber, DocumentType, res.fileName || `Document_${DocumentNumber}.pdf`, res.pdfBase64);
-            console.log('📄 PDF Cache: Successfully cached API-fetched booking document for future use');
+            await cachePDF(
+              DocumentNumber,
+              DocumentType,
+              res.fileName || `Document_${DocumentNumber}.pdf`,
+              res.pdfBase64,
+            );
+            console.log(
+              '📄 PDF Cache: Successfully cached API-fetched booking document for future use',
+            );
           } catch (cacheError) {
-            console.warn('⚠️ PDF Cache: Failed to cache API-fetched booking document:', cacheError);
+            console.warn(
+              '⚠️ PDF Cache: Failed to cache API-fetched booking document:',
+              cacheError,
+            );
           }
         }
 
@@ -836,13 +959,13 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
           );
         }
       })
-      .catch((err) => {
+      .catch(err => {
         // Check if request was aborted
         if (documentAbortController.signal.aborted) {
           console.log('📌 Booking document fetch was aborted, ignoring error');
           return;
         }
-        
+
         console.error('Error fetching document:', err);
         setLoadingDocId(null);
         setLoading(false);
@@ -880,31 +1003,42 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     documentType: string = 'REC',
   ) => {
     try {
-      console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
+      console.log(
+        '🔍 Opening PDF for receipt:',
+        receiptNo,
+        'type:',
+        documentType,
+      );
 
       // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
       if (isCacheReady) {
         try {
           console.log('📄 Checking file cache for payment receipt:', {
             receiptNo,
-            documentType
+            documentType,
           });
 
           const cachedData = await getCachedPDF(receiptNo, documentType);
           if (cachedData) {
-            console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
-            
+            console.log(
+              '🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)',
+            );
+
             setPaymentDocumentUrl(cachedData);
             setPaymentModalVisible(true);
             return;
           } else {
-            console.log('📄 PDF Cache: Cache MISS for payment receipt:', receiptNo, documentType);
+            console.log(
+              '📄 PDF Cache: Cache MISS for payment receipt:',
+              receiptNo,
+              documentType,
+            );
           }
         } catch (cacheError) {
           console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
         }
       }
-      
+
       // Show loading state
       setPaymentPdfLoading(true);
       setPaymentModalVisible(true);
@@ -943,17 +1077,27 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
         reader.onload = async () => {
           const base64Content = reader.result as string;
           console.log('📄 Base64 content length:', base64Content.length);
-          
+
           // 🚀 Cache the PDF data for future use
           if (isCacheReady) {
             try {
-              await cachePDF(receiptNo, documentType, `Payment_${receiptNo}.pdf`, base64Content);
-              console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
+              await cachePDF(
+                receiptNo,
+                documentType,
+                `Payment_${receiptNo}.pdf`,
+                base64Content,
+              );
+              console.log(
+                '📄 PDF Cache: Successfully cached payment PDF for future use',
+              );
             } catch (cacheError) {
-              console.warn('⚠️ PDF Cache: Failed to cache payment PDF:', cacheError);
+              console.warn(
+                '⚠️ PDF Cache: Failed to cache payment PDF:',
+                cacheError,
+              );
             }
           }
-          
+
           setPaymentDocumentUrl(base64Content);
           setPaymentPdfLoading(false);
         };
@@ -977,17 +1121,27 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
         reader.onload = async () => {
           const base64Data = reader.result as string;
           const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
-          
+
           // 🚀 Cache the PDF data for future use
           if (isCacheReady) {
             try {
-              await cachePDF(receiptNo, documentType, `Payment_${receiptNo}.pdf`, base64Content);
-              console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
+              await cachePDF(
+                receiptNo,
+                documentType,
+                `Payment_${receiptNo}.pdf`,
+                base64Content,
+              );
+              console.log(
+                '📄 PDF Cache: Successfully cached payment PDF for future use',
+              );
             } catch (cacheError) {
-              console.warn('⚠️ PDF Cache: Failed to cache payment PDF:', cacheError);
+              console.warn(
+                '⚠️ PDF Cache: Failed to cache payment PDF:',
+                cacheError,
+              );
             }
           }
-          
+
           setPaymentDocumentUrl(base64Content);
           setPaymentPdfLoading(false);
         };
@@ -1331,7 +1485,9 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       // Cancel any ongoing API requests
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
-        console.log('🔄 BookingDetailsScreen: Aborted ongoing API requests on unmount');
+        console.log(
+          '🔄 BookingDetailsScreen: Aborted ongoing API requests on unmount',
+        );
       }
     };
   }, []);
@@ -1959,7 +2115,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
                     )}
                     <TextInput
                       placeholder="Search"
-                      placeholderTextColor={GlobalStyles.colors.Dark_Grey}
+                      placeholderTextColor={colors.text2}
                       style={styles.searchInput}
                       value={searchText}
                       onChangeText={Text => setSearchText(Text)}
@@ -2007,7 +2163,9 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
         {/* PDF Viewer with JSI Integration */}
         {modalVisible && (
           <>
-            {jsiInitializationComplete && isJSIAvailable && jsiPerformanceMode === 'jsi' ? (
+            {jsiInitializationComplete &&
+            isJSIAvailable &&
+            jsiPerformanceMode === 'jsi' ? (
               <EnhancedPdfModal
                 visible={modalVisible}
                 onClose={() => setModalVisible(false)}
@@ -2029,11 +2187,13 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
             )}
           </>
         )}
-        
+
         {/* Payment PDF Viewer with JSI Integration */}
         {paymentModalVisible && (
           <>
-            {jsiInitializationComplete && isJSIAvailable && jsiPerformanceMode === 'jsi' ? (
+            {jsiInitializationComplete &&
+            isJSIAvailable &&
+            jsiPerformanceMode === 'jsi' ? (
               <EnhancedPdfModal
                 visible={paymentModalVisible}
                 onClose={() => {

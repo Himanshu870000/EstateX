@@ -167,7 +167,7 @@ const style = (colors: any) =>
     barLabel: {
       marginTop: 18,
       fontSize: RFValue(9),
-      color: GlobalStyles.colors.Bright_Grey,
+      color: colors.text2,
       textAlign: 'center',
       fontWeight: '500',
     },

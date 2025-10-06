@@ -423,7 +423,7 @@ const DashboardScreen = () => {
             tintColor={GlobalStyles.colors.Dark_Blue}
             progressBackgroundColor={
               colors?.currentTheme === 'dark'
-                ? GlobalStyles.colors.Dark_Grey
+                ? GlobalStyles.colors.Dark_Card_Bg
                 : GlobalStyles.colors.White
             }
           />
@@ -467,7 +467,7 @@ const DashboardScreen = () => {
               elevation: 2,
               backgroundColor:
                 colors?.currentTheme === 'dark'
-                  ? GlobalStyles.colors.Dark_Grey
+                  ? GlobalStyles.colors.Dark_Card_Bg
                   : GlobalStyles.colors.White,
             }}>
             <View
@@ -586,7 +586,7 @@ const DashboardScreen = () => {
                       borderRadius: 16,
                       backgroundColor:
                         colors?.currentTheme === 'dark'
-                          ? GlobalStyles.colors.Dark_Grey
+                          ? GlobalStyles.colors.Dark_Card_Bg
                           : GlobalStyles.colors.White,
                       elevation: 4,
                       shadowColor:
@@ -639,7 +639,7 @@ const DashboardScreen = () => {
                           color:
                             colors?.currentTheme === 'dark'
                               ? GlobalStyles.colors.White
-                              : GlobalStyles.colors.Dark_Grey,
+                              : GlobalStyles.colors.Dark_Card_Bg,
                           lineHeight: 18,
                         }}>
                         We'll update this section once construction begins or
@@ -874,7 +874,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       color:
         colors?.currentTheme === 'dark'
           ? GlobalStyles.colors.White
-          : GlobalStyles.colors.Dark_Grey,
+          : GlobalStyles.colors.Dark_Card_Bg,
       marginLeft: 10,
       marginTop: -5,
       marginBottom: 0,
@@ -884,7 +884,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       justifyContent: 'space-around',
       backgroundColor:
         colors?.currentTheme === 'dark'
-          ? GlobalStyles.colors.Dark_Grey
+          ? GlobalStyles.colors.Dark_Card_Bg
           : colors.background,
       paddingVertical: 16,
       marginBottom: '5%',
@@ -989,7 +989,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       color:
         colors?.currentTheme === 'dark'
           ? GlobalStyles.colors.White
-          : GlobalStyles.colors.Dark_Grey,
+          : GlobalStyles.colors.Dark_Card_Bg,
       width: width * 0.55,
       right: 20,
     },
@@ -1043,7 +1043,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       color:
         colors?.currentTheme === 'dark'
           ? GlobalStyles.colors.White
-          : GlobalStyles.colors.Dark_Grey,
+          : GlobalStyles.colors.Dark_Card_Bg,
       textAlign: 'center',
       marginBottom: Platform.OS === 'ios' ? 2 : 3,
     },
@@ -1052,7 +1052,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       color:
         colors?.currentTheme === 'dark'
           ? GlobalStyles.colors.White
-          : GlobalStyles.colors.Dark_Grey,
+          : GlobalStyles.colors.Dark_Card_Bg,
       textAlign: 'center',
     },
     progressTitle: {
@@ -1073,7 +1073,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       marginHorizontal: 16,
       backgroundColor:
         colors?.currentTheme === 'dark'
-          ? GlobalStyles.colors.Dark_Grey
+          ? GlobalStyles.colors.Dark_Card_Bg
           : GlobalStyles.colors.White,
       marginTop: 0,
       shadowColor:
@@ -1181,7 +1181,7 @@ const style = (colors: any, scheme: 'light' | 'dark' | null) =>
       color:
         colors?.currentTheme === 'dark'
           ? GlobalStyles.colors.White
-          : GlobalStyles.colors.Dark_Grey,
+          : GlobalStyles.colors.Dark_Card_Bg,
       marginTop: 6,
       textAlign: 'center',
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
