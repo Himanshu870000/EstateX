@@ -24,7 +24,11 @@ import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
 import type {RootState, AppDispatch} from '../redux/store';
-import {getAppVersion, getMaintainaceInfo, getOtp} from '../redux/Slices/authSlice/thunk';
+import {
+  getAppVersion,
+  getMaintainaceInfo,
+  getOtp,
+} from '../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import DeviceInfo from 'react-native-device-info';
 import {updateIsLogin} from '../redux/Slices/authSlice/authSlice';
@@ -33,7 +37,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { navigate } from '../navigation/RootNavigation';
+import {navigate} from '../navigation/RootNavigation';
 import LastCardItemModal from '../components/LastCardItemModal/LastCardItemModal';
 import ForceUpdateModal from '../components/ForceUpdateModal';
 import MaintenanceModal from '../components/MaintenanceCard';
@@ -65,7 +69,6 @@ const SplashScreen = () => {
   const [isForceUpdate, setIsForceUpdate] = useState(false);
   const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
 
-
   useEffect(() => {
     setTimeout(() => setShowLogin(true), 800);
 
@@ -87,11 +90,10 @@ const SplashScreen = () => {
 
   const [loading, setLoading] = useState(false);
 
-
   const handleGetOtp = (userEmail: string) => {
-    const params = { user_email: userEmail };
-    setLoading(true); 
-  
+    const params = {user_email: userEmail};
+    setLoading(true);
+
     dispatch(getOtp(params))
       .unwrap()
       .then((response: any) => {
@@ -107,7 +109,7 @@ const SplashScreen = () => {
         console.error('Error fetching user info:', error);
       })
       .finally(() => {
-        setLoading(false); 
+        setLoading(false);
       });
   };
 
@@ -119,16 +121,16 @@ const SplashScreen = () => {
     dispatch(getAppVersion())
       .unwrap()
       .then(res => {
-        console.log("response in app version ---->", res);
-  
+        console.log('response in app version ---->', res);
+
         const readableVersion = parseInt(
-          DeviceInfo.getReadableVersion().replaceAll('.', '')
+          DeviceInfo.getReadableVersion().replaceAll('.', ''),
         );
-  
-        console.log("Readable version:", readableVersion);
-        console.log("Firestore Android version:", res?.android?.appUrl);
-        console.log("Firestore iOS version:", res?.iOS?.appUrl);
-  
+
+        console.log('Readable version:', readableVersion);
+        console.log('Firestore Android version:', res?.android?.appUrl);
+        console.log('Firestore iOS version:', res?.iOS?.appUrl);
+
         const version = Platform.select({
           android: res?.android,
           ios: res?.iOS,
@@ -138,13 +140,16 @@ const SplashScreen = () => {
         dispatch(getMaintainaceInfo())
           .unwrap()
           .then(response => {
-            console.log("maintenance response ---->", response?.underMaintenance)
+            console.log(
+              'maintenance response ---->',
+              response?.underMaintenance,
+            );
             if (response?.underMaintenance) {
-                setTimeout(() => {
-                  setIsUnderMaintenance(response?.underMaintenance);
-                  console.log("maintenance setime out true ---->")
-                  setUnderMaintenanceInfo(response);
-                }, 1000);
+              setTimeout(() => {
+                setIsUnderMaintenance(response?.underMaintenance);
+                console.log('maintenance setime out true ---->');
+                setUnderMaintenanceInfo(response);
+              }, 1000);
             } else {
               if (readableVersion < version?.currentVersion) {
                 if (version?.forceUpdate) {
@@ -166,21 +171,21 @@ const SplashScreen = () => {
   };
 
   const handleForceUpdate = useCallback(() => {
-    console.log("IOS app URL ---->",versionDetail.appUrl)
+    console.log('IOS app URL ---->', versionDetail.appUrl);
     Linking.openURL(versionDetail?.appUrl);
   });
 
-  const handleContinueClick = ()=>{
-    setIsUnderMaintenance(false)
-  }
+  const handleContinueClick = () => {
+    setIsUnderMaintenance(false);
+  };
 
-  console.log("Version details --->", versionDetail)
+  console.log('Version details --->', versionDetail);
 
   useEffect(() => {
     if (currentModal === 'verification' && is_login == true) {
       const timeout = setTimeout(() => {
         setCurrentModal('none');
-        navigate('DrawerNavigator',{});
+        navigate('DrawerNavigator', {});
       }, 1000);
 
       return () => clearTimeout(timeout);
@@ -251,10 +256,8 @@ const SplashScreen = () => {
           </View>
         </View>
       )}
-      
-      <TouchableOpacity
-        style={styles.loginBtn}
-        onPress={openLoginModal}>
+
+      <TouchableOpacity style={styles.loginBtn} onPress={openLoginModal}>
         <BaseTextBold style={styles.loginBaseText}>Login</BaseTextBold>
       </TouchableOpacity>
 
@@ -264,7 +267,7 @@ const SplashScreen = () => {
         visible={currentModal === 'login'}
         onPressGetOtp={onPressGetOtp}
         onPressFaceIssue={openFeedbackModal}
-        loading={loading} 
+        loading={loading}
       />
 
       {/* OTP Modal */}
@@ -276,8 +279,12 @@ const SplashScreen = () => {
       />
 
       {/* Verification Success Modal */}
-      <VerificationSuccessModal visible={currentModal === 'verification'} />
-
+      <VerificationSuccessModal
+        visible={currentModal == 'verification'}
+        titleText="Verified Successfully."
+        subtitleText="Please wait we will log you in the system."
+        isSuccess={true}
+      />
       {/* Feedback Modal */}
       <FeedbackModal
         isVisible={currentModal === 'feedback'}
@@ -287,15 +294,15 @@ const SplashScreen = () => {
 
       <UpdateAvailable
         visible={isUpdateAvailable}
-        onLater={() => setIsUpdateAvailable(false)}   
-        onInstallNow={handleForceUpdate}                                       
+        onLater={() => setIsUpdateAvailable(false)}
+        onInstallNow={handleForceUpdate}
       />
 
       <ForceUpdateModal
-       visible={isForceUpdate}
-        onInstallNow={handleForceUpdate}                                       
+        visible={isForceUpdate}
+        onInstallNow={handleForceUpdate}
       />
-       <MaintenanceModal
+      <MaintenanceModal
         onPressBackDrop={closeModal}
         visible={isUnderMaintenance}
         onInstallNow={handleContinueClick}

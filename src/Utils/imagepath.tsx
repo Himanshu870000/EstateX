@@ -171,6 +171,8 @@ import Clock_White from '../assets/SVGImages/dark_mode_icons/clock.svg';
 import Location_White from '../assets/SVGImages/dark_mode_icons/location.svg';
 import DOWN_ARROW_WHITE from '../assets/SVGImages/dark_mode_icons/downArrow.svg';
 import HOME_WHITE from '../assets/SVGImages/dark_mode_icons/Home.svg';
+import Ramkydark from '../assets/SVGImages/dark_mode_icons/Ramkydark.svg';
+import Eye_Dark from '../assets/SVGImages/dark_mode_icons/Eye_Dark.svg';
 import UP_ARROW_WHITE from '../assets/SVGImages/Arrow/Up_Arrow_White.svg';
 import UP_ARROW_BLACK from '../assets/SVGImages/Arrow/Up_Arrow_black.svg';
 import FORCE_UPDATE_ICON from '../assets/SVGImages/ForceUpdate/ForceUpdate.svg';
@@ -380,6 +382,8 @@ const Imagepath = {
   UP_ARROW_BLACK: UP_ARROW_BLACK,
   FORCE_UPDATE_ICON: FORCE_UPDATE_ICON,
   FORCE_UPDATE_BACK: FORCE_UPDATE_BACKGROUND,
+  EYE_DARK: Eye_Dark,
+  RAMKYDARK: Ramkydark,
 };
 
 export default Imagepath;

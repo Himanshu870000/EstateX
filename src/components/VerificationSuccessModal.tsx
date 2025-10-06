@@ -14,39 +14,68 @@ import FastImage from 'react-native-fast-image';
 import BaseText from './Common/BaseText';
 import BaseTextBold from './Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import { RFValue } from "react-native-responsive-fontsize";
-import { heightPercentageToDP as hp,widthPercentageToDP as wp } from "react-native-responsive-screen";
+import {RFValue} from 'react-native-responsive-fontsize';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import Imagepath from '../Utils/imagepath';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
-const VerificationSuccessModal = ({ visible }: { visible: boolean }) => {
+interface ModalProps {
+  visible: boolean;
+  titleText: string;
+  subtitleText: string;
+  isSuccess: boolean;
+  onClose?: () => void;
+}
+
+const VerificationSuccessModal = ({
+  visible,
+  titleText,
+  subtitleText,
+  isSuccess,
+  onClose,
+}: ModalProps) => {
+  const iconSource = isSuccess
+    ? require('../assets/verified_mail.gif')
+    : require('../assets/verified_mail.gif');
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={() => {}}
+      onRequestClose={onClose || (() => {})}
       statusBarTranslucent={true}
-      presentationStyle="overFullScreen"
-    >
+      presentationStyle="overFullScreen">
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <ImageBackground
             source={Imagepath.SMALL_MODAL_BACKGROUND}
             style={styles.backgroundImage}
-            resizeMode="cover"
-          >
+            resizeMode="cover">
             <View style={styles.contentContainer}>
               <FastImage
-                source={require('../assets/verified_mail.gif')}
+                source={iconSource}
                 style={styles.icon}
                 resizeMode={FastImage.resizeMode.contain}
               />
-              <BaseTextBold style={styles.title}>Verified Successfully.</BaseTextBold>
+              <BaseTextBold style={styles.title}>{titleText}</BaseTextBold>
               <BaseTextBold style={styles.subtitle}>
-                Please wait we will log you{'\n'}in the system.
+                {subtitleText}
               </BaseTextBold>
+              {onClose && (
+                <TouchableOpacity
+                  style={styles.closeButton}
+                  onPress={onClose}
+                  activeOpacity={0.7}>
+                  <BaseTextBold style={styles.closeButtonText}>
+                    CLOSE
+                  </BaseTextBold>
+                </TouchableOpacity>
+              )}
             </View>
           </ImageBackground>
         </View>
@@ -96,7 +125,7 @@ const styles = StyleSheet.create({
     width: RFValue(100),
     height: RFValue(100),
     resizeMode: 'contain',
-    alignSelf: 'center'
+    alignSelf: 'center',
   },
   title: {
     fontSize: RFValue(15),
@@ -104,7 +133,7 @@ const styles = StyleSheet.create({
     marginBottom: RFValue(6),
     textAlign: 'center',
     textShadowColor: GlobalStyles.colors.Black3,
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   subtitle: {
@@ -113,7 +142,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: RFValue(18),
     textShadowColor: GlobalStyles.colors.Black3,
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
+  },
+  closeButton: {
+    marginTop: RFValue(10),
+    paddingHorizontal: RFValue(25),
+    paddingVertical: RFValue(8),
+    borderRadius: RFValue(20),
+    backgroundColor: GlobalStyles.colors.White,
+    minWidth: wp('60%'),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeButtonText: {
+    fontSize: RFValue(12),
+    color: GlobalStyles.colors.Dark_Blue,
   },
 });

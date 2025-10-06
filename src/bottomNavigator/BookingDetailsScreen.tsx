@@ -2022,7 +2022,7 @@ const BookingDetailsScreen = ({
                                     onPress={() => handleToggle(doc)}
                                   />
                                 ) : (
-                                  <Imagepath.EYE_P
+                                  <Imagepath.EYE_DARK
                                     onPress={() => handleToggle(doc)}
                                   />
                                 )}

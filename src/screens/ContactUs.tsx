@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useContext } from 'react';
+import React, {useEffect, useState, useMemo, useContext} from 'react';
 import {
   View,
   StyleSheet,
@@ -12,24 +12,26 @@ import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import BackButton from '../ReusableComponents/BackButton';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigation/type';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../navigation/type';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { useAppDispatch } from './SplashScreen';
-import { getLetsTalk } from '../redux/Slices/authSlice/thunk';
-import { useSelector } from 'react-redux';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {useAppDispatch} from './SplashScreen';
+import {getLetsTalk} from '../redux/Slices/authSlice/thunk';
+import {useSelector} from 'react-redux';
 import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import CustomLoader from '../components/Common/CustomLoader';
 import EmptyList from '../ReusableComponents/EmptyList';
-import { ThemeContext } from '../theme/ThemeProvider';
+import {ThemeContext} from '../theme/ThemeProvider';
 
 const ContactUs = () => {
   const [selectedProject, setSelectedProject] = useState('');
   const [contacts, setContacts] = useState([]);
-  const { userInfo, letsTalkData, letsTalkLoading, letsTalkError } = useSelector((state: AppState) => state?.user);
-  const { colors } = useContext(ThemeContext);
+  const {userInfo, letsTalkData, letsTalkLoading, letsTalkError} = useSelector(
+    (state: AppState) => state?.user,
+  );
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const dispatch = useAppDispatch();
@@ -43,7 +45,9 @@ const ContactUs = () => {
   };
   useEffect(() => {
     if (userInfo?.customerData?.matchedUser?.Email) {
-      dispatch(getLetsTalk({ userEmail: userInfo.customerData.matchedUser.Email }));
+      dispatch(
+        getLetsTalk({userEmail: userInfo.customerData.matchedUser.Email}),
+      );
     }
   }, [dispatch, userInfo]);
 
@@ -56,7 +60,9 @@ const ContactUs = () => {
       if (!selectedProject) {
         setSelectedProject(projectNames[0]);
       }
-      const selected = letsTalkData.projects.find((p: any) => p.project_name === (selectedProject || projectNames[0]));
+      const selected = letsTalkData.projects.find(
+        (p: any) => p.project_name === (selectedProject || projectNames[0]),
+      );
       setContacts(selected?.property || []);
     }
   }, [letsTalkData, selectedProject, projectNames]);
@@ -64,7 +70,9 @@ const ContactUs = () => {
   const onSelectProject = (projName: string) => {
     setSelectedProject(projName);
     if (letsTalkData?.projects) {
-      const selected = letsTalkData.projects.find((p: any) => p.project_name === projName);
+      const selected = letsTalkData.projects.find(
+        (p: any) => p.project_name === projName,
+      );
       setContacts(selected?.property || []);
     }
   };
@@ -74,10 +82,13 @@ const ContactUs = () => {
     <View style={styles.container}>
       <CustomLoader visible={letsTalkLoading} />
       {letsTalkError && (
-        <BaseText style={{ color: 'red', textAlign: 'center', marginVertical: 10 }}>{letsTalkError}</BaseText>
+        <BaseText
+          style={{color: 'red', textAlign: 'center', marginVertical: 10}}>
+          {letsTalkError}
+        </BaseText>
       )}
       <BackButton onPress={() => navigation.goBack()} />
-      
+
       {!letsTalkLoading && (
         <>
           {contacts && contacts.length > 0 ? (
@@ -91,34 +102,47 @@ const ContactUs = () => {
               </View>
 
               <FilterDropdown
-                isIconRight={false}
+                isIconRight={true}
                 style={styles.dropdownStyle}
                 options={projectNames}
                 selected={selectedProject}
                 onSelect={onSelectProject}
               />
 
-              {contacts && contacts?.map((item: any, index: number) => (
-                <Card key={index}>
-                  <View style={styles.row}>
-                    {item?.type === 'Email' && <Imagepath.EMAIL_SVG width={40} height={40} />}
-                    {item?.type === 'CRM Contact' && <Imagepath.CALL_SVG width={40} height={40} />}
-                    {item?.type?.toLowerCase().includes('address') && <Imagepath.LOCATION_SVG width={40} height={40} />}
+              {contacts &&
+                contacts?.map((item: any, index: number) => (
+                  <Card key={index}>
+                    <View style={styles.row}>
+                      {item?.type === 'Email' && (
+                        <Imagepath.EMAIL_SVG width={40} height={40} />
+                      )}
+                      {item?.type === 'CRM Contact' && (
+                        <Imagepath.CALL_SVG width={40} height={40} />
+                      )}
+                      {item?.type?.toLowerCase().includes('address') && (
+                        <Imagepath.LOCATION_SVG width={40} height={40} />
+                      )}
 
-                    <BaseTextBold style={styles.cardTitle}> {item?.type}</BaseTextBold>
-                  </View>
+                      <BaseTextBold style={styles.cardTitle}>
+                        {' '}
+                        {item?.type}
+                      </BaseTextBold>
+                    </View>
 
-                  <BaseText style={styles.cardBaseText}>{item?.value}</BaseText>
+                    <BaseText style={styles.cardBaseText}>
+                      {item?.value}
+                    </BaseText>
 
-                  <TouchableOpacity
-                    onPress={() => Linking.openURL(item?.action_url)}
-                    style={styles.rowEnd}
-                  >
-                    <BaseText style={styles.cardLink}>{item?.action_label}</BaseText>
-                    <Imagepath.RIGHT_ARROW_CIRCLE_SVG width={25} height={25} />
-                  </TouchableOpacity>
-                </Card>
-              ))}
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(item?.action_url)}
+                      style={styles.rowEnd}>
+                      <BaseText style={styles.cardLink}>
+                        {item?.action_label}
+                      </BaseText>
+                      <Imagepath.RightArrW width={25} height={25} />
+                    </TouchableOpacity>
+                  </Card>
+                ))}
             </ScrollView>
           ) : (
             <EmptyList
@@ -135,61 +159,62 @@ const ContactUs = () => {
 
 export default ContactUs;
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.Light_Grey,
-    paddingHorizontal: 16,
-  },
-  heading: {
-    marginBottom: 16,
-    paddingHorizontal: 4,
-    marginTop: 55,
-  },
-  header: {
-    fontSize: RFValue(16),
-    color:colors.text1
-  },
-  subBaseText: {
-    fontSize: RFValue(12),
-    color:colors.text3,
-    marginBottom: 10,
-  },
-  dropdownStyle: {
-    backgroundColor: colors.bgcard,
-    borderColor:colors.BorderColor,
-    borderWidth:1,
-    // marginBottom: 20,
-    height: 60,
-  },
-  dropdownBaseText: {
-    fontSize: RFValue(14),
-    color: GlobalStyles.colors.Black,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  rowEnd: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 8,
-    gap: 10,
-  },
-  cardTitle: {
-    fontSize: RFValue(14),
-    color:colors.text1
-  },
-  cardBaseText: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginVertical: 4,
-  },
-  cardLink: {
-    fontSize: RFValue(13),
-    fontWeight: '500',
-    color:colors.text3
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.Light_Grey,
+      paddingHorizontal: 16,
+    },
+    heading: {
+      marginBottom: 16,
+      paddingHorizontal: 4,
+      marginTop: 55,
+    },
+    header: {
+      fontSize: RFValue(16),
+      color: colors.text1,
+    },
+    subBaseText: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginBottom: 10,
+    },
+    dropdownStyle: {
+      backgroundColor: colors.bgcard,
+      borderColor: colors.BorderColor,
+      borderWidth: 1,
+      // marginBottom: 20,
+      height: 60,
+    },
+    dropdownBaseText: {
+      fontSize: RFValue(14),
+      color: GlobalStyles.colors.Black,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 8,
+    },
+    rowEnd: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 8,
+      gap: 10,
+    },
+    cardTitle: {
+      fontSize: RFValue(14),
+      color: colors.text1,
+    },
+    cardBaseText: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginVertical: 4,
+    },
+    cardLink: {
+      fontSize: RFValue(13),
+      fontWeight: '500',
+      color: colors.text3,
+    },
+  });

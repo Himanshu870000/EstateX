@@ -395,8 +395,8 @@ const SupportType = ({filter}: any) => {
               </TouchableOpacity>
             </View>
             <BaseText style={styles.modalTitle}>Rate Us</BaseText>
-            <BaseText style={styles.modalSubtitle}>Help us improve</BaseText>
-            <BaseText style={styles.modalNote}>We are here for you</BaseText>
+            <BaseText style={styles.modalSubtitle}>Help us improve.</BaseText>
+            <BaseText style={styles.modalNote}>We are here for you.</BaseText>
 
             <View style={styles.starsContainer}>{renderCustomStars()}</View>
 
@@ -641,7 +641,7 @@ const style = (colors: any) =>
       borderColor: colors.primary,
     },
     blueBaseText: {
-      color: colors.primary,
+      color: GlobalStyles.colors.Dark_Blue,
       fontSize: RFValue(14),
       fontWeight: '600',
     },
@@ -696,17 +696,19 @@ const style = (colors: any) =>
       // borderColor: 'rgba(255, 255, 255, 0.3)',
     },
     closeButton: {
-      backgroundColor: colors.bgcard,
-      paddingHorizontal: 80,
+      backgroundColor: GlobalStyles.colors.White,
+      paddingHorizontal: 100,
       paddingVertical: 10,
       borderRadius: 20,
+      width: '100%',
     },
     closeButtonBaseText: {
-      color: colors.primary,
+      color: GlobalStyles.colors.Dark_Blue,
       fontWeight: 'bold',
+      fontSize: RFValue(13),
     },
     continueButton: {
-      backgroundColor: colors.primary,
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
       paddingHorizontal: 30,
       paddingVertical: 5,
       borderRadius: 50,
@@ -715,7 +717,7 @@ const style = (colors: any) =>
       marginBottom: 30,
     },
     raiseButton: {
-      backgroundColor: colors.bgcard,
+      backgroundColor: GlobalStyles.colors.White,
       paddingHorizontal: 20,
       paddingVertical: 5,
       borderRadius: 50,
@@ -769,7 +771,7 @@ const style = (colors: any) =>
       fontSize: RFValue(12),
       color: GlobalStyles.colors.White,
       marginBottom: 20,
-      textAlign: 'justify',
+      textAlign: 'center',
       paddingHorizontal: 25,
     },
     successModalButton: {
