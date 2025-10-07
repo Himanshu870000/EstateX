@@ -1667,7 +1667,7 @@ const DocumentDetailList = ({ route }: any) => {
                   {
                     backgroundColor:
                       colors.currentTheme === 'dark'
-                        ? GlobalStyles.colors.Black
+                        ? GlobalStyles.colors.Blue
                         : GlobalStyles.colors.Dark_Blue,
                     width: wp('90'),
                   },
@@ -1704,7 +1704,7 @@ const DocumentDetailList = ({ route }: any) => {
                   ) : colors.currentTheme === 'light' ? (
                     <Imagepath.EYE_P width={28} height={28} />
                   ) : (
-                    <Imagepath.EYE_P width={28} height={28} />
+                    <Imagepath.Eye_D width={28} height={28} />
                   )}
                 </TouchableOpacity>
               </View>
@@ -1874,7 +1874,7 @@ const DocumentDetailList = ({ route }: any) => {
                       backgroundColor:
                         colors.currentTheme === 'dark'
                           ? GlobalStyles.colors.White
-                          : GlobalStyles.colors.Dark_Grey,
+                          : GlobalStyles.colors.Dark_Blue,
                     },
                     (() => {
                       const hasFile = !!selectedTDSFile;
@@ -2424,170 +2424,170 @@ const style = (colors: any) =>
       height: 20,
     },
 
-    tabBaseText: {
-      fontSize: RFValue(13),
-      color: GlobalStyles.colors.Cement_Gray,
-      textAlign: 'center',
-      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
-      flexWrap: 'nowrap',
-    },
-    activeTabBaseText: {
-      color: colors.text5,
-    },
-    underline: {
-      marginTop: 6,
-      height: 3,
-      backgroundColor: colors.text5,
-      bottom: -2,
-      width: '100%',
-    },
-    list: {
-      paddingTop: 8,
-      width: wp('90'),
-      alignSelf: 'center',
-    },
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingVertical: 18,
-      backgroundColor: GlobalStyles.colors.Light_Gray,
-    },
-    itemBaseText: {
-      fontSize: RFValue(15),
-      color: colors.text1,
-      flex: 1,
-      marginRight: 12,
-    },
-    iconButton: {
-      paddingLeft: 8,
-      paddingRight: 4,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    modalBackground: {
-      flex: 1,
-      backgroundColor: GlobalStyles.colors.Black6,
-      justifyContent: 'center',
-      padding: RFValue(16),
-    },
-    modalInner: {
-      backgroundColor: GlobalStyles.colors.White,
-      borderRadius: RFValue(10),
-      overflow: 'hidden',
-      flex: 0.85,
-    },
-    closeButton: {
-      alignSelf: 'flex-end',
-      padding: RFValue(10),
-    },
-    webviewWrapper: {
-      flex: 1,
-      paddingBottom: RFValue(10),
-    },
-    errorContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    shimmer: {
-      marginHorizontal: 20,
-      marginBottom: 16,
-      height: 200,
-      borderRadius: 8,
-      width: '90%',
-    },
-    errorText: {
-      color: 'red',
-      fontSize: RFValue(14),
-    },
-    loaderOverlay: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
+    // tabBaseText: {
+    //   fontSize: RFValue(13),
+    //   color: GlobalStyles.colors.Cement_Gray,
+    //   textAlign: 'center',
+    //   fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    //   flexWrap: 'nowrap',
+    // },
+    // activeTabBaseText: {
+    //   color: colors.text5,
+    // },
+    // underline: {
+    //   marginTop: 6,
+    //   height: 3,
+    //   backgroundColor: colors.text5,
+    //   bottom: -2,
+    //   width: '100%',
+    // },
+    // list: {
+    //   paddingTop: 8,
+    //   width: wp('90'),
+    //   alignSelf: 'center',
+    // },
+    // row: {
+    //   flexDirection: 'row',
+    //   alignItems: 'center',
+    //   justifyContent: 'space-between',
+    //   paddingVertical: 18,
+    //   backgroundColor: GlobalStyles.colors.Light_Gray,
+    // },
+    // itemBaseText: {
+    //   fontSize: RFValue(15),
+    //   color: colors.text1,
+    //   flex: 1,
+    //   marginRight: 12,
+    // },
+    // iconButton: {
+    //   paddingLeft: 8,
+    //   paddingRight: 4,
+    //   justifyContent: 'center',
+    //   alignItems: 'center',
+    // },
+    // modalBackground: {
+    //   flex: 1,
+    //   backgroundColor: GlobalStyles.colors.Black6,
+    //   justifyContent: 'center',
+    //   padding: RFValue(16),
+    // },
+    // modalInner: {
+    //   backgroundColor: GlobalStyles.colors.White,
+    //   borderRadius: RFValue(10),
+    //   overflow: 'hidden',
+    //   flex: 0.85,
+    // },
+    // closeButton: {
+    //   alignSelf: 'flex-end',
+    //   padding: RFValue(10),
+    // },
+    // webviewWrapper: {
+    //   flex: 1,
+    //   paddingBottom: RFValue(10),
+    // },
+    // errorContainer: {
+    //   flex: 1,
+    //   justifyContent: 'center',
+    //   alignItems: 'center',
+    // },
+    // shimmer: {
+    //   marginHorizontal: 20,
+    //   marginBottom: 16,
+    //   height: 200,
+    //   borderRadius: 8,
+    //   width: '90%',
+    // },
+    // errorText: {
+    //   color: 'red',
+    //   fontSize: RFValue(14),
+    // },
+    // loaderOverlay: {
+    //   flex: 1,
+    //   justifyContent: 'center',
+    //   alignItems: 'center',
+    // },
     // TDS Upload Styles
-    tdsContainer: {
-      padding: 20,
-      backgroundColor:
-        colors.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-      borderRadius: 12,
-      marginHorizontal: 16,
-      marginVertical: 10,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.1,
-      shadowRadius: 3.84,
-      elevation: 5,
-    },
-    tdsTitle: {
-      fontSize: RFValue(18),
-      color: colors.currentTheme === 'dark' ? '#fff' : colors.text1,
-      marginBottom: 8,
-      textAlign: 'center',
-    },
-    tdsDescription: {
-      fontSize: RFValue(14),
-      color: colors.text2,
-      marginBottom: 20,
-      textAlign: 'center',
-      lineHeight: 20,
-    },
-    inputContainer: {
-      marginBottom: 16,
-    },
-    inputLabel: {
-      fontSize: RFValue(14),
-      color: colors.text1,
-      marginBottom: 8,
-      fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
-    },
-    textInput: {
-      borderWidth: 1,
-      borderColor: GlobalStyles.colors.Primary_Grey,
-      borderRadius: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 12,
-      fontSize: RFValue(14),
-      color: colors.text1,
-      backgroundColor:
-        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
-    },
-    textInputError: {
-      borderColor: '#dc3545',
-      borderWidth: 2,
-    },
-    inputErrorText: {
-      color: '#dc3545',
-      fontSize: RFValue(12),
-      marginTop: 4,
-      marginLeft: 4,
-    },
-    filePickerButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      backgroundColor: GlobalStyles.colors.Light_Gray,
-      padding: 16,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: GlobalStyles.colors.Primary_Grey,
-      borderStyle: 'dashed',
-      marginBottom: 16,
-    },
-    filePickerButtonError: {
-      borderColor: '#FF6B6B',
-      backgroundColor: '#FFF5F5',
-    },
-    filePickerText: {
-      fontSize: RFValue(14),
-      color: colors.text1,
-      flex: 1,
-      marginRight: 10,
-    },
+    // tdsContainer: {
+    //   padding: 20,
+    //   backgroundColor:
+    //     colors.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+    //   borderRadius: 12,
+    //   marginHorizontal: 16,
+    //   marginVertical: 10,
+    //   shadowColor: '#000',
+    //   shadowOffset: {
+    //     width: 0,
+    //     height: 2,
+    //   },
+    //   shadowOpacity: 0.1,
+    //   shadowRadius: 3.84,
+    //   elevation: 5,
+    // },
+    // tdsTitle: {
+    //   fontSize: RFValue(18),
+    //   color: colors.currentTheme === 'dark' ? '#fff' : colors.text1,
+    //   marginBottom: 8,
+    //   textAlign: 'center',
+    // },
+    // tdsDescription: {
+    //   fontSize: RFValue(14),
+    //   color: colors.text2,
+    //   marginBottom: 20,
+    //   textAlign: 'center',
+    //   lineHeight: 20,
+    // },
+    // inputContainer: {
+    //   marginBottom: 16,
+    // },
+    // inputLabel: {
+    //   fontSize: RFValue(14),
+    //   color: colors.text1,
+    //   marginBottom: 8,
+    //   fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
+    // },
+    // textInput: {
+    //   borderWidth: 1,
+    //   borderColor: GlobalStyles.colors.Primary_Grey,
+    //   borderRadius: 8,
+    //   paddingHorizontal: 12,
+    //   paddingVertical: 12,
+    //   fontSize: RFValue(14),
+    //   color: colors.text1,
+    //   backgroundColor:
+    //     colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+    // },
+    // textInputError: {
+    //   borderColor: '#dc3545',
+    //   borderWidth: 2,
+    // },
+    // inputErrorText: {
+    //   color: '#dc3545',
+    //   fontSize: RFValue(12),
+    //   marginTop: 4,
+    //   marginLeft: 4,
+    // },
+    // filePickerButton: {
+    //   flexDirection: 'row',
+    //   alignItems: 'center',
+    //   justifyContent: 'space-between',
+    //   backgroundColor: GlobalStyles.colors.Light_Gray,
+    //   padding: 16,
+    //   borderRadius: 8,
+    //   borderWidth: 1,
+    //   borderColor: GlobalStyles.colors.Primary_Grey,
+    //   borderStyle: 'dashed',
+    //   marginBottom: 16,
+    // },
+    // filePickerButtonError: {
+    //   borderColor: '#FF6B6B',
+    //   backgroundColor: '#FFF5F5',
+    // },
+    // filePickerText: {
+    //   fontSize: RFValue(14),
+    //   color: colors.text1,
+    //   flex: 1,
+    //   marginRight: 10,
+    // },
     // uploadButton: {
     //   backgroundColor: GlobalStyles.colors.Light_blue,
     //   paddingVertical: 16,
@@ -2616,27 +2616,27 @@ const style = (colors: any) =>
     //   fontWeight: '600',
     //   letterSpacing: 0.5,
     // },
-    clearButton: {
-      backgroundColor: GlobalStyles.colors.Cement_Gray,
-      paddingVertical: 8,
-      paddingHorizontal: 16,
-      borderRadius: 6,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: 12,
-    },
-    clearButtonText: {
-      color: GlobalStyles.colors.White,
-      fontSize: RFValue(14),
-    },
-    keyboardAvoidingView: {
-      flex: 1,
-    },
-    tdsScrollContent: {
-      flexGrow: 1,
-      paddingBottom: 30,
-      paddingHorizontal: 20,
-    },
+    // clearButton: {
+    //   backgroundColor: GlobalStyles.colors.Cement_Gray,
+    //   paddingVertical: 8,
+    //   paddingHorizontal: 16,
+    //   borderRadius: 6,
+    //   alignItems: 'center',
+    //   justifyContent: 'center',
+    //   marginBottom: 12,
+    // },
+    // clearButtonText: {
+    //   color: GlobalStyles.colors.White,
+    //   fontSize: RFValue(14),
+    // },
+    // keyboardAvoidingView: {
+    //   flex: 1,
+    // },
+    // tdsScrollContent: {
+    //   flexGrow: 1,
+    //   paddingBottom: 30,
+    //   paddingHorizontal: 20,
+    // },
   });
 
 export default DocumentDetailList;
