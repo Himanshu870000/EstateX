@@ -27,9 +27,12 @@ import {
 import {useSelector} from 'react-redux';
 import {getVisits, visitFeedback} from '../../redux/Slices/authSlice/thunk';
 import {useAppDispatch} from '../../screens/SplashScreen';
-import {updateCurrentFeedbackStatus, setActiveVisitTab} from '../../redux/Slices/authSlice/authSlice';
+import {
+  updateCurrentFeedbackStatus,
+  setActiveVisitTab,
+} from '../../redux/Slices/authSlice/authSlice';
 import CustomLoader from '../Common/CustomLoader';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import {ThemeContext} from '../../theme/ThemeProvider';
 
 const FeedBack: React.FC = () => {
   const [ratings, setRatings] = useState<{[key: number]: string}>({});
@@ -38,66 +41,73 @@ const FeedBack: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {userInfo, visits, loading} = useSelector(
-    (state: any) => state?.user,
-  );
+  const {userInfo, visits, loading} = useSelector((state: any) => state?.user);
   const dispatch = useAppDispatch();
   const currentUser = useSelector((state: any) => state.user?.userInfo);
-  const currentFeedbackStatus = useSelector((state: any) => state.user.currentFeedbackStatus);
+  const currentFeedbackStatus = useSelector(
+    (state: any) => state.user.currentFeedbackStatus,
+  );
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
-  
+
   // Get upcoming visits to access the address
-  const upcomingVisits = useSelector((state: any) => state.user.visits?.visits?.visits?.upcoming);
-  
+  const upcomingVisits = useSelector(
+    (state: any) => state.user.visits?.visits?.visits?.upcoming,
+  );
+
   // Get completed visits to access the address
-  const completedVisits = useSelector((state: any) => state.user.visits?.visits?.visits?.completed);
-  
+  const completedVisits = useSelector(
+    (state: any) => state.user.visits?.visits?.visits?.completed,
+  );
+
   // Get the address from upcoming visits by matching the current visit ID
-  const currentVisitData = upcomingVisits?.find((visit: any) => 
-    visit.visit_id === visits?.current_visit?.visit_details?.visit_info?.visit_id
+  const currentVisitData = upcomingVisits?.find(
+    (visit: any) =>
+      visit.visit_id ===
+      visits?.current_visit?.visit_details?.visit_info?.visit_id,
   );
-  
+
   // Get the address from completed visits by matching the current visit ID
-  const completedVisitData = completedVisits?.find((visit: any) => 
-    visit.visit_id === visits?.current_visit?.visit_details?.visit_info?.visit_id
+  const completedVisitData = completedVisits?.find(
+    (visit: any) =>
+      visit.visit_id ===
+      visits?.current_visit?.visit_details?.visit_info?.visit_id,
   );
-  
+
   // Get address from current visit data - same logic as CompletedCard
   const getAddress = () => {
     // Get address from upcoming visits by matching the current visit ID
     if (currentVisitData?.address) {
       return currentVisitData.address;
     }
-    
+
     // Fallback: try to get address from completed visits if not found in upcoming
     if (completedVisitData?.address) {
       return completedVisitData.address;
     }
-    
+
     return 'Address Not Available';
   };
-  
+
   // Use feedBackStatus directly from current_visit instead of Redux state
-  const feedbackStatus = visits?.current_visit?.visit_details?.visit_info?.feedBackStatus ?? false;
-  
+  const feedbackStatus =
+    visits?.current_visit?.visit_details?.visit_info?.feedBackStatus ?? false;
+
   // Get current visit ID for existing feedback lookup
-  const currentVisitId = visits?.current_visit?.visit_details?.visit_info?.visit_id;
+  const currentVisitId =
+    visits?.current_visit?.visit_details?.visit_info?.visit_id;
 
   // Check for existing feedback when visits data changes
   useEffect(() => {
-    if (
-      visits?.submittedFeedBack &&
-      currentVisitId
-    ) {
+    if (visits?.submittedFeedBack && currentVisitId) {
       const existingFeedbackData = visits.submittedFeedBack.find(
-        (feedback: any) => feedback.visit_Id === currentVisitId
+        (feedback: any) => feedback.visit_Id === currentVisitId,
       );
 
       if (existingFeedbackData && feedbackStatus) {
         setExistingFeedback(existingFeedbackData);
         // Pre-populate ratings with existing feedback
-        const existingRatings: { [key: number]: string } = {};
+        const existingRatings: {[key: number]: string} = {};
         existingRatings[1] = existingFeedbackData.rated_1?.toString() || '0';
         existingRatings[2] = existingFeedbackData.rated_2?.toString() || '0';
         existingRatings[3] = existingFeedbackData.rated_3?.toString() || '0';
@@ -128,18 +138,18 @@ const FeedBack: React.FC = () => {
     // Check if all ratings are provided
     const totalQuestions = visits?.visitQueries?.length || 0;
     const providedRatings = Object.keys(ratings).length;
-    
+
     if (providedRatings < totalQuestions) {
       Alert.alert(
         'Incomplete Feedback',
         'Please provide ratings for all questions before submitting.',
-        [{ text: 'OK', style: 'default' }]
+        [{text: 'OK', style: 'default'}],
       );
       return;
     }
-    
+
     setIsSubmitting(true);
-    
+
     const param: any = {
       Question_1_Rating__c: ratings[1] ? ratings[1] : '0',
       Rating_2__c: ratings[2] ? ratings[2] : '0',
@@ -148,10 +158,13 @@ const FeedBack: React.FC = () => {
       Rating_5__c: ratings[5] ? ratings[5] : '0',
       visitId: visits?.current_visit?.visit_details?.visit_info?.visit_id,
     };
-    
+
     console.log('🔍 Feedback - Submitting with params:', param);
-    console.log('🔍 Feedback - Visit ID:', visits?.current_visit?.visit_details?.visit_info?.visit_id);
-    
+    console.log(
+      '🔍 Feedback - Visit ID:',
+      visits?.current_visit?.visit_details?.visit_info?.visit_id,
+    );
+
     try {
       await dispatch(visitFeedback(param)).unwrap();
       dispatch(updateCurrentFeedbackStatus(true));
@@ -171,19 +184,19 @@ const FeedBack: React.FC = () => {
 
   const handleContinue = () => {
     setIsSubmitted(false);
-    
+
     // Set active tab to Completed
     dispatch(setActiveVisitTab('Completed'));
-    
+
     // Call getVisits to refresh the data
     const param = {
       visitId: '',
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
     dispatch(getVisits(param));
-    
+
     // Navigate back to drawer navigator with Visits screen
-    navigation.navigate('DrawerNavigator', { screen: 'Visits' });
+    navigation.navigate('DrawerNavigator', {screen: 'Visits'});
   };
 
   return (
@@ -191,13 +204,18 @@ const FeedBack: React.FC = () => {
       <BackButton onPress={() => navigation.goBack()} />
       {/* Show loader only when not submitting feedback to avoid UI conflicts */}
       {loading && !isSubmitting && <CustomLoader visible={loading} />}
-      
+
       {/* Local submit loader that doesn't interfere with bottom button */}
       {isSubmitting && (
         <View style={styles.submitLoaderOverlay}>
           <View style={styles.submitLoaderContainer}>
-            <ActivityIndicator size="large" color={GlobalStyles.colors.Dark_Blue} />
-            <BaseText style={styles.submitLoaderText}>Submitting Feedback...</BaseText>
+            <ActivityIndicator
+              size="large"
+              color={GlobalStyles.colors.Dark_Blue}
+            />
+            <BaseText style={styles.submitLoaderText}>
+              Submitting Feedback...
+            </BaseText>
           </View>
         </View>
       )}
@@ -297,11 +315,19 @@ const FeedBack: React.FC = () => {
 
         {feedbackStatus && (
           <View style={styles.feedbackSummary}>
-            <BaseTextBold style={styles.summaryHeading}>Feedback Summary</BaseTextBold>
+            <BaseTextBold style={styles.summaryHeading}>
+              Feedback Summary
+            </BaseTextBold>
             <View style={styles.summaryRow}>
               <BaseText style={styles.summaryLabel}>Overall Rating:</BaseText>
               <BaseTextBold style={styles.summaryValue}>
-                {Math.round(Object.values(ratings).reduce((sum, rating) => sum + parseInt(rating || '0'), 0) / 5)}/5
+                {Math.round(
+                  Object.values(ratings).reduce(
+                    (sum, rating) => sum + parseInt(rating || '0'),
+                    0,
+                  ) / 5,
+                )}
+                /5
               </BaseTextBold>
             </View>
           </View>
@@ -312,16 +338,16 @@ const FeedBack: React.FC = () => {
 
       {!feedbackStatus && !isSubmitted && !isSubmitting && (
         <View style={styles.buttonContainer}>
-          <TouchableOpacity 
-            onPress={handleSubmit} 
+          <TouchableOpacity
+            onPress={handleSubmit}
             style={[
               styles.submitButton,
-              (isSubmitting || !isFormComplete()) && styles.disabledButton
+              (isSubmitting || !isFormComplete()) && styles.disabledButton,
             ]}
-            disabled={isSubmitting || !isFormComplete()}
-          >
+            disabled={isSubmitting || !isFormComplete()}>
             {!isFormComplete() ? (
-              <BaseTextBold style={[styles.submitBaseText, styles.disabledText] as any}>
+              <BaseTextBold
+                style={[styles.submitBaseText, styles.disabledText] as any}>
                 Submit
               </BaseTextBold>
             ) : (
@@ -356,216 +382,231 @@ const FeedBack: React.FC = () => {
 
 export default FeedBack;
 
-const style = (colors: any) =>StyleSheet.create({
-  mainContainer: {
-    flex: 1,
-    backgroundColor: colors?.currentTheme === 'dark' ? GlobalStyles.colors.Black : GlobalStyles.colors.Light_Grey,
-  },
-  container: {
-    padding: 16,
-    paddingBottom: 0,
-  },
-  headingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: wp('8'),
-    marginBottom: 8,
-  },
-  heading: {
-    fontSize: RFValue(18),
-    flex: 1,
-  },
-  submittedBadge: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  submittedBadgeText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(10),
-  },
-  ratingText: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Blue,
-    marginLeft: 12,
-    alignSelf: 'center',
-  },
-  paragraph: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
-    marginBottom: 16,
-  },
-  subHeading: {
-    fontSize: RFValue(14),
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: GlobalStyles.colors.White,
-  },
-  buildingIcon: {
-    marginRight: 12,
-    marginTop: 4,
-  },
-  detailBaseTextContainer: {
-    flex: 1,
-  },
-  detailBaseTextBold: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
-    marginBottom: 6,
-  },
-  iconRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 6,
-  },
-  inlineIcon: {
-    width: wp(16),
-    height: hp(16),
-    marginRight: 8,
-    marginTop: 2,
-  },
-  detailBaseText: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
-    marginBottom: 6,
-  },
-  queryBlock: {
-    marginBottom: 20,
-  },
-  queryRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  queryLabel: {
-    fontSize: RFValue(12),
-    marginRight: 6,
-    width: 20,
-  },
-  queryValue: {
-    flex: 1,
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
-  },
-  starRow: {
-    flexDirection: 'row',
-    paddingLeft: 26,
-    marginTop: 4,
-  },
-  starIcon: {
-    width: wp(32),
-    height: hp(32),
-    marginRight: 8,
-  },
-  buttonContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: GlobalStyles.colors.White,
-    padding: 16,
-    borderTopWidth: 1,
-    borderColor: GlobalStyles.colors.Light_Grey,
-    alignItems: 'center',
-  },
-  submitButton: {
-    backgroundColor: GlobalStyles.colors.Dark_Blue,
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 50,
-    width: '100%',
-    alignItems: 'center',
-  },
-  submitBaseText: {
-    color: GlobalStyles.colors.White,
-    fontSize: RFValue(14),
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  disabledText: {
-    color: GlobalStyles.colors.Dark_Grey,
-  },
-  submitLoaderOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 80, // Leave space for bottom button
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 50,
-  },
-  submitLoaderContainer: {
-    backgroundColor: GlobalStyles.colors.White,
-    borderRadius: 12,
-    padding: 24,
-    alignItems: 'center',
-    minWidth: 200,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-  },
-  submitLoaderText: {
-    fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Blue,
-    marginTop: 12,
-    textAlign: 'center',
-  },
-  thankHeading: {
-    fontSize: RFValue(15),
-    marginBottom: 0,
-    color: GlobalStyles.colors.White,
-  },
-  thankSubBaseText: {
-    fontSize: RFValue(12),
-    textAlign: 'center',
-    color: GlobalStyles.colors.White,
-    marginBottom: 20,
-  },
-  continueButton: {
-    backgroundColor: GlobalStyles.colors.White,
-    paddingVertical: 10,
-    paddingHorizontal: 85,
-    borderRadius: 30,
-    borderColor: GlobalStyles.colors.Dark_Blue,
-    borderWidth: 1,
-  },
-  continueBaseText: {
-    color: GlobalStyles.colors.Dark_Blue,
-    fontSize: RFValue(14),
-  },
-  feedbackSummary: {
-    backgroundColor: GlobalStyles.colors.White,
-    padding: 16,
-    borderRadius: 12,
-    marginTop: 20,
-  },
-  summaryHeading: {
-    fontSize: RFValue(14),
-    marginBottom: 12,
-    color: GlobalStyles.colors.Dark_Blue,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  summaryLabel: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
-  },
-  summaryValue: {
-    fontSize: RFValue(14),
-    color: GlobalStyles.colors.Dark_Blue,
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    mainContainer: {
+      flex: 1,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.Black
+          : GlobalStyles.colors.Light_Grey,
+    },
+    container: {
+      padding: 16,
+      paddingBottom: 0,
+    },
+    headingContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: wp('8'),
+      marginBottom: 8,
+    },
+    heading: {
+      fontSize: RFValue(18),
+      flex: 1,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    submittedBadge: {
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+      borderRadius: 12,
+    },
+    submittedBadgeText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(10),
+    },
+    ratingText: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Dark_Blue,
+      marginLeft: 12,
+      alignSelf: 'center',
+    },
+    paragraph: {
+      fontSize: RFValue(12),
+      marginBottom: 16,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    subHeading: {
+      fontSize: RFValue(14),
+      marginTop: 16,
+      marginBottom: 8,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      backgroundColor: GlobalStyles.colors.White,
+    },
+    buildingIcon: {
+      marginRight: 12,
+      marginTop: 4,
+    },
+    detailBaseTextContainer: {
+      flex: 1,
+    },
+    detailBaseTextBold: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Dark_Grey,
+      marginBottom: 6,
+    },
+    iconRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      marginBottom: 6,
+    },
+    inlineIcon: {
+      width: wp(16),
+      height: hp(16),
+      marginRight: 8,
+      marginTop: 2,
+    },
+    detailBaseText: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Dark_Grey,
+      marginBottom: 6,
+    },
+    queryBlock: {
+      marginBottom: 20,
+    },
+    queryRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      marginBottom: 8,
+    },
+    queryLabel: {
+      fontSize: RFValue(12),
+      marginRight: 6,
+      width: 20,
+    },
+    queryValue: {
+      flex: 1,
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Dark_Grey,
+    },
+    starRow: {
+      flexDirection: 'row',
+      paddingLeft: 26,
+      marginTop: 4,
+    },
+    starIcon: {
+      width: wp(32),
+      height: hp(32),
+      marginRight: 8,
+    },
+    buttonContainer: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: GlobalStyles.colors.White,
+      padding: 16,
+      borderTopWidth: 1,
+      borderColor: GlobalStyles.colors.Light_Grey,
+      alignItems: 'center',
+    },
+    submitButton: {
+      backgroundColor: GlobalStyles.colors.Dark_Blue,
+      paddingVertical: 12,
+      paddingHorizontal: 32,
+      borderRadius: 50,
+      width: '100%',
+      alignItems: 'center',
+    },
+    submitBaseText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+    },
+    disabledButton: {
+      opacity: 0.6,
+    },
+    disabledText: {
+      color: GlobalStyles.colors.Dark_Grey,
+    },
+    submitLoaderOverlay: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 80, // Leave space for bottom button
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 50,
+    },
+    submitLoaderContainer: {
+      backgroundColor: GlobalStyles.colors.White,
+      borderRadius: 12,
+      padding: 24,
+      alignItems: 'center',
+      minWidth: 200,
+      elevation: 5,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+    },
+    submitLoaderText: {
+      fontSize: RFValue(14),
+      color: GlobalStyles.colors.Dark_Blue,
+      marginTop: 12,
+      textAlign: 'center',
+    },
+    thankHeading: {
+      fontSize: RFValue(15),
+      marginBottom: 0,
+      color: GlobalStyles.colors.White,
+    },
+    thankSubBaseText: {
+      fontSize: RFValue(12),
+      textAlign: 'center',
+      color: GlobalStyles.colors.White,
+      marginBottom: 20,
+    },
+    continueButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      paddingVertical: 10,
+      paddingHorizontal: 85,
+      borderRadius: 30,
+      borderColor: GlobalStyles.colors.Dark_Blue,
+      borderWidth: 1,
+    },
+    continueBaseText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontSize: RFValue(14),
+    },
+    feedbackSummary: {
+      backgroundColor: GlobalStyles.colors.White,
+      padding: 16,
+      borderRadius: 12,
+      marginTop: 20,
+    },
+    summaryHeading: {
+      fontSize: RFValue(14),
+      marginBottom: 12,
+      color: GlobalStyles.colors.Dark_Blue,
+    },
+    summaryRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    summaryLabel: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.Dark_Grey,
+    },
+    summaryValue: {
+      fontSize: RFValue(14),
+      color: GlobalStyles.colors.Dark_Blue,
+    },
+  });

@@ -90,108 +90,110 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
   );
 };
 
-
-
-const style = (colors:any)=>StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 50,
-  },
-  loadingText: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginTop: 10,
-  },
-  applicantContainer: {
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    marginVertical: 20,
-    paddingHorizontal: 4,
-  },
-  sectionTitle: {
-    fontSize: RFValue(16),
-    color: colors.text1,
-  },
-  noCoApplicantsContainer: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  noCoApplicantsText: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    textAlign: 'center',
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  profileCard: {
-    backgroundColor: colors.bgcard,
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    marginTop: 70,
-    borderWidth: 1,
-    borderColor: colors.BorderColor
-  },
-  avatarContainer: {
-    marginRight: 12,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    resizeMode: 'contain',
-  },
-  profileName: {
-    fontSize: RFValue(14),
-    color: colors.text1,
-    maxWidth:'80%'
-  },
-  profileRole: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-    marginTop: Platform.OS === 'ios' ? 4 : -10,
-  },
-  infoCard: {
-    backgroundColor: colors.bgcard,
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: GlobalStyles.colors.Black,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: colors.BorderColor
-  },
-  infoRow: {
-    marginBottom: 12,
-  },
-  label: {
-    fontSize: RFValue(12),
-    marginBottom: 2,
-    color: colors.text1
-  },
-  value: {
-    fontSize: RFValue(12),
-    color: colors.text3,
-  },
-});
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: 50,
+    },
+    loadingText: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginTop: 10,
+    },
+    applicantContainer: {
+      marginBottom: 20,
+    },
+    sectionHeader: {
+      marginVertical: 20,
+      paddingHorizontal: 4,
+    },
+    sectionTitle: {
+      fontSize: RFValue(16),
+      color: colors.text1,
+    },
+    noCoApplicantsContainer: {
+      padding: 20,
+      alignItems: 'center',
+    },
+    noCoApplicantsText: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      textAlign: 'center',
+    },
+    backButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    profileCard: {
+      backgroundColor: colors.bgcard,
+      borderRadius: 16,
+      padding: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 16,
+      shadowColor: GlobalStyles.colors.Black,
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+      marginTop: 70,
+      borderWidth: 1,
+      borderColor: colors.BorderColor,
+    },
+    avatarContainer: {
+      marginRight: 12,
+      width: 60,
+      height: 60,
+    },
+    avatar: {
+      width: 60,
+      height: 60,
+      resizeMode: 'contain',
+    },
+    profileName: {
+      fontSize: RFValue(14),
+      color: colors.text1,
+      flexShrink: 1,
+      maxWidth: '95%',
+    },
+    profileRole: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+      marginTop: Platform.OS === 'ios' ? 4 : -10,
+    },
+    infoCard: {
+      backgroundColor: colors.bgcard,
+      borderRadius: 16,
+      padding: 16,
+      shadowColor: GlobalStyles.colors.Black,
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+      marginBottom: 24,
+      borderWidth: 1,
+      borderColor: colors.BorderColor,
+    },
+    infoRow: {
+      marginBottom: 12,
+    },
+    label: {
+      fontSize: RFValue(12),
+      marginBottom: 2,
+      color: colors.text1,
+    },
+    value: {
+      fontSize: RFValue(12),
+      color: colors.text3,
+    },
+  });
 
 export default ApplicantDetailsScreen;

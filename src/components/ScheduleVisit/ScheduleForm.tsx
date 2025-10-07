@@ -314,16 +314,36 @@ const ScheduleForm: React.FC = () => {
                     const selectedDateTime = new Date(date);
                     selectedDateTime.setHours(selectedTime.getHours());
                     selectedDateTime.setMinutes(selectedTime.getMinutes());
-                    selectedDateTime.setSeconds(0); // Reset seconds to avoid precision issues
-                    selectedDateTime.setMilliseconds(0); // Reset milliseconds
+                    selectedDateTime.setSeconds(0);
+                    selectedDateTime.setMilliseconds(0);
 
-                    // Check if the selected date is today
+                    const startHour = 9.5;
+                    const endHour = 17;
+
+                    const selectedHour =
+                      selectedDateTime.getHours() +
+                      selectedDateTime.getMinutes() / 60;
+
+                    console.log(
+                      'Selected Hour:',
+                      selectedHour,
+                      selectedDateTime,
+                    ); // helpful debug log
+
+                    if (selectedHour < startHour || selectedHour > endHour) {
+                      Alert.alert(
+                        'Invalid Time',
+                        'Please select a time between 9:30 AM and 5:00 PM.',
+                      );
+                      setShowTimePicker(false);
+                      return;
+                    }
+
                     const today = new Date();
                     const isToday =
                       selectedDateTime.toDateString() === today.toDateString();
 
                     if (isToday && selectedDateTime < now) {
-                      // If it's today, ensure the time is in the future
                       Alert.alert(
                         'Invalid Time',
                         'Please select a future time for today.',
@@ -332,22 +352,20 @@ const ScheduleForm: React.FC = () => {
                       return;
                     }
 
-                    // If it's a future date, any time is valid
                     setShowTimePicker(false);
                     setDate(selectedDateTime);
 
                     console.log(
-                      '🔍 ScheduleForm - Selected DateTime:',
+                      '🔍 ScheduleForm - Selected Time:',
                       selectedDateTime,
                     );
-                    console.log('🔍 ScheduleForm - Current DateTime:', now);
-                    console.log('🔍 ScheduleForm - Is Today:', isToday);
                   }}
                   onCancel={() => {
                     console.log('🔍 ScheduleForm - Time picker cancelled');
                     setShowTimePicker(false);
                   }}
                 />
+
                 <GlassmorphismEffect
                   showModal={showSuccess}
                   onPressBackDrop={() => {
@@ -427,7 +445,7 @@ const style = (colors: any) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingBottom: 100, // Add bottom padding for button
+      paddingBottom: 100,
     },
     formContainer: {
       paddingHorizontal: 16,

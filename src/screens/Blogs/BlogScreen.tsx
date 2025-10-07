@@ -14,12 +14,12 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import SmartImage from '../../components/Common/SmartImage';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import {ThemeContext} from '../../theme/ThemeProvider';
 
 const BlogScreen = ({route}) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const blogData = route?.params;
@@ -32,10 +32,9 @@ const BlogScreen = ({route}) => {
     });
   };
   console.log(blogData?.blogData?.image_url);
-  
 
   return (
-    <View style={{backgroundColor:colors.background,flex:1}}>
+    <View style={{backgroundColor: colors.background, flex: 1}}>
       <ScrollView contentContainerStyle={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
         <View style={styles.imageContainer}>
@@ -45,7 +44,9 @@ const BlogScreen = ({route}) => {
             showLoader={true}
             useDataUrl={false}
             onLoad={() => console.log('Blog detail image loaded successfully')}
-            onError={(error) => console.error('Blog detail image failed to load:', error)}
+            onError={error =>
+              console.error('Blog detail image failed to load:', error)
+            }
           />
         </View>
 
@@ -61,7 +62,7 @@ const BlogScreen = ({route}) => {
         </BaseTextBold>
 
         <View style={styles.logoSection}>
-          <Imagepath.MAIN_LOGO_SVG width={50} height={50} />
+          <Imagepath.RAMKYDARK width={35} height={35} />
           <BaseText style={styles.author}>{blogData?.blogData?.brand}</BaseText>
         </View>
 
@@ -73,74 +74,75 @@ const BlogScreen = ({route}) => {
   );
 };
 
-const style = (colors: any) => StyleSheet.create({
-  container: {
-    padding: 16,
-    backgroundColor: colors.Light_Grey,
-  },
-  imageContainer: {
-    alignItems: 'center',
-    marginTop: '20%',
-  },
+const style = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      padding: 16,
+      backgroundColor: colors.Light_Grey,
+    },
+    imageContainer: {
+      alignItems: 'center',
+      marginTop: '20%',
+    },
 
-  image: {
-    width: '100%',
-    height: 230,
-    borderRadius: 12,
-  },
-  title: {
-    fontSize: RFValue(11),
-    color:colors.text1
-  },
-  date: {
-     color:colors.text3,
-    marginVertical: 4,
-    fontSize: RFValue(11),
-  },
-  subtitle: {
-    fontSize: RFValue(22),
-    marginBottom: 12,
-     color:colors.text1
-  },
-  logoSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 12,
-  },
-  author: {
-    marginHorizontal: 8,
-    fontSize: RFValue(13),
-    right: 10,
-     color:colors.text1
-  },
-  content: {
-    fontSize: RFValue(14),
-    lineHeight: 20,
-    marginBottom: 20,
-     color:colors.text3
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  views: {
-    marginLeft: 6,
-    fontSize: RFValue(13),
-    color: GlobalStyles.colors.Gray,
-    right: 80,
-  },
-  socialIcons: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-});
+    image: {
+      width: '100%',
+      height: 230,
+      borderRadius: 12,
+    },
+    title: {
+      fontSize: RFValue(11),
+      color: colors.text1,
+    },
+    date: {
+      color: colors.text3,
+      marginVertical: 4,
+      fontSize: RFValue(11),
+    },
+    subtitle: {
+      fontSize: RFValue(22),
+      marginBottom: 12,
+      color: colors.text1,
+    },
+    logoSection: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 12,
+    },
+    author: {
+      marginHorizontal: 8,
+      fontSize: RFValue(13),
+      right: 10,
+      color: colors.text1,
+    },
+    content: {
+      fontSize: RFValue(14),
+      lineHeight: 20,
+      marginBottom: 20,
+      color: colors.text3,
+    },
+    footer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    views: {
+      marginLeft: 6,
+      fontSize: RFValue(13),
+      color: GlobalStyles.colors.Gray,
+      right: 80,
+    },
+    socialIcons: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+  });
 
 export default BlogScreen;
