@@ -147,8 +147,8 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     marginTop: RFValue(10),
-    paddingHorizontal: RFValue(25),
-    paddingVertical: RFValue(8),
+    paddingHorizontal: RFValue(20),
+    paddingVertical: RFValue(2),
     borderRadius: RFValue(20),
     backgroundColor: GlobalStyles.colors.White,
     minWidth: wp('60%'),

@@ -1037,64 +1037,38 @@ const Reschedule: React.FC = () => {
             <DatePicker
               modal
               open={showTimePicker}
-              date={values.date} // Use Formik values.date instead of local date state
+              date={values.date}
               mode="time"
               onConfirm={selectedTime => {
-                const now = new Date();
-                // Use Formik values.date as the base date to ensure consistency
                 const selectedDateTime = new Date(values.date);
                 selectedDateTime.setHours(selectedTime.getHours());
                 selectedDateTime.setMinutes(selectedTime.getMinutes());
-                selectedDateTime.setSeconds(0); // Reset seconds to avoid precision issues
-                selectedDateTime.setMilliseconds(0); // Reset milliseconds
+                selectedDateTime.setSeconds(0);
+                selectedDateTime.setMilliseconds(0);
 
-                // Check if the selected date is today
-                const today = new Date();
+                const now = new Date();
+
+                const startHour = 9.5;
+                const endHour = 17;
+
+                const selectedHour =
+                  selectedDateTime.getHours() +
+                  selectedDateTime.getMinutes() / 60;
+
+                console.log('Selected Hour:', selectedHour, selectedDateTime);
+
+                if (selectedHour < startHour || selectedHour > endHour) {
+                  Alert.alert(
+                    'Invalid Time',
+                    'Please select a time between 9:30 AM and 5:00 PM.',
+                  );
+                  setShowTimePicker(false);
+                  return;
+                }
+
                 const isToday =
-                  selectedDateTime.toDateString() === today.toDateString();
-                const isFutureDate = selectedDateTime > today;
-
-                console.log('🔍 Reschedule - Time Picker Debug Info:');
-                console.log('🔍 Reschedule - Formik date value:', values.date);
-                console.log('🔍 Reschedule - Local date state:', date);
-                console.log(
-                  '🔍 Reschedule - Selected time object:',
-                  selectedTime,
-                );
-                console.log(
-                  '🔍 Reschedule - Selected time hours:',
-                  selectedTime.getHours(),
-                );
-                console.log(
-                  '🔍 Reschedule - Selected time minutes:',
-                  selectedTime.getMinutes(),
-                );
-                console.log(
-                  '🔍 Reschedule - Combined DateTime:',
-                  selectedDateTime,
-                );
-                console.log(
-                  '🔍 Reschedule - Combined DateTime local string:',
-                  selectedDateTime.toString(),
-                );
-                console.log(
-                  '🔍 Reschedule - Combined DateTime ISO string:',
-                  selectedDateTime.toISOString(),
-                );
-                console.log('🔍 Reschedule - Current DateTime:', now);
-                console.log('🔍 Reschedule - Is Today:', isToday);
-                console.log('🔍 Reschedule - Is Future Date:', isFutureDate);
-                console.log(
-                  '🔍 Reschedule - Selected Date:',
-                  selectedDateTime.toDateString(),
-                );
-                console.log(
-                  '🔍 Reschedule - Today Date:',
-                  today.toDateString(),
-                );
-
+                  selectedDateTime.toDateString() === now.toDateString();
                 if (isToday && selectedDateTime < now) {
-                  // If it's today, ensure the time is in the future
                   Alert.alert(
                     'Invalid Time',
                     'Please select a future time for today.',
@@ -1103,16 +1077,13 @@ const Reschedule: React.FC = () => {
                   return;
                 }
 
-                // If it's a future date, any time is valid
                 setShowTimePicker(false);
                 setDate(selectedDateTime);
-                setFieldValue('date', selectedDateTime); // Update Formik values
-
+                setFieldValue('date', selectedDateTime);
                 console.log(
                   '🔍 Reschedule - Final updated date:',
                   selectedDateTime,
                 );
-                console.log('🔍 Reschedule - Final Formik date:', values.date);
               }}
               onCancel={() => {
                 console.log('🔍 Reschedule - Time picker cancelled');

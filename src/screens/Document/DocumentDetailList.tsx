@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, {useContext, useEffect, useState, useRef} from 'react';
 import {
   View,
@@ -210,7 +211,7 @@ import EnhancedPdfModal from '../../ReusableComponents/EnhancedPdfModal';
 import usePDFCache from '../../hooks/usePDFCache';
 import FastImage from 'react-native-fast-image';
 
-const TABS = ['My Documents', 'Property Documents', 'TDS'];
+const TABS = ['My Documents', 'Project Documents', 'TDS'];
 
 const DocumentDetailList = ({route}: any) => {
   const [activeTab, setActiveTab] = useState('My Documents');
@@ -1710,7 +1711,14 @@ const DocumentDetailList = ({route}: any) => {
               </View>
             ))
           ) : (
-            <BaseText style={{color: '#000', padding: '32%'}}>
+            <BaseText
+              style={{
+                color: colors.text2,
+                padding: '35%',
+                fontSize: 16,
+                textAlign: 'center',
+                fontWeight: '700',
+              }}>
               No documents available
             </BaseText>
           )}
@@ -1990,7 +1998,7 @@ const style = (colors: any) =>
       justifyContent: 'space-between',
       borderBottomWidth: 1,
       borderBottomColor: GlobalStyles.colors.Primary_Grey,
-      width: '92%',
+      width: '95%',
       alignSelf: 'center',
       marginTop: '5%',
     },

@@ -731,7 +731,7 @@ const style = (colors: any) =>
       backgroundColor: colors.white,
       paddingVertical: 8,
       borderRadius: 24,
-      borderColor: colors.BorderColor,
+      borderColor: GlobalStyles.colors.Dark_Blue,
       borderWidth: 1,
       width: '100%',
       alignItems: 'center',
