@@ -222,6 +222,7 @@ const Imagepath = {
   ORANGE_PERSON_SVG: Orange_person,
   SUCCESS_VISIT_GIF: require('../assets/SVGImages/Gif/visit.gif'),
   HI_GIF: require('../assets/SVGImages/Gif/hi.gif'),
+  LOGOUT_GIF: require('../assets/SVGImages/Gif/Logout.gif'),
   BOOKINGS_SVG: Bookings,
   PAYMENTS_SVG: Payments,
   UNIT_SVG: Units,
