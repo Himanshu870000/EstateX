@@ -178,6 +178,10 @@ import UP_ARROW_BLACK from '../assets/SVGImages/Arrow/Up_Arrow_black.svg';
 import FORCE_UPDATE_ICON from '../assets/SVGImages/ForceUpdate/ForceUpdate.svg';
 import FORCE_UPDATE_BACKGROUND from '../assets/SVGImages/ForceUpdate/ForceUpdateBack.svg';
 import Eye_p from '../assets/SVGImages/Documents/Eye_p.svg';
+import deleteicon from "../assets/SVGImages/Profile/deleteicon.svg"
+import deleteAccount from "../assets/SVGImages/Account/deleteAccount.svg"
+
+
 const Imagepath = {
   HAMICON_SVG: HamIcon,
   HAMICON_SVG_w: HamIcon_w,
@@ -385,6 +389,8 @@ const Imagepath = {
   FORCE_UPDATE_BACK: FORCE_UPDATE_BACKGROUND,
   EYE_DARK: Eye_Dark,
   RAMKYDARK: Ramkydark,
+  DELETE_ICON:deleteicon,
+  DELETE_ACCOUNT: deleteAccount
 };
 
 export default Imagepath;

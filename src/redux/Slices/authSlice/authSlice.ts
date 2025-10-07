@@ -62,7 +62,10 @@ import {
   getStatementAccount,
   getAppVersion,
   uploadTDSDocument,
-  TDSUploadResponse
+  TDSUploadResponse,
+  deleteAccount,
+  DeleteAccountRequest,
+  DeleteAccountResponse
 } from './thunk';
 
 export const USER = 'user';
@@ -193,15 +196,18 @@ export interface AuthState {
   letsTalkLoading?: boolean;
   letsTalkError?: string | null;
   SapDocumentList?: SapDocumentListResponse;
-  SapDocument?:SapDocumentResponse;
+  SapDocument?: SapDocumentResponse;
   bookingInvoices?: any;
   sapStatementData?: any;
   sapPaymentDetails?: any;
-  AppVersion?:any;
+  AppVersion?: any;
   AccountStatement?: any;
   tdsUploadLoading?: boolean;
   tdsUploadError?: string | null;
   tdsUploadSuccess?: boolean;
+  isDeletingAccount?: boolean;
+  deleteAccountSuccess?: boolean;
+  deleteAccountError?: string | null;
 }
 
 
@@ -273,6 +279,9 @@ const initialState: AuthState = {
   tdsUploadLoading: false,
   tdsUploadError: null,
   tdsUploadSuccess: false,
+  isDeletingAccount: false,
+  deleteAccountSuccess: false,
+  deleteAccountError: null,
 };
 
 export const AuthSlice = createSlice({
@@ -451,13 +460,13 @@ export const AuthSlice = createSlice({
       .addCase(getVisits.fulfilled, (state, action: PayloadAction<any>) => {
         // Update the visits state with new data
         state.visits = action.payload;
-        
+
         // If the API response contains current_visit data, use it
         // This ensures we get the fresh unit_details and booking_id from the API
         if (action.payload?.current_visit) {
           console.log('🔍 Redux - getVisits: Using API current_visit data:', action.payload.current_visit);
         }
-        
+
         state.loading = false;
       })
       .addCase(getVisits.rejected, state => {
@@ -735,7 +744,7 @@ export const AuthSlice = createSlice({
         state.loading = false;
       })
 
-      builder
+    builder
       .addCase(visitFeedback.pending, state => {
         state.loading = true;
       })
@@ -748,7 +757,7 @@ export const AuthSlice = createSlice({
       .addCase(visitFeedback.rejected, state => {
         state.loading = false;
       });
-      builder
+    builder
       .addCase(reScheduleVisit.pending, state => {
         state.loading = true;
       })
@@ -806,7 +815,7 @@ export const AuthSlice = createSlice({
         state.letsTalkError = action.payload || 'Failed to fetch LetsTalk data';
       });
 
-      builder
+    builder
       .addCase(getSapDocumentList.pending, (state) => {
         state.loading = true;
       })
@@ -821,7 +830,7 @@ export const AuthSlice = createSlice({
         state.loading = false;
       });
 
-      builder
+    builder
       .addCase(getSapDocument.pending, (state) => {
         state.loading = true;
       })
@@ -836,104 +845,121 @@ export const AuthSlice = createSlice({
         state.loading = false;
       });
 
-      // Get Invoices For Document (BookingDetailsScreen)
-      builder
-        .addCase(getInvoicesForDocument.pending, (state) => {
-          state.loading = true;
-        })
-        .addCase(
-          getInvoicesForDocument.fulfilled,
-          (state, action: PayloadAction<any>) => {
-            state.loading = false;
-            state.bookingInvoices = action.payload;
-          }
-        )
-        .addCase(getInvoicesForDocument.rejected, (state, action) => {
+    // Get Invoices For Document (BookingDetailsScreen)
+    builder
+      .addCase(getInvoicesForDocument.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getInvoicesForDocument.fulfilled,
+        (state, action: PayloadAction<any>) => {
           state.loading = false;
-        });
+          state.bookingInvoices = action.payload;
+        }
+      )
+      .addCase(getInvoicesForDocument.rejected, (state, action) => {
+        state.loading = false;
+      });
 
-        // Get SAP Statement of Account
-        builder
-          .addCase(getSAPStatementOfAccount.pending, (state) => {
-            state.loading = true;
-          })
-          .addCase(
-            getSAPStatementOfAccount.fulfilled,
-            (state, action: PayloadAction<any>) => {
-              state.loading = false;
-              state.sapStatementData = action.payload;
-            }
-          )
-          .addCase(getSAPStatementOfAccount.rejected, (state, action) => {
+    // Get SAP Statement of Account
+    builder
+      .addCase(getSAPStatementOfAccount.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getSAPStatementOfAccount.fulfilled,
+        (state, action: PayloadAction<any>) => {
           state.loading = false;
-        });
+          state.sapStatementData = action.payload;
+        }
+      )
+      .addCase(getSAPStatementOfAccount.rejected, (state, action) => {
+        state.loading = false;
+      });
 
-        // Get SAP Payment Details
-        builder
-          .addCase(getSAPPaymentDetails.pending, (state) => {
-            state.loading = true;
-          })
-          .addCase(
-            getSAPPaymentDetails.fulfilled,
-            (state, action: PayloadAction<any>) => {
-              state.loading = false;
-              state.sapPaymentDetails = action.payload;
-            }
-          )
-          .addCase(getSAPPaymentDetails.rejected, (state, action) => {
-            state.loading = false;
-          });
+    // Get SAP Payment Details
+    builder
+      .addCase(getSAPPaymentDetails.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getSAPPaymentDetails.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.loading = false;
+          state.sapPaymentDetails = action.payload;
+        }
+      )
+      .addCase(getSAPPaymentDetails.rejected, (state, action) => {
+        state.loading = false;
+      });
 
-          builder
-          .addCase(getStatementAccount.pending, (state) => {
-            state.loading = true;
-          })
-          .addCase(
-            getStatementAccount.fulfilled,
-            (state, action: PayloadAction<any>) => {
-              state.loading = false;
-              state.AccountStatement = action.payload;
-            }
-          )
-          .addCase(getStatementAccount.rejected, (state,) => {
-            state.loading = false;
-          });
+    builder
+      .addCase(getStatementAccount.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getStatementAccount.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.loading = false;
+          state.AccountStatement = action.payload;
+        }
+      )
+      .addCase(getStatementAccount.rejected, (state,) => {
+        state.loading = false;
+      });
 
-          builder
-          .addCase(getAppVersion.pending, (state) => {
-            state.loading = true;
-          })
-          .addCase(
-            getAppVersion.fulfilled,
-            (state, action: PayloadAction<any>) => {
-              state.loading = false;
-              state.AppVersion = action.payload;
-            }
-          )
-          .addCase(getAppVersion.rejected, (state,) => {
-            state.loading = false;
-          });
-      
-        // uploadTDSDocument
-        builder
-          .addCase(uploadTDSDocument.pending, (state) => {
-            state.tdsUploadLoading = true;
-            state.tdsUploadError = null;
-            state.tdsUploadSuccess = false;
-          })
-          .addCase(
-            uploadTDSDocument.fulfilled,
-            (state, action: PayloadAction<TDSUploadResponse>) => {
-              state.tdsUploadLoading = false;
-              state.tdsUploadSuccess = true;
-              state.tdsUploadError = null;
-            }
-          )
-          .addCase(uploadTDSDocument.rejected, (state, action) => {
-            state.tdsUploadLoading = false;
-            state.tdsUploadSuccess = false;
-            state.tdsUploadError = action.payload || 'Failed to upload TDS document';
-          });
+    builder
+      .addCase(getAppVersion.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        getAppVersion.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.loading = false;
+          state.AppVersion = action.payload;
+        }
+      )
+      .addCase(getAppVersion.rejected, (state,) => {
+        state.loading = false;
+      });
+
+    // uploadTDSDocument
+    builder
+      .addCase(uploadTDSDocument.pending, (state) => {
+        state.tdsUploadLoading = true;
+        state.tdsUploadError = null;
+        state.tdsUploadSuccess = false;
+      })
+      .addCase(
+        uploadTDSDocument.fulfilled,
+        (state, action: PayloadAction<TDSUploadResponse>) => {
+          state.tdsUploadLoading = false;
+          state.tdsUploadSuccess = true;
+          state.tdsUploadError = null;
+        }
+      )
+      .addCase(uploadTDSDocument.rejected, (state, action) => {
+        state.tdsUploadLoading = false;
+        state.tdsUploadSuccess = false;
+        state.tdsUploadError = action.payload || 'Failed to upload TDS document';
+      })
+      // deleteAccount
+      .addCase(deleteAccount.pending, (state) => {
+        state.isDeletingAccount = true;
+        state.deleteAccountError = null;
+        state.deleteAccountSuccess = false;
+      })
+      .addCase(deleteAccount.fulfilled, (state) => {
+        state.isDeletingAccount = false;
+        state.deleteAccountSuccess = true;
+        state.userInfo = undefined;
+        state.is_login = false;
+      })
+      .addCase(deleteAccount.rejected, (state, action) => {
+        state.isDeletingAccount = false;
+        state.deleteAccountSuccess = false;
+        state.deleteAccountError = action.payload as string;
+      });
   },
 });
 

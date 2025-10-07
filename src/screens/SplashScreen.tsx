@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,18 +7,17 @@ import {
   ImageBackground,
   TouchableOpacity,
   Alert,
-  AppState,
   Platform,
   Linking,
+  Text,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import BaseTextBold from '../components/Common/BaseTextBold';
-import HomeScreen from './HomeScreen';
 import LoginModal from '../components/LoginModal';
 import OTPModal from '../components/OTPModal';
 import FeedbackModal from '../components/FeedbackModal';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../navigation/type';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/type';
 import VerificationSuccessModal from '../components/VerificationSuccessModal';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
@@ -31,8 +30,8 @@ import {
 } from '../redux/Slices/authSlice/thunk';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import DeviceInfo from 'react-native-device-info';
-import {updateIsLogin} from '../redux/Slices/authSlice/authSlice';
-import {RFValue} from 'react-native-responsive-fontsize';
+import { updateIsLogin } from '../redux/Slices/authSlice/authSlice';
+import { RFValue } from 'react-native-responsive-fontsize';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -42,16 +41,17 @@ import LastCardItemModal from '../components/LastCardItemModal/LastCardItemModal
 import ForceUpdateModal from '../components/ForceUpdateModal';
 import MaintenanceModal from '../components/MaintenanceCard';
 import UpdateAvailable from '../components/UpdateAvailable';
+import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
-// Define modal states
 type ModalState = 'none' | 'login' | 'otp' | 'feedback' | 'verification';
 
+const { width } = Dimensions.get('window');
+
 const SplashScreen = () => {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
 
   const scale = useRef(new Animated.Value(1)).current;
@@ -63,11 +63,14 @@ const SplashScreen = () => {
   const [currentModal, setCurrentModal] = useState<ModalState>('none');
   const [tempMail, setTempMail] = useState('');
   const [versionDetail, setVersionDetail] = useState(null);
-  const {userInfo, is_login} = useSelector((state: RootState) => state.user);
+  const { userInfo, is_login } = useSelector((state: RootState) => state.user);
   const [isUnderMaintenance, setIsUnderMaintenance] = useState(false);
   const [underMaintenanceInfo, setUnderMaintenanceInfo] = useState(null);
   const [isForceUpdate, setIsForceUpdate] = useState(false);
   const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
+
+  // ✅ New state for inactive modal
+  const [showInactiveModal, setShowInactiveModal] = useState(false);
 
   useEffect(() => {
     setTimeout(() => setShowLogin(true), 800);
@@ -98,11 +101,12 @@ const SplashScreen = () => {
       .unwrap()
       .then((response: any) => {
         console.log('response---->', response);
-        if (response?.customerData?.customerValidate == 'Customer Found') {
+        if (response?.customerData?.customerValidate === 'Customer Found') {
           setCurrentModal('otp');
           setTempMail(userEmail);
         } else {
-          Alert.alert(response?.customerData?.customerValidate);
+          setCurrentModal('none');
+          setShowInactiveModal(true);
         }
       })
       .catch(error => {
@@ -199,9 +203,7 @@ const SplashScreen = () => {
   const onVerifyOtp = (param: any) => {
     const userInfoAny = userInfo as any;
     const otp = userInfoAny?.otp || userInfoAny?.customerData?.otp;
-    console.log(param, otp?.toString());
     if (param === otp?.toString()) {
-      // Close all modals and show verification success
       setCurrentModal('verification');
       dispatch(updateIsLogin(true));
     } else {
@@ -229,30 +231,26 @@ const SplashScreen = () => {
     <ImageBackground
       source={require('../assets/loginImage.png')}
       resizeMode="cover"
-      style={styles.image}>
+      style={styles.image}
+    >
       {/* Main Logo Animated */}
       <Animated.View
         style={[
           styles.logoWrapper,
           {
-            transform: [{scale}, {translateY}],
+            transform: [{ scale }, { translateY }],
           },
-        ]}>
+        ]}
+      >
         <Imagepath.MAIN_LOGO_SVG width={200} height={220} />
       </Animated.View>
 
       {showLogin && (
         <View style={styles.container1}>
-          <View style={{alignItems: 'center'}}>
+          <View style={{ alignItems: 'center' }}>
             <View style={styles.houseImg}>
               <Imagepath.DECADES_LOGO_SVG />
             </View>
-            {/* <View style={styles.contactWrapper}>
-              <BaseTextBold style={styles.contact}>
-                customer.support@ramky.com
-              </BaseTextBold>
-              <BaseTextBold style={styles.contact}>+91 9100434848</BaseTextBold>
-            </View> */}
           </View>
         </View>
       )}
@@ -292,6 +290,7 @@ const SplashScreen = () => {
         onOpenLoginModal={goBackToLogin}
       />
 
+      {/* Update & Maintenance Modals */}
       <UpdateAvailable
         visible={isUpdateAvailable}
         onLater={() => setIsUpdateAvailable(false)}
@@ -307,6 +306,29 @@ const SplashScreen = () => {
         visible={isUnderMaintenance}
         onInstallNow={handleContinueClick}
       />
+
+     
+      <GlassmorphismEffect
+        showModal={showInactiveModal}
+        onPressBackDrop={() => setShowInactiveModal(false)}
+        modalWidth={width * 0.8}
+        modalHeight={250}
+      >
+        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <Imagepath.DELETE_ACCOUNT style={{marginTop:10}}/>
+          <BaseTextBold style={styles.deleteText}>Account inactive</BaseTextBold>
+          <BaseText
+            style={{
+              color: '#fff',
+              fontSize: RFValue(14),
+              textAlign: 'center',
+              marginBottom: 20,
+            }}
+          >
+           Your account has been deleted.Contact admin support at <BaseTextBold style={styles.deleteText}>ramky@support.com</BaseTextBold> for help
+          </BaseText>
+        </View>
+      </GlassmorphismEffect>
     </ImageBackground>
   );
 };
@@ -338,14 +360,6 @@ const styles = StyleSheet.create({
     marginTop: 100,
     resizeMode: 'contain',
   },
-  contactWrapper: {
-    marginTop: -85,
-    alignItems: 'center',
-  },
-  contact: {
-    fontSize: RFValue(12),
-    color: GlobalStyles.colors.Dark_Grey,
-  },
   loginBtn: {
     backgroundColor: GlobalStyles.colors.White,
     borderWidth: 1,
@@ -363,4 +377,9 @@ const styles = StyleSheet.create({
     fontSize: RFValue(14),
     fontWeight: '600',
   },
+  deleteText:{
+     color: '#fff',
+     fontSize: RFValue(14),
+     textAlign: 'center',
+  }
 });
