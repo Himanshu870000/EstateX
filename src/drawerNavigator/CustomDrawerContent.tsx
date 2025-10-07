@@ -98,15 +98,11 @@ const CustomDrawerContent = (props: any) => {
     },
   ];
 
-  // 🐛 FIX implemented here: Use setTimeout to sequence UI actions before state change
   const handleLogout = async () => {
-    // 1. Close the modal confirmation immediately
     setShowLogoutModal(false);
 
-    // 2. Close the drawer immediately
     props.navigation.closeDrawer();
 
-    // 3. Delay the state change/navigation to allow the native view hierarchy to stabilize
     setTimeout(async () => {
       await AsyncStorage.clear();
       dispatch(logout());
@@ -145,14 +141,12 @@ const CustomDrawerContent = (props: any) => {
             for using our portal, and we look forward to your return.
           </BaseText>
           <View style={styles.modalButtonContainer}>
-            {/* NO Button */}
             <TouchableOpacity
               style={[styles.modalButton, styles.buttonNo]}
               onPress={() => setShowLogoutModal(false)}>
               <BaseText style={styles.buttonTextNo}>No</BaseText>
             </TouchableOpacity>
 
-            {/* YES Button */}
             <TouchableOpacity
               style={[styles.modalButton, styles.buttonYes]}
               onPress={handleLogout}>
@@ -194,7 +188,6 @@ const CustomDrawerContent = (props: any) => {
         )}
       </TouchableOpacity>
 
-      {/* Header */}
       <View style={styles.header}>
         <Imagepath.PROFILE_ICON_SVG width={65} height={60} />
         <View>
@@ -208,7 +201,6 @@ const CustomDrawerContent = (props: any) => {
         </View>
       </View>
 
-      {/* Menu Items */}
       <ScrollView style={{flex: 1}}>
         {menuItems.map((item, index) => (
           <TouchableOpacity
