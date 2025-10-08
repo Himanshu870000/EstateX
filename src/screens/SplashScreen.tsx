@@ -104,9 +104,11 @@ const SplashScreen = () => {
         if (response?.customerData?.customerValidate === 'Customer Found') {
           setCurrentModal('otp');
           setTempMail(userEmail);
-        } else {
+        } else if (response?.customerData?.customerValidate === 'Customer is not active') {
           setCurrentModal('none');
           setShowInactiveModal(true);
+        } else {
+          Alert.alert("Customer not found")
         }
       })
       .catch(error => {
