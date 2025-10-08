@@ -61,14 +61,16 @@ try {
 }
 
 try {
-  const pdfModule = require('react-native-pdf');
+  // Import JSI functionality with dynamic imports for release mode compatibility
+  const PDFJSIModule = require('react-native-pdf-jsi/src/PDFJSI');
+  const usePDFJSIModule = require('react-native-pdf-jsi/src/hooks/usePDFJSI');
 
   console.log('📦 PDF Module loaded successfully');
-  console.log('📋 Available exports:', Object.keys(pdfModule));
+  console.log('📋 PDFJSI Module:', typeof PDFJSIModule.default);
 
   // Test different ways to access JSI modules
-  PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
-  usePDFJSI = pdfModule.usePDFJSI || pdfModule.default?.usePDFJSI;
+  PDFJSI = PDFJSIModule.default;
+  usePDFJSI = usePDFJSIModule.default;
 
   console.log(
     `🔍 PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`,
@@ -99,6 +101,7 @@ try {
     (error as Error).message,
   );
 }
+
 
 // 🚀 Release Build Safety: Create fallback JSI functions
 if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
@@ -506,6 +509,20 @@ const DocumentDetailList = ({route}: any) => {
     const timer = setTimeout(checkJSIDirectly, 1000);
     return () => clearTimeout(timer);
   }, [PDFJSI]);
+
+  // 🚀 Fallback: Ensure JSI initialization completes even if modules fail to load
+  // This prevents the shimmer loader from staying stuck
+  useEffect(() => {
+    const fallbackTimer = setTimeout(() => {
+      if (!jsiInitializationComplete) {
+        console.log('🚀 DocumentDetailList: Setting JSI initialization complete as fallback');
+        setJsiInitializationComplete(true);
+        setJsiPerformanceMode('bridge');
+      }
+    }, 3000); // 3 second fallback timeout
+
+    return () => clearTimeout(fallbackTimer);
+  }, [jsiInitializationComplete]);
 
   // 🧪 Test JSI functionality
   const testJSIFunctionality = async () => {

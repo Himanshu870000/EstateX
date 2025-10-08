@@ -321,16 +321,23 @@ export interface SAPStatementOfAccount {
   SalesOfficeDescription: string;
   CustomerID: string;
   CustomerName: string;
+  CoApplicant1ID: string;
   CoApplicant1: string;
+  CoApplicant2ID: string;
   CoApplicant2: string;
+  CoApplicant3ID: string;
   CoApplicant3: string;
+  CoApplicant4ID: string;
   CoApplicant4: string;
   DateOfStatement: string;
   UnitNumber: string;
+  UnitType: string;
+  NumberOfCarParking: string;
   Area: string;
   AgreementOfSaleDate: string;
   AgreementOfSaleValue: string;
   GSTOnAOS: string;
+  GSTValue: string;
   TotalSaleValue: string;
   AdvanceMaintenance: string;
   CorpusFund: string;
@@ -2625,17 +2632,51 @@ export const getSAPStatementOfAccount = createAsyncThunk<
     console.log('SAP statement data received:', statementData);
     
     if (statementData) {
-      // Extract the required fields
+      // Extract all the required fields from SAP response
       const statementInfo = {
+        // Payment summary fields
         totalCost: statementData.TotalCost,
         totalDue: statementData.TotalDue,
         receivedAmount: statementData.ReceivedAmmount,
+        
+        // Basic booking info
         salesDocument: statementData.SalesDocument,
         customerName: statementData.CustomerName,
         unitNumber: statementData.UnitNumber,
         area: statementData.Area,
         bookingDate: statementData.BookingDate,
-        type: statementData.Type
+        type: statementData.Type,
+        
+        // Additional booking details fields
+        salesOffice: statementData.SalesOffice,
+        salesOfficeDescription: statementData.SalesOfficeDescription,
+        customerID: statementData.CustomerID,
+        coApplicant1ID: statementData.CoApplicant1ID,
+        coApplicant1: statementData.CoApplicant1,
+        coApplicant2ID: statementData.CoApplicant2ID,
+        coApplicant2: statementData.CoApplicant2,
+        coApplicant3ID: statementData.CoApplicant3ID,
+        coApplicant3: statementData.CoApplicant3,
+        coApplicant4ID: statementData.CoApplicant4ID,
+        coApplicant4: statementData.CoApplicant4,
+        dateOfStatement: statementData.DateOfStatement,
+        unitType: statementData.UnitType,
+        numberOfCarParking: statementData.NumberOfCarParking,
+        agreementOfSaleDate: statementData.AgreementOfSaleDate,
+        agreementOfSaleValue: statementData.AgreementOfSaleValue,
+        gstOnAOS: statementData.GSTOnAOS,
+        gstValue: statementData.GSTValue,
+        totalSaleValue: statementData.TotalSaleValue,
+        advanceMaintenance: statementData.AdvanceMaintenance,
+        corpusFund: statementData.CorpusFund,
+        legalCharges: statementData.LegalCharges,
+        modificationCharges: statementData.ModificationCharges,
+        interestPayable: statementData.InterestPayable,
+        transferFee: statementData.TransferFee,
+        additionalChargesTotal: statementData.AdditionalChargesTotal,
+        invoiceAmount: statementData.InvoiceAmount,
+        duePayable: statementData.DuePayable,
+        interestAmount: statementData.InterestAmount
       };
       
       console.log('Statement info extracted:', statementInfo);
@@ -2643,15 +2684,49 @@ export const getSAPStatementOfAccount = createAsyncThunk<
     } else {
       console.log('No SAP statement data available for documentNumber:', params.documentNumber);
       return {
+        // Payment summary fields
         totalCost: "0.00",
         totalDue: "0.00",
         receivedAmount: "0.00",
+        
+        // Basic booking info
         salesDocument: params.documentNumber,
         customerName: "N/A",
         unitNumber: "N/A",
         area: "N/A",
         bookingDate: "N/A",
-        type: "N/A"
+        type: "N/A",
+        
+        // Additional booking details fields
+        salesOffice: "N/A",
+        salesOfficeDescription: "N/A",
+        customerID: "N/A",
+        coApplicant1ID: "",
+        coApplicant1: "",
+        coApplicant2ID: "",
+        coApplicant2: "",
+        coApplicant3ID: "",
+        coApplicant3: "",
+        coApplicant4ID: "",
+        coApplicant4: "",
+        dateOfStatement: "N/A",
+        unitType: "N/A",
+        numberOfCarParking: "0",
+        agreementOfSaleDate: "N/A",
+        agreementOfSaleValue: "0.00",
+        gstOnAOS: "N/A",
+        gstValue: "0.00",
+        totalSaleValue: "0.00",
+        advanceMaintenance: "0.00",
+        corpusFund: "0.00",
+        legalCharges: "0.00",
+        modificationCharges: "0.00",
+        interestPayable: "0.00",
+        transferFee: "0.00",
+        additionalChargesTotal: "0.00",
+        invoiceAmount: "0.00",
+        duePayable: "0.00",
+        interestAmount: "0.00"
       };
     }
   } catch (error: any) {

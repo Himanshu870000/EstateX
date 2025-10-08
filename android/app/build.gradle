@@ -86,6 +86,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        
+        // 16KB Page Size Support
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+        }
+        
     }
     signingConfigs {
         debug {
@@ -112,12 +118,32 @@ android {
                 abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
             }
             
+            // 16KB Page Size Support Configuration
+            externalNativeBuild {
+                cmake {
+                    arguments "-DANDROID_PLATFORM=android-35",
+                             "-DANDROID_ABI=arm64-v8a",
+                             "-DANDROID_ARM_NEON=TRUE",
+                             "-DANDROID_CPP_FEATURES=rtti exceptions"
+                    cppFlags "-O2 -frtti -fexceptions -fPIC -fstack-protector-strong"
+                }
+            }
+            
             // Disable R8 full mode for JSI compatibility
             packagingOptions {
                 pickFirst '**/libc++_shared.so'
                 pickFirst '**/libjsc.so'
                 pickFirst '**/libpdfjsi.so'
+                pickFirst '**/libpdfiumandroid.so'
             }
+        }
+    }
+    
+    // 16KB Page Size Support - External Native Build Configuration
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            version "3.22.1"
         }
     }
 }

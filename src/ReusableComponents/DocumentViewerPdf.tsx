@@ -9,7 +9,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import Pdf from 'react-native-pdf';
+import Pdf from 'react-native-pdf-jsi';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import {RFValue} from 'react-native-responsive-fontsize';
@@ -310,7 +310,7 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
         </View>
         
         {/* Enhanced Control Panel */}
-        <View style={styles.controlPanel}>
+        {/* <View style={styles.controlPanel}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <TouchableOpacity 
               style={styles.controlButton} 
@@ -350,10 +350,10 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
               </Text>
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </View> */}
 
                 {/* Performance Metrics Display */}
-                {showMetrics && (
+                {/* {showMetrics && (
                   <View style={styles.metricsPanel}>
                     <Text style={styles.metricsTitle}>📊 Performance Metrics</Text>
                     <View style={styles.metricsGrid}>
@@ -395,7 +395,7 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
                       </View>
                     </View>
                   </View>
-                )}
+                )} */}
       </View>
     </Modal>
   );

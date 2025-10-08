@@ -23,7 +23,14 @@ import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
-import Pdf from 'react-native-pdf';
+// Import the Pdf component from react-native-pdf-jsi
+const PdfModule = require('react-native-pdf-jsi');
+const Pdf = PdfModule.default;
+
+console.log('🔍 EnhancedPdfModal: PdfModule type:', typeof PdfModule);
+console.log('🔍 EnhancedPdfModal: PdfModule keys:', Object.keys(PdfModule));
+console.log('🔍 EnhancedPdfModal: Pdf type:', typeof Pdf);
+console.log('🔍 EnhancedPdfModal: Pdf is constructor:', typeof Pdf === 'function');
 
 // Import JSI functionality with dynamic imports for release mode compatibility
 let PDFJSI: any = null;
@@ -31,12 +38,13 @@ let PDFJSI: any = null;
 console.log('🧪 EnhancedPdfModal: Testing JSI Module Resolution...');
 
 try {
-  const pdfModule = require('react-native-pdf');
+  // Import the JSI module directly from the src folder
+  const PDFJSIModule = require('react-native-pdf-jsi/src/PDFJSI');
   
   console.log('📦 EnhancedPdfModal: PDF Module loaded successfully');
-  console.log('📋 EnhancedPdfModal: Available exports:', Object.keys(pdfModule));
+  console.log('📋 EnhancedPdfModal: PDFJSI Module:', typeof PDFJSIModule.default);
   
-  PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
+  PDFJSI = PDFJSIModule.default;
   
   console.log(`🔍 EnhancedPdfModal: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
   
@@ -118,7 +126,7 @@ const isBase64Data = (data: string): boolean => {
 
     // For large base64 data, optimize processing
     const dataSize = Math.round((base64Data.length * 3) / 4);
-    console.log(`📄 EnhancedPdfModal: Processing base64 data (${dataSize} bytes)`);
+    // console.log(`📄 EnhancedPdfModal: Processing base64 data (${dataSize} bytes)`);
 
     // Remove any whitespace and newlines that might be in the base64
     const cleanedData = base64Data.replace(/\s/g, '');
@@ -148,7 +156,7 @@ const isBase64Data = (data: string): boolean => {
 
     if (isBase64) {
       // Handle base64 data with optimization
-      console.log('📄 EnhancedPdfModal: Using base64 data for PDF');
+      // console.log('📄 EnhancedPdfModal: Using base64 data for PDF');
       
       // Process base64 data for optimization
       const processedData = processBase64Data(documentUrl);
@@ -406,48 +414,54 @@ const isBase64Data = (data: string): boolean => {
             ) : getPdfSource() ? (
               <View style={{flex: 1}}>
                 {/* Actual PDF Component - Use PDFJSI when available */}
-                {PDFJSI && jsiPerformanceMode === 'jsi' ? (
+                {typeof Pdf === 'function' && PDFJSI && jsiPerformanceMode === 'jsi' ? (
                   // Use regular Pdf component with JSI optimization
                   <Pdf
                     source={getPdfSource()!}
                     style={{flex: 1}}
-                    onLoadComplete={(numberOfPages, filePath) => {
+                    onLoadComplete={(numberOfPages: number, filePath: string) => {
                       console.log('🚀 EnhancedPdfModal: PDF loaded with JSI optimization successfully');
                       setTotalPages(numberOfPages);
                       setIsLoading(false);
                     }}
-                    onError={(error) => {
+                    onError={(error: any) => {
                       console.error('🚀 EnhancedPdfModal: PDF load error:', error);
                       setError('Failed to load PDF');
                       setIsLoading(false);
                     }}
-                    onPageChanged={(page, numberOfPages) => {
+                    onPageChanged={(page: number, numberOfPages: number) => {
+                      setCurrentPage(page);
+                      setTotalPages(numberOfPages);
+                    }}
+                    trustAllCerts={false}
+                  />
+                ) : typeof Pdf === 'function' ? (
+                  // Fallback to regular Pdf component
+                  <Pdf
+                    source={getPdfSource()!}
+                    style={{flex: 1}}
+                    onLoadComplete={(numberOfPages: number, filePath: string) => {
+                      console.log('📄 EnhancedPdfModal: PDF loaded with fallback successfully');
+                      setTotalPages(numberOfPages);
+                      setIsLoading(false);
+                    }}
+                    onError={(error: any) => {
+                      console.error('📄 EnhancedPdfModal: PDF load error:', error);
+                      setError('Failed to load PDF');
+                      setIsLoading(false);
+                    }}
+                    onPageChanged={(page: number, numberOfPages: number) => {
                       setCurrentPage(page);
                       setTotalPages(numberOfPages);
                     }}
                     trustAllCerts={false}
                   />
                 ) : (
-                  // Fallback to regular Pdf component
-                  <Pdf
-                    source={getPdfSource()!}
-                    style={{flex: 1}}
-                    onLoadComplete={(numberOfPages, filePath) => {
-                      console.log('📄 EnhancedPdfModal: PDF loaded with fallback successfully');
-                      setTotalPages(numberOfPages);
-                      setIsLoading(false);
-                    }}
-                    onError={(error) => {
-                      console.error('📄 EnhancedPdfModal: PDF load error:', error);
-                      setError('Failed to load PDF');
-                      setIsLoading(false);
-                    }}
-                    onPageChanged={(page, numberOfPages) => {
-                      setCurrentPage(page);
-                      setTotalPages(numberOfPages);
-                    }}
-                    trustAllCerts={false}
-                  />
+                  <View style={styles.errorContainer}>
+                    <Text style={styles.errorText}>PDF Component not available</Text>
+                    <Text style={styles.errorText}>Pdf type: {typeof Pdf}</Text>
+                    <Text style={styles.errorText}>PDFJSI available: {PDFJSI ? 'Yes' : 'No'}</Text>
+                  </View>
                 )}
               </View>
             ) : (
@@ -458,79 +472,78 @@ const isBase64Data = (data: string): boolean => {
               </View>
             )}
           </View>
-        </View>
-        
-        {/* Enhanced Control Panel */}
-        {/* <View style={styles.controlPanel}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <TouchableOpacity 
-              style={styles.controlButton} 
-              onPress={showPerformanceInfo}
-            >
-              <Text style={styles.controlButtonText}>🚀 JSI Status</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.controlButton} 
-              onPress={() => setShowMetrics(!showMetrics)}
-            >
-              <Text style={styles.controlButtonText}>
-                {showMetrics ? '📊 Hide' : '📊 Show'} Metrics
-              </Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.controlButton} 
-              onPress={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-            >
-              <Text style={styles.controlButtonText}>‹ Previous</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.controlButton} 
-              onPress={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-            >
-              <Text style={styles.controlButtonText}>Next ›</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </View> */}
-
-        {/* Performance Metrics Display */}
-        {/* {showMetrics && (
-          <View style={styles.metricsPanel}>
-            <Text style={styles.metricsTitle}>📊 Performance Metrics</Text>
-            <View style={styles.metricsGrid}>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Render Mode</Text>
-                <Text style={styles.metricValue}>
-                  {isJSIAvailable ? 'JSI (High Performance)' : 'Bridge (Standard)'}
+          
+          {/* Enhanced Control Panel */}
+          {/* <View style={styles.controlPanel}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <TouchableOpacity 
+                style={styles.controlButton} 
+                onPress={() => setShowMetrics(!showMetrics)}
+              >
+                <Text style={styles.controlButtonText}>
+                  {showMetrics ? '📊 Hide' : '📊 Show'} Metrics
                 </Text>
-              </View>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Performance Level</Text>
-                <Text style={styles.metricValue}>{jsiStats?.performanceLevel || 'Standard'}</Text>
-              </View>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Direct Memory Access</Text>
-                <Text style={styles.metricValue}>{jsiStats?.directMemoryAccess ? 'Yes' : 'No'}</Text>
-              </View>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Cache Hit Ratio</Text>
-                <Text style={styles.metricValue}>{performanceMetrics?.cacheHitRatio || 'N/A'}</Text>
-              </View>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Memory Usage</Text>
-                <Text style={styles.metricValue}>{performanceMetrics?.memoryUsageMB || 'N/A'} MB</Text>
-              </View>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Current Page</Text>
-                <Text style={styles.metricValue}>{currentPage}/{totalPages}</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.controlButton} 
+                onPress={() => {
+                  if (isJSIAvailable && PDFJSI) {
+                    PDFJSI.preloadPagesDirect(pdfIdRef.current, 1, 3);
+                  }
+                }}
+              >
+                <Text style={styles.controlButtonText}>🚀 Preload</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.controlButton} 
+                onPress={() => {
+                  if (isJSIAvailable && PDFJSI) {
+                    PDFJSI.clearCacheDirect(pdfIdRef.current, 'all');
+                  }
+                }}
+              >
+                <Text style={styles.controlButtonText}>🗑️ Clear Cache</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View> */}
+
+          {/* Performance Metrics Display */}
+          {/* {showMetrics && (
+            <View style={styles.metricsPanel}>
+              <Text style={styles.metricsTitle}>📊 Performance Metrics</Text>
+              <View style={styles.metricsGrid}>
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricLabel}>Render Mode</Text>
+                  <Text style={styles.metricValue}>
+                    {isJSIAvailable ? 'JSI (High Performance)' : 'Bridge (Standard)'}
+                  </Text>
+                </View>
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricLabel}>Performance Level</Text>
+                  <Text style={styles.metricValue}>{jsiStats?.performanceLevel || 'Standard'}</Text>
+                </View>
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricLabel}>Direct Memory Access</Text>
+                  <Text style={styles.metricValue}>{jsiStats?.directMemoryAccess ? 'Yes' : 'No'}</Text>
+                </View>
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricLabel}>Cache Hit Ratio</Text>
+                  <Text style={styles.metricValue}>{performanceMetrics?.cacheHitRatio || 'N/A'}</Text>
+                </View>
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricLabel}>Memory Usage</Text>
+                  <Text style={styles.metricValue}>{performanceMetrics?.memoryUsageMB || 'N/A'} MB</Text>
+                </View>
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricLabel}>Current Page</Text>
+                  <Text style={styles.metricValue}>{currentPage}/{totalPages}</Text>
+                </View>
               </View>
             </View>
-          </View>
-        )} */}
+          )} */}
+        </View>
       </View>
     </Modal>
   );
