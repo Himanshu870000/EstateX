@@ -47,8 +47,11 @@ const TdsScreen: React.FC = () => {
         <BaseText style={styles.stepBaseText}>
           <BaseTextBold style={styles.boldBaseText}>
             Step {number} :
-            <BaseTextBold style={styles.prop}>{subTitle}</BaseTextBold>
           </BaseTextBold>{' '}
+          <BaseTextBold style={[styles.boldBaseText, styles.prop]}>
+            {subTitle}
+          </BaseTextBold>
+          {'\n'}
           {description}
         </BaseText>
       )}
@@ -90,16 +93,19 @@ const TdsScreen: React.FC = () => {
         <Card>
           <Step
             number={1}
+            subTitle="Login and Navigate to e-Pay Tax"
             description="Log in to your account on the Income Tax e-filing portal. Select e-File > click on e-Pay Tax from the dropdown as shown below"
             ImageComponent={Imagepath.STEP1_SVG}
           />
           <Step
             number={2}
+            subTitle="Initiate New Payment"
             description="Click on ‘+ New Payment’"
             ImageComponent={Imagepath.STEP2_SVG}
           />
           <Step
             number={3}
+            subTitle="Proceed with 26QB"
             description="Click on the proceed button on the tab ‘26QB- TDS on Property’ as highlighted below"
             ImageComponent={Imagepath.STEP3_SVG}
           />

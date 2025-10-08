@@ -36,6 +36,7 @@ import { getInvoices, fetchInvoicePDF } from '../../redux/Slices/authSlice/thunk
 import { useAppDispatch } from '../SplashScreen';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import VerificationSuccessModal from '../../components/VerificationSuccessModal';
 
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
@@ -181,6 +182,10 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   
   // Download states
   const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
+  const [isCustomModalVisible, setIsCustomModalVisible] = useState(false);
+  const [modalTitle, setModalTitle] = useState('');
+  const [modalSubtitle, setModalSubtitle] = useState('');
+  const [modalIsSuccess, setModalIsSuccess] = useState(true);
   
   // Permission states
   const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
@@ -751,14 +756,12 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
             // Write the file
             await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
             console.log('✅ PDF downloaded successfully to:', downloadPath);
-            
-            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-            Alert.alert(
-              'Download Complete',
-              `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-              [{ text: 'OK' }]
-            );
-            
+
+            setDownloadLoading(prev => ({...prev, [invoiceId]: false}));
+            setModalTitle('Downloaded Successfully');
+            setModalSubtitle('Your file has been downloaded to your device.');
+            setModalIsSuccess(true);
+            setIsCustomModalVisible(true);
           } catch (writeError) {
             console.error('❌ Error writing download file:', writeError);
             setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
@@ -1025,7 +1028,14 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               options={filterOptions}
               selected={selectedMonth}
               onSelect={handleMonthChange}
-              isIconRight={false}
+              isIconRight={true}
+            />
+            <VerificationSuccessModal
+              visible={isCustomModalVisible}
+              titleText={modalTitle}
+              subtitleText={modalSubtitle}
+              isSuccess={modalIsSuccess}
+              onClose={() => setIsCustomModalVisible(false)}
             />
 
             <View style={styles.statusRow}>

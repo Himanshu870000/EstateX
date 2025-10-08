@@ -1762,45 +1762,55 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
               </View>
             )}
 
-{activeTab === 'Documents' && (
-  <View style={styles.detailsContainer}>
-    {(!documents || (Array.isArray(documents) && documents.length === 0)) ? (
-      <EmptyList
-        title="No Documents Yet"
-        description="Your documents will appear here once available."
-        SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
-        titleFont={14}
-        subTitleFont={12}
-      />
-    ) : (
-      (Array.isArray(documents) ? documents : [documents]).map((doc: any) => {
-        const documentType = doc?.DocumentType;
- 
-        return (
-          <View key={documentType} style={styles.docRow}>
-            <BaseText style={styles.docTitle}>
-              {doc?.FileName}
-            </BaseText>
- 
-            <View style={styles.docIcons}>
-              {loadingDocId === documentType ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <>
-                  {colors.currentTheme === 'light' ? (
-                    <Imagepath.ATTACHMENT_SVG onPress={() => handleToggle(doc)} />
-                  ) : (
-                    <Imagepath.Eye_D onPress={() => handleToggle(doc)} />
-                  )}
-                </>
-              )}
-            </View>
-          </View>
-        );
-      })
-    )}
-  </View>
-)}
+            {activeTab === 'Documents' && (
+              <View style={styles.detailsContainer}>
+                {!documents ||
+                (Array.isArray(documents) && documents.length === 0) ? (
+                  <EmptyList
+                    title="No Documents Yet"
+                    description="Your documents will appear here once available."
+                    SvgIcon={Imagepath.BOOKING_EMPTY_SCREEN}
+                    titleFont={14}
+                    subTitleFont={12}
+                  />
+                ) : (
+                  (Array.isArray(documents) ? documents : [documents]).map(
+                    (doc: any) => {
+                      const documentType = doc?.DocumentType;
+
+                      return (
+                        <View key={documentType} style={styles.docRow}>
+                          <BaseText style={styles.docTitle}>
+                            {doc?.FileName}
+                          </BaseText>
+
+                          <View style={styles.docIcons}>
+                            {loadingDocId === documentType ? (
+                              <ActivityIndicator
+                                size="small"
+                                color={colors.primary}
+                              />
+                            ) : (
+                              <>
+                                {colors.currentTheme === 'light' ? (
+                                  <Imagepath.EYE_P
+                                    onPress={() => handleToggle(doc)}
+                                  />
+                                ) : (
+                                  <Imagepath.EYE_DARK
+                                    onPress={() => handleToggle(doc)}
+                                  />
+                                )}
+                              </>
+                            )}
+                          </View>
+                        </View>
+                      );
+                    },
+                  )
+                )}
+              </View>
+            )}
             {activeTab === 'Payment Plan' && (
               <View style={styles.detailsContainer}>
                 {/* Top 3 summary boxes */}
@@ -1851,8 +1861,9 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                     options={['All', 'Paid', 'Partial Paid', 'Unpaid']}
                     selected={selectedMonth}
                     onSelect={val => setSelectedMonth(val)}
-                    isIconRight={false}
+                    isIconRight={true}
                   />
+
                   <View style={styles.searchBox}>
                     {colors.currentTheme == 'dark' ? (
                       <Imagepath.Search_D />

@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, {useContext} from 'react';
 import {
   View,
@@ -27,6 +28,29 @@ const ConstructionChart = ({construction_status}: any) => {
   const handleBarPress = () => {
     Navigation.navigate('Projects');
   };
+  const formatMonthLabel = (month: string) => {
+    if (!month) return '';
+
+    if (month.length === 5 && !isNaN(Number(month.slice(-2)))) {
+      const shortMonth = month.substring(0, 3);
+      const shortYear = month.substring(3, 5);
+      return `${shortMonth}'${shortYear}`; // Returns "Jul'25"
+    }
+
+    try {
+      const date = new Date(month);
+      if (!isNaN(date.getTime())) {
+        const shortMonth = date.toLocaleString('en-US', {month: 'short'});
+        const shortYear = date.getFullYear().toString().slice(-2);
+        return `${shortMonth}'${shortYear}`;
+      }
+
+      return month;
+    } catch {
+      return month;
+    }
+  };
+
   return (
     <View style={[styles.card, {bottom: 5}]}>
       <BaseTextBold style={styles.title}>Construction Status</BaseTextBold>
@@ -64,7 +88,6 @@ const ConstructionChart = ({construction_status}: any) => {
                     <View style={styles.verticalLine} />
                   </View>
                 )}
-
                 {/* Bar */}
                 <LinearGradient
                   colors={['#0978ba', '#549ed5']}
@@ -88,25 +111,28 @@ const ConstructionChart = ({construction_status}: any) => {
                     }}>
                     <View
                       style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 5,
-                        backgroundColor: 'orange',
-                        marginTop: -2,
+                        width: 12,
+                        height: 12,
+                        borderRadius: 6,
+                        backgroundColor: GlobalStyles.colors.Primary_Orange,
                       }}
                     />
                     <View
                       style={{
-                        width: 1.5,
-                        height: 16,
-                        backgroundColor: 'black',
+                        width: 2,
+                        height: 13,
+                        backgroundColor:
+                          colors?.currentTheme === 'dark'
+                            ? GlobalStyles.colors.White
+                            : GlobalStyles.colors.Black,
+                        marginBottom: 4,
                       }}
                     />
                   </View>
                 )}
-
-                {/* Label */}
-                <BaseTextBold style={styles.barLabel}>{bar.month}</BaseTextBold>
+                <BaseTextBold style={styles.barLabel}>
+                  {formatMonthLabel(bar.month)}
+                </BaseTextBold>
               </View>
             );
           })}
@@ -166,7 +192,7 @@ const style = (colors: any) =>
     },
     barLabel: {
       marginTop: 18,
-      fontSize: RFValue(9),
+      fontSize: RFValue(8),
       color: colors.text2,
       textAlign: 'center',
       fontWeight: '500',
@@ -188,6 +214,7 @@ const style = (colors: any) =>
       backgroundColor: GlobalStyles.colors.Black,
       marginBottom: 2,
     },
+
     dottedLineRow: {
       position: 'absolute',
       left: 0,

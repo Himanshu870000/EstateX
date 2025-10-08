@@ -34,19 +34,19 @@ const LastCardItemModal = ({
           {!!title
             ? title
             : isCart
-            ? ''
+            ? null
             : isLogout
-            ? ''
-            : ''}
+            ? null
+            : null}
         </BaseTextBold>
         <BaseText style={[styles.subTitle, subTitleTxtStyle]}>
           {!!subTitle
             ? subTitle
             : isCart
-            ? `${productName} ${''}`
+            ? `${productName}`
             : isLogout
-            ? ''
-            : ''}
+            ? null
+            : null}
         </BaseText>
         {isCountine ? (
           <View style={{marginTop: hp(4)}}>
@@ -71,10 +71,10 @@ const LastCardItemModal = ({
                 {!!leftBtnTitle
                   ? leftBtnTitle
                   : isCart
-                  ? ''
+                  ? null
                   : isLogout
-                  ? ''
-                  : ''}
+                  ? null
+                  : null}
               </BaseTextBold>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnContainer} onPress={onPressYes}>
@@ -82,10 +82,10 @@ const LastCardItemModal = ({
                 {!!rightBtnTitle
                   ? rightBtnTitle
                   : isCart
-                  ? ''
+                  ? null
                   : isLogout
-                  ? ''
-                  : ''}
+                  ? null
+                  : null}
               </BaseTextBold>
             </TouchableOpacity>
           </View>
