@@ -1900,7 +1900,7 @@ const DocumentDetailList = ({route}: any) => {
                     {
                       backgroundColor:
                         colors.currentTheme === 'dark'
-                          ? GlobalStyles.colors.White
+                          ? GlobalStyles.colors.Dark_Blue
                           : GlobalStyles.colors.Dark_Blue,
                     },
                     (() => {
