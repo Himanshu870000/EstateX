@@ -263,11 +263,6 @@ const DocumentDetailList = ({ route }: any) => {
   // TextInput ref for proper focus management
   const invoiceNumberRef = useRef<TextInput>(null);
 
-  // Abort controller for cleanup
-  const abortControllerRef = useRef<AbortController | null>(null);
-  // Separate abort controller for document list requests
-  const documentListAbortControllerRef = useRef<AbortController | null>(null);
-
   // 🚀 JSI Hook Integration with Fallback
   const jsiHookResult = usePDFJSI
     ? usePDFJSI({
@@ -568,75 +563,42 @@ const DocumentDetailList = ({ route }: any) => {
     }
   };
 
-  // API calling logic for document list with abort controller
+  // API calling logic for document list (OPTIMIZED)
   useEffect(() => {
     if (documentsData?.item?.SapId) {
       setLoadingDocs(true);
 
-      // Create new abort controller specifically for document list requests
-      const documentListAbortController = new AbortController();
-      documentListAbortControllerRef.current = documentListAbortController;
-
-      console.log(
-        '📌 DocumentDetailList: Starting document list fetch (thunk has built-in retry)',
-      );
+      console.log('📌 DocumentDetailList: Fetching document list (OPTIMIZED)');
       console.log('📌 DocumentDetailList: SapId:', documentsData.item.SapId);
 
-      // Add a small delay to prevent race conditions
-      const timeoutId = setTimeout(() => {
-        // Use thunk directly - it has built-in retry mechanism with abort signal
-        dispatch(
-          getSapDocumentList({
-            documentNumber: documentsData.item.SapId,
-            signal: documentListAbortController.signal,
-          }),
-        )
-          .unwrap()
-          .then((result: any) => {
-            console.log(
-              '📌 DocumentDetailList: Document list fetch successful:',
-              result,
-            );
-            setLoadingDocs(false);
-          })
-          .catch((error: any) => {
-            console.error(
-              '📌 DocumentDetailList: Document list fetch failed:',
-              error,
-            );
-            setLoadingDocs(false);
-          })
-          .finally(() => {
-            // Only clear the ref if it's still the same controller
-            if (
-              documentListAbortControllerRef.current ===
-              documentListAbortController
-            ) {
-              documentListAbortControllerRef.current = null;
-            }
-          });
-      }, 100); // Small delay to prevent race conditions
-
-      // Cleanup function - only abort on component unmount
-      return () => {
-        clearTimeout(timeoutId);
-        if (
-          documentListAbortControllerRef.current === documentListAbortController
-        ) {
+      // Dispatch directly - retry and caching handled by sapApiClient
+      dispatch(
+        getSapDocumentList({
+          documentNumber: documentsData.item.SapId,
+        }),
+      )
+        .unwrap()
+        .then((result: any) => {
           console.log(
-            '📌 DocumentDetailList: Aborting document list fetch on component unmount',
+            '✅ DocumentDetailList: Document list fetched successfully:',
+            result,
           );
-          documentListAbortControllerRef.current.abort();
-          documentListAbortControllerRef.current = null;
-        }
-      };
+          setLoadingDocs(false);
+        })
+        .catch((error: any) => {
+          console.error(
+            '❌ DocumentDetailList: Document list fetch failed:',
+            error,
+          );
+          setLoadingDocs(false);
+        });
     } else {
       console.log(
         '📌 DocumentDetailList: No SapId available, skipping document list fetch',
       );
       setLoadingDocs(false);
     }
-  }, [documentsData?.item?.SapId]);
+  }, [documentsData?.item?.SapId, dispatch]);
 
   // Monitor TDS upload state changes
   // useEffect(() => {
@@ -682,30 +644,12 @@ const DocumentDetailList = ({ route }: any) => {
     }
   };
 
-  // Cleanup function to handle TextInput focus and abort controllers on unmount
+  // Cleanup function to handle TextInput focus and JSI instances on unmount
   useEffect(() => {
     return () => {
       // Ensure TextInput is properly blurred when component unmounts
       if (invoiceNumberRef.current) {
         invoiceNumberRef.current.blur();
-      }
-
-      // Abort any pending requests
-      if (abortControllerRef.current) {
-        console.log(
-          '📌 DocumentDetailList: Aborting requests on component unmount',
-        );
-        abortControllerRef.current.abort();
-        abortControllerRef.current = null;
-      }
-
-      // Abort document list requests
-      if (documentListAbortControllerRef.current) {
-        console.log(
-          '📌 DocumentDetailList: Aborting document list requests on component unmount',
-        );
-        documentListAbortControllerRef.current.abort();
-        documentListAbortControllerRef.current = null;
       }
 
       // 🚀 Cleanup JSI instances
@@ -733,13 +677,10 @@ const DocumentDetailList = ({ route }: any) => {
       setPermissionDenied(false);
 
       return () => {
-        // Screen unfocused - cleanup (but don't abort document list requests)
+        // Screen unfocused - cleanup
         console.log('📌 DocumentDetailList: Screen lost focus, cleaning up');
 
-        // Only abort individual document fetch requests, not the document list request
-        // The document list request should persist across focus changes
-
-        // Reset loading states (but keep document list loading state)
+        // Reset loading states
         setLoading(false);
         setLoadingDocId(null);
         setUploadingTDS(false);
@@ -894,34 +835,24 @@ const DocumentDetailList = ({ route }: any) => {
       return;
     }
 
-    // If no Content field, fetch document via API (thunk has built-in retry)
+    // If no Content field, fetch document via API (OPTIMIZED)
     setLoadingDocId(DocumentType); // mark which doc is loading
     setLoading(true);
-    console.log('📄 Fetching document via API (thunk has built-in retry):', {
+    console.log('📄 Fetching document via API (OPTIMIZED):', {
       documentNumber: DocumentNumber,
       documentType: DocumentType,
       performanceMode: jsiPerformanceMode,
     });
 
-    // Create abort controller for this specific document fetch
-    const documentAbortController = new AbortController();
-    abortControllerRef.current = documentAbortController;
-
-    // Use thunk directly - it has built-in retry mechanism with abort signal
+    // Dispatch directly - retry and caching handled by sapApiClient
     dispatch(
       getSapDocument({
         documentNumber: DocumentNumber,
         documentType: DocumentType,
-        signal: documentAbortController.signal,
       }),
     )
       .unwrap()
       .then(async (res: any) => {
-        // Check if request was aborted
-        if (documentAbortController.signal.aborted) {
-          console.log('📌 Document fetch was aborted, ignoring result');
-          return;
-        }
 
         console.log('📄 Document fetch successful:', {
           documentNumber: res.documentNumber,
@@ -1010,13 +941,7 @@ const DocumentDetailList = ({ route }: any) => {
         }
       })
       .catch((err: any) => {
-        // Check if request was aborted
-        if (documentAbortController.signal.aborted) {
-          console.log('📌 Document fetch was aborted, ignoring error');
-          return;
-        }
-
-        console.error('Error fetching document:', err);
+        console.error('❌ Error fetching document:', err);
         setLoadingDocId(null);
         setLoading(false);
 
@@ -1039,22 +964,10 @@ const DocumentDetailList = ({ route }: any) => {
           } else if (err.message.includes('content-type')) {
             errorMessage =
               'Document format error. The server returned an unexpected response.';
-          } else if (
-            err.message.includes('aborted') ||
-            err.name === 'AbortError'
-          ) {
-            console.log('📌 Document fetch was aborted by user navigation');
-            return; // Don't show error for aborted requests
           }
         }
 
         Alert.alert('Error', errorMessage);
-      })
-      .finally(() => {
-        // Clear abort controller reference
-        if (abortControllerRef.current === documentAbortController) {
-          abortControllerRef.current = null;
-        }
       });
   };
 
@@ -1519,10 +1432,6 @@ const DocumentDetailList = ({ route }: any) => {
 
     setUploadingTDS(true);
 
-    // Create abort controller for TDS upload
-    const uploadAbortController = new AbortController();
-    abortControllerRef.current = uploadAbortController;
-
     try {
       // Use the base64 data from the selected file
       let fileData: string;
@@ -1546,7 +1455,7 @@ const DocumentDetailList = ({ route }: any) => {
       }
 
       console.log(
-        '📌 DocumentDetailList: Uploading TDS document (thunk has built-in retry):',
+        '📌 DocumentDetailList: Uploading TDS document (OPTIMIZED):',
         {
           userEmail,
           projectName: projectName,
@@ -1557,7 +1466,7 @@ const DocumentDetailList = ({ route }: any) => {
         },
       );
 
-      // Use thunk directly - it has built-in retry mechanism
+      // Dispatch directly - retry handled by thunk
       const result = await dispatch(
         uploadTDSDocument({
           userEmail,
@@ -1567,13 +1476,7 @@ const DocumentDetailList = ({ route }: any) => {
         }),
       ).unwrap();
 
-      // Check if request was aborted
-      if (uploadAbortController.signal.aborted) {
-        console.log('📌 TDS upload was aborted, ignoring result');
-        return;
-      }
-
-      console.log('📌 DocumentDetailList: TDS upload result:', result);
+      console.log('✅ DocumentDetailList: TDS upload successful:', result);
 
       Alert.alert(
         'Success',
@@ -1586,24 +1489,13 @@ const DocumentDetailList = ({ route }: any) => {
       setInvoiceNumberError('');
       setTdsModalVisible(false);
     } catch (error: any) {
-      // Check if request was aborted
-      if (uploadAbortController.signal.aborted) {
-        console.log('📌 TDS upload was aborted, ignoring error');
-        return;
-      }
-
-      console.error('📌 DocumentDetailList: TDS upload error:', error);
+      console.error('❌ DocumentDetailList: TDS upload error:', error);
       Alert.alert(
         'Error',
         `Failed to upload TDS document: ${error.message || 'Unknown error'}`,
       );
     } finally {
       setUploadingTDS(false);
-
-      // Clear abort controller reference
-      if (abortControllerRef.current === uploadAbortController) {
-        abortControllerRef.current = null;
-      }
     }
   };
 

@@ -280,10 +280,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           userEmail: userInfo.customerData.matchedUser.Email,
           filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
         };
-        console.log('Fetching invoices with params:', params);
-        dispatch(getInvoices(params));
+        console.log('📋 InvoiceDetailsScreen: Fetching invoices (OPTIMIZED):', params);
+        
+        dispatch(getInvoices(params))
+          .unwrap()
+          .then(() => {
+            console.log('✅ InvoiceDetailsScreen: Invoices fetched successfully');
+          })
+          .catch((error) => {
+            console.error('❌ InvoiceDetailsScreen: Invoices fetch failed:', error);
+          });
       } else {
-        console.log('⚠️ InvoiceDetailsScreen - No user email available yet');
+        console.log('⚠️ InvoiceDetailsScreen: No user email available');
       }
     }, [dispatch, selectedMonth, userInfo])
   );

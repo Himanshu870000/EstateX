@@ -243,149 +243,62 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     if (documentNumber) {
       setLoadingDocs(true);
       
-      // Create abort controller for document list fetch
-      const abortController = new AbortController();
-      abortControllerRef.current = abortController;
+      console.log('📌 BookingDetailsScreen: Fetching document list (OPTIMIZED)');
       
-      console.log('📌 BookingDetailsScreen: Starting document list fetch with retry mechanism');
-      
-      // Use retry mechanism for document list fetch
-      executeSapApiWithRetry(
-        () => dispatch(getSapDocumentList({ documentNumber: documentNumber})).unwrap(),
-        'Booking Document List Fetch',
-        false // isPdfRequest = false
-      )
-        .finally(() => {
+      // Dispatch directly - retry and caching handled by sapApiClient
+      dispatch(getSapDocumentList({ documentNumber: documentNumber}))
+        .unwrap()
+        .then(() => {
+          console.log('✅ Document list fetched successfully');
           setLoadingDocs(false);
-          abortControllerRef.current = null;
         })
         .catch((error: any) => {
-          console.error('📌 BookingDetailsScreen: Document list fetch failed after retries:', error);
+          console.error('❌ Document list fetch failed:', error);
           setLoadingDocs(false);
         });
     } else {
       setLoadingDocs(false);
     }
-    
-    // Cleanup function
-    return () => {
-      if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting document list fetch on cleanup');
-        abortControllerRef.current.abort();
-        abortControllerRef.current = null;
-      }
-    };
   }, [documentNumber, dispatch]);
 
   // Fetch payment details when component mounts
   useEffect(() => {
     if (paymentDocumentNumber) {
-      console.log('🔍 Fetching payment details for paymentDocumentNumber:', paymentDocumentNumber);
-      console.log('🔍 paymentDocumentNumber type:', typeof paymentDocumentNumber);
-      console.log('🔍 paymentDocumentNumber length:', paymentDocumentNumber?.length);
+      console.log('🔍 Fetching payment details (OPTIMIZED with caching):', paymentDocumentNumber);
       
-      // Create abort controller for payment details fetch
-      const paymentAbortController = new AbortController();
-      abortControllerRef.current = paymentAbortController;
-      
-      // Use retry mechanism for payment details fetch
-      executeSapApiWithRetry(
-        () => dispatch(getSAPPaymentDetails({ documentNumber: paymentDocumentNumber })).unwrap(),
-        'Payment Details Fetch',
-        false // isPdfRequest = false
-      )
+      // Dispatch directly - retry and caching handled by sapApiClient
+      dispatch(getSAPPaymentDetails({ documentNumber: paymentDocumentNumber }))
+        .unwrap()
         .then((response: any) => {
-          // Check if request was aborted
-          if (paymentAbortController.signal.aborted) {
-            console.log('📌 Payment details fetch was aborted, ignoring result');
-            return;
-          }
-          
           console.log('✅ Payment details fetched successfully:', response);
-          console.log('✅ Payment details structure:', JSON.stringify(response, null, 2));
-          console.log('✅ Payment details.details:', response?.details);
-          console.log('✅ Payment details.details.payments:', response?.details?.payments);
           console.log('✅ Payment details.details.payments length:', response?.details?.payments?.length);
           if (response?.details?.payments?.length > 0) {
             console.log('✅ First payment item:', response.details.payments[0]);
-            console.log('✅ First payment due_date:', response.details.payments[0]?.due_date);
-            console.log('✅ First payment amount:', response.details.payments[0]?.amount);
-            console.log('✅ First payment status:', response.details.payments[0]?.status);
           }
         })
         .catch((error: any) => {
-          // Check if request was aborted
-          if (paymentAbortController.signal.aborted) {
-            console.log('📌 Payment details fetch was aborted, ignoring error');
-            return;
-          }
-          
           console.error('❌ Error fetching payment details:', error);
-          console.error('❌ Error details:', JSON.stringify(error, null, 2));
-        })
-        .finally(() => {
-          abortControllerRef.current = null;
         });
     } else {
       console.log('❌ paymentDocumentNumber is falsy:', paymentDocumentNumber);
     }
-    
-    // Cleanup function
-    return () => {
-      if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting payment details fetch on cleanup');
-        abortControllerRef.current.abort();
-        abortControllerRef.current = null;
-      }
-    };
   }, [paymentDocumentNumber, dispatch]);
 
   // Fetch SAP Statement of Account data when component mounts
   useEffect(() => {
     if (documentNumber) {
-      console.log('🔍 Fetching SAP statement data for documentNumber:', documentNumber);
+      console.log('🔍 Fetching SAP statement (OPTIMIZED with caching):', documentNumber);
       
-      // Create abort controller for statement fetch
-      const statementAbortController = new AbortController();
-      abortControllerRef.current = statementAbortController;
-      
-      // Use retry mechanism for statement fetch
-      executeSapApiWithRetry(
-        () => dispatch(getSAPStatementOfAccount({ documentNumber: documentNumber })).unwrap(),
-        'SAP Statement Fetch',
-        false // isPdfRequest = false
-      )
+      // Dispatch directly - retry and caching handled by sapApiClient
+      dispatch(getSAPStatementOfAccount({ documentNumber: documentNumber }))
+        .unwrap()
         .then((response: any) => {
-          // Check if request was aborted
-          if (statementAbortController.signal.aborted) {
-            console.log('📌 SAP statement fetch was aborted, ignoring result');
-            return;
-          }
-          
           console.log('✅ SAP statement data fetched successfully:', response);
         })
         .catch((error: any) => {
-          // Check if request was aborted
-          if (statementAbortController.signal.aborted) {
-            console.log('📌 SAP statement fetch was aborted, ignoring error');
-            return;
-          }
-          
           console.error('❌ Error fetching SAP statement data:', error);
-        })
-        .finally(() => {
-          abortControllerRef.current = null;
         });
     }
-    
-    // Cleanup function
-    return () => {
-      if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting SAP statement fetch on cleanup');
-        abortControllerRef.current.abort();
-        abortControllerRef.current = null;
-      }
-    };
   }, [documentNumber, dispatch]);
 
   // 🚀 JSI Initialization and Performance Monitoring
@@ -704,46 +617,17 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       bookingId: booking_id,
     };
 
-    // Create abort controller for booking details fetch
-    const bookingAbortController = new AbortController();
-    abortControllerRef.current = bookingAbortController;
-
-    // Use retry mechanism for booking details fetch
-    executeSapApiWithRetry(
-      () => dispatch(getBookingListDetails(params)).unwrap(),
-      'Booking Details Fetch',
-      false // isPdfRequest = false
-    )
+    console.log('📌 BookingDetailsScreen: Fetching booking details');
+    
+    // Dispatch directly - Salesforce API (not SAP, so no caching needed here)
+    dispatch(getBookingListDetails(params))
+      .unwrap()
       .then(response => {
-        // Check if request was aborted
-        if (bookingAbortController.signal.aborted) {
-          console.log('📌 Booking details fetch was aborted, ignoring result');
-          return;
-        }
-        
-        console.log('booking details inside data', response);
+        console.log('✅ Booking details fetched successfully:', response);
       })
       .catch(error => {
-        // Check if request was aborted
-        if (bookingAbortController.signal.aborted) {
-          console.log('📌 Booking details fetch was aborted, ignoring error');
-          return;
-        }
-        
-        console.error('Error fetching booking data:', error);
-      })
-      .finally(() => {
-        abortControllerRef.current = null;
+        console.error('❌ Error fetching booking data:', error);
       });
-      
-    // Cleanup function
-    return () => {
-      if (abortControllerRef.current) {
-        console.log('📌 BookingDetailsScreen: Aborting booking details fetch on cleanup');
-        abortControllerRef.current.abort();
-        abortControllerRef.current = null;
-      }
-    };
   }, []);
 
   const handleToggle = async ( item: any) => {
