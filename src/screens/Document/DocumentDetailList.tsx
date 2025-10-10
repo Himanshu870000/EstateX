@@ -372,11 +372,11 @@ const DocumentDetailList = ({ route }: any) => {
 
   // ✅ Normalize SAP docs
   const sapDocs = Array.isArray(
-    SapDocumentList?.BookingDocumentListSet?.BookingDocumentList,
+    SapDocumentList?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList,
   )
-    ? SapDocumentList.BookingDocumentListSet.BookingDocumentList
-    : SapDocumentList?.BookingDocumentListSet?.BookingDocumentList
-      ? [SapDocumentList.BookingDocumentListSet.BookingDocumentList]
+    ? SapDocumentList.bookingDocumentListSet.BookingDocumentListSet.BookingDocumentList
+    : SapDocumentList?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList
+      ? [SapDocumentList.bookingDocumentListSet.BookingDocumentListSet.BookingDocumentList]
       : [];
 
   // const documents = activeTab === 'My Documents' ? sapDocs : propertyDocuments;
@@ -570,6 +570,7 @@ const DocumentDetailList = ({ route }: any) => {
 
       console.log('📌 DocumentDetailList: Fetching document list (OPTIMIZED)');
       console.log('📌 DocumentDetailList: SapId:', documentsData.item.SapId);
+      console.log('📌 DocumentDetailList: SalesOffice:', documentsData.item.SalesOffice);
 
       // Validate SapId early and inform user
       const sapId = documentsData.item.SapId;
@@ -581,10 +582,14 @@ const DocumentDetailList = ({ route }: any) => {
         );
       }
 
+      // Get salesOffice from documentsData for dynamic SAP instance routing
+      const salesOffice = documentsData.item.SalesOffice;
+
       // Dispatch directly - retry and caching handled by sapApiClient
       dispatch(
         getSapDocumentList({
           documentNumber: documentsData.item.SapId,
+          salesOffice: salesOffice,
         }),
       )
         .unwrap()
@@ -870,6 +875,7 @@ const DocumentDetailList = ({ route }: any) => {
       getSapDocument({
         documentNumber: DocumentNumber,
         documentType: DocumentType,
+        salesOffice: documentsData.item.SalesOffice,
       }),
     )
       .unwrap()

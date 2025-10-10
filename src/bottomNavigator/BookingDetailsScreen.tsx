@@ -255,7 +255,9 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       }
       
       // Dispatch directly - retry and caching handled by sapApiClient
-      dispatch(getSapDocumentList({ documentNumber: documentNumber}))
+      // Use salesOffice from sapStatementData for dynamic SAP instance selection
+      const salesOffice = sapStatementData?.salesOffice || bookingDetails?.booking_data?.project;
+      dispatch(getSapDocumentList({ documentNumber: documentNumber, salesOffice: salesOffice}))
         .unwrap()
         .then(() => {
           console.log('✅ Document list fetched successfully');
@@ -516,7 +518,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
           
           try {
             // Fetch main applicant details using CustomerDetails API
-            const mainCustomerDetails = await getCustomerDetails(statementData.customerID);
+            const mainCustomerDetails = await getCustomerDetails(statementData.customerID, statementData.salesOffice);
             const mainSapData = mainCustomerDetails.d;
             
             console.log('✅ Main applicant details fetched:', mainSapData);
@@ -590,7 +592,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
           console.log(`🔄 Fetching details for co-applicant: ${coApplicant.id} (${coApplicant.name})`);
           
           try {
-            const customerDetails = await getCustomerDetails(coApplicant.id);
+            const customerDetails = await getCustomerDetails(coApplicant.id, statementData.salesOffice);
             const sapData = customerDetails.d;
             
             console.log(`✅ Co-applicant details fetched for ${coApplicant.id}:`, sapData);
@@ -868,84 +870,32 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       console.log('🔍 Using booking ID for PDF fetch:', bookingIdToUse);
       
       // Fetch PDF from new SAP BookingDocuments API
-      const result = await dispatch(fetchPaymentPDF({
+      const base64Content = await dispatch(fetchPaymentPDF({
         receiptNo: receiptNo,
         documentType: documentType,
-        bookingId: bookingIdToUse
+        bookingId: bookingIdToUse,
+        salesOffice: sapStatementData?.salesOffice || bookingDetails?.booking_data?.project
       })).unwrap();
       
-      console.log('✅ Payment PDF fetched successfully, size:', result.size);
+      console.log('✅ Payment PDF fetched successfully, base64 length:', base64Content.length);
       
-      // Validate PDF blob
-      if (!result || result.size === 0) {
+      // Validate base64 content
+      if (!base64Content || base64Content.length === 0) {
         throw new Error('PDF document is empty or not available');
       }
       
-      // Check if the blob contains base64 data (our custom handling)
-      if (result.type === 'application/pdf;base64') {
-        console.log('📄 Detected base64 blob, using direct base64 data');
-        
-        // Read the base64 content directly from the blob
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const base64Content = reader.result as string;
-            // console.log('📄 Base64 content length:', base64Content.length);
-          
-          // 🚀 Cache the PDF data for future use
-          if (isCacheReady) {
-            try {
-              await cachePDF(receiptNo, documentType, `Payment_${receiptNo}.pdf`, base64Content);
-              console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
-            } catch (cacheError) {
-              console.warn('⚠️ PDF Cache: Failed to cache payment PDF:', cacheError);
-            }
-          }
-          
-          setPaymentDocumentUrl(base64Content);
-          setPaymentPdfLoading(false);
-        };
-        
-        reader.onerror = () => {
-          console.error('❌ FileReader error:', reader.error);
-          setPaymentPdfLoading(false);
-          setPaymentModalVisible(false);
-          Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
-        };
-        
-        reader.readAsText(result);
-      } else {
-        // Handle normal PDF blob
-        console.log('📄 Detected normal PDF blob, converting to base64');
-        
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const base64Data = reader.result as string;
-          const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
-          
-          // 🚀 Cache the PDF data for future use
-          if (isCacheReady) {
-            try {
-              await cachePDF(receiptNo, documentType, `Payment_${receiptNo}.pdf`, base64Content);
-              console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
-            } catch (cacheError) {
-              console.warn('⚠️ PDF Cache: Failed to cache payment PDF:', cacheError);
-            }
-          }
-          
-          setPaymentDocumentUrl(base64Content);
-          setPaymentPdfLoading(false);
-        };
-        
-        reader.onerror = () => {
-          console.error('❌ FileReader error:', reader.error);
-          setPaymentPdfLoading(false);
-          setPaymentModalVisible(false);
-          Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
-        };
-        
-        reader.readAsDataURL(result);
+      // 🚀 Cache the PDF data for future use
+      if (isCacheReady) {
+        try {
+          await cachePDF(receiptNo, documentType, `Payment_${receiptNo}.pdf`, base64Content);
+          console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
+        } catch (cacheError) {
+          console.warn('⚠️ PDF Cache: Failed to cache payment PDF:', cacheError);
+        }
       }
       
+      setPaymentDocumentUrl(base64Content);
+      setPaymentPdfLoading(false);
     } catch (error: any) {
       console.error('❌ Error fetching payment PDF:', error);
       
@@ -1111,113 +1061,41 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       
       console.log('🔍 Using booking ID for PDF download:', bookingIdToUse);
       
-      const result = await dispatch(fetchPaymentPDF({
+      const base64Content = await dispatch(fetchPaymentPDF({
         receiptNo: receiptNo,
         documentType: documentType,
-        bookingId: bookingIdToUse
+        bookingId: bookingIdToUse,
+        salesOffice: sapStatementData?.salesOffice || bookingDetails?.booking_data?.project
       })).unwrap();
       
-      console.log('✅ Payment PDF fetched for download, size:', result.size);
+      console.log('✅ Payment PDF fetched for download, base64 length:', base64Content.length);
       
-      // Validate PDF blob
-      if (!result || result.size === 0) {
+      // Validate base64 content
+      if (!base64Content || base64Content.length === 0) {
         throw new Error('PDF document is empty or not available');
       }
       
-      // Check if the blob contains base64 data (our custom handling)
-      if (result.type === 'application/pdf;base64') {
-        console.log('📄 Detected base64 blob for download, using direct base64 data');
-        
-        // Read the base64 content directly from the blob
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const base64Content = reader.result as string;
-            // console.log('📄 Base64 content length for download:', base64Content.length);
-            
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-            const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
-            
-            let downloadPath: string;
-            if (Platform.OS === 'android') {
-              downloadPath = `/storage/emulated/0/Download/${fileName}`;
-            } else {
-              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-            }
-            
-            console.log('📁 Saving PDF to:', downloadPath);
-            
-            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-            console.log('✅ PDF downloaded successfully to:', downloadPath);
-            
-            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-            Alert.alert(
-              'Download Complete',
-              `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-              [{ text: 'OK' }]
-            );
-            
-          } catch (writeError) {
-            console.error('❌ Error writing download file:', writeError);
-            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-            Alert.alert('Download Failed', 'Failed to save PDF file to device.');
-          }
-        };
-        
-        reader.onerror = () => {
-          console.error('❌ FileReader error:', reader.error);
-          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert('Download Failed', 'Failed to process PDF data.');
-        };
-        
-        reader.readAsText(result);
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
+      
+      let downloadPath: string;
+      if (Platform.OS === 'android') {
+        downloadPath = `/storage/emulated/0/Download/${fileName}`;
       } else {
-        // Handle normal PDF blob
-        console.log('📄 Detected normal PDF blob for download, converting to base64');
-        
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const base64Data = reader.result as string;
-            const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
-            
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-            const fileName = `Payment_${receiptNo}_${timestamp}.pdf`;
-            
-            let downloadPath: string;
-            if (Platform.OS === 'android') {
-              downloadPath = `/storage/emulated/0/Download/${fileName}`;
-            } else {
-              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-            }
-            
-            console.log('📁 Saving PDF to:', downloadPath);
-            
-            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-            console.log('✅ PDF downloaded successfully to:', downloadPath);
-            
-            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-            Alert.alert(
-              'Download Complete',
-              `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-              [{ text: 'OK' }]
-            );
-            
-          } catch (writeError) {
-            console.error('❌ Error writing download file:', writeError);
-            setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-            Alert.alert('Download Failed', 'Failed to save PDF file to device.');
-          }
-        };
-        
-        reader.onerror = () => {
-          console.error('❌ FileReader error:', reader.error);
-          setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-          Alert.alert('Download Failed', 'Failed to process PDF data.');
-        };
-        
-        reader.readAsDataURL(result);
+        downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
       }
+      
+      console.log('📁 Saving PDF to:', downloadPath);
+      
+      await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+      console.log('✅ PDF downloaded successfully to:', downloadPath);
+      
+      setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
+      Alert.alert(
+        'Download Complete',
+        `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+        [{ text: 'OK' }]
+      );
       
     } catch (error: any) {
       console.error('❌ Error downloading payment PDF:', error);
@@ -1489,7 +1367,35 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   // Use enhanced applicants data instead of original
   console.log('Enhanced applicants:', enhancedApplicants);
 
-  const documents = (SapDocumentList as any)?.BookingDocumentListSet?.BookingDocumentList || [];
+  // Debug logging for SapDocumentList structure
+  console.log('🔍 SapDocumentList structure:', SapDocumentList);
+  console.log('🔍 SapDocumentList keys:', SapDocumentList ? Object.keys(SapDocumentList) : 'null');
+  console.log('🔍 bookingDetails structure:', bookingDetails);
+  console.log('🔍 bookingDetails.booking_data:', bookingDetails?.booking_data);
+  
+  // Try multiple data sources for documents
+  const sapDocuments = (SapDocumentList as any)?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList || 
+                      (SapDocumentList as any)?.BookingDocumentListSet?.BookingDocumentList || [];
+  
+  // Check if there are any documents in booking details as fallback
+  const fallbackDocuments = bookingDetails?.booking_data?.documents || [];
+  
+  // Also check for documents in the route params (from Salesforce)
+  const routeDocuments = (route?.params?.item as any)?.documents || [];
+  
+  // Use SAP documents if available, otherwise try route documents, then fallback
+  const documents = sapDocuments.length > 0 ? sapDocuments : 
+                   routeDocuments.length > 0 ? routeDocuments : 
+                   fallbackDocuments;
+  
+  console.log('🔍 SAP documents:', sapDocuments);
+  console.log('🔍 SAP documents length:', sapDocuments.length);
+  console.log('🔍 Route documents:', routeDocuments);
+  console.log('🔍 Route documents length:', routeDocuments.length);
+  console.log('🔍 Fallback documents:', fallbackDocuments);
+  console.log('🔍 Fallback documents length:', fallbackDocuments.length);
+  console.log('🔍 Final documents:', documents);
+  console.log('🔍 Final documents length:', documents.length);
 
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';

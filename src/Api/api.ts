@@ -11,6 +11,7 @@ import {
   SAP_COOKIE,
 } from '../constants/server_constants';
 import {SFDC_AUTH_TOKEN} from '../constants/async_constants';
+import { sapApiClient } from './sapApiClient';
 
 let tokenRetrievalAttempts = 0;
 const maxTokenRetrievalAttempts = 3;
@@ -236,13 +237,12 @@ export const getStatementOfAccount = async (documentNumber: string): Promise<Sta
 };
 
 // Get Customer Details
-export const getCustomerDetails = async (customerId: string): Promise<CustomerDetailsResponse> => {
+export const getCustomerDetails = async (customerId: string, salesOffice?: string | null): Promise<CustomerDetailsResponse> => {
   try {
-    const response = await sapApi.get<CustomerDetailsResponse>(
-      `/CustomerDetails?%24Customer=%27${customerId}%27`
-    );
-    console.log('Customer Details response:', response.data);
-    return response.data;
+    // Use the new dynamic SAP client with salesOffice parameter
+    const data = await sapApiClient.getCustomerDetails(customerId, salesOffice);
+    console.log('Customer Details response:', data);
+    return data;
   } catch (error) {
     console.error('Error fetching Customer Details:', error);
     throw error;
