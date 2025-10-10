@@ -123,6 +123,7 @@ import EyeBlue from '../assets/SVGImages/Bookings/EyeBlue.svg';
 import DownloadBlue from '../assets/SVGImages/Bookings/DownloadBlue.svg';
 import Person from '../assets/SVGImages/Refer/Person.svg';
 import video_icon from '../assets/SVGImages/Projects/video_icon.svg';
+import play_icon from '../assets/SVGImages/Projects/PlayIcon.svg';
 import Booking_Logo from '../assets/SVGImages/BotttomNavigation/Booking_Logo.svg';
 import Booking_White_Logo from '../assets/SVGImages/BotttomNavigation/Booking_White_Logo.svg';
 import Project_Logo from '../assets/SVGImages/BotttomNavigation/Project_Logo.svg';
@@ -288,6 +289,7 @@ const Imagepath = {
   DOWNLOAD_BLUE_SVG: DownloadBlue,
   PERSON_SVG: Person,
   VIDEO_ICON: video_icon,
+  PLAY_ICON:play_icon,
   BOOKING_LOGO_SVG: Booking_Logo,
   BOOKING_WHITE_LOGO_SVG: Booking_White_Logo,
   HOME_LOGO_SVG: Home_Logo,

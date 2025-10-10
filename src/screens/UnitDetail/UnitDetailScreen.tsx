@@ -261,7 +261,6 @@ const UnitDetailScreen = () => {
             ],
           ])}
         </Accordion>
-
         <Accordion title="Additional Charges">
           {renderDetailRows([
             [

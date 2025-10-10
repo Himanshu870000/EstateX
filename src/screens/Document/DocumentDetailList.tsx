@@ -17,21 +17,20 @@ import {
   Image,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/type';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { WebView } from 'react-native-webview';
-import { wp } from '../../Utils/Responsive';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {WebView} from 'react-native-webview';
+import {wp} from '../../Utils/Responsive';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { useSelector } from 'react-redux';
-import {
-   useAppDispatch } from '../../screens/SplashScreen';
+import {ThemeContext} from '../../theme/ThemeProvider';
+import {useSelector} from 'react-redux';
+import {useAppDispatch} from '../../screens/SplashScreen';
 import {
   getSapDocument,
   getSapDocumentList,
@@ -42,8 +41,8 @@ import RNFetchBlob from 'react-native-blob-util';
 import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { pick, keepLocalCopy } from '@react-native-documents/picker';
-import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import {pick, keepLocalCopy} from '@react-native-documents/picker';
+import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
 let PDFJSI: any = null;
@@ -78,7 +77,8 @@ try {
     `🔍 PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`,
   );
   console.log(
-    `🔍 usePDFJSI found: ${usePDFJSI ? '✅' : '❌'
+    `🔍 usePDFJSI found: ${
+      usePDFJSI ? '✅' : '❌'
     } (type: ${typeof usePDFJSI})`,
   );
 
@@ -102,7 +102,6 @@ try {
     (error as Error).message,
   );
 }
-
 
 // 🚀 Release Build Safety: Create fallback JSI functions
 if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
@@ -131,11 +130,11 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     },
     renderPageDirect: async () => {
       console.log('🛡️ JSI Fallback: renderPageDirect called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     getPageMetrics: async () => {
       console.log('🛡️ JSI Fallback: getPageMetrics called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     preloadPagesDirect: async () => {
       console.log('🛡️ JSI Fallback: preloadPagesDirect called');
@@ -143,7 +142,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     },
     getCacheMetrics: async () => {
       console.log('🛡️ JSI Fallback: getCacheMetrics called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     clearCacheDirect: async () => {
       console.log('🛡️ JSI Fallback: clearCacheDirect called');
@@ -159,7 +158,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     },
     getPerformanceMetrics: async () => {
       console.log('🛡️ JSI Fallback: getPerformanceMetrics called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     setRenderQuality: async () => {
       console.log('🛡️ JSI Fallback: setRenderQuality called');
@@ -196,11 +195,11 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       clearCache: () => Promise.resolve(false),
       optimizeMemory: () => Promise.resolve(false),
       setRenderQuality: () => Promise.resolve(false),
-      updatePerformanceMetrics: () => { },
+      updatePerformanceMetrics: () => {},
       getPerformanceHistory: () => [],
-      clearPerformanceHistory: () => { },
+      clearPerformanceHistory: () => {},
       createPDFInstance: () => Promise.resolve('fallback'),
-      removePDFInstance: () => { },
+      removePDFInstance: () => {},
       getPDFInstances: () => [],
     };
   };
@@ -216,7 +215,7 @@ import FastImage from 'react-native-fast-image';
 
 const TABS = ['My Documents', 'Project Documents', 'TDS'];
 
-const DocumentDetailList = ({ route }: any) => {
+const DocumentDetailList = ({route}: any) => {
   const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -258,7 +257,6 @@ const DocumentDetailList = ({ route }: any) => {
   const [checkingPermissions, setCheckingPermissions] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [tdsModalVisible, setTdsModalVisible] = useState(false);
-  
 
   // TextInput ref for proper focus management
   const invoiceNumberRef = useRef<TextInput>(null);
@@ -266,32 +264,32 @@ const DocumentDetailList = ({ route }: any) => {
   // 🚀 JSI Hook Integration with Fallback
   const jsiHookResult = usePDFJSI
     ? usePDFJSI({
-      autoInitialize: true,
-      enablePerformanceTracking: true,
-      enableCaching: true,
-      maxCacheSize: 200,
-    })
+        autoInitialize: true,
+        enablePerformanceTracking: true,
+        enableCaching: true,
+        maxCacheSize: 200,
+      })
     : {
-      isJSIAvailable: false,
-      isInitialized: false,
-      renderPage: () =>
-        Promise.resolve({ success: false, error: 'JSI not available' }),
-      getPageMetrics: () =>
-        Promise.resolve({ success: false, error: 'JSI not available' }),
-      preloadPages: () => Promise.resolve(false),
-      searchText: () => Promise.resolve([]),
-      getCacheMetrics: () =>
-        Promise.resolve({ success: false, error: 'JSI not available' }),
-      clearCache: () => Promise.resolve(false),
-      optimizeMemory: () => Promise.resolve(false),
-      setRenderQuality: () => Promise.resolve(false),
-      updatePerformanceMetrics: () => { },
-      getPerformanceHistory: () => [],
-      clearPerformanceHistory: () => { },
-      createPDFInstance: () => Promise.resolve('fallback'),
-      removePDFInstance: () => { },
-      getPDFInstances: () => [],
-    };
+        isJSIAvailable: false,
+        isInitialized: false,
+        renderPage: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        getPageMetrics: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        preloadPages: () => Promise.resolve(false),
+        searchText: () => Promise.resolve([]),
+        getCacheMetrics: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        clearCache: () => Promise.resolve(false),
+        optimizeMemory: () => Promise.resolve(false),
+        setRenderQuality: () => Promise.resolve(false),
+        updatePerformanceMetrics: () => {},
+        getPerformanceHistory: () => [],
+        clearPerformanceHistory: () => {},
+        createPDFInstance: () => Promise.resolve('fallback'),
+        removePDFInstance: () => {},
+        getPDFInstances: () => [],
+      };
 
   const {
     isJSIAvailable,
@@ -312,7 +310,7 @@ const DocumentDetailList = ({ route }: any) => {
     getPDFInstances,
   } = jsiHookResult;
 
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const navigation =
@@ -376,8 +374,8 @@ const DocumentDetailList = ({ route }: any) => {
   )
     ? SapDocumentList.BookingDocumentListSet.BookingDocumentList
     : SapDocumentList?.BookingDocumentListSet?.BookingDocumentList
-      ? [SapDocumentList.BookingDocumentListSet.BookingDocumentList]
-      : [];
+    ? [SapDocumentList.BookingDocumentListSet.BookingDocumentList]
+    : [];
 
   // const documents = activeTab === 'My Documents' ? sapDocs : propertyDocuments;
   // Use documents from documentsData as fallback if SapDocumentList is not available
@@ -513,7 +511,9 @@ const DocumentDetailList = ({ route }: any) => {
   useEffect(() => {
     const fallbackTimer = setTimeout(() => {
       if (!jsiInitializationComplete) {
-        console.log('🚀 DocumentDetailList: Setting JSI initialization complete as fallback');
+        console.log(
+          '🚀 DocumentDetailList: Setting JSI initialization complete as fallback',
+        );
         setJsiInitializationComplete(true);
         setJsiPerformanceMode('bridge');
       }
@@ -549,7 +549,8 @@ const DocumentDetailList = ({ route }: any) => {
       for (const method of methods) {
         const methodExists = typeof PDFJSI[method] === 'function';
         console.log(
-          `🧪 JSI Method ${method}: ${methodExists ? '✅ Available' : '❌ Missing'
+          `🧪 JSI Method ${method}: ${
+            methodExists ? '✅ Available' : '❌ Missing'
           }`,
         );
       }
@@ -957,7 +958,7 @@ const DocumentDetailList = ({ route }: any) => {
           Alert.alert(
             'Document Notice',
             'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
-            [{ text: 'OK' }],
+            [{text: 'OK'}],
           );
         }
       })
@@ -1006,7 +1007,7 @@ const DocumentDetailList = ({ route }: any) => {
 
   const isInvoiceNumberValid = (number: string) => {
     const isValid = number.trim() !== '';
-    console.log('🔍 Invoice validation:', { number, isValid });
+    console.log('🔍 Invoice validation:', {number, isValid});
     return isValid;
   };
 
@@ -1063,7 +1064,7 @@ const DocumentDetailList = ({ route }: any) => {
           'Open Settings Manually',
           'Please go to:\n\nSettings > Privacy & Security > Photos\n\nThen find "Ramky" and enable photo access.',
           [
-            { text: 'OK' },
+            {text: 'OK'},
             {
               text: 'Try Again',
               onPress: () => {
@@ -1081,7 +1082,7 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert(
         'Settings',
         'Unable to open settings automatically. Please go to Settings > Privacy & Security > Photos to enable permission for this app.',
-        [{ text: 'OK' }],
+        [{text: 'OK'}],
       );
     }
   };
@@ -1134,7 +1135,7 @@ const DocumentDetailList = ({ route }: any) => {
                 Alert.alert(
                   'Permission Required',
                   'File access permission is required to select documents. Please grant the permission when prompted.',
-                  [{ text: 'OK' }],
+                  [{text: 'OK'}],
                 );
                 return false;
               }
@@ -1145,7 +1146,7 @@ const DocumentDetailList = ({ route }: any) => {
                 'Permission Required',
                 'File access permission is required to select documents. Please enable it in your device settings.',
                 [
-                  { text: 'Cancel', style: 'cancel' },
+                  {text: 'Cancel', style: 'cancel'},
                   {
                     text: 'Open Settings',
                     onPress: () => {
@@ -1174,7 +1175,7 @@ const DocumentDetailList = ({ route }: any) => {
               Alert.alert(
                 'Permission Required',
                 'File access permission is required to select documents. Please grant the permission when prompted.',
-                [{ text: 'OK' }],
+                [{text: 'OK'}],
               );
               return false;
             }
@@ -1185,7 +1186,7 @@ const DocumentDetailList = ({ route }: any) => {
               'Permission Required',
               'File access permission is required to select documents. Please enable it in your device settings.',
               [
-                { text: 'Cancel', style: 'cancel' },
+                {text: 'Cancel', style: 'cancel'},
                 {
                   text: 'Open Settings',
                   onPress: () => {
@@ -1236,7 +1237,7 @@ const DocumentDetailList = ({ route }: any) => {
         Alert.alert(
           'Permission Required',
           'File access permission is required to select documents. You can try again or enable the permission in your device settings.',
-          [{ text: 'OK', style: 'default' }],
+          [{text: 'OK', style: 'default'}],
         );
         return; // Don't proceed if permission is not granted
       }
@@ -1562,7 +1563,7 @@ const DocumentDetailList = ({ route }: any) => {
     <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        style={{ width: wp('100') }}>
+        style={{width: wp('100')}}>
         <BackButton onPress={() => navigation.goBack()} />
 
         <BaseTextBold style={styles.headerTitle}>
@@ -1627,7 +1628,7 @@ const DocumentDetailList = ({ route }: any) => {
                   style={[
                     styles.iconButton,
                     loadingDocId === item.DocumentType &&
-                    styles.iconButtonLoading,
+                      styles.iconButtonLoading,
                   ]}
                   disabled={loadingDocId === item.DocumentType}>
                   {loadingDocId === item.DocumentType ? (
@@ -1638,7 +1639,7 @@ const DocumentDetailList = ({ route }: any) => {
                   ) : colors.currentTheme === 'light' ? (
                     <Imagepath.EYE_P width={28} height={28} />
                   ) : (
-                    <Imagepath.Eye_D width={28} height={28} />
+                    <Imagepath.EYE_DARK width={28} height={28} />
                   )}
                 </TouchableOpacity>
               </View>
@@ -1742,8 +1743,8 @@ const DocumentDetailList = ({ route }: any) => {
                           <BaseText style={styles.fileSize}>
                             {selectedTDSFile.size
                               ? `${(selectedTDSFile.size / 1024 / 1024).toFixed(
-                                1,
-                              )}MB`
+                                  1,
+                                )}MB`
                               : '0.0MB'}
                           </BaseText>
                         </View>
@@ -1763,7 +1764,7 @@ const DocumentDetailList = ({ route }: any) => {
                       style={[
                         styles.filePickerButton,
                         permissionDenied && styles.filePickerButtonError,
-                        { justifyContent: 'center' },
+                        {justifyContent: 'center'},
                       ]}
                       onPress={() => {
                         if (invoiceNumberRef.current) {
@@ -1792,8 +1793,8 @@ const DocumentDetailList = ({ route }: any) => {
                               ? 'Requesting Permission...'
                               : 'Checking Permissions...'
                             : permissionDenied
-                              ? 'Permission Required - Tap to Retry'
-                              : 'Select File'}
+                            ? 'Permission Required - Tap to Retry'
+                            : 'Select File'}
                         </BaseText>
                         {checkingPermissions && (
                           <ActivityIndicator
@@ -1814,7 +1815,7 @@ const DocumentDetailList = ({ route }: any) => {
                     {
                       backgroundColor:
                         colors.currentTheme === 'dark'
-                          ? GlobalStyles.colors.White
+                          ? GlobalStyles.colors.Dark_Blue
                           : GlobalStyles.colors.Dark_Blue,
                     },
                     (() => {
@@ -1879,8 +1880,8 @@ const DocumentDetailList = ({ route }: any) => {
       {modalVisible && (
         <>
           {jsiInitializationComplete &&
-            isJSIAvailable &&
-            jsiPerformanceMode === 'jsi' ? (
+          isJSIAvailable &&
+          jsiPerformanceMode === 'jsi' ? (
             <EnhancedPdfModal
               visible={modalVisible}
               onClose={() => setModalVisible(false)}
@@ -2067,7 +2068,7 @@ const style = (colors: any) =>
       paddingHorizontal: 12,
       paddingVertical: 12,
       fontSize: RFValue(14),
-      color: colors.text1,
+      color: GlobalStyles.colors.Black,
       backgroundColor: GlobalStyles.colors.White,
     },
     textInputError: {
