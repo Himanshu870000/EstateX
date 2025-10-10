@@ -5,9 +5,9 @@ import {
   SafeAreaView,
   StatusBar,
   FlatList,
-  AppState,
   Platform,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import DocumentCard from '../../components/DocumentCard';
 import {useNavigation} from '@react-navigation/native';
@@ -27,16 +27,16 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 type DocumentItem = {
-  id: string;
-  title: string;
-  subtitle: string;
+  project_id: string;
+  project_name: string;
+  document_types: string[];
 };
 
 const DocumentListScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useDispatch<AppDispatch>();
-  const currentUser = useSelector((state: AppState) => state.user?.userInfo);
+  const currentUser = useSelector((state: any) => state.user?.userInfo);
 
   const {documents} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
@@ -46,12 +46,29 @@ const DocumentListScreen = () => {
   const styles = style(colors);
 
   const fetchDocuments = useCallback(async () => {
+    console.log('📌 DocumentListScreen: Fetching documents (OPTIMIZED)');
     setLoading(true);
     const params = {
       userEmail: currentUser?.customerData?.matchedUser?.Email,
     };
-    await dispatch(getDocuments(params));
-    setLoading(false);
+    
+    try {
+      await dispatch(getDocuments(params)).unwrap();
+      console.log('✅ DocumentListScreen: Documents fetched successfully');
+    } catch (error: any) {
+      console.error('❌ DocumentListScreen: Documents fetch failed:', error);
+      const docsAny: any = documents as any;
+      const sapIdHint = (docsAny?.projects?.[0]?.SapId) ||
+        (docsAny?.projects?.[0]?.booking_id) ||
+        (docsAny?.projects?.[0]?.project_id);
+      Alert.alert(
+        'SAP Error',
+        `Unable to fetch document data from SAP.${sapIdHint ? `\nSapId: ${sapIdHint}` : ''}\nPlease try again later or contact support.`,
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [dispatch, currentUser]);
 
   useEffect(() => {
@@ -63,14 +80,6 @@ const DocumentListScreen = () => {
     await fetchDocuments();
     setRefreshing(false);
   };
-
-  useEffect(() => {
-    setLoading(true);
-    const params = {
-      userEmail: currentUser?.customerData?.matchedUser?.Email,
-    };
-    dispatch(getDocuments(params)).finally(() => setLoading(false));
-  }, [dispatch]);
 
   const renderShimmer = () => (
     <View style={styles.shimmerWrapper}>
@@ -105,7 +114,7 @@ const DocumentListScreen = () => {
           title={item?.project_name}
           subtitle={item?.document_types?.join(', ')}
           onPress={() =>
-            navigation.navigate('DocumentDetailList', {item: item})
+            navigation.navigate('DocumentDetailList', {item: item} as any)
           }
           imageType={index % 2 === 0 ? 'doc1' : 'doc2'}
         />

@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -55,50 +56,47 @@ const InvoiceList = () => {
   console.log('📋 InvoiceList - Invoices array:', invoices?.invoices);
   console.log('📋 InvoiceList - Current user:', currentUser?.customerData?.matchedUser?.Email);
 
-    useFocusEffect(
-      React.useCallback(() => {
-        if (currentUser?.customerData?.matchedUser?.Email) {
-          const params = {
-            userEmail: currentUser.customerData.matchedUser.Email,
-          };
-          console.log('📋 InvoiceList - Fetching invoices with params:', params);
-          dispatch(getInvoices(params));
-        } else {
-          console.log('⚠️ InvoiceList - No user email available yet');
-        }
-      }, [dispatch, currentUser])
-    );
-    const fetchInvoices = useCallback(() => {
-      if (currentUser?.customerData?.matchedUser?.Email) {
-        const params = {
-          userEmail: currentUser.customerData.matchedUser.Email,
-        };
-        console.log('📋 InvoiceList - Fetching invoices with params:', params);
-        dispatch(getInvoices(params));
-      } else {
-        console.log('⚠️ InvoiceList - No user email available for fetchInvoices');
+  const fetchInvoices = useCallback(async () => {
+    if (currentUser?.customerData?.matchedUser?.Email) {
+      const params = {
+        userEmail: currentUser.customerData.matchedUser.Email,
+      };
+      console.log('📋 InvoiceList: Fetching invoices (OPTIMIZED):', params);
+      
+      try {
+        await dispatch(getInvoices(params)).unwrap();
+        console.log('✅ InvoiceList: Invoices fetched successfully');
+      } catch (error: any) {
+        console.error('❌ InvoiceList: Invoices fetch failed:', error);
+        const invAny: any = invoices as any;
+        const sapIdHint = (invAny?.invoices?.[0]?.UpdatedInvoice?.[0]?.SapId) ||
+          (invAny?.invoices?.[0]?.details?.booking_id) ||
+          (invAny?.invoices?.[0]?.booking_id);
+        Alert.alert(
+          'SAP Error',
+          `Unable to fetch invoice data from SAP.${sapIdHint ? `\nSapId: ${sapIdHint}` : ''}\nPlease try again later or contact support.`,
+          [{ text: 'OK' }]
+        );
       }
-    }, [dispatch, currentUser]);
+    } else {
+      console.log('⚠️ InvoiceList: No user email available');
+    }
+  }, [dispatch, currentUser]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchInvoices();
+    }, [fetchInvoices])
+  );
     
-    // Add useEffect to handle initial data fetch when user becomes available
-    useEffect(() => {
-      if (currentUser?.customerData?.matchedUser?.Email && !invoices?.invoices && !loading) {
-        console.log('📋 InvoiceList - Initial fetch triggered by user data availability');
-        fetchInvoices();
-      }
-    }, [currentUser, invoices?.invoices, loading, fetchInvoices]);
-    
-    const onRefresh = useCallback(() => {
-      setRefreshing(true);
-      if (currentUser?.customerData?.matchedUser?.Email) {
-        fetchInvoices();
-      } else {
-        console.log('⚠️ InvoiceList - No user email available for refresh');
-      }
-      setTimeout(() => {
-        setRefreshing(false);
-      }, 1000); // small delay for smoother UI
-    }, [fetchInvoices, currentUser]);
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchInvoices();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchInvoices]);
 
 
   const renderInvoiceItem = ({ item, index }: any) => {

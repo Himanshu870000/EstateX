@@ -16,6 +16,7 @@ import AppNavigator from './src/navigation/AppNavigations';
 import GlobalStyles from './src/assets/GlobalStyles/ColorCode';
 import ImageLoadingProvider from './src/context/ImageLoadingContext';
 import GlobalImageLoader from './src/components/Common/GlobalImageLoader';
+import { clearOldSAPCache } from './src/Utils/clearSapCache';
 
 // Ignore specific warnings that might be causing issues
 LogBox.ignoreLogs([
@@ -40,9 +41,17 @@ export default function App() {
       }
     };
 
+    const initializeApp = async () => {
+      // Clear old SAP cache (one-time fix for data structure change)
+      await clearOldSAPCache();
+      
+      // Then refresh token
+      getToken();
+    };
+
     // Add a small delay to ensure the app is fully loaded
     const timer = setTimeout(() => {
-      getToken();
+      initializeApp();
     }, 1000);
 
     return () => clearTimeout(timer);
