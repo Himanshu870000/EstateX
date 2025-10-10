@@ -276,6 +276,15 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   useFocusEffect(
     React.useCallback(() => {
       if (userInfo?.customerData?.matchedUser?.Email) {
+        // Validate SapId early and inform user
+        const sapId = item?.UpdatedInvoice?.[0]?.SapId || item?.details?.SapId;
+        if (!sapId || typeof sapId !== 'string' || sapId.trim().length < 6) {
+          Alert.alert(
+            'Missing Booking ID',
+            'Your account does not have a valid Booking/SAP ID linked. Some invoice data may be unavailable. Please contact support.',
+            [{ text: 'OK' }]
+          );
+        }
         const params = {
           userEmail: userInfo.customerData.matchedUser.Email,
           filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
@@ -287,8 +296,14 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           .then(() => {
             console.log('✅ InvoiceDetailsScreen: Invoices fetched successfully');
           })
-          .catch((error) => {
+          .catch((error: any) => {
             console.error('❌ InvoiceDetailsScreen: Invoices fetch failed:', error);
+            const sapIdHint = sapId ? `\nSapId: ${sapId}` : '';
+            Alert.alert(
+              'SAP Error',
+              `Unable to fetch invoice data from SAP.${sapIdHint}\nPlease try again later or contact support.`,
+              [{ text: 'OK' }]
+            );
           });
       } else {
         console.log('⚠️ InvoiceDetailsScreen: No user email available');

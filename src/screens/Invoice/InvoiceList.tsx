@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -65,8 +66,17 @@ const InvoiceList = () => {
       try {
         await dispatch(getInvoices(params)).unwrap();
         console.log('✅ InvoiceList: Invoices fetched successfully');
-      } catch (error) {
+      } catch (error: any) {
         console.error('❌ InvoiceList: Invoices fetch failed:', error);
+        const invAny: any = invoices as any;
+        const sapIdHint = (invAny?.invoices?.[0]?.UpdatedInvoice?.[0]?.SapId) ||
+          (invAny?.invoices?.[0]?.details?.booking_id) ||
+          (invAny?.invoices?.[0]?.booking_id);
+        Alert.alert(
+          'SAP Error',
+          `Unable to fetch invoice data from SAP.${sapIdHint ? `\nSapId: ${sapIdHint}` : ''}\nPlease try again later or contact support.`,
+          [{ text: 'OK' }]
+        );
       }
     } else {
       console.log('⚠️ InvoiceList: No user email available');

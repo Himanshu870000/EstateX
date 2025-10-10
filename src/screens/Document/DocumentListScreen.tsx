@@ -7,6 +7,7 @@ import {
   FlatList,
   Platform,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import DocumentCard from '../../components/DocumentCard';
 import {useNavigation} from '@react-navigation/native';
@@ -54,8 +55,17 @@ const DocumentListScreen = () => {
     try {
       await dispatch(getDocuments(params)).unwrap();
       console.log('✅ DocumentListScreen: Documents fetched successfully');
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ DocumentListScreen: Documents fetch failed:', error);
+      const docsAny: any = documents as any;
+      const sapIdHint = (docsAny?.projects?.[0]?.SapId) ||
+        (docsAny?.projects?.[0]?.booking_id) ||
+        (docsAny?.projects?.[0]?.project_id);
+      Alert.alert(
+        'SAP Error',
+        `Unable to fetch document data from SAP.${sapIdHint ? `\nSapId: ${sapIdHint}` : ''}\nPlease try again later or contact support.`,
+        [{ text: 'OK' }]
+      );
     } finally {
       setLoading(false);
     }

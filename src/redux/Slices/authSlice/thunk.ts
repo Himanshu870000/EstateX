@@ -9,14 +9,17 @@ import { firestore } from '../../../config/firebaseConfig';
 import { sapApiClient } from '../../../Api/sapApiClient';
 
 
-// SAP API Credentials
-const SAP_USERNAME = 'sb-f3945bb7-eadf-4b64-bbc4-a3ccb47173b5!b405227|it-rt-ramky-test-tyduy8ui!b182722';
-const SAP_PASSWORD = 'c4cb8013-d03c-4ac3-9aee-53d4736d4d4e$mhe2SgyX6QtlxJMX4p_gDJhAJLlN5ZJ5n0cjDauHdyA=';
-const SAP_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/InvoiceDetails';
-const SAP_PDF_BASE_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test';
-const SAP_STATEMENT_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/StatementOfAccount';
-const SAP_PAYMENT_DETAILS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/PaymentDetails';
-const SAP_BOOKING_DOCUMENTS_URL = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments';
+// Import SAP API Credentials from server_constants.ts
+import {
+  SAP_USERNAME,
+  SAP_PASSWORD,
+  SAP_BASE_URL,
+  SAP_INVOICE_DETAILS_URL,
+  SAP_STATEMENT_URL,
+  SAP_PAYMENT_DETAILS_URL,
+  SAP_BOOKING_DOCUMENTS_URL,
+  SFDC_HANDOVER_ENDPOINT
+} from '../../../constants/server_constants';
 
 // Standardized SAP API Retry Configuration
 const SAP_RETRY_CONFIG = {
@@ -119,7 +122,7 @@ export const testSAPRequest = createAsyncThunk(
       console.log("🧪 Testing exact curl request replication...");
 
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
+      const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
 
       console.log("🌐 Test URL:", url);
       console.log("🔑 Test Credentials:", credentials);
@@ -183,7 +186,7 @@ export const quickSAPTest = createAsyncThunk(
       console.log("🚀 QUICK SAP TEST - Testing with document 3000013727, type S01");
 
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?%24DocumentNumber=%273000013727%27&DocumentType=%27S01%27&BookingID=%27%27`;
+      const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%273000013727%27&DocumentType=%27S01%27&BookingID=%27%27`;
 
       console.log("🔧 QUICK TEST URL:", url);
       console.log("🔧 QUICK TEST CREDENTIALS:", credentials);
@@ -411,7 +414,7 @@ export const getSapDocumentList = createAsyncThunk(
         });
 
         const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-        const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?$DocumentNumber='${documentNumber}'`;
+        const url = `${SAP_BOOKING_DOCUMENTS_URL}?$DocumentNumber='${documentNumber}'`;
 
         console.log("🌐 SAP Document List URL:", url);
         console.log("🔑 Credentials (first 50 chars):", credentials.substring(0, 50));
@@ -638,7 +641,7 @@ export const getSapDocument = createAsyncThunk(
 
         const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
         // Use exact same URL format as working curl
-        const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
+        const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
 
         console.log("🔧 FORCE RELOAD CHECK - New URL format:", url);
 
@@ -834,7 +837,7 @@ export const getStatementAccount = createAsyncThunk(
   async (documentNumber: string, { rejectWithValue }) => {
     try {
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      const url = `https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/StatementOfAccount?$DocumentNumber='${documentNumber}'&$format=json`;
+      const url = `${SAP_STATEMENT_URL}?$DocumentNumber='${documentNumber}'&$format=json`;
 
       const response = await fetch(url, {
         method: "GET",
@@ -990,7 +993,7 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
       console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
 
-      const url = `${SAP_PDF_BASE_URL}/BookingDocuments?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=''`;
+      const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=''`;
       console.log('🌐 PDF API URL:', url);
 
       const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
@@ -2539,7 +2542,7 @@ export const updateHandover = createAsyncThunk(
   async (payload: UpdateHandoverPayload, { rejectWithValue }) => {
     try {
       const { userEmail, handover_id, line_items } = payload;
-      // const url = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`;
+      // const url = `${SFDC_HANDOVER_ENDPOINT}?userEmail=${userEmail}&handover_id=${handover_id}`;
       // console.log('url',url)
       const response = await SF_APIS.put(
         `/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
@@ -2847,7 +2850,7 @@ export const getNewHandoverData = createAsyncThunk<
     const unencodedUrl = `apexrest/handover?userEmail=${userEmail}&selectedProject=${selectedProject}&_t=${timestamp}`;
 
     // Try direct axios call with full URL to bypass baseURL configuration
-    const directUrl = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&selectedProject=${encodedProject}&_t=${timestamp}`;
+    const directUrl = `${SFDC_HANDOVER_ENDPOINT}?userEmail=${userEmail}&selectedProject=${encodedProject}&_t=${timestamp}`;
 
     // Special handling for Ramky One Orbit - try direct URL first
     if (selectedProject === 'Ramky One Orbit') {
@@ -2883,7 +2886,7 @@ export const getNewHandoverData = createAsyncThunk<
     });
 
     // Compare with curl request
-    const curlEquivalent = `https://ramky-estates-and-farms--utildev.sandbox.my.salesforce.com/services/apexrest/handover?userEmail=${userEmail}&selectedProject=${encodedProject}`;
+    const curlEquivalent = `${SFDC_HANDOVER_ENDPOINT}?userEmail=${userEmail}&selectedProject=${encodedProject}`;
     console.log('🔗 CURL EQUIVALENT:', curlEquivalent);
     console.log('🔗 OUR URL:', url);
     console.log('🔗 URL MATCH:', curlEquivalent.includes(encodedProject) && url.includes(encodedProject));

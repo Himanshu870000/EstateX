@@ -245,6 +245,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       
       console.log('📌 BookingDetailsScreen: Fetching document list (OPTIMIZED)');
       
+      // Validate SapId early and inform user
+      if (!documentNumber || typeof documentNumber !== 'string' || documentNumber.trim().length < 6) {
+        Alert.alert(
+          'Missing Booking ID',
+          'Your account does not have a valid Booking/SAP ID linked. Some document data may be unavailable. Please contact support.',
+          [{ text: 'OK' }]
+        );
+      }
+      
       // Dispatch directly - retry and caching handled by sapApiClient
       dispatch(getSapDocumentList({ documentNumber: documentNumber}))
         .unwrap()
@@ -255,9 +264,20 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         .catch((error: any) => {
           console.error('❌ Document list fetch failed:', error);
           setLoadingDocs(false);
+          const sapIdHint = documentNumber ? `\nSapId: ${documentNumber}` : '';
+          Alert.alert(
+            'SAP Error',
+            `Unable to fetch document list from SAP.${sapIdHint}\nPlease try again later or contact support.`,
+            [{ text: 'OK' }]
+          );
         });
     } else {
       setLoadingDocs(false);
+      Alert.alert(
+        'Missing Booking ID',
+        'Your account does not have a valid Booking/SAP ID linked. Document data may be unavailable. Please contact support.',
+        [{ text: 'OK' }]
+      );
     }
   }, [documentNumber, dispatch]);
 
@@ -265,6 +285,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   useEffect(() => {
     if (paymentDocumentNumber) {
       console.log('🔍 Fetching payment details (OPTIMIZED with caching):', paymentDocumentNumber);
+      
+      // Validate SapId early and inform user
+      if (!paymentDocumentNumber || typeof paymentDocumentNumber !== 'string' || paymentDocumentNumber.trim().length < 6) {
+        Alert.alert(
+          'Missing Booking ID',
+          'Your account does not have a valid Booking/SAP ID linked. Some payment data may be unavailable. Please contact support.',
+          [{ text: 'OK' }]
+        );
+      }
       
       // Dispatch directly - retry and caching handled by sapApiClient
       dispatch(getSAPPaymentDetails({ documentNumber: paymentDocumentNumber }))
@@ -278,9 +307,20 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         })
         .catch((error: any) => {
           console.error('❌ Error fetching payment details:', error);
+          const sapIdHint = paymentDocumentNumber ? `\nSapId: ${paymentDocumentNumber}` : '';
+          Alert.alert(
+            'SAP Error',
+            `Unable to fetch payment details from SAP.${sapIdHint}\nPlease try again later or contact support.`,
+            [{ text: 'OK' }]
+          );
         });
     } else {
       console.log('❌ paymentDocumentNumber is falsy:', paymentDocumentNumber);
+      Alert.alert(
+        'Missing Booking ID',
+        'Your account does not have a valid Booking/SAP ID linked. Payment data may be unavailable. Please contact support.',
+        [{ text: 'OK' }]
+      );
     }
   }, [paymentDocumentNumber, dispatch]);
 
@@ -288,6 +328,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   useEffect(() => {
     if (documentNumber) {
       console.log('🔍 Fetching SAP statement (OPTIMIZED with caching):', documentNumber);
+      
+      // Validate SapId early and inform user
+      if (!documentNumber || typeof documentNumber !== 'string' || documentNumber.trim().length < 6) {
+        Alert.alert(
+          'Missing Booking ID',
+          'Your account does not have a valid Booking/SAP ID linked. Some statement data may be unavailable. Please contact support.',
+          [{ text: 'OK' }]
+        );
+      }
       
       // Dispatch directly - retry and caching handled by sapApiClient
       dispatch(getSAPStatementOfAccount({ documentNumber: documentNumber }))
@@ -297,7 +346,19 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         })
         .catch((error: any) => {
           console.error('❌ Error fetching SAP statement data:', error);
+          const sapIdHint = documentNumber ? `\nSapId: ${documentNumber}` : '';
+          Alert.alert(
+            'SAP Error',
+            `Unable to fetch statement data from SAP.${sapIdHint}\nPlease try again later or contact support.`,
+            [{ text: 'OK' }]
+          );
         });
+    } else {
+      Alert.alert(
+        'Missing Booking ID',
+        'Your account does not have a valid Booking/SAP ID linked. Statement data may be unavailable. Please contact support.',
+        [{ text: 'OK' }]
+      );
     }
   }, [documentNumber, dispatch]);
 

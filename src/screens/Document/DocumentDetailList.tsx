@@ -571,6 +571,16 @@ const DocumentDetailList = ({ route }: any) => {
       console.log('📌 DocumentDetailList: Fetching document list (OPTIMIZED)');
       console.log('📌 DocumentDetailList: SapId:', documentsData.item.SapId);
 
+      // Validate SapId early and inform user
+      const sapId = documentsData.item.SapId;
+      if (!sapId || typeof sapId !== 'string' || sapId.trim().length < 6) {
+        Alert.alert(
+          'Missing Booking ID',
+          'Your account does not have a valid Booking/SAP ID linked. Some document data may be unavailable. Please contact support.',
+          [{ text: 'OK' }]
+        );
+      }
+
       // Dispatch directly - retry and caching handled by sapApiClient
       dispatch(
         getSapDocumentList({
@@ -591,12 +601,23 @@ const DocumentDetailList = ({ route }: any) => {
             error,
           );
           setLoadingDocs(false);
+          const sapIdHint = sapId ? `\nSapId: ${sapId}` : '';
+          Alert.alert(
+            'SAP Error',
+            `Unable to fetch document list from SAP.${sapIdHint}\nPlease try again later or contact support.`,
+            [{ text: 'OK' }]
+          );
         });
     } else {
       console.log(
         '📌 DocumentDetailList: No SapId available, skipping document list fetch',
       );
       setLoadingDocs(false);
+      Alert.alert(
+        'Missing Booking ID',
+        'Your account does not have a valid Booking/SAP ID linked. Document data may be unavailable. Please contact support.',
+        [{ text: 'OK' }]
+      );
     }
   }, [documentsData?.item?.SapId, dispatch]);
 
@@ -967,7 +988,9 @@ const DocumentDetailList = ({ route }: any) => {
           }
         }
 
-        Alert.alert('Error', errorMessage);
+        // Add SapId context to error message
+        const sapIdHint = DocumentNumber ? `\nDocument ID: ${DocumentNumber}` : '';
+        Alert.alert('Error', errorMessage + sapIdHint);
       });
   };
 

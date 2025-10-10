@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useEffect} from 'react';
 import {
   View,
   TextInput,
@@ -35,12 +35,77 @@ const CancelVisit: React.FC = ({route}: any) => {
   const styles = style(colors);
   const [cancellationText, setCancellationText] = useState('');
   const visitParam = route?.params;
-  const {userInfo, loading} = useSelector((state: any) => state.user);
+  const {userInfo, loading, visits} = useSelector((state: any) => state.user);
   const dispatch = useAppDispatch();
+
+  // Get current visit details from Redux store (same as Reschedule)
+  const currentVisit = visits?.current_visit;
+  
+  // Get the actual visit data from upcoming visits array
+  const upcomingVisits = visits?.visits?.visits?.upcoming || [];
+  const currentVisitData = upcomingVisits.find(
+    (visit: any) =>
+      visit.visit_id === currentVisit?.visit_details?.visit_info?.visit_id,
+  );
+
+  // Create dynamic property details from visit data with fallbacks (same logic as Reschedule)
+  const propertyDetails = [
+    currentVisit?.visit_details?.property_name || 
+    currentVisitData?.property_name ||
+    visitParam?.property_name || 
+    'Property Name Not Available',
+    currentVisitData?.address ||
+    currentVisit?.visit_details?.address ||
+    visitParam?.address || 
+    (currentVisit?.visit_details?.location?.latitude &&
+    currentVisit?.visit_details?.location?.longitude
+      ? `${currentVisit.visit_details.location.latitude}, ${currentVisit.visit_details.location.longitude}`
+      : 'Address Not Available'),
+    currentVisit?.visit_details?.unit_details?.type ||
+    currentVisitData?.unit_details?.type ||
+    visitParam?.type || 
+    'Unit Type Not Available',
+  ];
+
+  // Debug logging to help troubleshoot data issues
+  console.log('🔍 CancelVisit Debug:', {
+    currentVisit: currentVisit,
+    currentVisitData: currentVisitData,
+    visitParam: visitParam,
+    propertyDetails: propertyDetails,
+    propertyName: propertyDetails[0],
+    address: propertyDetails[1],
+    unitType: propertyDetails[2]
+  });
+
+  // Auto-refresh data when component mounts if no current visit data (same as Reschedule)
+  useEffect(() => {
+    if (!currentVisit && userInfo?.customerData?.matchedUser?.Email) {
+      const param = {
+        visitId: '',
+        userEmail: userInfo.customerData.matchedUser.Email,
+      };
+      dispatch(getVisits(param));
+    }
+  }, [currentVisit, userInfo?.customerData?.matchedUser?.Email, dispatch]);
+
+  // Show loading or error state if data is not available (same as Reschedule)
+  if (!currentVisit && !currentVisitData && !visitParam) {
+    return (
+      <View style={styles.container}>
+        <BackButton onPress={() => navigation.goBack()} />
+        <View style={[styles.scrollContent, {justifyContent: 'center', alignItems: 'center'}]}>
+          <BaseText>Loading visit details...</BaseText>
+        </View>
+      </View>
+    );
+  }
 
   const handleCancel = (): void => {
     const param: any = {
-      visitId: visitParam?.visit_id,
+      visitId: currentVisit?.visit_details?.visit_info?.visit_id || 
+               currentVisitData?.visit_id ||
+               visitParam?.visit_id,
       reason_Cancellation: cancellationText,
     };
     dispatch(cancelVisit(param)).then((res: any) => {
@@ -60,9 +125,9 @@ const CancelVisit: React.FC = ({route}: any) => {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{flex: 1}}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 40}>
       <View style={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
 
@@ -71,7 +136,9 @@ const CancelVisit: React.FC = ({route}: any) => {
         ) : (
           <ScrollView
             contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag">
             <BaseTextBold style={styles.heading}>Cancel Visit</BaseTextBold>
             <BaseText style={styles.paragraph}>
               If you have any questions or need further {'\n'}
@@ -91,7 +158,7 @@ const CancelVisit: React.FC = ({route}: any) => {
                     </View>
                     <View style={styles.detailBaseTextContainer}>
                       <BaseTextBold style={styles.detailBaseTextBold}>
-                        {visitParam?.property_name}
+                        {propertyDetails[0]}
                       </BaseTextBold>
 
                       <View style={styles.iconRow}>
@@ -105,7 +172,7 @@ const CancelVisit: React.FC = ({route}: any) => {
                           />
                         )}
                         <BaseText style={styles.detailBaseText}>
-                          {visitParam?.address}
+                          {propertyDetails[1]}
                         </BaseText>
                       </View>
 
@@ -116,7 +183,7 @@ const CancelVisit: React.FC = ({route}: any) => {
                           <Imagepath.HOME_ICON_SVG style={styles.inlineIcon} />
                         )}
                         <BaseText style={styles.detailBaseText}>
-                          {visitParam?.type}
+                          {propertyDetails[2]}
                         </BaseText>
                       </View>
                     </View>
@@ -131,6 +198,11 @@ const CancelVisit: React.FC = ({route}: any) => {
                   multiline={true}
                   value={cancellationText}
                   onChangeText={setCancellationText}
+                  placeholder="Please provide a reason for cancellation..."
+                  placeholderTextColor={colors.text2}
+                  returnKeyType="done"
+                  blurOnSubmit={true}
+                  textAlignVertical="top"
                 />
               </>
             )}
@@ -166,7 +238,7 @@ const CancelVisit: React.FC = ({route}: any) => {
             Your upcoming visit has been{'\n'} cancelled successfully!
           </BaseTextBold>
           <BaseText style={styles.modalParagraph}>
-            Your site visit to {visitParam?.property_name} has been cancelled.
+            Your site visit to {propertyDetails[0]} has been cancelled.
             We apologize if any inconvenience caused.
           </BaseText>
           <TouchableOpacity
@@ -196,7 +268,7 @@ const style = (colors: any) =>
     },
     scrollContent: {
       paddingVertical: 16,
-      paddingBottom: 100, // so content doesn't hide under button
+      paddingBottom: 120, // increased padding for better keyboard handling
     },
     heading: {
       fontSize: RFValue(18),
@@ -264,9 +336,10 @@ const style = (colors: any) =>
     },
     fixedButtonContainer: {
       position: 'absolute',
-      bottom: 16,
+      bottom: Platform.OS === 'ios' ? 20 : 16,
       left: 16,
       right: 16,
+      paddingBottom: Platform.OS === 'ios' ? 10 : 0,
     },
     cancelButton: {
       backgroundColor: GlobalStyles.colors.Dark_Blue,
