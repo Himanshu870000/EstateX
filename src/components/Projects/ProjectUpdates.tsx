@@ -232,7 +232,6 @@ const ProjectUpdates = ({route}: any) => {
 
   const formatMonthYearLabel = (monthValue: string) => {
     if (!monthValue) return 'Updates';
-
     try {
       const parts = monthValue.split(' ');
       if (

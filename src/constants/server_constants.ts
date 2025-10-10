@@ -16,3 +16,11 @@ export const GRANT_TYPE: string = 'client_credentials';
 export const SAP_BASE_URL: string = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test';
 export const SAP_AUTHORIZATION: string = 'Basic c2ItZjM5NDViYjctZWFkZi00YjY0LWJiYzQtYTNjY2I0NzE3M2I1IWI0MDUyMjd8aXQtcnQtcmFta3ktdGVzdC10eWR1eTh1aSFiMTgyNzIyOmM0Y2I4MDEzLWQwM2MtNGFjMy05YWVlLTUzZDQ3MzZkNGQ0ZSRtaGUyU2d5WDZRdGx4Sk1YNHBfZ0RKaEFKTGxONVpKNW4wY2pEYXVIZHlBPQ==';
 export const SAP_COOKIE: string = 'SAP_SESSIONID_RD1_300=Sryk3c-U0aSqTvfUbkXmJ6Nt02OTvxHwhawROYEGlFM%3d; sap-usercontext=sap-client=300';
+export const SAP_INVOICE_DETAILS_URL: string = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/InvoiceDetails';
+export const SAP_STATEMENT_URL: string = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/StatementOfAccount';
+export const SAP_PAYMENT_DETAILS_URL: string = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/PaymentDetails';
+export const SAP_BOOKING_DOCUMENTS_URL: string = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Test/BookingDocuments';
+export const SAP_USERNAME: string = 'sb-f3945bb7-eadf-4b64-bbc4-a3ccb47173b5!b405227|it-rt-ramky-test-tyduy8ui!b182722';
+export const SAP_PASSWORD: string = 'c4cb8013-d03c-4ac3-9aee-53d4736d4d4e$mhe2SgyX6QtlxJMX4p_gDJhAJLlN5ZJ5n0cjDauHdyA=';
+
+

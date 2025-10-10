@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
 import {
   View,
   StyleSheet,
@@ -42,6 +43,7 @@ import ForceUpdateModal from '../components/ForceUpdateModal';
 import MaintenanceModal from '../components/MaintenanceCard';
 import UpdateAvailable from '../components/UpdateAvailable';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
+import { fetchAppUrls } from '../redux/Slices/appUrlSlice/thunk';
 
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
@@ -53,10 +55,9 @@ const { width } = Dimensions.get('window');
 const SplashScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
-
+  const isFocused = useIsFocused()
   const scale = useRef(new Animated.Value(1)).current;
   const translateY = useRef(new Animated.Value(0)).current;
-
   const screenHeight = Dimensions.get('window').height;
   const moveToTop = -(screenHeight / 2 + 30);
   const [showLogin, setShowLogin] = useState<boolean>(false);
@@ -68,6 +69,12 @@ const SplashScreen = () => {
   const [underMaintenanceInfo, setUnderMaintenanceInfo] = useState(null);
   const [isForceUpdate, setIsForceUpdate] = useState(false);
   const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
+
+  useEffect(() => {
+    if (isFocused) {
+      dispatch(fetchAppUrls());
+    }
+  }, [isFocused, dispatch]);  
 
   // ✅ New state for inactive modal
   const [showInactiveModal, setShowInactiveModal] = useState(false);
