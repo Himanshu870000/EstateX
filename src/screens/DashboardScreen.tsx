@@ -688,7 +688,7 @@ const DashboardScreen = () => {
         {dashboardData && (
           <View style={styles.progressGrid}>
             {renderProgressCard(
-              'Payments',
+              'Invoices',
               currentProject?.payment_completion_percentage || 0,
               '#b074ff',
               'Complete',
