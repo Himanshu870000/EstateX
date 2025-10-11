@@ -20,7 +20,7 @@ import {
   Linking,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
-import {useNavigation} from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 import ConstructionChart from '../components/ConstructionChart';
 import ReferImage from '../assets/SVGImages/refer.svg';
 import FaqMsg from '../assets/SVGImages/faqMsg.svg';
@@ -53,6 +53,7 @@ import DeviceInfo from 'react-native-device-info';
 import ForceUpdateModal from '../components/ForceUpdateModal';
 import UpdateAvailable from '../components/UpdateAvailable';
 import MaintenanceModal from '../components/MaintenanceCard';
+import { fetchAppUrls } from '../redux/Slices/appUrlSlice/thunk';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -88,6 +89,14 @@ const DashboardScreen = () => {
   const handleContinueClick = () => {
     setIsUnderMaintenance(false);
   };
+
+  const isFocused = useIsFocused()
+
+  useEffect(() => {
+    if (isFocused) {
+      dispatch(fetchAppUrls());
+    }
+  }, [isFocused, dispatch]);  
 
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {

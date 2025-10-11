@@ -3,36 +3,30 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { APPURLSLISE } from './appUrlSlice';
 
 export const fetchAppUrls = createAsyncThunk(
-  APPURLSLISE + '/fetchAppUrls',
+  `${APPURLSLISE}/fetchAppUrls`,
   async (_, { rejectWithValue }) => {
     try {
-      await remoteConfig().fetch(0);
-      await remoteConfig().activate();
+      console.log('🔄 Fetching Remote Configs...');
 
-      // ✅ Fetch individual parameters (not groups)
-      const keysToFetch = [
-        'SAP_AUTHORIZATION',
-        'SAP_BASE_URL',
-        'SAP_COOKIE',
-        'CLIENT_SECRET',
-        'GRANT_TYPE',
-        'SFDC_CLIENT_ID',
-        'SFDC_ENDPOINT',
-        'SFDC_TOKEN_ENDPOINT',
-      ];
+      // Fetch and activate remote config in one step
+      const activated = await remoteConfig().fetchAndActivate();
+      console.log('✅ Remote Config activated:', activated);
 
-      const fetchedData: Record<string, string> = {};
+      // Get all remote config values
+      const remoteConfigs = remoteConfig().getAll();
+      console.log('📦 Raw remote configs:', remoteConfigs);
 
-      keysToFetch.forEach(key => {
-        const value = remoteConfig().getValue(key)._value;
-        fetchedData[key] = value || '';
-      });
+      // Flatten structure
+      const flattened = {};
+      for (const key in remoteConfigs) {
+        flattened[key] = remoteConfigs[key]?._value || '';
+      }
 
-      console.log('🔥 Remote Config Values:', fetchedData);
-      return fetchedData;
+      console.log('🧩 Flattened remote configs:', flattened);
+      return flattened;
     } catch (error) {
-      console.log('❌ Remote Config Fetch Error:', error);
-      return rejectWithValue(error.message || 'Remote Config fetch failed');
+      console.error('❌ Error fetching remote configs:', error);
+      return rejectWithValue(error?.message || 'Failed to fetch remote configs');
     }
-  },
+  }
 );

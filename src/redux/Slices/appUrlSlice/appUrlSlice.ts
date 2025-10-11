@@ -5,14 +5,6 @@ export const APPURLSLISE = 'appUrls';
 
 const initialState = {
   appUrls: {
-    SAP_AUTHORIZATION: '',
-    SAP_BASE_URL: '',
-    SAP_COOKIE: '',
-    SFDC_CLIENT_SECRET: '',
-    SFDC_GRANT_TYPE: '',
-    SFDC_CLIENT_ID: '',
-    SFDC_ENDPOINT: '',
-    SFDC_TOKEN_ENDPOINT: '',
   },
   isLoading: false,
   error: null,
@@ -25,17 +17,20 @@ export const AppUrlSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(fetchAppUrls.pending, state => {
+        console.log('⏳ Fetching app URLs...');
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(fetchAppUrls.fulfilled, (state, action) => {
+        console.log('✅ Fetched app URLs successfully:', action.payload);
         state.isLoading = false;
         state.appUrls = {
           ...state.appUrls,
-          ...action.payload, // payload already has flat keys
+          ...action.payload,
         };
       })
-      
       .addCase(fetchAppUrls.rejected, (state, action) => {
+        console.error('❌ Failed to fetch app URLs:', action.payload);
         state.isLoading = false;
         state.error = action.payload ?? 'Something went wrong';
       });
@@ -43,4 +38,3 @@ export const AppUrlSlice = createSlice({
 });
 
 export default AppUrlSlice.reducer;
- 
