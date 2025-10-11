@@ -482,81 +482,31 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       
       try {
         // Try to fetch PDF from SAP API
-        const result = await dispatch(fetchInvoicePDF({
+        const base64Content = await dispatch(fetchInvoicePDF({
           documentNumber: invoiceId,
-          documentType: documentType
+          documentType: documentType,
+          salesOffice: item?.UpdatedInvoice?.[0]?.salesOffice || item?.details?.salesOffice
         })).unwrap();
         
-        console.log('✅ PDF fetched successfully, size:', result.size);
+        console.log('✅ PDF fetched successfully, base64 length:', base64Content.length);
         
-        // Validate PDF blob
-        if (!result || result.size === 0) {
+        // Validate base64 content
+        if (!base64Content || base64Content.length === 0) {
           throw new Error('PDF document is empty or not available');
         }
 
-        // 🚀 Cache the fetched PDF data for future use (SLOWEST - ~19 seconds, but cached for next time)
-        let base64Content = '';
-        
-        // Check if the blob contains base64 data (our custom handling)
-        if (result.type === 'application/pdf;base64') {
-          console.log('📄 Detected base64 blob, using direct base64 data');
-          
-          // Read the base64 content directly from the blob
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const base64Content = reader.result as string;
-            // console.log('📄 Base64 content length:', base64Content.length);
-            
-            // 🚀 Cache the PDF data for future use
-            if (isCacheReady) {
-              try {
-                await cachePDF(invoiceId, documentType, `Invoice_${invoiceId}.pdf`, base64Content);
-                console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
-              } catch (cacheError) {
-                console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
-              }
-            }
-            
-            setSelectedDocumentUrl(base64Content);
-            setModalVisible(true);
-          };
-          
-          reader.onerror = () => {
-            console.error('❌ FileReader error:', reader.error);
-            Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
-          };
-          
-          reader.readAsText(result);
-        } else {
-          // Handle normal PDF blob
-          console.log('📄 Detected normal PDF blob, converting to base64');
-          
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const base64Data = reader.result as string;
-            const base64Content = base64Data.split(',')[1]; // Remove data:application/pdf;base64, prefix
-            
-            // 🚀 Cache the PDF data for future use
-            if (isCacheReady) {
-              try {
-                await cachePDF(invoiceId, documentType, `Invoice_${invoiceId}.pdf`, base64Content);
-                console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
-              } catch (cacheError) {
-                console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
-              }
-            }
-            
-            setSelectedDocumentUrl(base64Content);
-            setModalVisible(true);
-          };
-          
-          reader.onerror = () => {
-            console.error('❌ FileReader error:', reader.error);
-            Alert.alert('PDF Error', 'Failed to process PDF data. Please try again.');
-          };
-          
-          reader.readAsDataURL(result);
+        // 🚀 Cache the PDF data for future use
+        if (isCacheReady) {
+          try {
+            await cachePDF(invoiceId, documentType, `Invoice_${invoiceId}.pdf`, base64Content);
+            console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
+          } catch (cacheError) {
+            console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
+          }
         }
+        
+        setSelectedDocumentUrl(base64Content);
+        setModalVisible(true);
         
       } catch (fetchError: any) {
         console.error('❌ Error fetching PDF from API:', fetchError);
@@ -733,134 +683,44 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       }
       
       // Fetch PDF from SAP API
-      const result = await dispatch(fetchInvoicePDF({
+      const base64Content = await dispatch(fetchInvoicePDF({
         documentNumber: invoiceId,
-        documentType: documentType
+        documentType: documentType,
+        salesOffice: item?.UpdatedInvoice?.[0]?.salesOffice || item?.details?.salesOffice
       })).unwrap();
       
-      console.log('✅ PDF fetched for download, size:', result.size);
+      console.log('✅ PDF fetched for download, base64 length:', base64Content.length);
       
-      // Validate PDF blob
-      if (!result || result.size === 0) {
+      // Validate base64 content
+      if (!base64Content || base64Content.length === 0) {
         throw new Error('PDF document is empty or not available');
       }
       
-      // Check if the blob contains base64 data (our custom handling)
-      if (result.type === 'application/pdf;base64') {
-        console.log('📄 Detected base64 blob for download, using direct base64 data');
-        
-        // Read the base64 content directly from the blob
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const base64Content = reader.result as string;
-            // console.log('📄 Base64 content length for download:', base64Content.length);
-            
-            // Validate base64 data
-            if (!base64Content || base64Content.length < 100) {
-              throw new Error('PDF data is too small or invalid');
-            }
-            
-            // Create filename with timestamp
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-            const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
-            
-            // Determine download path based on platform
-            let downloadPath: string;
-            if (Platform.OS === 'android') {
-              // Use the system's public Downloads folder
-              downloadPath = `/storage/emulated/0/Download/${fileName}`;
-            } else {
-              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-            }
-            
-            console.log('📁 Saving PDF to:', downloadPath);
-            
-            // Write the file
-            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-            console.log('✅ PDF downloaded successfully to:', downloadPath);
-
-            setDownloadLoading(prev => ({...prev, [invoiceId]: false}));
-            setModalTitle('Downloaded Successfully');
-            setModalSubtitle('Your file has been downloaded to your device.');
-            setModalIsSuccess(true);
-            setIsCustomModalVisible(true);
-          } catch (writeError) {
-            console.error('❌ Error writing download file:', writeError);
-            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-            Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
-          }
-        };
-        
-        reader.onerror = () => {
-          console.error('❌ FileReader error:', reader.error);
-          setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-          Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
-        };
-        
-        reader.readAsText(result);
+      // Create filename with timestamp
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
+      
+      // Determine download path based on platform
+      let downloadPath: string;
+      if (Platform.OS === 'android') {
+        // Use the system's public Downloads folder
+        downloadPath = `/storage/emulated/0/Download/${fileName}`;
       } else {
-        // Handle normal PDF blob
-        console.log('📄 Detected normal PDF blob for download, converting to base64');
-        
-        // Convert blob to base64
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const base64Data = reader.result as string;
-            
-            // Validate base64 data
-            if (!base64Data || base64Data.length < 100) {
-              throw new Error('PDF data is too small or invalid');
-            }
-            
-            const base64Content = base64Data.split(',')[1];
-            
-            if (!base64Content || base64Content.length < 50) {
-              throw new Error('Invalid PDF data format');
-            }
-            
-            // Create filename with timestamp
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-            const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
-            
-            // Determine download path based on platform
-            let downloadPath: string;
-            if (Platform.OS === 'android') {
-              // Use the system's public Downloads folder
-              downloadPath = `/storage/emulated/0/Download/${fileName}`;
-            } else {
-              downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
-            }
-            
-            console.log('📁 Saving PDF to:', downloadPath);
-            
-            // Write the file
-            await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-            console.log('✅ PDF downloaded successfully to:', downloadPath);
-            
-            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-            Alert.alert(
-              'Download Complete',
-              `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-              [{ text: 'OK' }]
-            );
-            
-          } catch (writeError) {
-            console.error('❌ Error writing download file:', writeError);
-            setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-            Alert.alert('Download Failed', 'Failed to save PDF file to device. Please try again.');
-          }
-        };
-        
-        reader.onerror = () => {
-          console.error('❌ FileReader error:', reader.error);
-          setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-          Alert.alert('Download Failed', 'Failed to process PDF data. Please try again.');
-        };
-        
-        reader.readAsDataURL(result);
+        downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
       }
+      
+      console.log('📁 Saving PDF to:', downloadPath);
+      
+      // Write the file
+      await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
+      console.log('✅ PDF downloaded successfully to:', downloadPath);
+      
+      setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+      Alert.alert(
+        'Download Complete',
+        `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
+        [{ text: 'OK' }]
+      );
       
     } catch (error: any) {
       console.error('❌ Error downloading PDF:', error);

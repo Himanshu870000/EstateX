@@ -81,7 +81,6 @@ const DashboardScreen = () => {
   const [underMaintenanceInfo, setUnderMaintenanceInfo] = useState(null);
   const [isForceUpdate, setIsForceUpdate] = useState(false);
   const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
-  console.log('currentProjectId', currentProjectId, styles);
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);

@@ -8,7 +8,6 @@ import { firebase } from '@react-native-firebase/firestore';
 import { firestore } from '../../../config/firebaseConfig';
 import { sapApiClient } from '../../../Api/sapApiClient';
 
-
 // Import SAP API Credentials from server_constants.ts
 import {
   SAP_USERNAME,
@@ -379,455 +378,108 @@ export interface SAPPaymentDetailsResponse {
   };
 }
 
-const fetchSAPInvoiceDetails = async (documentNumber: string): Promise<SAPInvoiceDetail[]> => {
-  console.log(`🚀 Fetching SAP Invoice Details (OPTIMIZED with caching): ${documentNumber}`);
-  return sapApiClient.getInvoiceDetails(documentNumber);
+const fetchSAPInvoiceDetails = async (documentNumber: string, salesOffice?: string | null): Promise<SAPInvoiceDetail[]> => {
+  console.log(`🚀 Fetching SAP Invoice Details (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
+  return sapApiClient.getInvoiceDetails(documentNumber, salesOffice);
 };
 
-const fetchSAPStatementOfAccount = async (documentNumber: string): Promise<SAPStatementOfAccount | null> => {
-  console.log(`🚀 Fetching SAP Statement (OPTIMIZED with caching): ${documentNumber}`);
+const fetchSAPStatementOfAccount = async (documentNumber: string, salesOffice?: string | null): Promise<SAPStatementOfAccount | null> => {
+  console.log(`🚀 Fetching SAP Statement (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
   try {
-    return await sapApiClient.getStatementOfAccount(documentNumber);
+    return await sapApiClient.getStatementOfAccount(documentNumber, salesOffice);
   } catch (error) {
     console.error('Error fetching statement, returning null:', error);
     return null;
   }
 };
 
-const fetchSAPPaymentDetails = async (documentNumber: string): Promise<SAPPaymentDetail[]> => {
-  console.log(`🚀 Fetching SAP Payment Details (OPTIMIZED with caching): ${documentNumber}`);
-  return sapApiClient.getPaymentDetails(documentNumber);
+const fetchSAPPaymentDetails = async (documentNumber: string, salesOffice?: string | null): Promise<SAPPaymentDetail[]> => {
+  console.log(`🚀 Fetching SAP Payment Details (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
+  return sapApiClient.getPaymentDetails(documentNumber, salesOffice);
 };
 
-export const getSapDocumentList = createAsyncThunk(
+export const getSapDocumentList = createAsyncThunk<
+  any,
+  { documentNumber: string; salesOffice?: string | null; signal?: AbortSignal },
+  { rejectValue: any }
+>(
   "user/getSapDocumentList",
-  async ({ documentNumber, signal }: { documentNumber: string; signal?: AbortSignal }, { rejectWithValue }) => {
-    const MAX_RETRIES = 3;
-    const RETRY_DELAYS = [2000, 5000, 10000]; // Progressive delays: 2s, 5s, 10s
-    const TIMEOUTS = [20000, 25000, 30000]; // Progressive timeouts: 20s, 25s, 30s
+  async (params, { rejectWithValue }) => {
+    try {
+      console.log('Starting getSapDocumentList with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+      
+      // Use the new dynamic SAP client with salesOffice parameter
+      const documentList = await sapApiClient.getAllDocuments(params.documentNumber, params.salesOffice);
+      
+      console.log('✅ SAP Document List Success:', {
+        documentNumber: params.documentNumber,
+        salesOffice: params.salesOffice,
+        documentCount: documentList?.length || 0,
+        hasBookingDocumentListSet: !!documentList
+      });
 
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      try {
-        console.log(`📌 SAP Document List Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
-          documentNumber,
-          attempt
-        });
-
-        const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-        const url = `${SAP_BOOKING_DOCUMENTS_URL}?$DocumentNumber='${documentNumber}'`;
-
-        console.log("🌐 SAP Document List URL:", url);
-        console.log("🔑 Credentials (first 50 chars):", credentials.substring(0, 50));
-
-        // Create abort controller for timeout
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => {
-          console.log(`⏰ Document list request timeout after ${TIMEOUTS[attempt]}ms on attempt ${attempt + 1}`);
-          controller.abort();
-        }, TIMEOUTS[attempt]);
-
-        // Combine external signal with timeout signal
-        const combinedSignal = signal ?
-          (() => {
-            const combinedController = new AbortController();
-            signal.addEventListener('abort', () => combinedController.abort());
-            controller.signal.addEventListener('abort', () => combinedController.abort());
-            return combinedController.signal;
-          })() :
-          controller.signal;
-
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: `Basic ${credentials}`,
-            "Content-Type": "application/json",
-            // Using the working cookie from Postman
-            "Cookie": "SAP_SESSIONID_RD1_300=dcf5UTNWTlJmzr3vopLqvx5zNnulqBHwi2sROYEGlFM%3d; sap-usercontext=sap-client=300"
-          },
-          signal: combinedSignal
-        });
-
-        // Clear timeout since request completed
-        clearTimeout(timeoutId);
-
-        console.log("📡 SAP Document List Response:", {
-          status: response.status,
-          statusText: response.statusText,
-          headers: Object.fromEntries(response.headers.entries()),
-          ok: response.ok
-        });
-
-        // Handle different response statuses with retry logic
-        if (response.status === 500) {
-          const errorText = await response.text();
-          console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
-
-          if (attempt < MAX_RETRIES) {
-            console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
-            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
-            continue;
-          } else {
-            throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${errorText.slice(0, 200)}`);
-          }
-        }
-
-        if (response.status === 404) {
-          throw new Error(`Document list not found (404). Document: ${documentNumber}`);
-        }
-
-        if (response.status === 401) {
-          throw new Error(`Authentication failed (401). Please check SAP credentials.`);
-        }
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.log("📌 SAP Error Response:", errorText.slice(0, 500));
-
-          if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
-            console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
-            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
-            continue;
-          } else {
-            throw new Error(`SAP API error (${response.status}): ${errorText.slice(0, 200)}`);
-          }
-        }
-
-        const data = await response.json();
-        console.log("✅ SAP Document List Success:", {
-          documentNumber,
-          attempt: attempt + 1,
-          responseKeys: Object.keys(data),
-          hasBookingDocumentListSet: !!data?.BookingDocumentListSet
-        });
-
-        // ✅ Extract correctly and handle Content field
-        const documents = data?.BookingDocumentListSet?.BookingDocumentList;
-
-        // Ensure it's always an array (sometimes backend sends single object)
-        const normalizedDocs = Array.isArray(documents) ? documents : documents ? [documents] : [];
-
-        // Process each document to handle Content field with base64 data
-        const processedDocs = normalizedDocs.map((doc: any) => {
-          if (doc.Content && typeof doc.Content === 'string') {
-            console.log(`📄 Processing document with Content field:`, {
-              documentNumber: doc.SalesDocument,
-              documentType: doc.DocumentType,
-              contentLength: doc.Content.length,
-              contentPreview: doc.Content.substring(0, 100) + '...'
-            });
-
-            // Validate base64 content size
-            const estimatedOriginalSize = (doc.Content.length * 3) / 4;
-            const sizeInMB = estimatedOriginalSize / (1024 * 1024);
-
-            console.log(`📊 Document size analysis:`, {
-              base64Length: doc.Content.length,
-              estimatedOriginalSize: Math.round(estimatedOriginalSize),
-              sizeInMB: sizeInMB.toFixed(2)
-            });
-
-            // If content is too large, we might want to handle it differently
-            if (sizeInMB > 5) { // 5MB threshold
-              console.warn(`⚠️ Large document detected (${sizeInMB.toFixed(2)}MB):`, {
-                documentNumber: doc.SalesDocument,
-                documentType: doc.DocumentType
-              });
-            }
-
-            // Return the document with processed content
-            return {
-              ...doc,
-              hasContent: true,
-              contentSize: doc.Content.length,
-              estimatedFileSize: Math.round(estimatedOriginalSize)
-            };
-          }
-
-          return {
-            ...doc,
-            hasContent: false
-          };
-        });
-
-        console.log(`📋 Processed ${processedDocs.length} documents:`,
-          processedDocs.map(doc => ({
-            documentNumber: doc.SalesDocument,
-            documentType: doc.DocumentType,
-            hasContent: doc.hasContent,
-            contentSize: doc.contentSize
-          }))
-        );
-
-        // Return the data with processed documents
-        return {
-          ...data,
-          BookingDocumentListSet: {
-            ...data.BookingDocumentListSet,
-            BookingDocumentList: processedDocs
-          },
-          processedAt: new Date().toISOString(),
-          totalDocuments: processedDocs.length,
-          documentsWithContent: processedDocs.filter(doc => doc.hasContent).length
-        };
-
-      } catch (error: any) {
-        console.error(`📌 SAP Document List Fetch Error (Attempt ${attempt + 1}):`, error);
-
-        // Handle abort/timeout errors
-        if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-          console.log(`📌 Document list request was aborted on attempt ${attempt + 1}`);
-          return rejectWithValue("Request was cancelled");
-        }
-
-        // If it's the last attempt, throw the error
-        if (attempt === MAX_RETRIES) {
-          console.error(`📌 SAP Document List Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
-          return rejectWithValue(error.message || "Failed to fetch SAP document list after multiple attempts");
-        }
-
-        // For network errors, timeouts, or connection issues, retry with progressive delay
-        if (error.message?.includes("timeout") ||
-          error.message?.includes("network") ||
-          error.message?.includes("fetch") ||
-          error.message?.includes("Failed to fetch") ||
-          error.message?.includes("Connection") ||
-          error.message?.includes("ECONNRESET") ||
-          error.message?.includes("ENOTFOUND") ||
-          error.message?.includes("ETIMEDOUT")) {
-          console.log(`🔄 Network/Connection Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
-          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
-          continue;
-        }
-
-        // For other errors, don't retry
-        throw error;
+      return {
+        documentNumber: params.documentNumber,
+        salesOffice: params.salesOffice,
+        bookingDocumentListSet: documentList || [],
+        success: true,
+        timestamp: new Date().toISOString()
+      };
+    } catch (error: any) {
+      console.error('❌ SAP Document List Error:', error);
+      
+      if (error.name === 'AbortError') {
+        return rejectWithValue('Request was cancelled');
       }
+      
+      return rejectWithValue(error.message || 'Failed to fetch document list');
     }
-
-    // This should never be reached, but just in case
-    return rejectWithValue("Unexpected error in SAP document list fetch");
   }
 );
 
-export const getSapDocument = createAsyncThunk(
+
+export const getSapDocument = createAsyncThunk<
+  any,
+  { documentNumber: string; documentType: string; salesOffice?: string | null; signal?: AbortSignal },
+  { rejectValue: any }
+>(
   "user/getSapDocument",
-  async (
-    { documentNumber, documentType, signal }: { documentNumber: string; documentType: string; signal?: AbortSignal },
-    { rejectWithValue }
-  ) => {
-    const MAX_RETRIES = 3;
-    const RETRY_DELAYS = [2000, 5000, 10000]; // Progressive delays: 2s, 5s, 10s
-    const TIMEOUTS = [25000, 30000, 35000]; // Progressive timeouts: 25s, 30s, 35s
-
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      try {
-        console.log(`📌 SAP Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
-          documentNumber,
-          documentType,
-          attempt
-        });
-
-        // Test credentials match
-        testSAPCredentials();
-
-        // Force credential verification
-        const expectedCredentials = "c2ItZjM5NDViYjctZWFkZi00YjY0LWJiYzQtYTNjY2I0NzE3M2I1IWI0MDUyMjd8aXQtcnQtcmFta3ktdGVzdC10eWR1eTh1aSFiMTgyNzIyOmM0Y2I4MDEzLWQwM2MtNGFjMy05YWVlLTUzZDQ3MzZkNGQ0ZSRtaGUyU2d5WDZRdGx4Sk1YNHBfZ0RKaEFKTGxONVpKNW4wY2pEYXVIZHlBPQ==";
-        const generatedCredentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-        console.log("🔧 CREDENTIAL VERIFICATION:", {
-          match: generatedCredentials === expectedCredentials,
-          generated: generatedCredentials.substring(0, 50),
-          expected: expectedCredentials.substring(0, 50)
-        });
-
-        const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-        // Use exact same URL format as working curl
-        const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
-
-        console.log("🔧 FORCE RELOAD CHECK - New URL format:", url);
-
-        console.log("🌐 SAP URL:", url);
-        console.log("🔑 Credentials (first 50 chars):", credentials.substring(0, 50));
-        console.log("🔍 Testing with exact curl parameters:", {
-          documentNumber,
-          documentType,
-          url,
-          credentialsLength: credentials.length
-        });
-
-        // Create abort controller for timeout
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => {
-          console.log(`⏰ Request timeout after ${TIMEOUTS[attempt]}ms on attempt ${attempt + 1}`);
-          controller.abort();
-        }, TIMEOUTS[attempt]);
-
-        // Combine external signal with timeout signal
-        const combinedSignal = signal ?
-          (() => {
-            const combinedController = new AbortController();
-            signal.addEventListener('abort', () => combinedController.abort());
-            controller.signal.addEventListener('abort', () => combinedController.abort());
-            return combinedController.signal;
-          })() :
-          controller.signal;
-
-        // Use regular fetch to get JSON response with Content field containing base64
-        console.log("🧪 Using regular fetch to get JSON response with Content field...");
-        const fetchResponse = await fetch(url, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Basic ${credentials}`,
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-cache',
-            'Pragma': 'no-cache',
-            'Cookie': 'JSESSIONID=36918DF235FAC2AAF3D0AA11ABC75067; __VCAP_ID__=f1c8acfc-3a79-47ff-5350-badc; SAP_SESSIONID_RD1_300=Dk0OON5UnmBV6LRMLowuh5KpFauT4hHwk0sROYEGlFM%3d; sap-usercontext=sap-client=300'
-          },
-          signal: combinedSignal
-        });
-
-        // Clear timeout since request completed
-        clearTimeout(timeoutId);
-
-        console.log("📡 SAP Document Response:", {
-          status: fetchResponse.status,
-          statusText: fetchResponse.statusText,
-          headers: Object.fromEntries(fetchResponse.headers.entries()),
-          ok: fetchResponse.ok
-        });
-
-        const headers = Object.fromEntries(fetchResponse.headers.entries());
-        const contentType = headers["content-type"] || "";
-        const status = fetchResponse.status;
-
-        console.log("📌 SAP Response:", {
-          status,
-          contentType,
-          headers: Object.keys(headers),
-          attempt: attempt + 1
-        });
-
-        // Handle different response statuses
-        if (status === 500) {
-          const rawText = await fetchResponse.text();
-          console.log("📌 SAP 500 Error Response:", rawText.slice(0, 500));
-
-          if (attempt < MAX_RETRIES) {
-            console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
-            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
-            continue;
-          } else {
-            throw new Error(`SAP server error (500) after ${MAX_RETRIES + 1} attempts. Server message: ${rawText.slice(0, 200)}`);
-          }
-        }
-
-        if (status === 404) {
-          throw new Error(`Document not found (404). Document: ${documentNumber}, Type: ${documentType}`);
-        }
-
-        if (status === 401) {
-          throw new Error(`Authentication failed (401). Please check SAP credentials.`);
-        }
-
-        if (status >= 400) {
-          const rawText = await fetchResponse.text();
-          console.log("📌 SAP Error Response:", rawText.slice(0, 500));
-          throw new Error(`SAP API error (${status}): ${rawText.slice(0, 200)}`);
-        }
-
-        // Parse JSON response
-        const responseData = await fetchResponse.json();
-        console.log("📄 SAP JSON Response:", {
-          hasD: !!responseData.d,
-          hasContent: !!responseData.d?.Content,
-          fileName: responseData.d?.FileName,
-          fileType: responseData.d?.FileType,
-          salesDocument: responseData.d?.SalesDocument,
-          documentType: responseData.d?.DocumentType,
-          contentLength: responseData.d?.Content?.length || 0
-        });
-
-        // Extract base64 content from the JSON response
-        const base64Data = responseData.d?.Content;
-
-        // Validate base64 content
-        if (!base64Data || typeof base64Data !== 'string' || base64Data.length < 100) {
-          console.log("📌 Invalid or missing Content field, creating fallback PDF");
-          const fallbackPDF = createFallbackPDF(
-            documentNumber,
-            documentType,
-            `Document content not available in response`
-          );
-          return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
-        }
-
-        // Validate that it's base64 content (basic check)
-        try {
-          // Try to decode a small portion to verify it's valid base64
-          const testDecode = atob(base64Data.substring(0, 100));
-          console.log("✅ Base64 content validation successful");
-        } catch (base64Error) {
-          console.log("📌 Invalid base64 content, creating fallback PDF");
-          const fallbackPDF = createFallbackPDF(
-            documentNumber,
-            documentType,
-            `Invalid base64 content received`
-          );
-          return { pdfBase64: fallbackPDF, documentNumber, documentType, isFallback: true };
-        }
-
-        console.log("✅ SAP Document Success:", {
-          documentNumber,
-          documentType,
-          base64Length: base64Data.length,
-          fileName: responseData.d?.FileName,
-          attempt: attempt + 1
-        });
-
-        return {
-          pdfBase64: base64Data,
-          documentNumber,
-          documentType,
-          fileName: responseData.d?.FileName,
-          isFallback: false
-        };
-
-      } catch (error: any) {
-        console.error(`📌 SAP Fetch Error (Attempt ${attempt + 1}):`, error);
-
-        // Handle abort/timeout errors
-        if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-          console.log(`📌 Request was aborted on attempt ${attempt + 1}`);
-          return rejectWithValue("Request was cancelled");
-        }
-
-        // If it's the last attempt, throw the error
-        if (attempt === MAX_RETRIES) {
-          console.error(`📌 SAP Fetch Failed after ${MAX_RETRIES + 1} attempts:`, error.message);
-          return rejectWithValue(error.message || "Failed to fetch SAP document after multiple attempts");
-        }
-
-        // For network errors, timeouts, or connection issues, retry with progressive delay
-        if (error.message?.includes("timeout") ||
-          error.message?.includes("network") ||
-          error.message?.includes("fetch") ||
-          error.message?.includes("Failed to fetch") ||
-          error.message?.includes("Connection") ||
-          error.message?.includes("ECONNRESET") ||
-          error.message?.includes("ENOTFOUND") ||
-          error.message?.includes("ETIMEDOUT")) {
-          console.log(`🔄 Network/Connection Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
-          await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
-          continue;
-        }
-
-        // For other errors, don't retry
-        throw error;
+  async (params, { rejectWithValue }) => {
+    try {
+      console.log('Starting getSapDocument with params:', params);
+      
+      // Use the new dynamic SAP client with salesOffice parameter
+      // This returns base64 content directly from SAP JSON response
+      const base64Content = await sapApiClient.fetchPDFDocument(
+        params.documentNumber,
+        params.documentType,
+        params.documentNumber, // Use documentNumber as bookingId
+        params.salesOffice
+      );
+      
+      console.log('✅ getSapDocument: Received base64 content:', {
+        documentNumber: params.documentNumber,
+        documentType: params.documentType,
+        salesOffice: params.salesOffice,
+        contentLength: base64Content.length,
+        preview: base64Content.substring(0, 50)
+      });
+      
+      return {
+        pdfBase64: base64Content,
+        documentNumber: params.documentNumber,
+        documentType: params.documentType,
+        isFallback: false
+      };
+    } catch (error: any) {
+      console.error('❌ Error in getSapDocument:', error);
+      
+      if (error.name === 'AbortError') {
+        return rejectWithValue('Request was cancelled');
       }
+      
+      return rejectWithValue(error.message || error);
     }
-
-    // This should never be reached, but just in case
-    return rejectWithValue("Unexpected error in SAP document fetch");
   }
 );
 
@@ -1367,37 +1019,66 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
 // Thunk to fetch PDF document
 export const fetchInvoicePDF = createAsyncThunk<
-  Blob,
-  { documentNumber: string; documentType?: string },
+  string,
+  { documentNumber: string; documentType?: string; salesOffice?: string | null },
   { rejectValue: any }
 >(`${USER}/fetchInvoicePDF`, async (params, { rejectWithValue }) => {
   try {
     console.log('Starting fetchInvoicePDF with params:', params);
-    const blob = await fetchPDFDocument(params.documentNumber, params.documentType || 'INV');
-    return blob;
+    
+    // Use the new dynamic SAP client with salesOffice parameter
+    // This returns base64 content directly from SAP JSON response
+    const base64Content = await sapApiClient.fetchPDFDocument(
+      params.documentNumber,
+      params.documentType || 'INV',
+      params.documentNumber, // Use documentNumber as bookingId for invoices
+      params.salesOffice
+    );
+    
+    console.log('✅ fetchInvoicePDF: Received base64 content:', {
+      documentNumber: params.documentNumber,
+      documentType: params.documentType,
+      salesOffice: params.salesOffice,
+      contentLength: base64Content.length
+    });
+    
+    return base64Content;
   } catch (error: any) {
-    console.error('Error in fetchInvoicePDF:', error);
-    return rejectWithValue(error);
+    console.error('❌ Error in fetchInvoicePDF:', error);
+    return rejectWithValue(error.message || error);
   }
 });
 
 // New thunk to fetch payment document PDFs using BookingDocuments endpoint
 export const fetchPaymentPDF = createAsyncThunk<
-  Blob,
-  { receiptNo: string; documentType?: string; bookingId: string },
+  string,
+  { receiptNo: string; documentType?: string; bookingId: string; salesOffice?: string | null },
   { rejectValue: any }
 >(`${USER}/fetchPaymentPDF`, async (params, { rejectWithValue }) => {
   try {
     console.log('Starting fetchPaymentPDF with params:', params);
-    const blob = await fetchPaymentDocumentPDF(
+    
+    // Use the new dynamic SAP client with salesOffice parameter
+    // This returns base64 content directly from SAP JSON response
+    const base64Content = await sapApiClient.fetchPDFDocument(
       params.receiptNo,
       params.documentType || 'REC',
-      params.bookingId
+      params.bookingId,
+      params.salesOffice
     );
-    return blob;
+    
+    console.log('✅ fetchPaymentPDF: Received base64 content:', {
+      receiptNo: params.receiptNo,
+      documentType: params.documentType,
+      bookingId: params.bookingId,
+      salesOffice: params.salesOffice,
+      contentLength: base64Content.length
+    });
+    
+    return base64Content;
   } catch (error: any) {
-    console.error('Error in fetchPaymentPDF:', error);
-    return rejectWithValue(error);
+    console.error('❌ Error in fetchPaymentPDF:', error);
+    return rejectWithValue(error.message || error);
   }
 });
 
@@ -1853,7 +1534,25 @@ export interface ServicesResponse {
 }
 
 export interface DocumentResponse {
-  Documents: [];
+  projects: Array<{
+    documents: {
+      property_documents: Array<{
+        view_url: string | null;
+        name: string;
+        id: string;
+      }>;
+      my_documents: Array<{
+        view_url: string | null;
+        name: string;
+        id: string;
+      }>;
+    };
+    document_types: string[];
+    SalesOffice: string;
+    SapId: string;
+    project_name: string;
+    project_id: string;
+  }>;
 }
 
 // ✅ Get Referrals List
@@ -2086,9 +1785,11 @@ export const getInvoices = createAsyncThunk<
       // Only try to fetch SAP details if SapId is available
       if (updatedInvoice.SapId && updatedInvoice.SapId.trim() !== '') {
         // Fetch SAP details for this SapId
+        // Note: salesOffice is undefined here - it defaults to sandbox/Hyderabad
+        // TODO: Include salesOffice in UpdatedInvoice structure if multiple production instances are needed
         console.log('Fetching SAP details for SapId:', updatedInvoice.SapId);
         try {
-          const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId);
+          const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId, undefined);
           console.log('SAP details received:', sapDetails);
           console.log('SAP details type:', typeof sapDetails);
           console.log('SAP details is array:', Array.isArray(sapDetails));
@@ -2156,14 +1857,14 @@ export const getInvoices = createAsyncThunk<
 // Thunk to fetch invoice data for a specific document number (for BookingDetailsScreen)
 export const getInvoicesForDocument = createAsyncThunk<
   any,
-  { documentNumber: string },
+  { documentNumber: string; salesOffice?: string | null },
   { rejectValue: any }
 >(`${USER}/getInvoicesForDocument`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getInvoicesForDocument with documentNumber:', params.documentNumber);
+    console.log('Starting getInvoicesForDocument with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
 
     // Fetch SAP invoice details for the specific document number
-    const sapDetails = await fetchSAPInvoiceDetails(params.documentNumber);
+    const sapDetails = await fetchSAPInvoiceDetails(params.documentNumber, params.salesOffice);
     console.log('SAP details received:', sapDetails);
 
     if (sapDetails && sapDetails.length > 0) {
@@ -2252,14 +1953,14 @@ export const getInvoicesForDocument = createAsyncThunk<
 // Thunk to fetch SAP Statement of Account data
 export const getSAPStatementOfAccount = createAsyncThunk<
   any,
-  { documentNumber: string },
+  { documentNumber: string; salesOffice?: string | null },
   { rejectValue: any }
 >(`${USER}/getSAPStatementOfAccount`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getSAPStatementOfAccount with documentNumber:', params.documentNumber);
+    console.log('Starting getSAPStatementOfAccount with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
 
     // Fetch SAP statement data for the specific document number
-    const statementData = await fetchSAPStatementOfAccount(params.documentNumber);
+    const statementData = await fetchSAPStatementOfAccount(params.documentNumber, params.salesOffice);
     console.log('SAP statement data received:', statementData);
 
     if (statementData) {
@@ -2369,14 +2070,14 @@ export const getSAPStatementOfAccount = createAsyncThunk<
 // Thunk to fetch SAP Payment Details
 export const getSAPPaymentDetails = createAsyncThunk<
   any,
-  { documentNumber: string },
+  { documentNumber: string; salesOffice?: string | null },
   { rejectValue: any }
 >(`${USER}/getSAPPaymentDetails`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getSAPPaymentDetails with documentNumber:', params.documentNumber);
+    console.log('Starting getSAPPaymentDetails with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
 
     // Fetch SAP payment details for the specific document number
-    const paymentDetails = await fetchSAPPaymentDetails(params.documentNumber);
+    const paymentDetails = await fetchSAPPaymentDetails(params.documentNumber, params.salesOffice);
     console.log('SAP payment details received:', paymentDetails);
 
     if (paymentDetails && paymentDetails.length > 0) {
