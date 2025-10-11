@@ -250,7 +250,7 @@ const UnitDetailScreen = () => {
               }`,
             ],
                         
-            ['GST on AOS Value:', `${AccountStatement?.d?.GSTOnAOS ?? '-'}`],
+            [`GST on AOS Value: (${AccountStatement?.d?.GSTOnAOS ?? '-'})`, `₹${AccountStatement?.d?.GSTValue ?? '-'}`],
             [
               'Total Sale Value with GST (A):',
               `₹${
@@ -261,7 +261,6 @@ const UnitDetailScreen = () => {
             ],
           ])}
         </Accordion>
-
         <Accordion title="Additional Charges">
           {renderDetailRows([
             [
