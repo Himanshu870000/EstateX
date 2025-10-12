@@ -44,6 +44,10 @@ import MaintenanceModal from '../components/MaintenanceCard';
 import UpdateAvailable from '../components/UpdateAvailable';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import { fetchAppUrls } from '../redux/Slices/appUrlSlice/thunk';
+import { refreshAccessToken } from '../Api/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SFDC_AUTH_TOKEN } from '../constants/async_constants';
+import clearOldSAPCache from '../Utils/clearSapCache';
 
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
@@ -71,10 +75,38 @@ const SplashScreen = () => {
   const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
 
   useEffect(() => {
-    if (isFocused) {
-      dispatch(fetchAppUrls());
-    }
-  }, [isFocused, dispatch]);  
+ 
+    dispatch(fetchAppUrls());
+
+    const getToken = async () => {
+      try {
+        console.log('App: Starting token refresh...');
+        await refreshAccessToken();
+        console.log('App: Access token refreshed on app start.');
+
+        const token = await AsyncStorage.getItem(SFDC_AUTH_TOKEN);
+        console.log('App: Retrieved token from AsyncStorage:', token ? 'Token exists' : 'No token found');
+      } catch (error) {
+        console.error('App: Error during token refresh or retrieval:', error);
+        // Don't block the app if token refresh fails
+      }
+    };
+
+    const initializeApp = async () => {
+      // Clear old SAP cache (one-time fix for data structure change)
+      await clearOldSAPCache();
+      
+      // Then refresh token
+      getToken();
+    };
+
+    // Add a small delay to ensure the app is fully loaded
+    const timer = setTimeout(() => {
+      initializeApp();
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // ✅ New state for inactive modal
   const [showInactiveModal, setShowInactiveModal] = useState(false);
