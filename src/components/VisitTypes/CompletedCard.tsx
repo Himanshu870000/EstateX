@@ -131,7 +131,14 @@ const CompletedCard: React.FC<{
     }
   };
 
-  const renderItem = ({item: ele}: {item: VisitData}) => (
+  const renderItem = ({item: ele}: {item: VisitData}) => {
+    console.log('🔍 CompletedCard - ele:', ele);
+    console.log('🔍 CompletedCard - ele keys:', Object.keys(ele));
+    console.log('🔍 CompletedCard - visit_CompletedDate:', ele.visit_CompletedDate);
+    console.log('🔍 CompletedCard - visit_completed_date:', ele.visit_completed_date);
+    console.log('🔍 CompletedCard - completed_date:', ele.completed_date);
+    
+    return (
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={() => onPressUpcoming({visit: ele})}
@@ -171,7 +178,7 @@ const CompletedCard: React.FC<{
           <View style={styles.detailRow}>
             <BaseTextBold style={styles.label}>Completed Date: </BaseTextBold>
             <BaseText style={styles.value}>
-              {formatDate(ele.visit_CompletedDate)}
+              {formatDate(ele.visit_CompletedDate || ele.visit_completed_date || ele.completed_date)}
             </BaseText>
           </View>
           <View style={styles.detailRow}>
@@ -207,7 +214,8 @@ const CompletedCard: React.FC<{
         </TouchableOpacity>
       </Card>
     </TouchableOpacity>
-  );
+    );
+  };
 
   return (
     <FlatList

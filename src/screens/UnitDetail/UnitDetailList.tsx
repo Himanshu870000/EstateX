@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useContext,useState, useCallback } from 'react';
+import React, { useContext,useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -37,22 +37,46 @@ const UnitDetailList = () => {
   const styles = style(colors);
 
 
-  // Updated selector with proper typing
-  const { unitList, unitListLoading, unitListError } = useSelector((state) => ({
-    unitList: state?.user.unitList?.data,
-    unitListLoading: state?.user.unitListLoading,
-    unitListError: state?.user.unitListError
-  }));
+  // Memoized selectors to prevent unnecessary rerenders
+  const unitList = useSelector((state) => state?.user.unitList?.data);
+  const unitListLoading = useSelector((state) => state?.user.unitListLoading);
+  const unitListError = useSelector((state) => state?.user.unitListError);
+  const userInfo = useSelector((state) => state?.user);
+
+  // Debug logging
+  console.log('🔍 UnitDetailList - unitList:', unitList);
+  console.log('🔍 UnitDetailList - unitListLoading:', unitListLoading);
+  console.log('🔍 UnitDetailList - unitListError:', unitListError);
+  console.log('🔍 UnitDetailList - userEmail:', userEmail);
+  console.log('🔍 UnitDetailList - userInfo:', userInfo);
+  console.log('🔍 UnitDetailList - userInfo.customerData:', userInfo?.customerData);
+  console.log('🔍 UnitDetailList - userInfo.customerData.matchedUser:', userInfo?.customerData?.matchedUser);
 
   const [refreshing, setRefreshing] = useState(false);
 
+  // Memoized user email to prevent unnecessary effect runs
+  const userEmail = useMemo(() => {
+    const email = userInfo?.customerData?.matchedUser?.Email || 
+                  userInfo?.userInfo?.email ||
+                  userInfo?.email;
+    console.log('🔍 UnitDetailList - userEmail calculation:', email);
+    return email;
+  }, [userInfo?.customerData?.matchedUser?.Email, userInfo?.userInfo?.email, userInfo?.email]);
+
   const fetchUnits = useCallback(() => {
-    const email = userInfo?.customerData?.matchedUser?.Email;
-    if (email) {
-      return dispatch(getUnitList({ userEmail: email }));
+    console.log('🔍 UnitDetailList - fetchUnits called with userEmail:', userEmail);
+    if (userEmail) {
+      console.log('🔍 UnitDetailList - Dispatching getUnitList');
+      return dispatch(getUnitList({ userEmail }));
     }
+    console.log('🔍 UnitDetailList - No userEmail, skipping fetch');
     return Promise.resolve(); // fallback if no email
-  }, [dispatch, userInfo]);
+  }, [dispatch, userEmail]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    fetchUnits().finally(() => setRefreshing(false));
+  }, [fetchUnits]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -60,25 +84,7 @@ const UnitDetailList = () => {
     }, [fetchUnits])
   );
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    fetchUnits().finally(() => setRefreshing(false));
-  }, [fetchUnits]);
-
-  const { userInfo } = useSelector((state) => state.user);
-
-  useFocusEffect(
-    React.useCallback(() => {
-      const email = userInfo?.customerData?.matchedUser?.Email;
-      if (email) {
-        dispatch(getUnitList({ userEmail: email }));
-      }
-    }, [dispatch, userInfo])
-  );
-
   const renderItem = ({ item }: { item: { booking_id: string; name: string; unit_number: string; image_url: string } }) => {
-    const userEmail = userInfo?.customerData?.matchedUser?.Email;
-    if (!userEmail) return null;
     console.log(item?.image_url);
     
     return (
@@ -89,7 +95,7 @@ const UnitDetailList = () => {
         image={{ uri: item?.image_url }}
         onPress={() => navigation.navigate('UnitDetailScreen', {
           bookingId: item?.booking_id,
-          userEmail: userEmail
+          userEmail: userEmail || '' // Provide fallback for userEmail
         } as UnitDetailScreenParams)} // Explicit type casting
       />
     );

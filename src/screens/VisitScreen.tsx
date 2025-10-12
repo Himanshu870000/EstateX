@@ -96,10 +96,11 @@ const VisitScreen: React.FC = () => {
     try {
       console.log(
         '🔍 VisitScreen - handleVisitPress called for visit:',
-        visit,
+        JSON.stringify(visit, null, 2),
         'type:',
         visitType,
       );
+      console.log('🔍 VisitScreen - visit keys:', Object.keys(visit));
 
       // First, fetch the complete visit details from API
       const param = {
@@ -111,7 +112,7 @@ const VisitScreen: React.FC = () => {
 
       // Call the API to get complete visit details
       const response = await dispatch(getVisits(param)).unwrap();
-      console.log('🔍 VisitScreen - getVisits API response:', response);
+      console.log('🔍 VisitScreen - getVisits API response:', JSON.stringify(response, null, 2));
 
       // Check if the API response contains the current_visit data we need
       if ((response as any)?.current_visit?.visit_details) {
@@ -125,6 +126,13 @@ const VisitScreen: React.FC = () => {
         console.log(
           '🔍 VisitScreen - API response missing current_visit data, creating fallback structure',
         );
+        console.log('🔍 VisitScreen - visit object for fallback:', JSON.stringify(visit, null, 2));
+        console.log('🔍 VisitScreen - visit.completed_date:', visit.completed_date);
+        console.log('🔍 VisitScreen - visit.completed_time:', visit.completed_time);
+        console.log('🔍 VisitScreen - visit.visit_CompletedDate:', visit.visit_CompletedDate);
+        console.log('🔍 VisitScreen - visit.visit_completed_date:', visit.visit_completed_date);
+        console.log('🔍 VisitScreen - visit.visit_completed_time:', visit.visit_completed_time);
+        console.log('🔍 VisitScreen - visit keys:', Object.keys(visit));
 
         // Get existing current visit data that might contain unit details
         const existingCurrentVisit = fullVisitsState?.current_visit;
@@ -137,9 +145,9 @@ const VisitScreen: React.FC = () => {
               visit_time: visit.visit_time,
               visit_date: visit.visit_date,
               visit_completed_time:
-                visitType === 'Completed' ? visit.visit_time : '',
+                visitType === 'Completed' ? (visit.completed_time || visit.visit_completed_time || visit.visit_CompletedTime || visit.visit_time) : '',
               visit_completed_date:
-                visitType === 'Completed' ? visit.visit_date : '',
+                visitType === 'Completed' ? (visit.completed_date || visit.visit_completed_date || visit.visit_CompletedDate || visit.visit_date) : '',
               status: visit.status,
               crm_person: visit.crm_person,
               feedBackStatus: visit.feedBackStatus || false,

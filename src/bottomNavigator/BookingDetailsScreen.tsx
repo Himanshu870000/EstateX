@@ -50,6 +50,8 @@ import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { RootState } from '../redux/store';
 import { useAppDispatch } from '../screens/SplashScreen';
 import { getCustomerDetails, getStatementOfAccount } from '../Api/api';
+import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
+import FastImage from 'react-native-fast-image';
 
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
@@ -154,6 +156,8 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
   const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
   const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
+  const [downloadSuccessModalVisible, setDownloadSuccessModalVisible] = useState(false);
+  const [downloadModalData, setDownloadModalData] = useState<{fileName: string; location: string} | null>(null);
   
   // 🚀 JSI Integration States
   const [jsiPerformanceMode, setJsiPerformanceMode] = useState<'auto' | 'jsi' | 'bridge'>('auto');
@@ -1091,11 +1095,13 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       console.log('✅ PDF downloaded successfully to:', downloadPath);
       
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
-      Alert.alert(
-        'Download Complete',
-        `Payment PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-        [{ text: 'OK' }]
-      );
+      
+      // Show glassmorphism success modal
+      setDownloadModalData({
+        fileName: fileName,
+        location: Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'
+      });
+      setDownloadSuccessModalVisible(true);
       
     } catch (error: any) {
       console.error('❌ Error downloading payment PDF:', error);
@@ -1820,6 +1826,34 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             )}
           </>
         )}
+        
+        {/* Download Success Modal */}
+        <GlassmorphismEffect
+          showModal={downloadSuccessModalVisible}
+          onPressBackDrop={() => setDownloadSuccessModalVisible(false)}>
+          <View style={styles.downloadSuccessIconContainer}>
+            <FastImage
+              source={require('../assets/verified_mail.gif')}
+              style={styles.downloadSuccessIcon}
+            />
+          </View>
+          <Text style={styles.downloadSuccessTitle}>Downloaded Successfully</Text>
+          <Text style={styles.downloadSuccessText}>
+            Your file has been downloaded to your device
+          </Text>
+          {/* {downloadModalData && (
+            <>
+              <Text style={styles.downloadSuccessFileName}>
+                {downloadModalData.fileName}
+              </Text>
+            </>
+          )} */}
+          <TouchableOpacity
+            style={styles.downloadSuccessButton}
+            onPress={() => setDownloadSuccessModalVisible(false)}>
+            <Text style={styles.downloadSuccessButtonText}>Close</Text>
+          </TouchableOpacity>
+        </GlassmorphismEffect>
       </View>
     </KeyboardAvoidingView>
   );
@@ -2387,6 +2421,70 @@ const style = (colors: any) =>
     selectedUnpaidStatusTag: {
       backgroundColor: GlobalStyles.colors.Primary_Red,
       borderColor: GlobalStyles.colors.Primary_Red,
+    },
+    // Download success modal styles
+    downloadSuccessIconContainer: {
+      alignSelf: 'center',
+      marginTop: RFValue(20),
+      marginBottom: RFValue(32),
+    },
+    downloadSuccessIcon: {
+      width: RFValue(80),
+      height: RFValue(80),
+      alignSelf: 'center',
+    },
+    downloadSuccessTitle: {
+      fontSize: RFValue(20),
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginTop: RFValue(8),
+      marginBottom: RFValue(16),
+      marginHorizontal: RFValue(20),
+      color: GlobalStyles.colors.White,
+    },
+    downloadSuccessText: {
+      fontSize: RFValue(14),
+      color: GlobalStyles.colors.White,
+      textAlign: 'center',
+      marginBottom: RFValue(16),
+      marginHorizontal: RFValue(24),
+      lineHeight: RFValue(20),
+    },
+    downloadSuccessFileName: {
+      fontSize: RFValue(12),
+      color: GlobalStyles.colors.White,
+      textAlign: 'center',
+      marginBottom: RFValue(8),
+      marginHorizontal: RFValue(24),
+      fontWeight: '600',
+    },
+    downloadSuccessLocation: {
+      fontSize: RFValue(11),
+      color: GlobalStyles.colors.White,
+      textAlign: 'center',
+      marginBottom: RFValue(24),
+      marginHorizontal: RFValue(24),
+      opacity: 0.8,
+    },
+    downloadSuccessButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      paddingVertical: RFValue(16),
+      paddingHorizontal: RFValue(40),
+      borderRadius: RFValue(50),
+      alignSelf: 'center',
+      marginBottom: RFValue(20),
+      minWidth: RFValue(160),
+      maxWidth: RFValue(200),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    downloadSuccessButtonText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontWeight: 'bold',
+      fontSize: RFValue(16),
+      textAlign: 'center',
+      includeFontPadding: false,
+      textAlignVertical: 'center',
     },
   });
 
