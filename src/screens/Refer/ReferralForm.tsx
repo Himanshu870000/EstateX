@@ -298,9 +298,11 @@ const ReferralForm = () => {
         {/* Glassmorphism Modal */}
         <GlassmorphismEffect
           showModal={isModalVisible}
+          modalWidth={'95%'}
           onPressBackDrop={() => setIsModalVisible(false)}>
+         <View style={{justifyContent: 'center', alignItems: 'center', marginHorizontal: 30, width: '100%'}}>
           <FastImage
-            source={Imagepath.THUMB_GIF}
+            source={Imagepath.REFERRAL_GIF}
             style={{
               width: 80,
               height: 80,
@@ -320,6 +322,7 @@ const ReferralForm = () => {
               Continue
             </BaseTextBold>
           </TouchableOpacity>
+          </View>
         </GlassmorphismEffect>
       </View>
     </KeyboardAvoidingView>
@@ -451,7 +454,7 @@ const style = (colors: any) =>
       backgroundColor: GlobalStyles.colors.White,
       borderRadius: 20,
       // paddingHorizontal: 90,
-      width: wp('50'),
+      width: '90%',
       paddingVertical: 5,
       borderWidth: 1,
       borderColor: GlobalStyles.colors.Dark_Blue,

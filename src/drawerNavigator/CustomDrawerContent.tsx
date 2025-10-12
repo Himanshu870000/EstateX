@@ -6,7 +6,6 @@ import {
   ScrollView,
   Linking,
   Platform,
-  Modal,
 } from 'react-native';
 import {DrawerContentScrollView} from '@react-navigation/drawer';
 import Imagepath from '../Utils/imagepath';
@@ -22,6 +21,7 @@ import {ThemeContext} from '../theme/ThemeProvider';
 import BaseText from '../components/Common/BaseText';
 import BaseTextBold from '../components/Common/BaseTextBold';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
+import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 
 const CustomDrawerContent = (props: any) => {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -126,36 +126,40 @@ const CustomDrawerContent = (props: any) => {
   };
 
   const renderLogoutModal = () => (
-    <Modal
-      animationType="fade"
-      transparent={true}
-      visible={showLogoutModal}
-      onRequestClose={() => setShowLogoutModal(false)}>
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <FastImage source={Imagepath.LOGOUT_GIF} style={styles.logoutGif} />
+    <GlassmorphismEffect
+      showModal={showLogoutModal}
+      modalWidth={'100%'}
+      onPressBackDrop={() => setShowLogoutModal(false)}>
+      <View style={{justifyContent: 'center', alignItems: 'center', marginHorizontal: 20, width: '100%', alignSelf: 'center'}}>
+        <FastImage
+          source={Imagepath.LOGOUT_GIF}
+          style={{
+            width: 80,
+            height: 80,
+            alignSelf: 'center',
+            marginBottom: 20,
+          }}
+        />
+        <BaseTextBold style={styles.modalTitle}>Logout ?</BaseTextBold>
+        <BaseText style={styles.modalMessage}>
+          You are about to Log out of your Ramky Estates account. Thank you
+          for using our portal, and we look forward to your return.
+        </BaseText>
+        <View style={styles.modalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.modalButton, styles.buttonNo]}
+            onPress={() => setShowLogoutModal(false)}>
+            <BaseText style={styles.buttonTextNo}>No</BaseText>
+          </TouchableOpacity>
 
-          <BaseTextBold style={styles.modalTitle}>Logout ?</BaseTextBold>
-          <BaseText style={styles.modalMessage}>
-            You are about to Log out of your Ramky Estates account. Thank you
-            for using our portal, and we look forward to your return.
-          </BaseText>
-          <View style={styles.modalButtonContainer}>
-            <TouchableOpacity
-              style={[styles.modalButton, styles.buttonNo]}
-              onPress={() => setShowLogoutModal(false)}>
-              <BaseText style={styles.buttonTextNo}>No</BaseText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.modalButton, styles.buttonYes]}
-              onPress={handleLogout}>
-              <BaseText style={styles.buttonTextYes}>Yes</BaseText>
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={[styles.modalButton, styles.buttonYes]}
+            onPress={handleLogout}>
+            <BaseText style={styles.buttonTextYes}>Yes</BaseText>
+          </TouchableOpacity>
         </View>
       </View>
-    </Modal>
+    </GlassmorphismEffect>
   );
 
   return (
@@ -166,11 +170,7 @@ const CustomDrawerContent = (props: any) => {
         backgroundColor: colors.drawerBg,
         marginTop: Platform.OS === 'ios' ? -25 : 0,
       }}>
-      <BlurView
-        blurType="light"
-        blurAmount={50}
-        reducedTransparencyFallbackColor="white"
-      />
+
 
       {renderLogoutModal()}
 
@@ -244,7 +244,7 @@ const style = (colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       marginBottom: 20,
-      paddingHorizontal: 20,
+      paddingHorizontal: 10,
       gap: 12,
       width: '70%',
     },
@@ -284,33 +284,20 @@ const style = (colors: any) =>
       ...StyleSheet.absoluteFillObject,
       zIndex: -1,
     },
-    modalOverlay: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    modalContent: {
-      width: '80%',
-      backgroundColor: GlobalStyles.colors.Neutral_Grey,
-      borderRadius: 10,
-      padding: 20,
-      alignItems: 'center',
-      elevation: 5,
-    },
     modalTitle: {
-      fontSize: RFValue(14),
+      fontSize: RFValue(16),
       fontWeight: 'bold',
       marginBottom: 10,
-      color: GlobalStyles.colors.Black,
+      color: GlobalStyles.colors.White,
     },
     modalMessage: {
       fontSize: RFValue(12),
       marginBottom: 20,
       textAlign: 'center',
-      color: GlobalStyles.colors.Black,
+      color: GlobalStyles.colors.White,
       letterSpacing: 0.6,
       lineHeight: 23,
+      paddingHorizontal: 20,
     },
     modalButtonContainer: {
       flexDirection: 'row',
@@ -319,32 +306,35 @@ const style = (colors: any) =>
     },
     modalButton: {
       flex: 1,
-      borderRadius: 8,
-      paddingVertical: 10,
-      marginHorizontal: 10,
+      borderRadius: 20,
+      paddingVertical: 12,
+      marginHorizontal: 8,
       alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: 80,
     },
     buttonNo: {
       backgroundColor: GlobalStyles.colors.White,
-      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: GlobalStyles.colors.Dark_Blue,
     },
     buttonTextNo: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(13),
       fontWeight: 'bold',
       color: GlobalStyles.colors.Dark_Blue,
+      textAlign: 'center',
+      includeFontPadding: false,
+      textAlignVertical: 'center',
     },
     buttonYes: {
       backgroundColor: GlobalStyles.colors.Dark_Blue,
-      borderRadius: 20,
     },
     buttonTextYes: {
-      fontSize: RFValue(12),
+      fontSize: RFValue(13),
       fontWeight: 'bold',
       color: GlobalStyles.colors.White,
-    },
-    logoutGif: {
-      width: 100,
-      height: 100,
-      marginBottom: 15,
+      textAlign: 'center',
+      includeFontPadding: false,
+      textAlignVertical: 'center',
     },
   });
