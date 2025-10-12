@@ -5,9 +5,6 @@ import { navigationRef } from './src/navigation/RootNavigation';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import ThemeProvider from './src/theme/ThemeProvider';
 import { StatusBar, useColorScheme, LogBox } from 'react-native';
-import { refreshAccessToken } from './src/Api/api';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { SFDC_AUTH_TOKEN } from './src/constants/async_constants';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import store, { persistor } from './src/redux/store';
@@ -16,9 +13,7 @@ import AppNavigator from './src/navigation/AppNavigations';
 import GlobalStyles from './src/assets/GlobalStyles/ColorCode';
 import ImageLoadingProvider from './src/context/ImageLoadingContext';
 import GlobalImageLoader from './src/components/Common/GlobalImageLoader';
-import { clearOldSAPCache } from './src/Utils/clearSapCache';
-import { useDispatch } from 'react-redux';
-import { fetchAppUrls } from './src/redux/Slices/appUrlSlice/thunk';
+
 
 // Ignore specific warnings that might be causing issues
 LogBox.ignoreLogs([
