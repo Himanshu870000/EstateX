@@ -37,6 +37,8 @@ import { useAppDispatch } from '../SplashScreen';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import VerificationSuccessModal from '../../components/VerificationSuccessModal';
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
+import FastImage from 'react-native-fast-image';
 
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
@@ -186,6 +188,11 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const [modalTitle, setModalTitle] = useState('');
   const [modalSubtitle, setModalSubtitle] = useState('');
   const [modalIsSuccess, setModalIsSuccess] = useState(true);
+  const [downloadSuccessModalVisible, setDownloadSuccessModalVisible] = useState(false);
+  const [downloadModalData, setDownloadModalData] = useState({
+    fileName: '',
+    location: ''
+  });
   
   // Permission states
   const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
@@ -449,23 +456,28 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   const handleViewButton = async (invoiceId: string, documentType: string = 'INV') => {
     try {
+      // Extract the original invoiceNo from the unique invoiceId (format: "invoiceNo-index")
+      const parts = invoiceId.split('-');
+      const originalInvoiceNo = parts.length > 1 ? parts.slice(0, -1).join('-') : invoiceId;
+      
       // Validate input parameters
-      if (!invoiceId || invoiceId.trim() === '') {
+      if (!originalInvoiceNo || originalInvoiceNo.trim() === '') {
         Alert.alert('Error', 'Invoice ID is required');
         return;
       }
       
-      console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'type:', documentType);
+      console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'original:', originalInvoiceNo, 'type:', documentType);
 
       // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
       if (isCacheReady) {
         try {
           console.log('📄 Checking file cache for invoice:', {
             invoiceId,
+            originalInvoiceNo,
             documentType
           });
 
-          const cachedData = await getCachedPDF(invoiceId, documentType);
+          const cachedData = await getCachedPDF(originalInvoiceNo, documentType);
           if (cachedData) {
             console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
             
@@ -473,7 +485,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
             setModalVisible(true);
             return;
           } else {
-            console.log('📄 PDF Cache: Cache MISS for invoice:', invoiceId, documentType);
+            console.log('📄 PDF Cache: Cache MISS for invoice:', originalInvoiceNo, documentType);
           }
         } catch (cacheError) {
           console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
@@ -481,9 +493,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       }
       
       try {
-        // Try to fetch PDF from SAP API
+        // Try to fetch PDF from SAP API using original invoice number
         const base64Content = await dispatch(fetchInvoicePDF({
-          documentNumber: invoiceId,
+          documentNumber: originalInvoiceNo,
           documentType: documentType,
           salesOffice: item?.UpdatedInvoice?.[0]?.salesOffice || item?.details?.salesOffice
         })).unwrap();
@@ -498,7 +510,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         // 🚀 Cache the PDF data for future use
         if (isCacheReady) {
           try {
-            await cachePDF(invoiceId, documentType, `Invoice_${invoiceId}.pdf`, base64Content);
+            await cachePDF(originalInvoiceNo, documentType, `Invoice_${originalInvoiceNo}.pdf`, base64Content);
             console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
           } catch (cacheError) {
             console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
@@ -663,28 +675,42 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   };
 
   const handleDownloadButton = async (invoiceId: string, documentType: string = 'INV') => {
+    // Extract the original invoiceNo from the unique invoiceId (format: "invoiceNo-index")
+    // Split by '-' and take all parts except the last one (which is the index)
+    const parts = invoiceId.split('-');
+    const originalInvoiceNo = parts.length > 1 ? parts.slice(0, -1).join('-') : invoiceId;
+    
+    // Use the unique invoiceId for loading state to prevent conflicts
+    const loadingKey = `download_${(invoiceId || '').trim()}_${documentType}`;
+    
     try {
       // Validate input parameters
-      if (!invoiceId || invoiceId.trim() === '') {
+      if (!originalInvoiceNo || originalInvoiceNo.trim() === '') {
         Alert.alert('Error', 'Invoice ID is required');
         return;
       }
       
-      console.log('📥 Starting download for InvoiceID:', invoiceId, 'type:', documentType);
+      console.log('📥 Starting download for InvoiceID:', invoiceId, 'original:', originalInvoiceNo, 'type:', documentType);
+      console.log('🔑 Loading key:', loadingKey);
+      console.log('📊 Current downloadLoading state:', downloadLoading);
       
-      setDownloadLoading(prev => ({ ...prev, [invoiceId]: true }));
+      setDownloadLoading(prev => {
+        const newState = { ...prev, [loadingKey]: true };
+        console.log('🔄 Updated downloadLoading state:', newState);
+        return newState;
+      });
       
       // Ensure we have storage permission before proceeding
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
         console.log('❌ Storage permission not granted');
-        setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+        setDownloadLoading(prev => ({ ...prev, [loadingKey]: false }));
         return;
       }
       
-      // Fetch PDF from SAP API
+      // Fetch PDF from SAP API using original invoice number
       const base64Content = await dispatch(fetchInvoicePDF({
-        documentNumber: invoiceId,
+        documentNumber: originalInvoiceNo,
         documentType: documentType,
         salesOffice: item?.UpdatedInvoice?.[0]?.salesOffice || item?.details?.salesOffice
       })).unwrap();
@@ -696,9 +722,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         throw new Error('PDF document is empty or not available');
       }
       
-      // Create filename with timestamp
+      // Create filename with timestamp using original invoice number
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const fileName = `Invoice_${invoiceId}_${timestamp}.pdf`;
+      const fileName = `Invoice_${originalInvoiceNo}_${timestamp}.pdf`;
       
       // Determine download path based on platform
       let downloadPath: string;
@@ -715,16 +741,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
       console.log('✅ PDF downloaded successfully to:', downloadPath);
       
-      setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
-      Alert.alert(
-        'Download Complete',
-        `Invoice PDF has been downloaded successfully!\n\nFile: ${fileName}\nLocation: ${Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'}`,
-        [{ text: 'OK' }]
-      );
+      setDownloadLoading(prev => ({ ...prev, [loadingKey]: false }));
+      
+      // Show glassmorphism modal instead of alert
+      setDownloadModalData({
+        fileName: fileName,
+        location: Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'
+      });
+      setDownloadSuccessModalVisible(true);
       
     } catch (error: any) {
       console.error('❌ Error downloading PDF:', error);
-      setDownloadLoading(prev => ({ ...prev, [invoiceId]: false }));
+      setDownloadLoading(prev => ({ ...prev, [loadingKey]: false }));
       
       // Show user-friendly error message
       Alert.alert(
@@ -752,6 +780,14 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     document_url,
     invoiceId
   }: InvoiceCardProps) => {
+    console.log('📋 InvoiceCard rendered:', {
+      invoiceId,
+      invoiceNo,
+      title,
+      loadingKey: `download_${invoiceId?.trim()}_INV`,
+      isCurrentlyLoading: downloadLoading[`download_${invoiceId?.trim()}_INV`]
+    });
+    
     return (
       <View style={styles.card}>
         <BaseTextBold style={styles.cardTitle}>{title}</BaseTextBold>
@@ -824,13 +860,20 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
               <Imagepath.EyeFullIcon />
             </TouchableOpacity>
             <TouchableOpacity 
-              onPress={() => handleDownloadButton(invoiceId || invoiceNo)}
+              onPress={() => {
+                console.log('🎯 Download button pressed for invoiceId:', invoiceId);
+                console.log('🔑 Loading key:', `download_${invoiceId?.trim()}_INV`);
+                console.log('🔍 Current loading state for key:', downloadLoading[`download_${invoiceId?.trim()}_INV`]);
+                if (invoiceId) {
+                  handleDownloadButton(invoiceId);
+                }
+              }}
               style={[
                 styles.iconCircle,
                 !hasStoragePermission && permissionChecked && styles.iconCircleDisabled
               ]}
-              disabled={downloadLoading[invoiceId || invoiceNo] || (!hasStoragePermission && permissionChecked)}>
-              {downloadLoading[invoiceId || invoiceNo] ? (
+              disabled={downloadLoading[`download_${invoiceId?.trim()}_INV`] || (!hasStoragePermission && permissionChecked)}>
+              {downloadLoading[`download_${invoiceId?.trim()}_INV`] ? (
                 <View style={styles.loadingIcon}>
                   <ActivityIndicator size="small" color={GlobalStyles.colors.White} />
                 </View>
@@ -1015,10 +1058,13 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
                 };
 
                 const tdsStatus = determineTdsStatus(invoice);
+                // Use invoice_no as the base for unique ID since invoice_id may be undefined
+                const baseId = invoice.invoice_no || invoice.InvoiceNo || invoice.invoice_id || invoice.InvoiceID || `invoice-${index}`;
+                const uniqueInvoiceId = `${baseId}-${index}`;
                 
                 return (
                   <InvoiceCard
-                    key={index}
+                    key={uniqueInvoiceId}
                     title={invoice.title}
                     invoiceNo={invoice.invoice_no}
                     receiptNo={invoice.receipt_no}
@@ -1031,7 +1077,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
                     status={invoice.status?.[0] || 'N/A'}
                     tdsStatus={tdsStatus}
                     document_url={invoice.document_url}
-                    invoiceId={invoice.invoice_id || invoice.InvoiceID}
+                    invoiceId={uniqueInvoiceId}
                   />
                 );
               })
@@ -1073,6 +1119,29 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           )}
         </>
       )}
+
+      {/* Download Success Glassmorphism Modal */}
+      <GlassmorphismEffect
+        showModal={downloadSuccessModalVisible}
+        onPressBackDrop={() => setDownloadSuccessModalVisible(false)}>
+        {/* Envelope with checkmark icon */}
+        <View style={styles.downloadSuccessIconContainer}>
+          <FastImage
+            source={require('../../assets/verified_mail.gif')}
+            style={styles.downloadSuccessIcon}
+          />
+        </View>
+        
+        <Text style={styles.downloadSuccessTitle}>Downloaded Successfully</Text>
+        <Text style={styles.downloadSuccessText}>
+          Your file has been downloaded to your device
+        </Text>
+        <TouchableOpacity
+          style={styles.downloadSuccessButton}
+          onPress={() => setDownloadSuccessModalVisible(false)}>
+          <Text style={styles.downloadSuccessButtonText}>Close</Text>
+        </TouchableOpacity>
+      </GlassmorphismEffect>
     </>
   );
 };
@@ -1357,6 +1426,54 @@ const style = (colors: any) => StyleSheet.create({
     fontSize: RFValue(16),
     color: colors.text1,
     textAlign: 'center',
+  },
+  // Download Success Modal Styles
+  downloadSuccessIconContainer: {
+    alignSelf: 'center',
+    marginTop: RFValue(20),
+    marginBottom: RFValue(32),
+  },
+  downloadSuccessIcon: {
+    width: RFValue(80),
+    height: RFValue(80),
+    alignSelf: 'center',
+  },
+  downloadSuccessTitle: {
+    fontSize: RFValue(20),
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginTop: RFValue(8),
+    marginBottom: RFValue(16),
+    marginHorizontal: RFValue(20),
+    color: GlobalStyles.colors.White,
+  },
+  downloadSuccessText: {
+    fontSize: RFValue(14),
+    color: GlobalStyles.colors.White,
+    textAlign: 'center',
+    marginBottom: RFValue(32),
+    marginHorizontal: RFValue(24),
+    lineHeight: RFValue(20),
+  },
+  downloadSuccessButton: {
+    backgroundColor: GlobalStyles.colors.White,
+    paddingVertical: RFValue(16),
+    paddingHorizontal: RFValue(40),
+    borderRadius: RFValue(50),
+    alignSelf: 'center',
+    marginBottom: RFValue(20),
+    minWidth: RFValue(160),
+    maxWidth: RFValue(200),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  downloadSuccessButtonText: {
+    color: GlobalStyles.colors.Dark_Blue,
+    fontWeight: 'bold',
+    fontSize: RFValue(16),
+    textAlign: 'center',
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
 });
 

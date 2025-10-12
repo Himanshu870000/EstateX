@@ -1,4 +1,4 @@
-import React, {useContext, useEffect} from 'react';
+import React, {useContext, useEffect, useMemo} from 'react';
 import {
   View,
   StyleSheet,
@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Text,
   Platform,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {useNavigation, useRoute} from '@react-navigation/native';
@@ -23,6 +24,7 @@ import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import {ThemeContext} from '../../theme/ThemeProvider';
+import UnitDetailShimmer from '../../components/Shimmer/UnitDetailShimmer';
 
 // Reusable Components
 
@@ -40,17 +42,13 @@ const UnitDetailScreen = () => {
     userEmail?: string;
   };
 
-  // Selector with proper typing
-  const {unitDetails, unitDetailsLoading, unitDetailsError} = useSelector(
-    state => ({
-      unitDetails: state?.user?.unitDetails,
-      unitDetailsLoading: state?.user?.unitDetailsLoading,
-      unitDetailsError: state?.user?.unitDetailsError,
-    }),
-  );
-  const {AccountStatement  } = useSelector(
-    (state: RootState) => state.user,
-  );
+  // Memoized selectors to prevent unnecessary rerenders
+  const unitDetails = useSelector((state) => state?.user?.unitDetails);
+  const unitDetailsLoading = useSelector((state) => state?.user?.unitDetailsLoading);
+  const unitDetailsError = useSelector((state) => state?.user?.unitDetailsError);
+  const accountStatement = useSelector((state) => state?.user?.AccountStatement);
+  const accountStatementLoading = useSelector((state) => state?.user?.loading);
+  const accountStatementError = useSelector((state) => state?.user?.error);
 
   useEffect(() => {
     if (bookingId && userEmail) {
@@ -65,14 +63,42 @@ const UnitDetailScreen = () => {
 
   useEffect(() => {
     if (bookingId) {
-      dispatch(getStatementAccount(bookingId));
+      dispatch(getStatementAccount({
+        documentNumber: bookingId,
+        salesOffice: null // Will default to appropriate SAP instance
+      }));
     }
   }, [bookingId]); 
 
-  
-  
+  // Handle AccountStatement errors
+  useEffect(() => {
+    if (accountStatementError) {
+      console.error('AccountStatement Error:', accountStatementError);
+      Alert.alert(
+        'Error Loading Statement',
+        'Unable to load the account statement. Please check your internet connection and try again.',
+        [
+          {
+            text: 'Retry',
+            onPress: () => {
+              if (bookingId) {
+                dispatch(getStatementAccount({
+                  documentNumber: bookingId,
+                  salesOffice: null
+                }));
+              }
+            }
+          },
+          {
+            text: 'OK',
+            style: 'cancel'
+          }
+        ]
+      );
+    }
+  }, [accountStatementError, bookingId, dispatch]);
 
-  console.log("AccountStatement----->", AccountStatement)
+  console.log("AccountStatement----->", accountStatement)
 
   const project = unitDetails?.current_project;
   const account = project?.account_statement;
@@ -138,20 +164,36 @@ const UnitDetailScreen = () => {
     ));
   };
 
-  // Loading state
-  if (unitDetailsLoading) {
+  // Show shimmer while loading unit details or account statement
+  const isLoading = unitDetailsLoading || accountStatementLoading;
+
+  if (isLoading) {
     return (
-      <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color={GlobalStyles.colors.Black} />
+      <View style={{flex: 1, backgroundColor: colors.background}}>
+        <BackButton onPress={() => navigation.goBack()} />
+        <UnitDetailShimmer colors={colors} />
       </View>
     );
   }
 
-  // Error state
+  // Handle unit details error
   if (unitDetailsError) {
     return (
       <View style={styles.loaderContainer}>
-        <Text style={styles.errorText}>{unitDetailsError}</Text>
+        <Text style={styles.errorText}>Failed to load unit details</Text>
+        <TouchableOpacity 
+          style={styles.retryButton}
+          onPress={() => {
+            if (bookingId && userEmail) {
+              dispatch(getUnitDetails({
+                userEmail,
+                booking_Id: bookingId,
+              }));
+            }
+          }}
+        >
+          <Text style={styles.retryButtonText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -161,6 +203,12 @@ const UnitDetailScreen = () => {
     return (
       <View style={styles.loaderContainer}>
         <Text style={styles.errorText}>No unit details found</Text>
+        <TouchableOpacity 
+          style={styles.retryButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={styles.retryButtonText}>Go Back</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -212,14 +260,14 @@ const UnitDetailScreen = () => {
         {/* Accordions */}
         <Accordion title="Statement of Account">
           {renderDetailRows([
-            ['Project Name:', AccountStatement?.d?.SalesOfficeDescription ?? '-'],
-            ['Customer Name:', AccountStatement?.d?.CustomerName ?? '-'],
-            ['Co-applicant:', AccountStatement?.d?.CoApplicant1 ?? '-'],
+            ['Project Name:', accountStatement?.d?.SalesOfficeDescription ?? '-'],
+            ['Customer Name:', accountStatement?.d?.CustomerName ?? '-'],
+            ['Co-applicant:', accountStatement?.d?.CoApplicant1 ?? '-'],
             [
               'Date of Statement:',
-              AccountStatement?.d?.DateOfStatement
+              accountStatement?.d?.DateOfStatement
                 ? new Date(
-                    `${AccountStatement.d.DateOfStatement.substring(0, 4)}-${AccountStatement.d.DateOfStatement.substring(4, 6)}-${AccountStatement.d.DateOfStatement.substring(6, 8)}`
+                    `${accountStatement.d.DateOfStatement.substring(0, 4)}-${accountStatement.d.DateOfStatement.substring(4, 6)}-${accountStatement.d.DateOfStatement.substring(6, 8)}`
                   ).toLocaleDateString('en-US', {
                     day: '2-digit',
                     month: 'long',
@@ -227,13 +275,13 @@ const UnitDetailScreen = () => {
                   })
                 : '-',
             ],            
-            ['Unit Number:', AccountStatement?.d?.UnitNumber ?? '-'],
-            ['Area in Sq. Ft:', AccountStatement?.d?.Area ?? '-'],
+            ['Unit Number:', accountStatement?.d?.UnitNumber ?? '-'],
+            ['Area in Sq. Ft:', accountStatement?.d?.Area ?? '-'],
             [
               'Agreement of Sale Date:',
-              AccountStatement?.d?.AgreementOfSaleDate
+              accountStatement?.d?.AgreementOfSaleDate
                 ? new Date(
-                    `${AccountStatement.d.AgreementOfSaleDate.substring(0, 4)}-${AccountStatement.d.AgreementOfSaleDate.substring(4, 6)}-${AccountStatement.d.AgreementOfSaleDate.substring(6, 8)}`
+                    `${accountStatement.d.AgreementOfSaleDate.substring(0, 4)}-${accountStatement.d.AgreementOfSaleDate.substring(4, 6)}-${accountStatement.d.AgreementOfSaleDate.substring(6, 8)}`
                   ).toLocaleDateString('en-US', {
                     day: '2-digit',
                     month: 'long',
@@ -244,18 +292,18 @@ const UnitDetailScreen = () => {
             [
               'Agreement of Sale Value:',
               `₹${
-                AccountStatement?.d?.AgreementOfSaleValue
-                  ? Number(AccountStatement.d.AgreementOfSaleValue).toLocaleString('en-IN')
+                accountStatement?.d?.AgreementOfSaleValue
+                  ? Number(accountStatement.d.AgreementOfSaleValue).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
                         
-            ['GST on AOS Value:', `${AccountStatement?.d?.GSTOnAOS ?? '-'}`],
+            ['GST on AOS Value:', `${accountStatement?.d?.GSTOnAOS ?? '-'}`],
             [
               'Total Sale Value with GST (A):',
               `₹${
-                AccountStatement?.d?.TotalSaleValue
-                  ? Number(AccountStatement.d.TotalSaleValue).toLocaleString('en-IN')
+                accountStatement?.d?.TotalSaleValue
+                  ? Number(accountStatement.d.TotalSaleValue).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
@@ -267,64 +315,64 @@ const UnitDetailScreen = () => {
             [
               'Corpus fund:',
               `₹${
-                AccountStatement?.d?.CorpusFund
-                  ? Number(AccountStatement.d.CorpusFund).toLocaleString('en-IN')
+                accountStatement?.d?.CorpusFund
+                  ? Number(accountStatement.d.CorpusFund).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Advance Maintenance + GST:',
               `₹${
-                AccountStatement?.d?.AdvanceMaintenance
-                  ? Number(AccountStatement.d.AdvanceMaintenance).toLocaleString('en-IN')
+                accountStatement?.d?.AdvanceMaintenance
+                  ? Number(accountStatement.d.AdvanceMaintenance).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Legal Charges + GST:',
               `₹${
-                AccountStatement?.d?.LegalCharges
-                  ? Number(AccountStatement.d.LegalCharges).toLocaleString('en-IN')
+                accountStatement?.d?.LegalCharges
+                  ? Number(accountStatement.d.LegalCharges).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Modification Charges + GST:',
               `₹${
-                AccountStatement?.d?.ModificationCharges
-                  ? Number(AccountStatement.d.ModificationCharges).toLocaleString('en-IN')
+                accountStatement?.d?.ModificationCharges
+                  ? Number(accountStatement.d.ModificationCharges).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Interest Payable + GST:',
               `₹${
-                AccountStatement?.d?.InterestPayable
-                  ? Number(AccountStatement.d.InterestPayable).toLocaleString('en-IN')
+                accountStatement?.d?.InterestPayable
+                  ? Number(accountStatement.d.InterestPayable).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Transfer Fee + GST:',
               `₹${
-                AccountStatement?.d?.TransferFee
-                  ? Number(AccountStatement.d.TransferFee).toLocaleString('en-IN')
+                accountStatement?.d?.TransferFee
+                  ? Number(accountStatement.d.TransferFee).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Additional Charges Total (B):',
               `₹${
-                AccountStatement?.d?.AdditionalChargesTotal
-                  ? Number(AccountStatement.d.AdditionalChargesTotal).toLocaleString('en-IN')
+                accountStatement?.d?.AdditionalChargesTotal
+                  ? Number(accountStatement.d.AdditionalChargesTotal).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Total Cost (Net Value)\nIncluding Additional Charges (A):',
               `₹${
-                AccountStatement?.d?.TotalCost
-                  ? Number(AccountStatement.d.TotalCost).toLocaleString('en-IN')
+                accountStatement?.d?.TotalCost
+                  ? Number(accountStatement.d.TotalCost).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
@@ -336,40 +384,40 @@ const UnitDetailScreen = () => {
             [
               'Transaction Amount (Annexure I):',
               `₹${
-                AccountStatement?.d?.InvoiceAmount
-                  ? Number(AccountStatement.d.InvoiceAmount).toLocaleString('en-IN')
+                accountStatement?.d?.InvoiceAmount
+                  ? Number(accountStatement.d.InvoiceAmount).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Received Amount (Annexure II):',
               `₹${
-                AccountStatement?.d?.ReceivedAmmount
-                  ? Number(AccountStatement.d.ReceivedAmmount).toLocaleString('en-IN')
+                accountStatement?.d?.ReceivedAmmount
+                  ? Number(accountStatement.d.ReceivedAmmount).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Due payable as per invoiced amount (D):',
               `₹${
-                AccountStatement?.d?.InterestPayable
-                  ? Number(AccountStatement.d.InterestPayable).toLocaleString('en-IN')
+                accountStatement?.d?.InterestPayable
+                  ? Number(accountStatement.d.InterestPayable).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Interest Paid:',
               `₹${
-                AccountStatement?.d?.InterestAmount
-                  ? Number(AccountStatement.d.InterestAmount).toLocaleString('en-IN')
+                accountStatement?.d?.InterestAmount
+                  ? Number(accountStatement.d.InterestAmount).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
             [
               'Total Due Payable (F):',
               `₹${
-                AccountStatement?.d?.TotalDue
-                  ? Number(AccountStatement.d.TotalDue).toLocaleString('en-IN')
+                accountStatement?.d?.TotalDue
+                  ? Number(accountStatement.d.TotalDue).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
@@ -530,6 +578,19 @@ const style = (colors: any) =>
       flex: 1,
       textAlign: 'right',
       marginTop: Platform.OS === 'ios' ? 10 : 0,
+    },
+    retryButton: {
+      backgroundColor: '#0c4ca3',
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+      borderRadius: 8,
+      marginTop: 16,
+      alignSelf: 'center',
+    },
+    retryButtonText: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(14),
+      fontWeight: '600',
     },
   });
 

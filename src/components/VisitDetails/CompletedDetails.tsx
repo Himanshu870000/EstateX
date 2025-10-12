@@ -36,7 +36,15 @@ const CompletedDetails: React.FC = () => {
   const currentFeedbackStatus = useSelector(
     (state: any) => state.user.currentFeedbackStatus,
   );
-  console.log('🔍 CompletedDetails - visit_details:', visit_details);
+  console.log('🔍 CompletedDetails - visit_details:', JSON.stringify(visit_details, null, 2));
+  console.log('🔍 CompletedDetails - visit_details.visit_info:', JSON.stringify(visit_details?.visit_info, null, 2));
+  console.log('🔍 CompletedDetails - visit_details.visit_info keys:', visit_details?.visit_info ? Object.keys(visit_details.visit_info) : 'No visit_info');
+  console.log('🔍 CompletedDetails - visit_completed_date:', visit_details?.visit_info?.visit_completed_date);
+  console.log('🔍 CompletedDetails - visit_completed_time:', visit_details?.visit_info?.visit_completed_time);
+  console.log('🔍 CompletedDetails - completed_date:', visit_details?.visit_info?.completed_date);
+  console.log('🔍 CompletedDetails - completed_time:', visit_details?.visit_info?.completed_time);
+  console.log('🔍 CompletedDetails - visit_date:', visit_details?.visit_info?.visit_date);
+  console.log('🔍 CompletedDetails - visit_time:', visit_details?.visit_info?.visit_time);
   console.log(
     '🔍 CompletedDetails - currentFeedbackStatus from Redux:',
     currentFeedbackStatus,
@@ -256,7 +264,7 @@ const CompletedDetails: React.FC = () => {
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold
                   style={{...styles.value, ...styles.centeredValue}}>
-                  {formatDate(visit_details?.visit_info?.visit_completed_date)}
+                  {formatDate(visit_details?.visit_info?.visit_completed_date || visit_details?.visit_info?.completed_date)}
                 </BaseTextBold>
                 <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Completed Date
@@ -265,7 +273,7 @@ const CompletedDetails: React.FC = () => {
               <View style={styles.fixedInnerCard}>
                 <BaseTextBold
                   style={{...styles.value, ...styles.centeredValue}}>
-                  {formatTime(visit_details?.visit_info?.visit_completed_time)}
+                  {formatTime(visit_details?.visit_info?.visit_completed_time || visit_details?.visit_info?.completed_time)}
                 </BaseTextBold>
                 <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Visit Completed Time

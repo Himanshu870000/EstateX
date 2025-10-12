@@ -173,5 +173,6 @@ const style = (colors: any) => StyleSheet.create({
   modalButtonText: {
     color: GlobalStyles.colors.Dark_Blue,
     fontWeight: 'bold',
+    width: '100%',
   },
 });

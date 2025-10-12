@@ -484,31 +484,34 @@ export const getSapDocument = createAsyncThunk<
 );
 
 
-export const getStatementAccount = createAsyncThunk(
+export const getStatementAccount = createAsyncThunk<
+  any,
+  { documentNumber: string; salesOffice?: string | null },
+  { rejectValue: any }
+>(
   "user/getStatementAccount",
-  async (documentNumber: string, { rejectWithValue }) => {
+  async (params, { rejectWithValue }) => {
     try {
-      const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      const url = `${SAP_STATEMENT_URL}?$DocumentNumber='${documentNumber}'&$format=json`;
-
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Basic ${credentials}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`SAP API error: ${response.status} - ${errorText}`);
+      console.log('Starting getStatementAccount with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+      
+      // Use the new dynamic SAP client - it will default to appropriate SAP instance
+      const statementData = await sapApiClient.getStatementOfAccount(params.documentNumber, params.salesOffice);
+      console.log('✅ getStatementAccount: SAP statement data received:', statementData);
+      
+      if (statementData) {
+        // Return the raw SAP data in the expected format for UnitDetailScreen
+        return {
+          d: statementData
+        };
+      } else {
+        console.log('No SAP statement data available for documentNumber:', params.documentNumber);
+        return {
+          d: null
+        };
       }
-
-      // 👇 correct body parsing
-      const data = await response.json();
-      return data;
     } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to fetch SAP documents");
+      console.error('❌ Error in getStatementAccount:', error);
+      return rejectWithValue(error.message || "Failed to fetch SAP statement");
     }
   }
 );

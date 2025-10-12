@@ -213,6 +213,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
 import EnhancedPdfModal from '../../ReusableComponents/EnhancedPdfModal';
 import usePDFCache from '../../hooks/usePDFCache';
 import FastImage from 'react-native-fast-image';
+import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 
 const TABS = ['My Documents', 'Project Documents', 'TDS'];
 
@@ -254,6 +255,7 @@ const DocumentDetailList = ({ route }: any) => {
   const [selectedTDSFile, setSelectedTDSFile] = useState<any>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceNumberError, setInvoiceNumberError] = useState('');
+  const [fileError, setFileError] = useState('');
   const [uploadingTDS, setUploadingTDS] = useState(false);
   const [checkingPermissions, setCheckingPermissions] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -1002,18 +1004,94 @@ const DocumentDetailList = ({ route }: any) => {
 
   // TDS Upload Functions
   const validateInvoiceNumber = (number: string) => {
-    if (number.trim() === '') {
+    const trimmedNumber = number.trim();
+    
+    if (trimmedNumber === '') {
       setInvoiceNumberError('');
       return false;
     }
+    
+    // Check if invoice number contains only alphanumeric characters and common separators
+    const invoiceRegex = /^[A-Za-z0-9\-_\s]+$/;
+    if (!invoiceRegex.test(trimmedNumber)) {
+      setInvoiceNumberError('Invoice number can only contain letters, numbers, hyphens, underscores, and spaces');
+      return false;
+    }
+    
+    // Check minimum length (at least 3 characters)
+    if (trimmedNumber.length < 3) {
+      setInvoiceNumberError('Invoice number must be at least 3 characters long');
+      return false;
+    }
+    
+    // Check maximum length
+    if (trimmedNumber.length > 50) {
+      setInvoiceNumberError('Invoice number cannot exceed 50 characters');
+      return false;
+    }
+    
     setInvoiceNumberError('');
     return true;
   };
 
   const isInvoiceNumberValid = (number: string) => {
-    const isValid = number.trim() !== '';
-    console.log('🔍 Invoice validation:', { number, isValid });
+    const trimmedNumber = number.trim();
+    const isValid = trimmedNumber !== '' && 
+                   /^[A-Za-z0-9\-_\s]+$/.test(trimmedNumber) &&
+                   trimmedNumber.length >= 3 && 
+                   trimmedNumber.length <= 50;
+    
+    console.log('🔍 Invoice validation:', { number: trimmedNumber, isValid });
     return isValid;
+  };
+
+  const validateFile = (file: any) => {
+    if (!file) {
+      setFileError('');
+      return false;
+    }
+    
+    // Check file size (50MB limit)
+    const maxSizeInBytes = 50 * 1024 * 1024; // 50MB
+    if (file.size > maxSizeInBytes) {
+      const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setFileError(`File size (${fileSizeMB}MB) exceeds the 50MB limit`);
+      return false;
+    }
+    
+    // Check file type
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    const fileExtension = file.name?.split('.').pop()?.toLowerCase();
+    const allowedExtensions = ['pdf', 'jpeg', 'jpg', 'png'];
+    
+    const isValidType = allowedTypes.includes(file.type) || 
+                       (fileExtension && allowedExtensions.includes(fileExtension));
+    
+    if (!isValidType) {
+      setFileError('Only PDF, JPEG, and PNG files are allowed');
+      return false;
+    }
+    
+    setFileError('');
+    return true;
+  };
+
+  const isFileValid = (file: any) => {
+    if (!file) return false;
+    
+    // Check file size
+    const maxSizeInBytes = 50 * 1024 * 1024; // 50MB
+    if (file.size > maxSizeInBytes) return false;
+    
+    // Check file type
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    const fileExtension = file.name?.split('.').pop()?.toLowerCase();
+    const allowedExtensions = ['pdf', 'jpeg', 'jpg', 'png'];
+    
+    const isValidType = allowedTypes.includes(file.type) || 
+                       (fileExtension && allowedExtensions.includes(fileExtension));
+    
+    return isValidType;
   };
 
   // Helper function to check available settings URLs (for debugging)
@@ -1382,18 +1460,33 @@ const DocumentDetailList = ({ route }: any) => {
             base64Length: base64Data.length,
           });
 
-          setSelectedTDSFile({
+          // Create file object for validation
+          const fileObject = {
             name: file.name || 'Document.pdf',
             uri: fileUri,
             type: file.type || 'application/pdf',
             size: file.size || 0,
             base64Data: base64Data,
-          });
+          };
 
-          Alert.alert(
-            'Success',
-            `File selected: ${file.name || 'Document.pdf'}`,
-          );
+          // Validate the selected file
+          const isValidFile = validateFile(fileObject);
+          
+          if (isValidFile) {
+            setSelectedTDSFile(fileObject);
+            setPermissionDenied(false);
+
+            Alert.alert(
+              'Success',
+              `File selected: ${file.name || 'Document.pdf'}\nSize: ${((file.size || 0) / 1024).toFixed(2)} KB`,
+            );
+          } else {
+            // File validation failed, show error
+            Alert.alert(
+              'Invalid File',
+              fileError || 'Please select a valid file (PDF, JPEG, or PNG under 50MB)',
+            );
+          }
         } catch (fileError: any) {
           console.error('Error processing file:', fileError);
           Alert.alert(
@@ -1438,17 +1531,25 @@ const DocumentDetailList = ({ route }: any) => {
       invoiceNumberRef.current.blur();
     }
 
+    // Validate file
     if (!selectedTDSFile) {
       Alert.alert('Error', 'Please select a file first.');
       return;
     }
+    
+    if (!isFileValid(selectedTDSFile)) {
+      Alert.alert('Error', fileError || 'Please select a valid file (PDF, JPEG, or PNG under 50MB).');
+      return;
+    }
+
+    // Validate invoice number
     if (!invoiceNumber.trim()) {
       Alert.alert('Error', 'Please enter an invoice number.');
       return;
     }
-    const invoiceNumberDigits = invoiceNumber.replace(/\D/g, '');
-    if (invoiceNumberDigits.length < 8) {
-      Alert.alert('Error', 'Invoice number must be at least 8 digits long.');
+    
+    if (!isInvoiceNumberValid(invoiceNumber)) {
+      Alert.alert('Error', invoiceNumberError || 'Please enter a valid invoice number.');
       return;
     }
 
@@ -1507,15 +1608,14 @@ const DocumentDetailList = ({ route }: any) => {
 
       console.log('✅ DocumentDetailList: TDS upload successful:', result);
 
-      Alert.alert(
-        'Success',
-        `TDS document uploaded successfully for Invoice ${invoiceNumber.trim()}!`,
-      );
+      // Show glassmorphism success modal instead of alert
+      setSuccessModalVisible(true);
 
       // Clear form and close modal
       setSelectedTDSFile(null);
       setInvoiceNumber('');
       setInvoiceNumberError('');
+      setFileError('');
       setTdsModalVisible(false);
     } catch (error: any) {
       console.error('❌ DocumentDetailList: TDS upload error:', error);
@@ -1542,6 +1642,7 @@ const DocumentDetailList = ({ route }: any) => {
     setSelectedTDSFile(null);
     setInvoiceNumber('');
     setInvoiceNumberError('');
+    setFileError('');
     setPermissionDenied(false);
     setCheckingPermissions(false);
   };
@@ -1732,6 +1833,11 @@ const DocumentDetailList = ({ route }: any) => {
                   <BaseText style={styles.uploadFilesDescription}>
                     JPEG, PNG, and PDF formats up to 50MB
                   </BaseText>
+                  {fileError ? (
+                    <BaseText style={styles.fileErrorText}>
+                      {fileError}
+                    </BaseText>
+                  ) : null}
 
                   {selectedTDSFile ? (
                     // Show selected file card
@@ -1817,27 +1923,30 @@ const DocumentDetailList = ({ route }: any) => {
                 <TouchableOpacity
                   style={[
                     styles.uploadButton,
-                    {
-                      backgroundColor:
-                        colors.currentTheme === 'dark'
-                          ? GlobalStyles.colors.White
-                          : GlobalStyles.colors.Dark_Blue,
-                    },
                     (() => {
-                      const hasFile = !!selectedTDSFile;
+                      const hasFile = !!selectedTDSFile && isFileValid(selectedTDSFile);
                       const validInvoice = isInvoiceNumberValid(invoiceNumber);
                       const isUploading = uploadingTDS || tdsUploadLoading;
-                      return (
-                        (!hasFile || !validInvoice || isUploading) && [
+                      const isEnabled = hasFile && validInvoice && !isUploading;
+                      
+                      if (isEnabled) {
+                        // Enabled state: theme-aware color
+                        return {
+                          backgroundColor:
+                            colors.currentTheme === 'dark'
+                              ? GlobalStyles.colors.White
+                              : GlobalStyles.colors.Dark_Blue,
+                        };
+                      } else {
+                        // Disabled state: consistent gray with reduced opacity
+                        return [
                           styles.uploadButtonDisabled,
                           {
-                            backgroundColor: selectedTDSFile?.name
-                              ? GlobalStyles.colors.Dark_Blue
-                              : GlobalStyles.colors.Cement_Gray,
-                            opacity: selectedTDSFile?.name ? 1 : 0.6,
+                            backgroundColor: GlobalStyles.colors.Cement_Gray,
+                            opacity: 0.6,
                           },
-                        ]
-                      );
+                        ];
+                      }
                     })(),
                   ]}
                   onPress={() => {
@@ -1849,7 +1958,7 @@ const DocumentDetailList = ({ route }: any) => {
                     );
                   }}
                   disabled={(() => {
-                    const hasFile = !!selectedTDSFile;
+                    const hasFile = !!selectedTDSFile && isFileValid(selectedTDSFile);
                     const validInvoice = isInvoiceNumberValid(invoiceNumber);
                     const isUploading = uploadingTDS || tdsUploadLoading;
                     const isDisabled = !hasFile || !validInvoice || isUploading;
@@ -1861,18 +1970,17 @@ const DocumentDetailList = ({ route }: any) => {
                       isDisabled,
                       invoiceNumber,
                       selectedTDSFile: selectedTDSFile?.name,
+                      fileValid: selectedTDSFile ? isFileValid(selectedTDSFile) : false,
                     });
 
                     return isDisabled;
                   })()}>
                   {uploadingTDS || tdsUploadLoading ? (
-                    <ActivityIndicator size="small" color="white" />
+                    <ActivityIndicator size="large" color="white" />
                   ) : (
-                    <TouchableOpacity onPress={() => setModalVisible(true)}>
-                      <BaseTextBold style={styles.uploadButtonText}>
-                        Upload
-                      </BaseTextBold>
-                    </TouchableOpacity>
+                    <BaseTextBold style={styles.uploadButtonText}>
+                      Upload
+                    </BaseTextBold>
                   )}
                 </TouchableOpacity>
               </ScrollView>
@@ -1880,6 +1988,29 @@ const DocumentDetailList = ({ route }: any) => {
           </View>
         </View>
       </Modal>
+
+      {/* TDS Upload Success Glassmorphism Modal */}
+      <GlassmorphismEffect
+        showModal={successModalVisible}
+        onPressBackDrop={() => setSuccessModalVisible(false)}>
+        {/* Document with checkmark icon */}
+        {/* <View style={styles.successIconContainer}> */}
+          <FastImage
+            source={require('../../assets/uploadFile.gif')}
+            style={styles.successDocumentIcon}
+          />
+        
+        
+        <Text style={styles.successModalTitle}>TDS Uploaded Successfully!</Text>
+        <Text style={styles.successModalText}>
+          Your TDS document has been uploaded and recorded in the system
+        </Text>
+        <TouchableOpacity
+          style={styles.successModalButton}
+          onPress={() => setSuccessModalVisible(false)}>
+          <Text style={styles.successModalButtonText}>Continue</Text>
+        </TouchableOpacity>
+      </GlassmorphismEffect>
 
       {/* PDF Viewer */}
       {modalVisible && (
@@ -2086,6 +2217,13 @@ const style = (colors: any) =>
       marginTop: 4,
       marginLeft: 4,
     },
+    fileErrorText: {
+      color: '#dc3545',
+      fontSize: RFValue(12),
+      marginTop: 8,
+      marginLeft: 4,
+      fontWeight: '500',
+    },
     filePickerButton: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -2189,6 +2327,73 @@ const style = (colors: any) =>
       fontSize: RFValue(12),
       fontWeight: '600',
       letterSpacing: 0.5,
+    },
+    // TDS Success Modal Styles
+    successIconContainer: {
+      alignSelf: 'center',
+      marginTop: RFValue(20),
+      marginBottom: RFValue(32),
+      position: 'relative',
+    },
+    successDocumentIcon: {
+      width: RFValue(80),
+      height: RFValue(80),
+      alignSelf: 'center',
+    },
+    successCheckmarkContainer: {
+      position: 'absolute',
+      bottom: -5,
+      right: -5,
+      backgroundColor: GlobalStyles.colors.Primary_Green,
+      borderRadius: RFValue(18),
+      width: RFValue(36),
+      height: RFValue(36),
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 3,
+      borderColor: GlobalStyles.colors.White,
+    },
+    successCheckmark: {
+      color: GlobalStyles.colors.White,
+      fontSize: RFValue(18),
+      fontWeight: 'bold',
+    },
+    successModalTitle: {
+      fontSize: RFValue(20),
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginTop: RFValue(8),
+      marginBottom: RFValue(16),
+      marginHorizontal: RFValue(20),
+      color: GlobalStyles.colors.White,
+    },
+    successModalText: {
+      fontSize: RFValue(14),
+      color: GlobalStyles.colors.White,
+      textAlign: 'center',
+      marginBottom: RFValue(32),
+      marginHorizontal: RFValue(24),
+      lineHeight: RFValue(20),
+    },
+    successModalButton: {
+      backgroundColor: GlobalStyles.colors.White,
+      paddingVertical: RFValue(16),
+      paddingHorizontal: RFValue(40),
+      borderRadius: RFValue(50),
+      alignSelf: 'center',
+      marginBottom: RFValue(20),
+      minWidth: RFValue(160),
+      maxWidth: RFValue(200),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    successModalButtonText: {
+      color: GlobalStyles.colors.Dark_Blue,
+      fontWeight: 'bold',
+      fontSize: RFValue(16),
+      textAlign: 'center',
+      includeFontPadding: false,
+      textAlignVertical: 'center',
     },
     modalBackdrop: {
       flex: 1,
