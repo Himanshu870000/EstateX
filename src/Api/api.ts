@@ -91,7 +91,7 @@ export const refreshAccessToken = async (): Promise<void> => {
 
 export const api = axios.create({
   baseURL: SFDC_ENDPOINT,
-  timeout: 30000, // 30 second timeout for API calls
+  timeout: 30000, 
 });
 
 api.interceptors.request.use(
@@ -106,6 +106,7 @@ api.interceptors.request.use(
     } catch (error) {
       console.error('Error getting access token from storage:', error);
     }
+    console.log("configgg---->", config)
     return config;
   },
   (error: AxiosError) => {
