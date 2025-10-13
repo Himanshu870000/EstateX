@@ -1931,7 +1931,7 @@ const style = (colors: any) =>
     },
     detailsLink: {
       fontSize: RFValue(9),
-      color: GlobalStyles.colors.Dark_Blue,
+      color: colors.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Dark_Blue,
       marginRight: 8,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },

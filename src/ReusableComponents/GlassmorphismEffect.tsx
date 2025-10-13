@@ -52,13 +52,18 @@ const GlassmorphismEffect: React.FC<GlassmorphismEffectProps> = ({
       />
       
       {/* Modal content */}
-      <View style={styles.modalContainer}>
+      <View style={[
+        styles.modalContainer,
+        {
+          width: typeof modalWidth === 'string' ? modalWidth : (typeof modalWidth === 'number' ? modalWidth : '90%')
+        }
+      ]}>
         <ImageBackground
           source={Imagepath.MODAL_BACKGROUND}
           style={[
             styles.backgroundImage, 
             { 
-              width: typeof modalWidth === 'number' ? modalWidth : undefined,
+              width: '100%',
               height: typeof modalHeight === 'number' ? modalHeight : undefined
             }
           ]}
@@ -125,7 +130,7 @@ const styles = StyleSheet.create({
   modalContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth: '90%',
+    maxWidth: '95%',
     maxHeight: '80%',
     zIndex: 2,
   },

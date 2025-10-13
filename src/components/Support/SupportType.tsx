@@ -384,6 +384,7 @@ const SupportType = ({filter}: any) => {
       {/* Modal 2: Rating Modal */}
       <GlassmorphismEffect
         showModal={ratingModalVisible}
+        modalWidth={'95%'}
         onPressBackDrop={() => setRatingModalVisible(false)}>
         {!showThankYou ? (
           <>
@@ -691,6 +692,7 @@ const style = (colors: any) =>
     closeButtonTouchable: {
       padding: 8,
       borderRadius: 20,
+      width: '100%',
       // backgroundColor: 'rgba(255, 255, 255, 0.2)',
       // borderWidth: 1,
       // borderColor: 'rgba(255, 255, 255, 0.3)',
@@ -700,7 +702,11 @@ const style = (colors: any) =>
       paddingHorizontal: 100,
       paddingVertical: 10,
       borderRadius: 20,
-      width: '100%',
+      width: '90%',
+      // width: '90%',
+      alignSelf: 'center',
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     closeButtonBaseText: {
       color: GlobalStyles.colors.Dark_Blue,
@@ -780,6 +786,9 @@ const style = (colors: any) =>
       paddingHorizontal: 90,
       borderRadius: 50,
       alignSelf: 'center',
+      width: '90%',
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     successModalButtonText: {
       color: GlobalStyles.colors.Dark_Blue,

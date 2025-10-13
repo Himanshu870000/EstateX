@@ -159,13 +159,14 @@ const style = (colors: any) =>
       shadowRadius: 6,
     },
     title: {
-      fontSize: RFValue(14),
+      fontSize: RFValue(16),
       fontWeight: '600',
       color:
         colors?.currentTheme === 'dark'
           ? GlobalStyles.colors.White
           : GlobalStyles.colors.Black,
       marginBottom: Platform.OS === 'ios' ? 35 : 12,
+      textAlign: 'center',
     },
     chartWrapper: {
       height: CHART_HEIGHT,
@@ -174,21 +175,23 @@ const style = (colors: any) =>
     chartContainer: {
       flexDirection: 'row',
       alignItems: 'flex-end',
-      justifyContent: 'space-between',
+      justifyContent: 'space-around',
       height: MAX_BAR_HEIGHT + 20,
-      paddingHorizontal: 4,
+      paddingHorizontal: 8,
       marginTop: '7%',
     },
     barItem: {
       alignItems: 'center',
-      width: 40,
+      width: 45,
       position: 'relative',
+      flex: 1,
     },
     bar: {
-      width: 30,
+      width: 28,
       borderTopLeftRadius: 6,
       borderTopRightRadius: 6,
       marginBottom: Platform.OS === 'ios' ? 7 : -3,
+      alignSelf: 'center',
     },
     barLabel: {
       marginTop: 18,
@@ -217,8 +220,8 @@ const style = (colors: any) =>
 
     dottedLineRow: {
       position: 'absolute',
-      left: 0,
-      right: 0,
+      left: 8,
+      right: 8,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',

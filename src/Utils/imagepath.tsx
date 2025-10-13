@@ -242,6 +242,7 @@ const Imagepath = {
   SCAN_SVG: Scan,
   SERVICE_HOME_SVG: ServiceHome,
   THUMB_GIF: require('../assets/SVGImages/Support/thumb.gif'),
+  REFERRAL_GIF: require('../assets/SVGImages/Refer/refferal.gif'), // src/assets/SVGImages/Refer/refferal.gif
   CLOSE_SVG: Close,
   STAR_SVG: Star,
   YELLOW_STAR: YellowStar,

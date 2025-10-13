@@ -1803,7 +1803,7 @@ const DocumentDetailList = ({ route }: any) => {
                     value={invoiceNumber}
                     onChangeText={handleInvoiceNumberChange}
                     editable={!uploadingTDS}
-                    placeholderTextColor={GlobalStyles.colors.Black}
+                    placeholderTextColor={colors?.currentTheme === 'dark' ? '#999' : GlobalStyles.colors.Black}
                     keyboardType="default"
                     maxLength={20}
                     returnKeyType="done"
@@ -1930,12 +1930,10 @@ const DocumentDetailList = ({ route }: any) => {
                       const isEnabled = hasFile && validInvoice && !isUploading;
                       
                       if (isEnabled) {
-                        // Enabled state: theme-aware color
+                        // Enabled state: consistent blue color
                         return {
-                          backgroundColor:
-                            colors.currentTheme === 'dark'
-                              ? GlobalStyles.colors.Dark_Blue
-                              : GlobalStyles.colors.Dark_Blue,
+                          backgroundColor: GlobalStyles.colors.Dark_Blue,
+
                         };
                       } else {
                         // Disabled state: consistent gray with reduced opacity
@@ -2193,19 +2191,21 @@ const style = (colors: any) =>
     },
     inputLabel: {
       fontSize: RFValue(14),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
       marginBottom: 8,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     textInput: {
       borderWidth: 1,
-      borderColor: GlobalStyles.colors.Primary_Grey,
+      borderColor: colors?.currentTheme === 'dark' ? '#626262' : GlobalStyles.colors.Primary_Grey,
       borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 12,
       fontSize: RFValue(14),
-      color: '#000',
-      backgroundColor: GlobalStyles.colors.White,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      backgroundColor: colors?.currentTheme === 'dark' 
+        ? '#262626' 
+        : GlobalStyles.colors.White,
     },
     textInputError: {
       borderColor: '#dc3545',
@@ -2228,11 +2228,11 @@ const style = (colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: GlobalStyles.colors.Light_Gray,
+      backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.Light_Gray,
       padding: 16,
       borderRadius: 8,
       borderWidth: 1,
-      borderColor: GlobalStyles.colors.Primary_Grey,
+      borderColor: colors?.currentTheme === 'dark' ? '#FFFFFF' : GlobalStyles.colors.Primary_Grey,
       borderStyle: 'dashed',
       marginBottom: 16,
     },
@@ -2404,7 +2404,7 @@ const style = (colors: any) =>
       paddingVertical: 60,
     },
     modalContainer: {
-      backgroundColor: GlobalStyles.colors.White,
+      backgroundColor: colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.White,
       borderRadius: 16,
       width: '100%',
       flex: 1,
@@ -2426,12 +2426,12 @@ const style = (colors: any) =>
       paddingHorizontal: 20,
       paddingVertical: 20,
       borderBottomWidth: 1,
-      borderBottomColor: '#E0E0E0',
-      backgroundColor: GlobalStyles.colors.White,
+      borderBottomColor: colors?.currentTheme === 'dark' ? '#2C2C2E' : '#E0E0E0',
+      backgroundColor: colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.White,
     },
     modalTitle: {
       fontSize: RFValue(20),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
       fontWeight: '700',
       textAlign: 'center',
       flex: 1,
@@ -2446,7 +2446,7 @@ const style = (colors: any) =>
     },
     closeButtonText: {
       fontSize: RFValue(18),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
       fontWeight: '600',
     },
     modalScrollContent: {
@@ -2459,24 +2459,24 @@ const style = (colors: any) =>
     },
     uploadFilesTitle: {
       fontSize: RFValue(16),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
       marginBottom: 8,
       fontWeight: '600',
     },
     uploadFilesDescription: {
       fontSize: RFValue(14),
-      color: GlobalStyles.colors.Gray,
+      color: colors?.currentTheme === 'dark' ? '#CCCCCC' : GlobalStyles.colors.Gray,
       marginBottom: 16,
     },
     fileCard: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: GlobalStyles.colors.White,
+      backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
       padding: 16,
       borderRadius: 12,
       borderWidth: 1,
-      borderColor: '#E0E0E0',
+      borderColor: colors?.currentTheme === 'dark' ? '#2C2C2E' : '#E0E0E0',
       shadowColor: '#000',
       shadowOffset: {
         width: 0,
@@ -2503,23 +2503,23 @@ const style = (colors: any) =>
     },
     fileName: {
       fontSize: RFValue(14),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
       fontWeight: '600',
       marginBottom: 4,
       lineHeight: 18,
     },
     fileSize: {
       fontSize: RFValue(12),
-      color: GlobalStyles.colors.Gray,
+      color: colors?.currentTheme === 'dark' ? '#CCCCCC' : GlobalStyles.colors.Gray,
       fontWeight: '400',
     },
     deleteFileButton: {
       width: 38,
       height: 38,
       borderRadius: 8,
-      backgroundColor: 'white',
+      backgroundColor: colors?.currentTheme === 'dark' ? '#FFFFFF' : 'white',
       borderWidth: 1,
-      borderColor: GlobalStyles.colors.Primary_Grey,
+      borderColor: colors?.currentTheme === 'dark' ? '#626262' : GlobalStyles.colors.Primary_Grey,
       alignItems: 'center',
       justifyContent: 'center',
       marginLeft: 8,
@@ -2535,14 +2535,19 @@ const style = (colors: any) =>
     },
     filePickerTitle: {
       fontSize: RFValue(16),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
       marginTop: 12,
       marginBottom: 8,
     },
     filePickerSubtitle: {
       fontSize: RFValue(14),
-      color: GlobalStyles.colors.Black,
+      color: colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.Black,
       textAlign: 'center',
+      backgroundColor: colors?.currentTheme === 'dark' ? '#FFFFFF' : 'transparent',
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 20,
+      overflow: 'hidden',
     },
     filePickerLoader: {
       marginTop: 8,

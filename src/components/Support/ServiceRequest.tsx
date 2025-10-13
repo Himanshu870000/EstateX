@@ -371,7 +371,10 @@ const style = (colors: any) =>
       paddingVertical: 8,
       paddingHorizontal: 90,
       borderRadius: 50,
+      width: '90%',
       alignSelf: 'center',
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     continueButtonBaseText: {
       color: GlobalStyles.colors.Dark_Blue,
