@@ -43,6 +43,7 @@ const BankScreen: React.FC = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const dispatch = useAppDispatch();
+  
   const bankDetails = useSelector((state: any) => state.user.bankPartners);
   const loading = useSelector((state: any) => state.user.bankPartnersLoading);
   const error = useSelector((state: any) => state.user.bankPartnersError);
@@ -216,7 +217,7 @@ const BankScreen: React.FC = () => {
                     
                     <BaseText style={[styles.detailsBaseText,{color:colors.text5}]}>{selectedBank.bank_rep_phone_number}
                     </BaseText>
-                    <Imagepath.CALL_ICON_SVG width={20} height={20} style={{marginLeft: 4}} />
+                    { colors?.currentTheme=='light' ? <Imagepath.CALL_ICON_SVG width={20} height={20} style={{marginLeft: 4}}  /> : <Imagepath.CALL_WHITE_ICON width={20} height={20} style={{marginLeft: 4}}  /> }
                   </TouchableOpacity>
                 </View>
               </View>

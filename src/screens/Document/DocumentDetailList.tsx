@@ -1933,6 +1933,7 @@ const DocumentDetailList = ({ route }: any) => {
                         // Enabled state: consistent blue color
                         return {
                           backgroundColor: GlobalStyles.colors.Dark_Blue,
+
                         };
                       } else {
                         // Disabled state: consistent gray with reduced opacity

@@ -25,12 +25,12 @@ const BlogScreen = ({route}) => {
   const blogData = route?.params;
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
+    const day = date.getDate();
+    const month = date.toLocaleString('en-GB', { month: 'long' });
+    const year = date.getFullYear();
+    return `${day} ${month}, ${year}`; // Adds a comma after the month
   };
+  
   console.log(blogData?.blogData?.image_url);
 
   return (

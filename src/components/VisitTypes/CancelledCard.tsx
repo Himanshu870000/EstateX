@@ -166,7 +166,7 @@ const CancelledCard: React.FC<Props> = ({
               </BaseText>
             </View>
             <View style={styles.arrowSection}>
-              <Imagepath.RIGHT_ARROW_SVG width={20} height={20} />
+              { colors?.currentTheme=='light' ? <Imagepath.RIGHT_ARROW_SVG width={20} height={20} /> : <Imagepath.RIGHT_ARROW_WHITE_SVG width={20} height={20} /> }
             </View>
           </View>
   

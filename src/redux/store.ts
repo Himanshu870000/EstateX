@@ -1,36 +1,35 @@
 // src/redux/store.ts
-import {configureStore} from '@reduxjs/toolkit';
-import {persistStore, persistReducer, PersistConfig} from 'redux-persist';
+import { configureStore } from '@reduxjs/toolkit';
+import { persistStore, persistReducer, PersistConfig } from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {AuthSlice, AuthState} from './Slices/authSlice/authSlice';
-// import productsReducer from './Slices/productSlice/productSlice';
+import { AuthSlice, AuthState } from './Slices/authSlice/authSlice';
+import { AppUrlSlice } from './Slices/appUrlSlice/appUrlSlice'; 
 import logger from 'redux-logger';
-import {combineReducers} from 'redux';
+import { combineReducers } from 'redux';
 
 const persistConfig: PersistConfig<AuthState> = {
   key: 'auth',
   storage: AsyncStorage,
-  // Blacklist large data objects to prevent database overflow
   blacklist: [
-    'SapDocumentList',        // Large PDF base64 data
-    'sapPaymentDetails',      // Large payment data
-    'bookingDetails',         // Large booking data  
-    'documents',              // Large document data
-    'SapDocument',            // Large individual document data
-    'bookingInvoices',        // Large invoice data
-    'AccountStatement',       // Large statement data
-    'projects',               // Large project data
-    'events',                 // Large events data
-    'blogs',                  // Large blog data
-    'services',               // Large services data
-    'handoverData',           // Large handover data
-    'newHandoverData',        // Large new handover data
+    'SapDocumentList',
+    'sapPaymentDetails',
+    'bookingDetails',
+    'documents',
+    'SapDocument',
+    'bookingInvoices',
+    'AccountStatement',
+    'projects',
+    'events',
+    'blogs',
+    'services',
+    'handoverData',
+    'newHandoverData',
   ],
 };
 
 const rootReducer = combineReducers({
   [AuthSlice.name]: persistReducer(persistConfig, AuthSlice.reducer),
-  // products: productsReducer,
+  [AppUrlSlice.name]: AppUrlSlice.reducer, // ✅ added new reducer
 });
 
 const store = configureStore({

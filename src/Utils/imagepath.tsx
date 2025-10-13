@@ -12,6 +12,7 @@ import Step6 from '../assets/SVGImages/TDS/Step6.svg';
 import Step7 from '../assets/SVGImages/TDS/Step7.svg';
 import Location from '../assets/SVGImages/Visits/Location.svg';
 import RightArrow from '../assets/SVGImages/Arrow/RightArrow.svg';
+import whiteArrow from '../assets/SVGImages/Visits/WhiteArrowIcon.svg';
 import DownArrow from '../assets/SVGImages/Arrow/DownArrow.svg';
 import DownArrow_D from '../assets/SVGImages/Arrow/DownArrow_D.svg';
 import Search_D from '../assets/SVGImages/Arrow/Search_D.svg';
@@ -106,6 +107,7 @@ import Video_1 from '../assets/SVGImages/Projects/Video_01.svg';
 import Video_2 from '../assets/SVGImages/Projects/Video_02.svg';
 import Home_1 from '../assets/SVGImages/Handover/Home.svg';
 import Call_1 from '../assets/SVGImages/Bank/Call.svg';
+import Call_white from '../assets/SVGImages/Bank/PhoneWhiteIcon.svg';
 import Website from '../assets/SVGImages/Unit/website.svg';
 import Doc_1 from '../assets/SVGImages/Documents/Doc_1.svg';
 import Doc_2 from '../assets/SVGImages/Documents/Doc_2.svg';
@@ -123,6 +125,7 @@ import EyeBlue from '../assets/SVGImages/Bookings/EyeBlue.svg';
 import DownloadBlue from '../assets/SVGImages/Bookings/DownloadBlue.svg';
 import Person from '../assets/SVGImages/Refer/Person.svg';
 import video_icon from '../assets/SVGImages/Projects/video_icon.svg';
+import play_icon from '../assets/SVGImages/Projects/PlayIcon.svg';
 import Booking_Logo from '../assets/SVGImages/BotttomNavigation/Booking_Logo.svg';
 import Booking_White_Logo from '../assets/SVGImages/BotttomNavigation/Booking_White_Logo.svg';
 import Project_Logo from '../assets/SVGImages/BotttomNavigation/Project_Logo.svg';
@@ -197,6 +200,7 @@ const Imagepath = {
   STEP7_SVG: Step7,
   LOCATION_SVG: Location,
   RIGHT_ARROW_SVG: RightArrow,
+  WHITE_ARROW_ICON:whiteArrow,
   DOWN_ARROW_SVG: DownArrow,
   SUPPORT_SVG: SupportIcon,
   EVENT_IMAGE_SVG: EventImage,
@@ -277,6 +281,7 @@ const Imagepath = {
   VIDEO_2_SVG: Video_2,
   HANDOVER_HOME_SVG: Home_1,
   CALL_ICON_SVG: Call_1,
+  CALL_WHITE_ICON:Call_white,
   WEBSITE_SVG: Website,
   DOC_1_SVG: Doc_1,
   Doc_2_SVG: Doc_2,
@@ -289,6 +294,7 @@ const Imagepath = {
   DOWNLOAD_BLUE_SVG: DownloadBlue,
   PERSON_SVG: Person,
   VIDEO_ICON: video_icon,
+  PLAY_ICON:play_icon,
   BOOKING_LOGO_SVG: Booking_Logo,
   BOOKING_WHITE_LOGO_SVG: Booking_White_Logo,
   HOME_LOGO_SVG: Home_Logo,

@@ -20,7 +20,7 @@ import {
   Linking,
 } from 'react-native';
 import * as Progress from 'react-native-progress';
-import {useNavigation} from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 import ConstructionChart from '../components/ConstructionChart';
 import ReferImage from '../assets/SVGImages/refer.svg';
 import FaqMsg from '../assets/SVGImages/faqMsg.svg';
@@ -53,6 +53,7 @@ import DeviceInfo from 'react-native-device-info';
 import ForceUpdateModal from '../components/ForceUpdateModal';
 import UpdateAvailable from '../components/UpdateAvailable';
 import MaintenanceModal from '../components/MaintenanceCard';
+import { fetchAppUrls } from '../redux/Slices/appUrlSlice/thunk';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -80,7 +81,6 @@ const DashboardScreen = () => {
   const [underMaintenanceInfo, setUnderMaintenanceInfo] = useState(null);
   const [isForceUpdate, setIsForceUpdate] = useState(false);
   const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
-  console.log('currentProjectId', currentProjectId, styles);
 
   const scrollRef = useRef<FlatList<any>>(null);
   const chartRef = useRef<FlatList<any>>(null);
@@ -88,6 +88,14 @@ const DashboardScreen = () => {
   const handleContinueClick = () => {
     setIsUnderMaintenance(false);
   };
+
+  const isFocused = useIsFocused()
+
+  useEffect(() => {
+    if (isFocused) {
+      dispatch(fetchAppUrls());
+    }
+  }, [isFocused, dispatch]);  
 
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {
@@ -688,7 +696,7 @@ const DashboardScreen = () => {
         {dashboardData && (
           <View style={styles.progressGrid}>
             {renderProgressCard(
-              'Payments',
+              'Invoices',
               currentProject?.payment_completion_percentage || 0,
               '#b074ff',
               'Complete',
