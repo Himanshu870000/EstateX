@@ -38,10 +38,22 @@ const UnitDetailList = () => {
 
 
   // Memoized selectors to prevent unnecessary rerenders
-  const unitList = useSelector((state) => state?.user.unitList?.data);
-  const unitListLoading = useSelector((state) => state?.user.unitListLoading);
-  const unitListError = useSelector((state) => state?.user.unitListError);
-  const userInfo = useSelector((state) => state?.user);
+  const unitList = useSelector((state: any) => state?.user.unitList?.data);
+  const unitListLoading = useSelector((state: any) => state?.user.unitListLoading);
+  const unitListError = useSelector((state: any) => state?.user.unitListError);
+  const userInfo = useSelector((state: any) => state?.user);
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Memoized user email to prevent unnecessary effect runs
+  const userEmail = useMemo(() => {
+    const email = userInfo?.userInfo?.customerData?.matchedUser?.Email || 
+                  userInfo?.customerData?.matchedUser?.Email ||
+                  userInfo?.userInfo?.email ||
+                  userInfo?.email;
+    console.log('🔍 UnitDetailList - userEmail calculation:', email);
+    return email;
+  }, [userInfo?.userInfo?.customerData?.matchedUser?.Email, userInfo?.customerData?.matchedUser?.Email, userInfo?.userInfo?.email, userInfo?.email]);
 
   // Debug logging
   console.log('🔍 UnitDetailList - unitList:', unitList);
@@ -49,19 +61,10 @@ const UnitDetailList = () => {
   console.log('🔍 UnitDetailList - unitListError:', unitListError);
   console.log('🔍 UnitDetailList - userEmail:', userEmail);
   console.log('🔍 UnitDetailList - userInfo:', userInfo);
+  console.log('🔍 UnitDetailList - userInfo.userInfo.customerData:', userInfo?.userInfo?.customerData);
+  console.log('🔍 UnitDetailList - userInfo.userInfo.customerData.matchedUser:', userInfo?.userInfo?.customerData?.matchedUser);
   console.log('🔍 UnitDetailList - userInfo.customerData:', userInfo?.customerData);
   console.log('🔍 UnitDetailList - userInfo.customerData.matchedUser:', userInfo?.customerData?.matchedUser);
-
-  const [refreshing, setRefreshing] = useState(false);
-
-  // Memoized user email to prevent unnecessary effect runs
-  const userEmail = useMemo(() => {
-    const email = userInfo?.customerData?.matchedUser?.Email || 
-                  userInfo?.userInfo?.email ||
-                  userInfo?.email;
-    console.log('🔍 UnitDetailList - userEmail calculation:', email);
-    return email;
-  }, [userInfo?.customerData?.matchedUser?.Email, userInfo?.userInfo?.email, userInfo?.email]);
 
   const fetchUnits = useCallback(() => {
     console.log('🔍 UnitDetailList - fetchUnits called with userEmail:', userEmail);
