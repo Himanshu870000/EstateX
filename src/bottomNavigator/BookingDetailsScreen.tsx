@@ -236,15 +236,28 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   // For payment details API, use the document number that actually has payment data
   const paymentDocumentNumber = (bookingItem as any)?.sapId
   
+  // 🎯 CRITICAL: Memoize salesOffice from route params so it doesn't change when bookingDetails Redux updates
+  const salesOfficeFromRoute = useMemo(() => {
+    const salesOffice = (bookingItem as any)?.salesOffice || (bookingItem as any)?.SalesOffice;
+    console.log('🎯 Memoized salesOfficeFromRoute:', salesOffice);
+    console.log('🎯 bookingItem structure:', bookingItem);
+    return salesOffice;
+  }, [bookingItem]);
+  
   console.log("🔍 Using documentNumber:", documentNumber);
   console.log("🔍 Using paymentDocumentNumber:", paymentDocumentNumber);
   console.log("🔍 bookingItem?.sapId:", (bookingItem as any)?.sapId);
+  console.log("🔍 salesOfficeFromRoute (memoized):", salesOfficeFromRoute);
   console.log("🔍 bookingDetails?.booking_data?.sapId:", (bookingDetails?.booking_data as any)?.sapId);
+  console.log("🔍 bookingDetails?.booking_data?.salesOffice:", (bookingDetails?.booking_data as any)?.salesOffice);
+  console.log("🔍 bookingDetails?.booking_data?.project:", bookingDetails?.booking_data?.project);
   console.log("🔍 bookingDetails?.booking_data?.booking_id:", bookingDetails?.booking_data?.booking_id);
   console.log("🔍 booking_id from route:", booking_id);
+  console.log("🔍 FINAL salesOffice to use:", salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice);
 
   useEffect(() => {
-    if (documentNumber) {
+    // Wait for bookingDetails to be loaded before making SAP API calls
+    if (documentNumber && bookingDetails?.booking_data) {
       setLoadingDocs(true);
       
       console.log('📌 BookingDetailsScreen: Fetching document list (OPTIMIZED)');
@@ -259,8 +272,11 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       }
       
       // Dispatch directly - retry and caching handled by sapApiClient
-      // Use salesOffice from sapStatementData for dynamic SAP instance selection
-      const salesOffice = sapStatementData?.salesOffice || bookingDetails?.booking_data?.project;
+      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
+      const salesOffice = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+      console.log('🔍 Using salesOffice for document list:', salesOffice);
+      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      
       dispatch(getSapDocumentList({ documentNumber: documentNumber, salesOffice: salesOffice}))
         .unwrap()
         .then(() => {
@@ -277,19 +293,19 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             [{ text: 'OK' }]
           );
         });
+    } else if (documentNumber && !bookingDetails?.booking_data) {
+      console.log('⏳ Waiting for booking details to be loaded...');
+      setLoadingDocs(true);
     } else {
       setLoadingDocs(false);
-      Alert.alert(
-        'Missing Booking ID',
-        'Your account does not have a valid Booking/SAP ID linked. Document data may be unavailable. Please contact support.',
-        [{ text: 'OK' }]
-      );
+      console.log('❌ No documentNumber available');
     }
-  }, [documentNumber, dispatch]);
+  }, [documentNumber, bookingDetails?.booking_data, dispatch]);
 
   // Fetch payment details when component mounts
   useEffect(() => {
-    if (paymentDocumentNumber) {
+    // Wait for bookingDetails to be loaded before making SAP API calls
+    if (paymentDocumentNumber && bookingDetails?.booking_data) {
       console.log('🔍 Fetching payment details (OPTIMIZED with caching):', paymentDocumentNumber);
       
       // Validate SapId early and inform user
@@ -302,7 +318,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       }
       
       // Dispatch directly - retry and caching handled by sapApiClient
-      dispatch(getSAPPaymentDetails({ documentNumber: paymentDocumentNumber }))
+      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
+      const salesOfficeForPayment = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+      console.log('🔍 Using salesOffice for payment details:', salesOfficeForPayment);
+      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      
+      dispatch(getSAPPaymentDetails({ 
+        documentNumber: paymentDocumentNumber,
+        salesOffice: salesOfficeForPayment
+      }))
         .unwrap()
         .then((response: any) => {
           console.log('✅ Payment details fetched successfully:', response);
@@ -320,19 +344,17 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             [{ text: 'OK' }]
           );
         });
+    } else if (paymentDocumentNumber && !bookingDetails?.booking_data) {
+      console.log('⏳ Waiting for booking details to be loaded before fetching payment details...');
     } else {
       console.log('❌ paymentDocumentNumber is falsy:', paymentDocumentNumber);
-      Alert.alert(
-        'Missing Booking ID',
-        'Your account does not have a valid Booking/SAP ID linked. Payment data may be unavailable. Please contact support.',
-        [{ text: 'OK' }]
-      );
     }
-  }, [paymentDocumentNumber, dispatch]);
+  }, [paymentDocumentNumber, bookingDetails?.booking_data, dispatch]);
 
   // Fetch SAP Statement of Account data when component mounts
   useEffect(() => {
-    if (documentNumber) {
+    // Wait for bookingDetails to be loaded before making SAP API calls
+    if (documentNumber && bookingDetails?.booking_data) {
       console.log('🔍 Fetching SAP statement (OPTIMIZED with caching):', documentNumber);
       
       // Validate SapId early and inform user
@@ -345,7 +367,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       }
       
       // Dispatch directly - retry and caching handled by sapApiClient
-      dispatch(getSAPStatementOfAccount({ documentNumber: documentNumber }))
+      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
+      const salesOfficeForStatement = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+      console.log('🔍 Using salesOffice for statement:', salesOfficeForStatement);
+      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      
+      dispatch(getSAPStatementOfAccount({ 
+        documentNumber: documentNumber,
+        salesOffice: salesOfficeForStatement
+      }))
         .unwrap()
         .then((response: any) => {
           console.log('✅ SAP statement data fetched successfully:', response);
@@ -359,14 +389,12 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             [{ text: 'OK' }]
           );
         });
+    } else if (documentNumber && !bookingDetails?.booking_data) {
+      console.log('⏳ Waiting for booking details to be loaded before fetching statement...');
     } else {
-      Alert.alert(
-        'Missing Booking ID',
-        'Your account does not have a valid Booking/SAP ID linked. Statement data may be unavailable. Please contact support.',
-        [{ text: 'OK' }]
-      );
+      console.log('❌ No documentNumber available for statement fetch');
     }
-  }, [documentNumber, dispatch]);
+  }, [documentNumber, bookingDetails?.booking_data, dispatch]);
 
   // 🚀 JSI Initialization and Performance Monitoring
   useEffect(() => {
@@ -761,10 +789,16 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     abortControllerRef.current = documentAbortController;
  
     // Use retry mechanism for document fetch
+    // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
+    const salesOfficeForDoc = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+    console.log('🔍 Using salesOffice for document fetch:', salesOfficeForDoc);
+    console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+    
     executeSapApiWithRetry(
       () => dispatch(getSapDocument({ 
         documentNumber: DocumentNumber, 
-        documentType: DocumentType 
+        documentType: DocumentType,
+        salesOffice: salesOfficeForDoc
       })).unwrap(),
       'Booking Document Fetch',
       true // isPdfRequest = true
@@ -874,11 +908,16 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       console.log('🔍 Using booking ID for PDF fetch:', bookingIdToUse);
       
       // Fetch PDF from new SAP BookingDocuments API
+      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
+      const salesOfficeForPDF = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+      console.log('🔍 Using salesOffice for payment PDF:', salesOfficeForPDF);
+      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      
       const base64Content = await dispatch(fetchPaymentPDF({
         receiptNo: receiptNo,
         documentType: documentType,
         bookingId: bookingIdToUse,
-        salesOffice: sapStatementData?.salesOffice || bookingDetails?.booking_data?.project
+        salesOffice: salesOfficeForPDF
       })).unwrap();
       
       console.log('✅ Payment PDF fetched successfully, base64 length:', base64Content.length);
@@ -1065,11 +1104,16 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       
       console.log('🔍 Using booking ID for PDF download:', bookingIdToUse);
       
+      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
+      const salesOfficeForDownload = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+      console.log('🔍 Using salesOffice for payment PDF download:', salesOfficeForDownload);
+      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      
       const base64Content = await dispatch(fetchPaymentPDF({
         receiptNo: receiptNo,
         documentType: documentType,
         bookingId: bookingIdToUse,
-        salesOffice: sapStatementData?.salesOffice || bookingDetails?.booking_data?.project
+        salesOffice: salesOfficeForDownload
       })).unwrap();
       
       console.log('✅ Payment PDF fetched for download, base64 length:', base64Content.length);
@@ -1380,8 +1424,12 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   console.log('🔍 bookingDetails.booking_data:', bookingDetails?.booking_data);
   
   // Try multiple data sources for documents
-  const sapDocuments = (SapDocumentList as any)?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList || 
-                      (SapDocumentList as any)?.BookingDocumentListSet?.BookingDocumentList || [];
+  const sapDocumentsRaw = (SapDocumentList as any)?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList || 
+                          (SapDocumentList as any)?.BookingDocumentListSet?.BookingDocumentList || [];
+  
+  // Normalize to array: SAP can return a single object or an array
+  const sapDocuments = Array.isArray(sapDocumentsRaw) ? sapDocumentsRaw : 
+                      (sapDocumentsRaw && typeof sapDocumentsRaw === 'object') ? [sapDocumentsRaw] : [];
   
   // Check if there are any documents in booking details as fallback
   const fallbackDocuments = bookingDetails?.booking_data?.documents || [];
@@ -1394,7 +1442,8 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                    routeDocuments.length > 0 ? routeDocuments : 
                    fallbackDocuments;
   
-  console.log('🔍 SAP documents:', sapDocuments);
+  console.log('🔍 SAP documents raw:', sapDocumentsRaw);
+  console.log('🔍 SAP documents (normalized):', sapDocuments);
   console.log('🔍 SAP documents length:', sapDocuments.length);
   console.log('🔍 Route documents:', routeDocuments);
   console.log('🔍 Route documents length:', routeDocuments.length);

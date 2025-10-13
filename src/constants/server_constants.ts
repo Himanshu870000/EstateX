@@ -103,8 +103,8 @@ const SAP_PAYMENT_DETAILS_URL_BAN: string = 'https://ramky-test-tyduy8ui.it-cpi0
 const SAP_BOOKING_DOCUMENTS_URL_BAN: string = 'https://ramky-test-tyduy8ui.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Prod_Skylark/BookingDocuments';
 const SAP_USERNAME_BAN: string = 'sb-f3945bb7-eadf-4b64-bbc4-a3ccb47173b5!b405227|it-rt-ramky-test-tyduy8ui!b182722';
 const SAP_PASSWORD_BAN: string = 'c4cb8013-d03c-4ac3-9aee-53d4736d4d4e$mhe2SgyX6QtlxJMX4p_gDJhAJLlN5ZJ5n0cjDauHdyA=';
-const SAP_AUTHORIZATION_BAN: string = 'Bearer 00DH40000008jHI!AQEAQLlB.391_fh2we7Oh6P3JIG9oxV2sNtkyxmO6GTFt_0NVMwCauucsxOgezFcYojSTgzx5IODP.qTfFpBThKClRZZteLJF';
-const SAP_COOKIE_BAN: string = 'SAP_SESSIONID_RD1_300=Sryk3c-U0aSqTvfUbkXmJ6Nt02OTvxHwhawROYEGlFM%3d; sap-usercontext=sap-client=300';
+const SAP_AUTHORIZATION_BAN: string = 'Basic c2ItZjM5NDViYjctZWFkZi00YjY0LWJiYzQtYTNjY2I0NzE3M2I1IWI0MDUyMjd8aXQtcnQtcmFta3ktdGVzdC10eWR1eTh1aSFiMTgyNzIyOmM0Y2I4MDEzLWQwM2MtNGFjMy05YWVlLTUzZDQ3MzZkNGQ0ZSRtaGUyU2d5WDZRdGx4Sk1YNHBfZ0RKaEFKTGxONVpKNW4wY2pEYXVIZHlBPQ==';
+const SAP_COOKIE_BAN: string = 'JSESSIONID=C85598E140DB9B30CF15D1608363167D; __VCAP_ID__=40d2668b-6e71-4feb-6ab6-af29; SAP_SESSIONID_SKY_009=Wam2I8B9k8yMkfNtOMD3Bd_4X2-oGRHwkPkXFaGPIZ4%3d; sap-usercontext=sap-client=009';
 
 // --- PRODUCTION SAP Hyderabad Configuration (all other salesOffice values) ---
 const SAP_BASE_URL_HYD: string = 'https://ramky-prod-6kt81e14.it-cpi024-rt.cfapps.eu10-002.hana.ondemand.com/http/Prod';

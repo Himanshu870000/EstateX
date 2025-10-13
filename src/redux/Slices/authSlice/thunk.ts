@@ -418,14 +418,14 @@ export const getSapDocumentList = createAsyncThunk<
         hasBookingDocumentListSet: !!documentList
       });
 
-      return {
+            return {
         documentNumber: params.documentNumber,
         salesOffice: params.salesOffice,
         bookingDocumentListSet: documentList || [],
         success: true,
         timestamp: new Date().toISOString()
       };
-    } catch (error: any) {
+      } catch (error: any) {
       console.error('❌ SAP Document List Error:', error);
       
       if (error.name === 'AbortError') {
@@ -463,15 +463,15 @@ export const getSapDocument = createAsyncThunk<
         salesOffice: params.salesOffice,
         contentLength: base64Content.length,
         preview: base64Content.substring(0, 50)
-      });
-      
-      return {
+        });
+
+        return {
         pdfBase64: base64Content,
         documentNumber: params.documentNumber,
         documentType: params.documentType,
-        isFallback: false
-      };
-    } catch (error: any) {
+          isFallback: false
+        };
+      } catch (error: any) {
       console.error('❌ Error in getSapDocument:', error);
       
       if (error.name === 'AbortError') {
@@ -1787,12 +1787,10 @@ export const getInvoices = createAsyncThunk<
 
       // Only try to fetch SAP details if SapId is available
       if (updatedInvoice.SapId && updatedInvoice.SapId.trim() !== '') {
-        // Fetch SAP details for this SapId
-        // Note: salesOffice is undefined here - it defaults to sandbox/Hyderabad
-        // TODO: Include salesOffice in UpdatedInvoice structure if multiple production instances are needed
-        console.log('Fetching SAP details for SapId:', updatedInvoice.SapId);
+        // Fetch SAP details for this SapId with correct salesOffice
+        console.log('Fetching SAP details for SapId:', updatedInvoice.SapId, 'with salesOffice:', updatedInvoice.salesOffice);
         try {
-          const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId, undefined);
+          const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId, updatedInvoice.salesOffice);
           console.log('SAP details received:', sapDetails);
           console.log('SAP details type:', typeof sapDetails);
           console.log('SAP details is array:', Array.isArray(sapDetails));
@@ -2082,15 +2080,36 @@ export const getSAPPaymentDetails = createAsyncThunk<
     // Fetch SAP payment details for the specific document number
     const paymentDetails = await fetchSAPPaymentDetails(params.documentNumber, params.salesOffice);
     console.log('SAP payment details received:', paymentDetails);
+    console.log('🔍 Payment details count:', paymentDetails?.length);
+    if (paymentDetails && paymentDetails.length > 0) {
+      console.log('🔍 First payment complete object:', JSON.stringify(paymentDetails[0], null, 2));
+    }
 
     if (paymentDetails && paymentDetails.length > 0) {
       // Transform the payment details to match the expected structure
-      const transformedPaymentDetails = paymentDetails.map((payment: SAPPaymentDetail) => {
+      const transformedPaymentDetails = paymentDetails.map((payment: SAPPaymentDetail, index: number) => {
+        // Debug: Log the raw payment data to see what fields are available
+        console.log(`🔍 Raw payment item ${index}:`, payment);
+        console.log(`🔍 Payment Description: "${payment.Description}"`);
+        console.log(`🔍 Payment ReceiptNo: "${payment.ReceiptNo}"`);
+        console.log(`🔍 Payment Amount: "${payment.Amount}"`);
+        console.log(`🔍 Available payment fields:`, Object.keys(payment));
+        
         const daysOverdue = calculateDaysOverdue(payment.DueDate, payment.UnPaidAmount);
         const status = calculateStatus(payment.UnPaidAmount, payment.Amount, daysOverdue);
 
-        return {
-          title: payment.Description,
+        // Generate a meaningful title with fallback logic
+        let title = payment.Description;
+        if (!title || title.trim() === '') {
+          // If Description is empty, create a descriptive title based on payment data
+          const amount = parseFloat(payment.Amount);
+          const formattedAmount = `₹${amount.toLocaleString('en-IN')}`;
+          title = `Payment of ${formattedAmount}`;
+          console.log(`ℹ️  Generated fallback title: "${title}" (Description was empty)`);
+        }
+
+        const transformed = {
+          title: title,
           receipt_no: payment.ReceiptNo,
           amount: `₹${parseFloat(payment.Amount).toLocaleString('en-IN')}`,
           unpaid_amount: `₹${parseFloat(payment.UnPaidAmount).toLocaleString('en-IN')}`,
@@ -2103,6 +2122,9 @@ export const getSAPPaymentDetails = createAsyncThunk<
             download_pdf: true
           }
         };
+        
+        console.log(`🔍 Transformed payment item ${index}:`, transformed);
+        return transformed;
       });
 
       console.log('Transformed payment details:', transformedPaymentDetails);

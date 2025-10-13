@@ -34,7 +34,9 @@ class SAPAPIClient {
     console.log(`🔧 Creating SAP client for instance: ${instance}`);
     
     const axiosInstance = axios.create({
-      timeout: 20000,
+      timeout: 120000, // 120 seconds (2 minutes) - increased for large files
+      maxContentLength: Infinity, // Remove content length limit for large PDFs
+      maxBodyLength: Infinity, // Remove body length limit
       headers: {
         'Authorization': sapConfig.AUTHORIZATION,
         'Cookie': sapConfig.COOKIE,
@@ -574,8 +576,11 @@ class SAPAPIClient {
     const axiosInstance = this.createAxiosInstance(salesOffice);
     
     // Get JSON response with base64 content
+    // Increased timeout for large files (35MB+) - 2 minutes should be sufficient
     const response = await axiosInstance.get(url, {
-      timeout: 30000 // 30 second timeout for PDF files
+      timeout: 120000, // 120 seconds (2 minutes) timeout for large PDF files
+      maxContentLength: Infinity, // Remove content length limit
+      maxBodyLength: Infinity // Remove body length limit
     });
 
     console.log(`✅ SAP PDF Document Response [${instance}]:`, {
@@ -583,15 +588,24 @@ class SAPAPIClient {
       contentType: response.headers['content-type'],
       hasData: !!response.data?.d,
       hasContent: !!response.data?.d?.Content,
-      contentLength: response.data?.d?.Content?.length || 0
+      contentLength: response.data?.d?.Content?.length || 0,
+      contentSizeMB: response.data?.d?.Content ? (response.data.d.Content.length / (1024 * 1024)).toFixed(2) : 0
     });
 
     // Extract base64 content from JSON response
     const base64Content = response.data?.d?.Content;
     
     if (!base64Content || typeof base64Content !== 'string') {
+      console.error(`❌ SAP PDF Document [${instance}]: Invalid response structure`, {
+        hasData: !!response.data,
+        hasD: !!response.data?.d,
+        dKeys: response.data?.d ? Object.keys(response.data.d) : [],
+        contentType: typeof response.data?.d?.Content
+      });
       throw new Error('Invalid or missing PDF content in SAP response');
     }
+    
+    console.log(`✅ SAP PDF Document [${instance}]: Base64 content extracted (${(base64Content.length / (1024 * 1024)).toFixed(2)} MB)`);
 
     return base64Content;
   }

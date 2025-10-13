@@ -61,14 +61,21 @@ const UnitDetailScreen = () => {
     }
   }, [dispatch, bookingId, userEmail]);
 
+  // Extract salesOffice from route params (from UnitDetailList)
+  const salesOfficeFromRoute = (route.params as any)?.salesOffice;
+  
+  console.log('🔍 UnitDetailScreen - bookingId:', bookingId);
+  console.log('🔍 UnitDetailScreen - salesOfficeFromRoute:', salesOfficeFromRoute);
+
   useEffect(() => {
     if (bookingId) {
+      console.log('🔍 UnitDetailScreen - Fetching statement with salesOffice:', salesOfficeFromRoute || 'undefined');
       dispatch(getStatementAccount({
         documentNumber: bookingId,
-        salesOffice: null // Will default to appropriate SAP instance
+        salesOffice: salesOfficeFromRoute || null // Use route param salesOffice or null
       }));
     }
-  }, [bookingId]); 
+  }, [bookingId, salesOfficeFromRoute, dispatch]); 
 
   // Handle AccountStatement errors
   useEffect(() => {
@@ -84,7 +91,7 @@ const UnitDetailScreen = () => {
               if (bookingId) {
                 dispatch(getStatementAccount({
                   documentNumber: bookingId,
-                  salesOffice: null
+                  salesOffice: salesOfficeFromRoute || null
                 }));
               }
             }
@@ -96,7 +103,7 @@ const UnitDetailScreen = () => {
         ]
       );
     }
-  }, [accountStatementError, bookingId, dispatch]);
+  }, [accountStatementError, bookingId, salesOfficeFromRoute, dispatch]);
 
   console.log("AccountStatement----->", accountStatement)
 

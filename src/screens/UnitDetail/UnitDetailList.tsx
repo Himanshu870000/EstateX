@@ -87,8 +87,26 @@ const UnitDetailList = () => {
     }, [fetchUnits])
   );
 
-  const renderItem = ({ item }: { item: { booking_id: string; name: string; unit_number: string; image_url: string } }) => {
-    console.log(item?.image_url);
+  // Get bookings data from Redux to access salesOffice
+  const bookings = useSelector((state: any) => state?.user?.bookingData?.bookings);
+  
+  console.log('🔍 UnitDetailList - bookings:', bookings);
+
+  const renderItem = ({ item }: { item: any }) => {
+    console.log('🔍 UnitDetailList - renderItem item:', item);
+    console.log('🔍 UnitDetailList - item.booking_id:', item?.booking_id);
+    console.log('🔍 UnitDetailList - item keys:', Object.keys(item || {}));
+    
+    // Find matching booking to get salesOffice (bookings use sapId, units use booking_id)
+    const matchingBooking = bookings?.find((b: any) => 
+      b.sapId === item?.booking_id || 
+      b.booking_id === item?.booking_id
+    );
+    
+    const salesOffice = matchingBooking?.salesOffice || matchingBooking?.SalesOffice;
+    
+    console.log('🔍 UnitDetailList - matchingBooking:', matchingBooking);
+    console.log('🔍 UnitDetailList - extracted salesOffice:', salesOffice);
     
     return (
       <BookingCard
@@ -96,10 +114,14 @@ const UnitDetailList = () => {
         title={item.name}
         subtitle={`Unit Number: \n${item.unit_number}`}
         image={{ uri: item?.image_url }}
-        onPress={() => navigation.navigate('UnitDetailScreen', {
-          bookingId: item?.booking_id,
-          userEmail: userEmail || '' // Provide fallback for userEmail
-        } as UnitDetailScreenParams)} // Explicit type casting
+        onPress={() => {
+          console.log('🔍 UnitDetailList - Navigating with salesOffice:', salesOffice);
+          navigation.navigate('UnitDetailScreen', {
+            bookingId: item?.booking_id,
+            userEmail: userEmail || '', // Provide fallback for userEmail
+            salesOffice: salesOffice // Pass salesOffice to UnitDetailScreen
+          } as any);
+        }}
       />
     );
   };
