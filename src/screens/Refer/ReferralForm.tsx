@@ -451,7 +451,7 @@ const style = (colors: any) =>
       backgroundColor: GlobalStyles.colors.White,
       borderRadius: 20,
       // paddingHorizontal: 90,
-      width: wp('50'),
+      width: wp('60'),
       paddingVertical: 5,
       borderWidth: 1,
       borderColor: GlobalStyles.colors.Dark_Blue,

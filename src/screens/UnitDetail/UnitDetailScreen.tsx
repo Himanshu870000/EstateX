@@ -298,7 +298,7 @@ const UnitDetailScreen = () => {
               }`,
             ],
                         
-            [`GST on AOS Value: (${AccountStatement?.d?.GSTOnAOS ?? '-'})`, `₹${AccountStatement?.d?.GSTValue ?? '-'}`],
+            [`GST on AOS Value: (${accountStatement?.d?.GSTOnAOS ?? '-'})`, `₹${accountStatement?.d?.GSTValue ?? '-'}`],
             [
               'Total Sale Value with GST (A):',
               `₹${

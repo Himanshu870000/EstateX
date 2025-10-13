@@ -256,7 +256,7 @@ const style = (colors: any) =>
     },
     date: {
       fontSize: RFValue(11),
-      color: 'gray',
+      color: colors.text3,
       fontWeight: '400',
       fontFamily: Platform.OS === 'ios' ? 'SF Pro' : 'sans-serif',
       marginTop: '3%',

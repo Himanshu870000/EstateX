@@ -1934,7 +1934,7 @@ const DocumentDetailList = ({ route }: any) => {
                         return {
                           backgroundColor:
                             colors.currentTheme === 'dark'
-                              ? GlobalStyles.colors.White
+                              ? GlobalStyles.colors.Dark_Blue
                               : GlobalStyles.colors.Dark_Blue,
                         };
                       } else {
@@ -2204,7 +2204,7 @@ const style = (colors: any) =>
       paddingHorizontal: 12,
       paddingVertical: 12,
       fontSize: RFValue(14),
-      color: colors.text1,
+      color: '#000',
       backgroundColor: GlobalStyles.colors.White,
     },
     textInputError: {
