@@ -100,9 +100,7 @@ const CustomDrawerContent = (props: any) => {
 
   const handleLogout = async () => {
     setShowLogoutModal(false);
-
     props.navigation.closeDrawer();
-
     setTimeout(async () => {
       await AsyncStorage.clear();
       dispatch(logout());
