@@ -59,46 +59,46 @@ let PDFJSI: any = null;
 let usePDFJSI: any = null;
 let isReleaseBuild = false;
 
-console.log('🧪 BookingDetailsScreen: Testing JSI Module Resolution...');
+// console.log('🧪 BookingDetailsScreen: Testing JSI Module Resolution...');
 
 // Detect release build environment
 try {
   isReleaseBuild = !__DEV__ && !(global as any).__DEV__; // Fixed TypeScript error
-  console.log(`🏗️ BookingDetailsScreen: Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
+  // console.log(`🏗️ BookingDetailsScreen: Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
 } catch (error) {
   isReleaseBuild = true;
-  console.log('🏗️ BookingDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)');
+  // console.log('🏗️ BookingDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)');
 }
 
 try {
   const pdfModule = require('react-native-pdf');
   
-  console.log('📦 BookingDetailsScreen: PDF Module loaded successfully');
-  console.log('📋 BookingDetailsScreen: Available exports:', Object.keys(pdfModule));
+  // console.log('📦 BookingDetailsScreen: PDF Module loaded successfully');
+  // console.log('📋 BookingDetailsScreen: Available exports:', Object.keys(pdfModule));
   
   // Test different ways to access JSI modules
   PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
   usePDFJSI = pdfModule.usePDFJSI || pdfModule.default?.usePDFJSI;
   
-  console.log(`🔍 BookingDetailsScreen: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
-  console.log(`🔍 BookingDetailsScreen: usePDFJSI found: ${usePDFJSI ? '✅' : '❌'} (type: ${typeof usePDFJSI})`);
+  // console.log(`🔍 BookingDetailsScreen: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
+  // console.log(`🔍 BookingDetailsScreen: usePDFJSI found: ${usePDFJSI ? '✅' : '❌'} (type: ${typeof usePDFJSI})`);
   
   if (PDFJSI) {
-    console.log('🚀 BookingDetailsScreen: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
+    // console.log('🚀 BookingDetailsScreen: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
   }
   
   if (!PDFJSI || !usePDFJSI) {
-    console.log('📱 BookingDetailsScreen: PDFJSI not available in static exports, using fallback');
+    // console.log('📱 BookingDetailsScreen: PDFJSI not available in static exports, using fallback');
   } else {
-    console.log('🎉 BookingDetailsScreen: PDFJSI modules loaded successfully!');
+    // console.log('🎉 BookingDetailsScreen: PDFJSI modules loaded successfully!');
   }
 } catch (error) {
-  console.log('📱 BookingDetailsScreen: PDFJSI not available, using fallback - Error:', (error as Error).message);
+  // console.log('📱 BookingDetailsScreen: PDFJSI not available, using fallback - Error:', (error as Error).message);
 }
 
 // 🚀 Release Build Safety: Create fallback JSI functions
 if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
-  console.log('🛡️ BookingDetailsScreen: RELEASE BUILD - Creating JSI fallback functions');
+  // console.log('🛡️ BookingDetailsScreen: RELEASE BUILD - Creating JSI fallback functions');
   
   PDFJSI = {
     checkJSIAvailability: async () => false,
@@ -133,9 +133,10 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     getPDFInstances: () => []
   });
   
-  console.log('🛡️ BookingDetailsScreen: JSI fallback functions created');
+  // console.log('🛡️ BookingDetailsScreen: JSI fallback functions created');
 }
 import { useFocusEffect } from '@react-navigation/native';
+import BookingDetailsShimmer from '../components/Shimmer/BookingDetailsShimmer';
 
 const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, item?: any}}}) => {
   const [activeTab, setActiveTab] = useState('Booking Details');
@@ -158,6 +159,16 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const [permissionChecked, setPermissionChecked] = useState<boolean>(false);
   const [downloadSuccessModalVisible, setDownloadSuccessModalVisible] = useState(false);
   const [downloadModalData, setDownloadModalData] = useState<{fileName: string; location: string} | null>(null);
+  
+  // Combined loading state for all three APIs
+  const [apiLoadingStates, setApiLoadingStates] = useState({
+    documents: false,
+    payments: false,
+    statement: false
+  });
+  
+  // Computed loading state - true if any API is loading
+  const isInitialLoading = apiLoadingStates.documents || apiLoadingStates.payments || apiLoadingStates.statement;
   
   // 🚀 JSI Integration States
   const [jsiPerformanceMode, setJsiPerformanceMode] = useState<'auto' | 'jsi' | 'bridge'>('auto');
@@ -219,8 +230,8 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const [enhancedApplicants, setEnhancedApplicants] = useState<any[]>([]);
   
   // Debug logging for payment data
-  console.log('🔍 Current sapPaymentDetails state:', sapPaymentDetails);
-  console.log('🔍 Current paymentDetailsLoading state:', paymentDetailsLoading);
+  // console.log('🔍 Current sapPaymentDetails state:', sapPaymentDetails);
+  // console.log('🔍 Current paymentDetailsLoading state:', paymentDetailsLoading);
   
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
@@ -239,28 +250,40 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   // 🎯 CRITICAL: Memoize salesOffice from route params so it doesn't change when bookingDetails Redux updates
   const salesOfficeFromRoute = useMemo(() => {
     const salesOffice = (bookingItem as any)?.salesOffice || (bookingItem as any)?.SalesOffice;
-    console.log('🎯 Memoized salesOfficeFromRoute:', salesOffice);
-    console.log('🎯 bookingItem structure:', bookingItem);
+    // console.log('🎯 Memoized salesOfficeFromRoute:', salesOffice);
+    // console.log('🎯 bookingItem structure:', bookingItem);
     return salesOffice;
   }, [bookingItem]);
   
-  console.log("🔍 Using documentNumber:", documentNumber);
-  console.log("🔍 Using paymentDocumentNumber:", paymentDocumentNumber);
-  console.log("🔍 bookingItem?.sapId:", (bookingItem as any)?.sapId);
-  console.log("🔍 salesOfficeFromRoute (memoized):", salesOfficeFromRoute);
-  console.log("🔍 bookingDetails?.booking_data?.sapId:", (bookingDetails?.booking_data as any)?.sapId);
-  console.log("🔍 bookingDetails?.booking_data?.salesOffice:", (bookingDetails?.booking_data as any)?.salesOffice);
-  console.log("🔍 bookingDetails?.booking_data?.project:", bookingDetails?.booking_data?.project);
-  console.log("🔍 bookingDetails?.booking_data?.booking_id:", bookingDetails?.booking_data?.booking_id);
-  console.log("🔍 booking_id from route:", booking_id);
-  console.log("🔍 FINAL salesOffice to use:", salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice);
+  // console.log("🔍 Using documentNumber:", documentNumber);
+  // console.log("🔍 Using paymentDocumentNumber:", paymentDocumentNumber);
+  // console.log("🔍 bookingItem?.sapId:", (bookingItem as any)?.sapId);
+  // console.log("🔍 salesOfficeFromRoute (memoized):", salesOfficeFromRoute);
+  // console.log("🔍 bookingDetails?.booking_data?.sapId:", (bookingDetails?.booking_data as any)?.sapId);
+  // console.log("🔍 bookingDetails?.booking_data?.salesOffice:", (bookingDetails?.booking_data as any)?.salesOffice);
+  // console.log("🔍 bookingDetails?.booking_data?.project:", bookingDetails?.booking_data?.project);
+  // console.log("🔍 bookingDetails?.booking_data?.booking_id:", bookingDetails?.booking_data?.booking_id);
+  // console.log("🔍 booking_id from route:", booking_id);
+  // console.log("🔍 FINAL salesOffice to use:", salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice);
+
+  // Memoize salesOffice to prevent unnecessary re-fetches
+  const finalSalesOffice = useMemo(() => {
+    return salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
+  }, [salesOfficeFromRoute, (bookingDetails?.booking_data as any)?.salesOffice, bookingDetails?.booking_data?.project]);
+
+  // Track if we've already fetched documents for this documentNumber + salesOffice combo
+  const [fetchedDocuments, setFetchedDocuments] = useState<string>('');
 
   useEffect(() => {
-    // Wait for bookingDetails to be loaded before making SAP API calls
-    if (documentNumber && bookingDetails?.booking_data) {
+    const fetchKey = `${documentNumber}_${finalSalesOffice}`;
+    
+    // Only fetch if we haven't already fetched for this combination
+    if (documentNumber && finalSalesOffice && fetchKey !== fetchedDocuments) {
       setLoadingDocs(true);
+      setApiLoadingStates(prev => ({ ...prev, documents: true }));
+      setFetchedDocuments(fetchKey);
       
-      console.log('📌 BookingDetailsScreen: Fetching document list (OPTIMIZED)');
+      // console.log('📌 BookingDetailsScreen: Fetching document list (OPTIMIZED)');
       
       // Validate SapId early and inform user
       if (!documentNumber || typeof documentNumber !== 'string' || documentNumber.trim().length < 6) {
@@ -271,21 +294,20 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         );
       }
       
-      // Dispatch directly - retry and caching handled by sapApiClient
-      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
-      const salesOffice = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
-      console.log('🔍 Using salesOffice for document list:', salesOffice);
-      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      // console.log('🔍 Using salesOffice for document list:', finalSalesOffice);
+      // console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
       
-      dispatch(getSapDocumentList({ documentNumber: documentNumber, salesOffice: salesOffice}))
+      dispatch(getSapDocumentList({ documentNumber: documentNumber, salesOffice: finalSalesOffice}))
         .unwrap()
         .then(() => {
-          console.log('✅ Document list fetched successfully');
+          // console.log('✅ Document list fetched successfully');
           setLoadingDocs(false);
+          setApiLoadingStates(prev => ({ ...prev, documents: false }));
         })
         .catch((error: any) => {
           console.error('❌ Document list fetch failed:', error);
           setLoadingDocs(false);
+          setApiLoadingStates(prev => ({ ...prev, documents: false }));
           const sapIdHint = documentNumber ? `\nSapId: ${documentNumber}` : '';
           Alert.alert(
             'SAP Error',
@@ -293,20 +315,29 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             [{ text: 'OK' }]
           );
         });
-    } else if (documentNumber && !bookingDetails?.booking_data) {
-      console.log('⏳ Waiting for booking details to be loaded...');
+    } else if (documentNumber && !finalSalesOffice) {
+      // console.log('⏳ Waiting for salesOffice to be available...');
       setLoadingDocs(true);
+      setApiLoadingStates(prev => ({ ...prev, documents: true }));
     } else {
       setLoadingDocs(false);
-      console.log('❌ No documentNumber available');
+      setApiLoadingStates(prev => ({ ...prev, documents: false }));
     }
-  }, [documentNumber, bookingDetails?.booking_data, dispatch]);
+  }, [documentNumber, finalSalesOffice, dispatch]);
+
+  // Track if we've already fetched payments for this documentNumber + salesOffice combo
+  const [fetchedPayments, setFetchedPayments] = useState<string>('');
 
   // Fetch payment details when component mounts
   useEffect(() => {
-    // Wait for bookingDetails to be loaded before making SAP API calls
-    if (paymentDocumentNumber && bookingDetails?.booking_data) {
-      console.log('🔍 Fetching payment details (OPTIMIZED with caching):', paymentDocumentNumber);
+    const fetchKey = `${paymentDocumentNumber}_${finalSalesOffice}`;
+    
+    // Only fetch if we haven't already fetched for this combination
+    if (paymentDocumentNumber && finalSalesOffice && fetchKey !== fetchedPayments) {
+      setFetchedPayments(fetchKey);
+      setApiLoadingStates(prev => ({ ...prev, payments: true }));
+      
+      // console.log('🔍 Fetching payment details (OPTIMIZED with caching):', paymentDocumentNumber);
       
       // Validate SapId early and inform user
       if (!paymentDocumentNumber || typeof paymentDocumentNumber !== 'string' || paymentDocumentNumber.trim().length < 6) {
@@ -317,26 +348,25 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         );
       }
       
-      // Dispatch directly - retry and caching handled by sapApiClient
-      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
-      const salesOfficeForPayment = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
-      console.log('🔍 Using salesOffice for payment details:', salesOfficeForPayment);
-      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      // console.log('🔍 Using salesOffice for payment details:', finalSalesOffice);
+      // console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
       
       dispatch(getSAPPaymentDetails({ 
         documentNumber: paymentDocumentNumber,
-        salesOffice: salesOfficeForPayment
+        salesOffice: finalSalesOffice
       }))
         .unwrap()
         .then((response: any) => {
-          console.log('✅ Payment details fetched successfully:', response);
-          console.log('✅ Payment details.details.payments length:', response?.details?.payments?.length);
+          // console.log('✅ Payment details fetched successfully:', response);
+          // console.log('✅ Payment details.details.payments length:', response?.details?.payments?.length);
           if (response?.details?.payments?.length > 0) {
-            console.log('✅ First payment item:', response.details.payments[0]);
+            // console.log('✅ First payment item:', response.details.payments[0]);
           }
+          setApiLoadingStates(prev => ({ ...prev, payments: false }));
         })
         .catch((error: any) => {
           console.error('❌ Error fetching payment details:', error);
+          setApiLoadingStates(prev => ({ ...prev, payments: false }));
           const sapIdHint = paymentDocumentNumber ? `\nSapId: ${paymentDocumentNumber}` : '';
           Alert.alert(
             'SAP Error',
@@ -344,18 +374,24 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             [{ text: 'OK' }]
           );
         });
-    } else if (paymentDocumentNumber && !bookingDetails?.booking_data) {
-      console.log('⏳ Waiting for booking details to be loaded before fetching payment details...');
     } else {
-      console.log('❌ paymentDocumentNumber is falsy:', paymentDocumentNumber);
+      setApiLoadingStates(prev => ({ ...prev, payments: false }));
     }
-  }, [paymentDocumentNumber, bookingDetails?.booking_data, dispatch]);
+  }, [paymentDocumentNumber, finalSalesOffice, dispatch]);
+
+  // Track if we've already fetched statement for this documentNumber + salesOffice combo
+  const [fetchedStatement, setFetchedStatement] = useState<string>('');
 
   // Fetch SAP Statement of Account data when component mounts
   useEffect(() => {
-    // Wait for bookingDetails to be loaded before making SAP API calls
-    if (documentNumber && bookingDetails?.booking_data) {
-      console.log('🔍 Fetching SAP statement (OPTIMIZED with caching):', documentNumber);
+    const fetchKey = `${documentNumber}_${finalSalesOffice}`;
+    
+    // Only fetch if we haven't already fetched for this combination
+    if (documentNumber && finalSalesOffice && fetchKey !== fetchedStatement) {
+      setFetchedStatement(fetchKey);
+      setApiLoadingStates(prev => ({ ...prev, statement: true }));
+      
+      // console.log('🔍 Fetching SAP statement (OPTIMIZED with caching):', documentNumber);
       
       // Validate SapId early and inform user
       if (!documentNumber || typeof documentNumber !== 'string' || documentNumber.trim().length < 6) {
@@ -366,22 +402,21 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         );
       }
       
-      // Dispatch directly - retry and caching handled by sapApiClient
-      // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
-      const salesOfficeForStatement = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
-      console.log('🔍 Using salesOffice for statement:', salesOfficeForStatement);
-      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      // console.log('🔍 Using salesOffice for statement:', finalSalesOffice);
+      // console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
       
       dispatch(getSAPStatementOfAccount({ 
         documentNumber: documentNumber,
-        salesOffice: salesOfficeForStatement
+        salesOffice: finalSalesOffice
       }))
         .unwrap()
         .then((response: any) => {
-          console.log('✅ SAP statement data fetched successfully:', response);
+          // console.log('✅ SAP statement data fetched successfully:', response);
+          setApiLoadingStates(prev => ({ ...prev, statement: false }));
         })
         .catch((error: any) => {
           console.error('❌ Error fetching SAP statement data:', error);
+          setApiLoadingStates(prev => ({ ...prev, statement: false }));
           const sapIdHint = documentNumber ? `\nSapId: ${documentNumber}` : '';
           Alert.alert(
             'SAP Error',
@@ -389,25 +424,23 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             [{ text: 'OK' }]
           );
         });
-    } else if (documentNumber && !bookingDetails?.booking_data) {
-      console.log('⏳ Waiting for booking details to be loaded before fetching statement...');
     } else {
-      console.log('❌ No documentNumber available for statement fetch');
+      setApiLoadingStates(prev => ({ ...prev, statement: false }));
     }
-  }, [documentNumber, bookingDetails?.booking_data, dispatch]);
+  }, [documentNumber, finalSalesOffice, dispatch]);
 
   // 🚀 JSI Initialization and Performance Monitoring
   useEffect(() => {
     const initializeJSI = async () => {
-      console.log('🚀 BookingDetailsScreen: JSI initialization check:', {
-        isInitialized,
-        isJSIAvailable,
-        hasPDFJSI: !!PDFJSI
-      });
+      // console.log('🚀 BookingDetailsScreen: JSI initialization check:', {
+      //   isInitialized,
+      //   isJSIAvailable,
+      //   hasPDFJSI: !!PDFJSI
+      //   });
 
       if (isInitialized) {
         if (isJSIAvailable && PDFJSI) {
-          console.log('🚀 BookingDetailsScreen: JSI initialized successfully - High performance mode enabled!');
+          // console.log('🚀 BookingDetailsScreen: JSI initialized successfully - High performance mode enabled!');
           
           try {
             // Get JSI statistics
@@ -417,31 +450,31 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             // Set performance mode based on JSI availability
             setJsiPerformanceMode('jsi');
             
-            console.log('🚀 BookingDetailsScreen: JSI Stats:', {
-              version: stats?.version,
-              performanceLevel: stats?.performanceLevel,
-              directMemoryAccess: stats?.directMemoryAccess,
-              bridgeOptimized: stats?.bridgeOptimized
-            });
+            // console.log('🚀 BookingDetailsScreen: JSI Stats:', {
+            //   version: stats?.version,
+            //   performanceLevel: stats?.performanceLevel,
+            //   directMemoryAccess: stats?.directMemoryAccess,
+            //   bridgeOptimized: stats?.bridgeOptimized
+            //   });
             
           } catch (error) {
             console.error('🚀 BookingDetailsScreen: Error getting JSI stats:', error);
             setJsiPerformanceMode('bridge');
           }
         } else {
-          console.log('🚀 BookingDetailsScreen: JSI not available - Using bridge mode');
+          // console.log('🚀 BookingDetailsScreen: JSI not available - Using bridge mode');
           setJsiPerformanceMode('bridge');
         }
         
         // Mark JSI initialization as complete (whether JSI is available or not)
         setJsiInitializationComplete(true);
       } else {
-        console.log('🚀 BookingDetailsScreen: JSI still initializing...');
+        // console.log('🚀 BookingDetailsScreen: JSI still initializing...');
         setJsiPerformanceMode('auto');
         
         // Set a timeout to ensure initialization completes even if hook fails
         const timeout = setTimeout(() => {
-          console.log('🚀 BookingDetailsScreen: JSI initialization timeout - Using bridge mode');
+          // console.log('🚀 BookingDetailsScreen: JSI initialization timeout - Using bridge mode');
           setJsiPerformanceMode('bridge');
           setJsiInitializationComplete(true);
         }, 3000); // 3 second timeout
@@ -458,21 +491,21 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     const checkJSIDirectly = async () => {
       if (!isInitialized && PDFJSI) {
         try {
-          console.log('🚀 BookingDetailsScreen: Checking JSI availability directly...');
+          // console.log('🚀 BookingDetailsScreen: Checking JSI availability directly...');
           const isAvailable = await PDFJSI.checkJSIAvailability();
           
           if (isAvailable) {
-            console.log('🚀 BookingDetailsScreen: JSI detected directly - Setting to JSI mode');
+            // console.log('🚀 BookingDetailsScreen: JSI detected directly - Setting to JSI mode');
             setJsiPerformanceMode('jsi');
           } else {
-            console.log('🚀 BookingDetailsScreen: JSI not available directly - Setting to bridge mode');
+            // console.log('🚀 BookingDetailsScreen: JSI not available directly - Setting to bridge mode');
             setJsiPerformanceMode('bridge');
           }
           
           // Mark JSI initialization as complete
           setJsiInitializationComplete(true);
         } catch (error) {
-          console.log('🚀 BookingDetailsScreen: JSI check failed - Using bridge mode');
+          // console.log('🚀 BookingDetailsScreen: JSI check failed - Using bridge mode');
           setJsiPerformanceMode('bridge');
           setJsiInitializationComplete(true);
         }
@@ -488,7 +521,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   useEffect(() => {
     const ensureInitialization = () => {
       if (!jsiInitializationComplete) {
-        console.log('🚀 BookingDetailsScreen: Ensuring JSI initialization completes...');
+        // console.log('🚀 BookingDetailsScreen: Ensuring JSI initialization completes...');
         setJsiPerformanceMode('bridge');
         setJsiInitializationComplete(true);
       }
@@ -516,44 +549,44 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     }
 
     try {
-      console.log('🔄 Enhancing applicant data with SAP details...');
-      console.log('📊 Original applicant data:', applicantDataArray);
+      // console.log('🔄 Enhancing applicant data with SAP details...');
+      // console.log('📊 Original applicant data:', applicantDataArray);
       
       // Use sapStatementData from Redux if available, otherwise fetch directly
       let statementData;
       if (sapStatementData && sapStatementData.salesDocument === documentNumber) {
-        console.log('📋 Using cached SAP statement data from Redux');
-        console.log('📋 Redux sapStatementData structure:', sapStatementData);
+        // console.log('📋 Using cached SAP statement data from Redux');
+        // console.log('📋 Redux sapStatementData structure:', sapStatementData);
         statementData = sapStatementData;
       } else {
-        console.log('📋 Fetching fresh SAP statement data');
+        // console.log('📋 Fetching fresh SAP statement data');
         const statementResponse = await getStatementOfAccount(documentNumber);
         statementData = statementResponse.d;
-        console.log('📋 Fresh API statement data structure:', statementData);
+        // console.log('📋 Fresh API statement data structure:', statementData);
       }
       
-      console.log('📋 Final statement data to use:', statementData);
+      // console.log('📋 Final statement data to use:', statementData);
       
       const enhanced = [];
 
       // Process main applicant (first in array) - also fetch main applicant details
       if (applicantDataArray[0]) {
-        console.log('🔄 Processing main applicant...');
-        console.log('🔄 Original main applicant data:', applicantDataArray[0]);
-        console.log('🔄 Available statement data fields:', Object.keys(statementData));
-        console.log('🔄 customerID from statement:', statementData.customerID);
-        console.log('🔄 customerName from statement:', statementData.customerName);
+        // console.log('🔄 Processing main applicant...');
+        // console.log('🔄 Original main applicant data:', applicantDataArray[0]);
+        // console.log('🔄 Available statement data fields:', Object.keys(statementData));
+        // console.log('🔄 customerID from statement:', statementData.customerID);
+        // console.log('🔄 customerName from statement:', statementData.customerName);
         
         // Check if we have customerID to fetch details
         if (statementData.customerID && statementData.customerID !== 'N/A') {
-          console.log('🔄 Fetching details for main applicant:', statementData.customerID);
+          // console.log('🔄 Fetching details for main applicant:', statementData.customerID);
           
           try {
             // Fetch main applicant details using CustomerDetails API
             const mainCustomerDetails = await getCustomerDetails(statementData.customerID, statementData.salesOffice);
             const mainSapData = mainCustomerDetails.d;
             
-            console.log('✅ Main applicant details fetched:', mainSapData);
+            // console.log('✅ Main applicant details fetched:', mainSapData);
             
             const enhancedMainApplicant = {
               ...applicantDataArray[0],
@@ -570,7 +603,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             };
             
             enhanced.push(enhancedMainApplicant);
-            console.log('✅ Enhanced main applicant:', enhancedMainApplicant);
+            // console.log('✅ Enhanced main applicant:', enhancedMainApplicant);
             
           } catch (error) {
             console.error('❌ Error fetching main applicant details:', error);
@@ -583,10 +616,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
               customerId: statementData.customerID
             };
             enhanced.push(fallbackMainApplicant);
-            console.log('⚠️ Fallback main applicant:', fallbackMainApplicant);
+            // console.log('⚠️ Fallback main applicant:', fallbackMainApplicant);
           }
         } else {
-          console.log('⚠️ No customerID available, using basic data');
+          // console.log('⚠️ No customerID available, using basic data');
           // No customerID available, use basic data
           const basicMainApplicant = {
             ...applicantDataArray[0],
@@ -596,16 +629,16 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             customerId: statementData.customerID
           };
           enhanced.push(basicMainApplicant);
-          console.log('⚠️ Basic main applicant (no customerID):', basicMainApplicant);
+          // console.log('⚠️ Basic main applicant (no customerID):', basicMainApplicant);
         }
       }
 
       // Process co-applicants from SAP data
-      console.log('🔍 Checking for co-applicant data...');
-      console.log('🔍 coApplicant1ID:', statementData.coApplicant1ID);
-      console.log('🔍 coApplicant1:', statementData.coApplicant1);
-      console.log('🔍 coApplicant2ID:', statementData.coApplicant2ID);
-      console.log('🔍 coApplicant2:', statementData.coApplicant2);
+      // console.log('🔍 Checking for co-applicant data...');
+      // console.log('🔍 coApplicant1ID:', statementData.coApplicant1ID);
+      // console.log('🔍 coApplicant1:', statementData.coApplicant1);
+      // console.log('🔍 coApplicant2ID:', statementData.coApplicant2ID);
+      // console.log('🔍 coApplicant2:', statementData.coApplicant2);
       
       const coApplicantIds = [
         { id: statementData?.coApplicant1ID, name: statementData?.coApplicant1, role: 'Co-Applicant 1' },
@@ -616,18 +649,18 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         { id: statementData?.coApplicant6ID, name: statementData?.coApplicant6, role: 'Co-Applicant 6' },
       ];
 
-      console.log('🔍 Co-applicant IDs found:', coApplicantIds);
-      console.log('🔍 Co-applicants with valid IDs:', coApplicantIds.filter(ca => ca.id && ca.id.trim() !== ''));
+      // console.log('🔍 Co-applicant IDs found:', coApplicantIds);
+      // console.log('🔍 Co-applicants with valid IDs:', coApplicantIds.filter(ca => ca.id && ca.id.trim() !== ''));
 
       for (const coApplicant of coApplicantIds) {
         if (coApplicant.id && coApplicant.id.trim() !== '') {
-          console.log(`🔄 Fetching details for co-applicant: ${coApplicant.id} (${coApplicant.name})`);
+          // console.log(`🔄 Fetching details for co-applicant: ${coApplicant.id} (${coApplicant.name})`);
           
           try {
             const customerDetails = await getCustomerDetails(coApplicant.id, statementData.salesOffice);
             const sapData = customerDetails.d;
             
-            console.log(`✅ Co-applicant details fetched for ${coApplicant.id}:`, sapData);
+            // console.log(`✅ Co-applicant details fetched for ${coApplicant.id}:`, sapData);
             
             // Find matching applicant in original array or create new one
             const originalApplicant = applicantDataArray.find((app, index) => 
@@ -649,7 +682,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             };
 
             enhanced.push(enhancedCoApplicant);
-            console.log(`✅ Enhanced co-applicant ${coApplicant.role}:`, enhancedCoApplicant);
+            // console.log(`✅ Enhanced co-applicant ${coApplicant.role}:`, enhancedCoApplicant);
             
           } catch (error) {
             console.error(`❌ Error fetching details for co-applicant ${coApplicant.id}:`, error);
@@ -667,12 +700,12 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             };
             
             enhanced.push(fallbackCoApplicant);
-            console.log(`⚠️ Fallback co-applicant ${coApplicant.role}:`, fallbackCoApplicant);
+            // console.log(`⚠️ Fallback co-applicant ${coApplicant.role}:`, fallbackCoApplicant);
           }
         }
       }
 
-      console.log('🎉 Final enhanced applicants:', enhanced);
+      // console.log('🎉 Final enhanced applicants:', enhanced);
       setEnhancedApplicants(enhanced);
     } catch (error) {
       console.error('❌ Error enhancing applicant data:', error);
@@ -682,24 +715,24 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
 
   // Effect to enhance applicant data when booking details are available
   useEffect(() => {
-    console.log('🔄 useEffect triggered for applicant data enhancement');
-    console.log('🔄 bookingDetails?.booking_data?.applicants:', bookingDetails?.booking_data?.applicants);
-    console.log('🔄 documentNumber:', documentNumber);
-    console.log('🔄 sapStatementData:', sapStatementData);
+    // console.log('🔄 useEffect triggered for applicant data enhancement');
+    // console.log('🔄 bookingDetails?.booking_data?.applicants:', bookingDetails?.booking_data?.applicants);
+    // console.log('🔄 documentNumber:', documentNumber);
+    // console.log('🔄 sapStatementData:', sapStatementData);
     
     const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
-    console.log('🔄 applicantDataArray:', applicantDataArray);
-    console.log('🔄 applicantDataArray.length:', applicantDataArray.length);
+    // console.log('🔄 applicantDataArray:', applicantDataArray);
+    // console.log('🔄 applicantDataArray.length:', applicantDataArray.length);
     
     if (documentNumber && applicantDataArray.length > 0) {
-      console.log('🚀 Triggering applicant data enhancement...');
+      // console.log('🚀 Triggering applicant data enhancement...');
       enhanceApplicantData(applicantDataArray);
     } else if (applicantDataArray.length > 0) {
-      console.log('⚠️ No documentNumber but have applicants, using basic data');
+      // console.log('⚠️ No documentNumber but have applicants, using basic data');
       // If no documentNumber but we have applicants, just add the document number
       setEnhancedApplicants(applicantDataArray.map(app => ({...app, sales_document: documentNumber})));
     } else {
-      console.log('⏳ Waiting for booking details or document number...');
+      // console.log('⏳ Waiting for booking details or document number...');
       setEnhancedApplicants([]);
     }
   }, [bookingDetails?.booking_data?.applicants, documentNumber, sapStatementData]);
@@ -712,13 +745,13 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       bookingId: booking_id,
     };
 
-    console.log('📌 BookingDetailsScreen: Fetching booking details');
+    // console.log('📌 BookingDetailsScreen: Fetching booking details');
     
     // Dispatch directly - Salesforce API (not SAP, so no caching needed here)
     dispatch(getBookingListDetails(params))
       .unwrap()
       .then(response => {
-        console.log('✅ Booking details fetched successfully:', response);
+        // console.log('✅ Booking details fetched successfully:', response);
       })
       .catch(error => {
         console.error('❌ Error fetching booking data:', error);
@@ -732,20 +765,20 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
     if (isCacheReady) {
       try {
-        console.log('📄 Checking file cache for booking document:', {
-          documentNumber: DocumentNumber,
-          documentType: DocumentType
-        });
+        // console.log('📄 Checking file cache for booking document:', {
+        //   documentNumber: DocumentNumber,
+        //   documentType: DocumentType
+        //   });
 
         const cachedData = await getCachedPDF(DocumentNumber, DocumentType);
         if (cachedData) {
-          console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
+          // console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
           
           setSelectedDocumentUrl(cachedData);
           setModalVisible(true);
           return;
         } else {
-          console.log('📄 PDF Cache: Cache MISS for booking document:', DocumentNumber, DocumentType);
+          // console.log('📄 PDF Cache: Cache MISS for booking document:', DocumentNumber, DocumentType);
         }
       } catch (cacheError) {
         console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
@@ -754,18 +787,18 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
 
     // 🚀 Step 2: Check if document already has Content field with base64 data (MEDIUM - ~200ms)
     if (item.Content && item.hasContent) {
-      console.log('📄 Using cached Content field for document:', {
-        documentNumber: DocumentNumber,
-        documentType: DocumentType,
-        contentSize: item.contentSize,
-        estimatedFileSize: item.estimatedFileSize
-      });
+      // console.log('📄 Using cached Content field for document:', {
+      //   documentNumber: DocumentNumber,
+      //   documentType: DocumentType,
+      //   contentSize: item.contentSize,
+      //   estimatedFileSize: item.estimatedFileSize
+      //   });
       
       // 🚀 Cache this data for future use
       if (isCacheReady) {
         try {
           await cachePDF(DocumentNumber, DocumentType, item.FileName || `Document_${DocumentNumber}.pdf`, item.Content);
-          console.log('📄 PDF Cache: Cached Content field data for future use');
+          // console.log('📄 PDF Cache: Cached Content field data for future use');
         } catch (cacheError) {
           console.warn('⚠️ PDF Cache: Failed to cache Content field data:', cacheError);
         }
@@ -779,10 +812,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     // If no Content field, fetch document via API with retry mechanism
     setLoadingDocId(DocumentType); // mark which doc is loading
     setLoading(true);
-    console.log('📄 Fetching document via API:', {
-      documentNumber: DocumentNumber,
-      documentType: DocumentType
-    });
+    // console.log('📄 Fetching document via API:', {
+    //   documentNumber: DocumentNumber,
+    //   documentType: DocumentType
+    //   });
     
     // Create abort controller for this specific document fetch
     const documentAbortController = new AbortController();
@@ -791,8 +824,8 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     // Use retry mechanism for document fetch
     // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
     const salesOfficeForDoc = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
-    console.log('🔍 Using salesOffice for document fetch:', salesOfficeForDoc);
-    console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+    // console.log('🔍 Using salesOffice for document fetch:', salesOfficeForDoc);
+    // console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
     
     executeSapApiWithRetry(
       () => dispatch(getSapDocument({ 
@@ -806,7 +839,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       .then(async (res) => {
         // Check if request was aborted
         if (documentAbortController.signal.aborted) {
-          console.log('📌 Booking document fetch was aborted, ignoring result');
+          // console.log('📌 Booking document fetch was aborted, ignoring result');
           return;
         }
         
@@ -814,7 +847,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         if (isCacheReady && res.pdfBase64 && !res.isFallback) {
           try {
             await cachePDF(DocumentNumber, DocumentType, res.fileName || `Document_${DocumentNumber}.pdf`, res.pdfBase64);
-            console.log('📄 PDF Cache: Successfully cached API-fetched booking document for future use');
+            // console.log('📄 PDF Cache: Successfully cached API-fetched booking document for future use');
           } catch (cacheError) {
             console.warn('⚠️ PDF Cache: Failed to cache API-fetched booking document:', cacheError);
           }
@@ -837,7 +870,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       .catch((err) => {
         // Check if request was aborted
         if (documentAbortController.signal.aborted) {
-          console.log('📌 Booking document fetch was aborted, ignoring error');
+          // console.log('📌 Booking document fetch was aborted, ignoring error');
           return;
         }
         
@@ -870,25 +903,25 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   // Payment PDF handlers (updated to match DocumentDetailsScreen approach)
   const handleViewButton = async (receiptNo: string, documentType: string = 'REC') => {
     try {
-      console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
+      // console.log('🔍 Opening PDF for receipt:', receiptNo, 'type:', documentType);
 
       // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
       if (isCacheReady) {
         try {
-          console.log('📄 Checking file cache for payment receipt:', {
-            receiptNo,
-            documentType
-          });
+          // console.log('📄 Checking file cache for payment receipt:', {
+          //   receiptNo,
+          //   documentType
+          //   });
 
           const cachedData = await getCachedPDF(receiptNo, documentType);
           if (cachedData) {
-            console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
+            // console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
             
             setPaymentDocumentUrl(cachedData);
             setPaymentModalVisible(true);
             return;
           } else {
-            console.log('📄 PDF Cache: Cache MISS for payment receipt:', receiptNo, documentType);
+            // console.log('📄 PDF Cache: Cache MISS for payment receipt:', receiptNo, documentType);
           }
         } catch (cacheError) {
           console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
@@ -905,13 +938,13 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                             booking_id || 
                             '';
       
-      console.log('🔍 Using booking ID for PDF fetch:', bookingIdToUse);
+      // console.log('🔍 Using booking ID for PDF fetch:', bookingIdToUse);
       
       // Fetch PDF from new SAP BookingDocuments API
       // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
       const salesOfficeForPDF = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
-      console.log('🔍 Using salesOffice for payment PDF:', salesOfficeForPDF);
-      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      // console.log('🔍 Using salesOffice for payment PDF:', salesOfficeForPDF);
+      // console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
       
       const base64Content = await dispatch(fetchPaymentPDF({
         receiptNo: receiptNo,
@@ -920,7 +953,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         salesOffice: salesOfficeForPDF
       })).unwrap();
       
-      console.log('✅ Payment PDF fetched successfully, base64 length:', base64Content.length);
+      // console.log('✅ Payment PDF fetched successfully, base64 length:', base64Content.length);
       
       // Validate base64 content
       if (!base64Content || base64Content.length === 0) {
@@ -931,7 +964,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       if (isCacheReady) {
         try {
           await cachePDF(receiptNo, documentType, `Payment_${receiptNo}.pdf`, base64Content);
-          console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
+          // console.log('📄 PDF Cache: Successfully cached payment PDF for future use');
         } catch (cacheError) {
           console.warn('⚠️ PDF Cache: Failed to cache payment PDF:', cacheError);
         }
@@ -961,15 +994,15 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     try {
       if (Platform.OS === 'android') {
         if (Platform.Version >= 30) {
-          console.log('✅ Android 11+ detected, no storage permission needed');
+          // console.log('✅ Android 11+ detected, no storage permission needed');
           try {
             const testPath = `/storage/emulated/0/Download/test_${Date.now()}.txt`;
             await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
             await ReactNativeBlobUtil.fs.unlink(testPath);
-            console.log('✅ Public Downloads folder accessible');
+            // console.log('✅ Public Downloads folder accessible');
             return true;
           } catch (error) {
-            console.log('❌ Public Downloads folder not accessible:', error);
+            // console.log('❌ Public Downloads folder not accessible:', error);
             return false;
           }
         }
@@ -977,17 +1010,17 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         const granted = await PermissionsAndroid.check(
           PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
         );
-        console.log('🔍 Android storage permission check:', granted);
+        // console.log('🔍 Android storage permission check:', granted);
         return granted;
       } else {
         try {
           const testPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/test.txt`;
           await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
           await ReactNativeBlobUtil.fs.unlink(testPath);
-          console.log('✅ iOS Documents directory accessible');
+          // console.log('✅ iOS Documents directory accessible');
           return true;
         } catch (error) {
-          console.log('❌ iOS Documents directory not accessible:', error);
+          // console.log('❌ iOS Documents directory not accessible:', error);
           return false;
         }
       }
@@ -1001,7 +1034,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     try {
       if (Platform.OS === 'android') {
         if (Platform.Version >= 30) {
-          console.log('✅ Android 11+ detected, no permission request needed');
+          // console.log('✅ Android 11+ detected, no permission request needed');
           return true;
         }
         
@@ -1017,7 +1050,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         );
         
         const isGranted = granted === PermissionsAndroid.RESULTS.GRANTED;
-        console.log('🔍 Android storage permission request result:', isGranted);
+        // console.log('🔍 Android storage permission request result:', isGranted);
         return isGranted;
       } else {
         Alert.alert(
@@ -1085,13 +1118,13 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
 
   const handleDownloadButton = async (receiptNo: string, documentType: string = 'REC') => {
     try {
-      console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
+      // console.log('📥 Starting download for receipt:', receiptNo, 'type:', documentType);
       
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: true }));
       
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
-        console.log('❌ Storage permission not granted');
+        // console.log('❌ Storage permission not granted');
         setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
         return;
       }
@@ -1102,12 +1135,12 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                             booking_id || 
                             '';
       
-      console.log('🔍 Using booking ID for PDF download:', bookingIdToUse);
+      // console.log('🔍 Using booking ID for PDF download:', bookingIdToUse);
       
       // Use salesOffice from route params (PRIMARY) or bookingDetails (FALLBACK) for dynamic SAP instance selection
       const salesOfficeForDownload = salesOfficeFromRoute || (bookingDetails?.booking_data as any)?.salesOffice || bookingDetails?.booking_data?.project;
-      console.log('🔍 Using salesOffice for payment PDF download:', salesOfficeForDownload);
-      console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
+      // console.log('🔍 Using salesOffice for payment PDF download:', salesOfficeForDownload);
+      // console.log('🔍 salesOffice source:', salesOfficeFromRoute ? 'route.params' : 'bookingDetails');
       
       const base64Content = await dispatch(fetchPaymentPDF({
         receiptNo: receiptNo,
@@ -1116,7 +1149,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         salesOffice: salesOfficeForDownload
       })).unwrap();
       
-      console.log('✅ Payment PDF fetched for download, base64 length:', base64Content.length);
+      // console.log('✅ Payment PDF fetched for download, base64 length:', base64Content.length);
       
       // Validate base64 content
       if (!base64Content || base64Content.length === 0) {
@@ -1133,10 +1166,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
       }
       
-      console.log('📁 Saving PDF to:', downloadPath);
+      // console.log('📁 Saving PDF to:', downloadPath);
       
       await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-      console.log('✅ PDF downloaded successfully to:', downloadPath);
+      // console.log('✅ PDF downloaded successfully to:', downloadPath);
       
       setDownloadLoading(prev => ({ ...prev, [receiptNo]: false }));
       
@@ -1160,7 +1193,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
       // Cancel any ongoing API requests
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
-        console.log('🔄 BookingDetailsScreen: Aborted ongoing API requests on unmount');
+        // console.log('🔄 BookingDetailsScreen: Aborted ongoing API requests on unmount');
       }
     };
   }, []);
@@ -1200,19 +1233,37 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     bookingDetails?.booking_data?.payment_plan?.payment_list || [];
 
   const filteredPayments = useMemo(() => {
-    console.log('🔍 filteredPayments useMemo triggered');
-    console.log('🔍 sapPaymentDetails?.details?.payments:', sapPaymentDetails?.details?.payments);
-    console.log('🔍 paymentData:', paymentData);
-    console.log('🔍 selectedMonth:', selectedMonth);
-    console.log('🔍 searchText:', searchText);
+    // console.log('🔍 filteredPayments useMemo triggered');
+    // console.log('🔍 sapPaymentDetails?.details?.payments:', sapPaymentDetails?.details?.payments);
+    // console.log('🔍 paymentData:', paymentData);
+    // console.log('🔍 selectedMonth:', selectedMonth);
+    // console.log('🔍 searchText:', searchText);
     
     // Use SAP payment details if available, otherwise fall back to existing payment data
     const paymentDataToUse = sapPaymentDetails?.details?.payments || paymentData;
-    console.log('🔍 paymentDataToUse:', paymentDataToUse);
-    console.log('🔍 paymentDataToUse length:', paymentDataToUse?.length);
+    // console.log('🔍 paymentDataToUse:', paymentDataToUse);
+    // console.log('🔍 paymentDataToUse length:', paymentDataToUse?.length);
     
-    let filtered = [...paymentDataToUse];
-    console.log('🔍 initial filtered length:', filtered.length);
+    // First, deduplicate payments based on receipt_no (primary unique identifier)
+    const uniquePaymentsMap = new Map();
+    
+    paymentDataToUse.forEach((payment: any) => {
+      // Use receipt_no as the unique key (or fallback to other identifiers)
+      const uniqueKey = sapPaymentDetails?.details?.payments ? 
+        payment.receipt_no : 
+        payment.reciept_no || payment.payment_id;
+      
+      // Only add if we haven't seen this receipt_no before
+      if (uniqueKey && !uniquePaymentsMap.has(uniqueKey)) {
+        uniquePaymentsMap.set(uniqueKey, payment);
+      }
+    });
+    
+    // Convert map back to array
+    let filtered = Array.from(uniquePaymentsMap.values());
+    
+    // console.log('🔍 Original payments count:', paymentDataToUse?.length);
+    // console.log('🔍 Unique payments count:', filtered.length);
 
     if (selectedMonth !== 'All') {
       filtered = filtered.filter(
@@ -1221,11 +1272,11 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
           const status = sapPaymentDetails?.details?.payments ? 
             item.status?.[0]?.toLowerCase() : 
             item.payment_status?.toLowerCase();
-          console.log('🔍 filtering by month - item status:', status, 'selectedMonth:', selectedMonth.toLowerCase());
+          // console.log('🔍 filtering by month - item status:', status, 'selectedMonth:', selectedMonth.toLowerCase());
           return status === selectedMonth.toLowerCase();
         }
       );
-      console.log('🔍 after month filter length:', filtered.length);
+      // console.log('🔍 after month filter length:', filtered.length);
     }
 
     if (searchText.trim() !== '') {
@@ -1248,10 +1299,10 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                  status?.includes(lowerSearch);
         }
       );
-      console.log('🔍 after search filter length:', filtered.length);
+      // console.log('🔍 after search filter length:', filtered.length);
     }
 
-    console.log('🔍 final filtered result:', filtered);
+    // console.log('🔍 final filtered result:', filtered);
     return filtered;
   }, [sapPaymentDetails?.details?.payments, paymentData, selectedMonth, searchText]);
 
@@ -1272,12 +1323,12 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   };
 
   const renderItem = ({item, index}: {item: any, index: number}) => {
-    console.log('🔍 renderItem called for index:', index);
-    console.log('🔍 renderItem item:', item);
+    // console.log('🔍 renderItem called for index:', index);
+    // console.log('🔍 renderItem item:', item);
     
     // Check if we're using SAP data or existing data
     const isSapData = sapPaymentDetails?.details?.payments;
-    console.log('🔍 isSapData:', isSapData);
+    // console.log('🔍 isSapData:', isSapData);
     
     // Extract data based on structure
     const title = isSapData ? item?.title : item?.payment_name;
@@ -1287,14 +1338,14 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     const dueDate = isSapData ? item?.due_date : item?.due_date;
     const unpaidAmount = isSapData ? item?.unpaid_amount : item?.unpaid_amount;
     
-    console.log('🔍 extracted data:', {
-      title,
-      receiptNo,
-      status,
-      amount,
-      dueDate,
-      unpaidAmount
-    });
+    // console.log('🔍 extracted data:', {
+    //   title,
+    //   receiptNo,
+    //   status,
+    //   amount,
+    //   dueDate,
+    //   unpaidAmount
+    //   });
     
     return (
       <View style={styles.paymentCard} key={`pay_${index}`}>
@@ -1411,17 +1462,17 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
 
   const handleMonthChange = (month: string) => {
     setSelectedMonth(month);
-    console.log('Month filter changed to:', month);
+    // console.log('Month filter changed to:', month);
   };
 
   // Use enhanced applicants data instead of original
-  console.log('Enhanced applicants:', enhancedApplicants);
+  // console.log('Enhanced applicants:', enhancedApplicants);
 
   // Debug logging for SapDocumentList structure
-  console.log('🔍 SapDocumentList structure:', SapDocumentList);
-  console.log('🔍 SapDocumentList keys:', SapDocumentList ? Object.keys(SapDocumentList) : 'null');
-  console.log('🔍 bookingDetails structure:', bookingDetails);
-  console.log('🔍 bookingDetails.booking_data:', bookingDetails?.booking_data);
+  // console.log('🔍 SapDocumentList structure:', SapDocumentList);
+  // console.log('🔍 SapDocumentList keys:', SapDocumentList ? Object.keys(SapDocumentList) : 'null');
+  // console.log('🔍 bookingDetails structure:', bookingDetails);
+  // console.log('🔍 bookingDetails.booking_data:', bookingDetails?.booking_data);
   
   // Try multiple data sources for documents
   const sapDocumentsRaw = (SapDocumentList as any)?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList || 
@@ -1438,19 +1489,36 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const routeDocuments = (route?.params?.item as any)?.documents || [];
   
   // Use SAP documents if available, otherwise try route documents, then fallback
-  const documents = sapDocuments.length > 0 ? sapDocuments : 
+  const documentsRaw = sapDocuments.length > 0 ? sapDocuments : 
                    routeDocuments.length > 0 ? routeDocuments : 
                    fallbackDocuments;
   
-  console.log('🔍 SAP documents raw:', sapDocumentsRaw);
-  console.log('🔍 SAP documents (normalized):', sapDocuments);
-  console.log('🔍 SAP documents length:', sapDocuments.length);
-  console.log('🔍 Route documents:', routeDocuments);
-  console.log('🔍 Route documents length:', routeDocuments.length);
-  console.log('🔍 Fallback documents:', fallbackDocuments);
-  console.log('🔍 Fallback documents length:', fallbackDocuments.length);
-  console.log('🔍 Final documents:', documents);
-  console.log('🔍 Final documents length:', documents.length);
+  // Deduplicate documents based on DocumentType (primary unique identifier)
+  const uniqueDocumentsMap = new Map();
+  documentsRaw.forEach((doc: any) => {
+    const uniqueKey = doc?.DocumentType || doc?.documentType || doc?.document_type;
+    
+    // Only add if we haven't seen this DocumentType before
+    if (uniqueKey && !uniqueDocumentsMap.has(uniqueKey)) {
+      uniqueDocumentsMap.set(uniqueKey, doc);
+    }
+  });
+  
+  // Convert map back to array
+  const documents = Array.from(uniqueDocumentsMap.values());
+  
+  // console.log('🔍 Original documents count:', documentsRaw.length);
+  // console.log('🔍 Unique documents count:', documents.length);
+  
+  // console.log('🔍 SAP documents raw:', sapDocumentsRaw);
+  // console.log('🔍 SAP documents (normalized):', sapDocuments);
+  // console.log('🔍 SAP documents length:', sapDocuments.length);
+  // console.log('🔍 Route documents:', routeDocuments);
+  // console.log('🔍 Route documents length:', routeDocuments.length);
+  // console.log('🔍 Fallback documents:', fallbackDocuments);
+  // console.log('🔍 Fallback documents length:', fallbackDocuments.length);
+  // console.log('🔍 Final documents:', documents);
+  // console.log('🔍 Final documents length:', documents.length);
 
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';
@@ -1459,7 +1527,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     const num = parseFloat(amountStr.replace(/,/g, ''));
 
     if (isNaN(num)) return amountStr;
-    console.log(amountStr);
+    // console.log(amountStr);
 
     if (num >= 10000000) {
       return `${(num / 10000000).toFixed(2)} Cr`;
@@ -1485,17 +1553,25 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
           onClose={() => setShowViewer(false)}
         />
 
-        <ScrollView 
-          style={styles.container}
-          contentContainerStyle={{paddingBottom: 100}}
-          showsVerticalScrollIndicator={true}
-          keyboardShouldPersistTaps="handled">
-          <BaseTextBold style={styles.projectTitle}>
-            {bookingDetails?.booking_data?.project}
-          </BaseTextBold>
-          <BaseText style={styles.bookingId}>
-            Booking ID: {bookingDetails?.booking_data?.booking_id}
-          </BaseText>
+        {isInitialLoading ? (
+          <ScrollView 
+            style={styles.container}
+            contentContainerStyle={{paddingBottom: 100}}
+            showsVerticalScrollIndicator={false}>
+            <BookingDetailsShimmer colors={colors} />
+          </ScrollView>
+        ) : (
+          <ScrollView 
+            style={styles.container}
+            contentContainerStyle={{paddingBottom: 100}}
+            showsVerticalScrollIndicator={true}
+            keyboardShouldPersistTaps="handled">
+            <BaseTextBold style={styles.projectTitle}>
+              {bookingDetails?.booking_data?.project}
+            </BaseTextBold>
+            <BaseText style={styles.bookingId}>
+              Booking ID: {bookingDetails?.booking_data?.booking_id}
+            </BaseText>
 
           {/* Project/Unit Image */}
           {(bookingDetails?.booking_data?.project_image_url ||
@@ -1511,7 +1587,9 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                 showLoader={true}
                 useDataUrl={false}
                 onLoad={() =>
-                  console.log('Project/Unit image loaded successfully')
+                  {
+                    // console.log('Project/Unit image loaded successfully')
+                  }
                 }
                 onError={error =>
                   console.error('Project/Unit image failed to load:', error)
@@ -1815,6 +1893,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
             )}
           </View>
         </ScrollView>
+        )}
         {/* PDF Viewer with JSI Integration */}
         {modalVisible && (
           <>

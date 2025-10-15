@@ -50,7 +50,9 @@ const CarouselCard = ({banner_images_url}: any) => {
               style={styles.carouselImage}
               showLoader={true}
               useDataUrl={false}
-              onLoad={() => console.log('Carousel image loaded successfully:', item.banner_Heading)}
+              onLoad={() => {
+                // console.log('Carousel image loaded successfully:', item.banner_Heading)
+              }}
               onError={(error) => console.error('Carousel image failed to load:', item.banner_Heading, error)}
             />
             <BaseTextBold style={styles.carouselBaseText}>

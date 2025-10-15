@@ -132,11 +132,11 @@ const CompletedCard: React.FC<{
   };
 
   const renderItem = ({item: ele}: {item: VisitData}) => {
-    console.log('🔍 CompletedCard - ele:', ele);
-    console.log('🔍 CompletedCard - ele keys:', Object.keys(ele));
-    console.log('🔍 CompletedCard - visit_CompletedDate:', ele.visit_CompletedDate);
-    console.log('🔍 CompletedCard - visit_completed_date:', ele.visit_completed_date);
-    console.log('🔍 CompletedCard - completed_date:', ele.completed_date);
+    // console.log('🔍 CompletedCard - ele:', ele);
+    // console.log('🔍 CompletedCard - ele keys:', Object.keys(ele));
+    // console.log('🔍 CompletedCard - visit_CompletedDate:', ele.visit_CompletedDate);
+    // console.log('🔍 CompletedCard - visit_completed_date:', ele.visit_completed_date);
+    // console.log('🔍 CompletedCard - completed_date:', ele.completed_date);
     
     return (
     <TouchableOpacity

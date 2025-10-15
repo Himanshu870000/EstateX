@@ -80,12 +80,12 @@ const SplashScreen = () => {
 
     const getToken = async () => {
       try {
-        console.log('App: Starting token refresh...');
+        // console.log('App: Starting token refresh...');
         await refreshAccessToken();
-        console.log('App: Access token refreshed on app start.');
+        // console.log('App: Access token refreshed on app start.');
 
         const token = await AsyncStorage.getItem(SFDC_AUTH_TOKEN);
-        console.log('App: Retrieved token from AsyncStorage:', token ? 'Token exists' : 'No token found');
+        // console.log('App: Retrieved token from AsyncStorage:', token ? 'Token exists' : 'No token found');
       } catch (error) {
         console.error('App: Error during token refresh or retrieval:', error);
         // Don't block the app if token refresh fails
@@ -139,7 +139,7 @@ const SplashScreen = () => {
     dispatch(getOtp(params))
       .unwrap()
       .then((response: any) => {
-        console.log('response---->', response);
+        // console.log('response---->', response);
         if (response?.customerData?.customerValidate === 'Customer Found') {
           setCurrentModal('otp');
           setTempMail(userEmail);
@@ -166,15 +166,15 @@ const SplashScreen = () => {
     dispatch(getAppVersion())
       .unwrap()
       .then(res => {
-        console.log('response in app version ---->', res);
+        // console.log('response in app version ---->', res);
 
         const readableVersion = parseInt(
           DeviceInfo.getReadableVersion().replaceAll('.', ''),
         );
 
-        console.log('Readable version:', readableVersion);
-        console.log('Firestore Android version:', res?.android?.appUrl);
-        console.log('Firestore iOS version:', res?.iOS?.appUrl);
+        // console.log('Readable version:', readableVersion);
+        // console.log('Firestore Android version:', res?.android?.appUrl);
+        // console.log('Firestore iOS version:', res?.iOS?.appUrl);
 
         const version = Platform.select({
           android: res?.android,
@@ -185,14 +185,14 @@ const SplashScreen = () => {
         dispatch(getMaintainaceInfo())
           .unwrap()
           .then(response => {
-            console.log(
-              'maintenance response ---->',
-              response?.underMaintenance,
-            );
+            // console.log(
+            //   'maintenance response ---->',
+            //   response?.underMaintenance,
+            //   );
             if (response?.underMaintenance) {
               setTimeout(() => {
                 setIsUnderMaintenance(response?.underMaintenance);
-                console.log('maintenance setime out true ---->');
+                // console.log('maintenance setime out true ---->');
                 setUnderMaintenanceInfo(response);
               }, 1000);
             } else {
@@ -216,7 +216,7 @@ const SplashScreen = () => {
   };
 
   const handleForceUpdate = useCallback(() => {
-    console.log('IOS app URL ---->', versionDetail.appUrl);
+    // console.log('IOS app URL ---->', versionDetail.appUrl);
     Linking.openURL(versionDetail?.appUrl);
   });
 
@@ -224,7 +224,7 @@ const SplashScreen = () => {
     setIsUnderMaintenance(false);
   };
 
-  console.log('Version details --->', versionDetail);
+  // console.log('Version details --->', versionDetail);
 
   useEffect(() => {
     if (currentModal === 'verification' && is_login == true) {

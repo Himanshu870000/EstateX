@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
+  TextInput,
 } from 'react-native';
 import { useSelector } from 'react-redux';
 import BaseTextBold from './Common/BaseTextBold';
@@ -23,6 +24,8 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
   const [otpValue, setOtp] = useState('');
   const [timer, setTimer] = useState(0);
   const [canResend, setCanResend] = useState(true);
+  const [otpKey, setOtpKey] = useState(0); // Key to force re-rendering
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']); // Manual OTP handling
   const otpInputRef = useRef<any>(null);
   const otp = `${currentUser?.userInfo?.customerData?.otp}`;
 
@@ -49,12 +52,25 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
       setTimer(120); 
       setCanResend(false); 
       setOtp('');
+      setOtpDigits(['', '', '', '', '', '']); // Clear manual digits
+      // Force refresh the OTP input component
+      setOtpKey(prev => prev + 1);
       // Focus the OTP input after a short delay to ensure modal is fully rendered
       setTimeout(() => {
         if (otpInputRef.current) {
-          otpInputRef.current.focusField(0);
+          if (Platform.OS === 'ios') {
+            // For iOS, focus the hidden TextInput multiple times to ensure it works
+            otpInputRef.current.focus();
+            setTimeout(() => {
+              if (otpInputRef.current) {
+                otpInputRef.current.focus();
+              }
+            }, 200);
+          } else {
+            otpInputRef.current.focusField(0);
+          }
         }
-      }, 100);
+      }, Platform.OS === 'ios' ? 300 : 100);
     }
   }, [visible]);
 
@@ -66,9 +82,26 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
 
   const handleResendOtp = useCallback(() => {
     if (canResend) {
+      // Clear OTP input completely
       setOtp('');
+      setOtpDigits(['', '', '', '', '', '']); // Clear manual digits
       setTimer(120);
       setCanResend(false);
+      
+      // Force refresh the OTP input component
+      setOtpKey(prev => prev + 1);
+      
+      // Focus the first input field after clearing
+      setTimeout(() => {
+        if (otpInputRef.current) {
+          if (Platform.OS === 'ios') {
+            otpInputRef.current.focus();
+          } else {
+            otpInputRef.current.focusField(0);
+          }
+        }
+      }, 100);
+      
       onResendOtp();
     }
   }, [canResend, onResendOtp]);
@@ -104,30 +137,101 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                     Enter the 6-digit verification code
                   </BaseTextBold>
 
-                  <OTPInputView
-                    ref={otpInputRef}
-                    style={{ width: Platform.OS === 'ios' ? '100%' : '120%', height: hp(8),
-                    marginRight:Platform.OS === 'ios' ? '10%' : 0,
-                    paddingHorizontal: Platform.OS === 'ios' ? 0 : 15,
-                     }}
-                    pinCount={6}
-                    code={otpValue}
-                    onCodeChanged={setOtp}
-                    autoFocusOnLoad={Platform.OS === 'ios' ? false : true}
-                    editable={true}
-                    keyboardType="number-pad"
-                    codeInputFieldStyle={styles.otpBox}
-                    codeInputHighlightStyle={styles.otpBoxActive}
-                    onCodeFilled={(code) => {
-                      setOtp(code);
-                      console.log('Code filled:', code);
-                    }}
-                    secureTextEntry={false}
-                    clearInputs={false}
-                    selectionColor={GlobalStyles.colors.Dark_Blue}
-                    placeholderCharacter=""
-                    placeholderTextColor={GlobalStyles.colors.BorderColor}
-                  />
+                  {/* Custom OTP Input for iOS */}
+                  {Platform.OS === 'ios' ? (
+                    <View style={styles.iosOtpContainer}>
+                      {/* Hidden TextInput for iOS */}
+                      <TextInput
+                        ref={otpInputRef}
+                        style={{ opacity: 0, position: 'absolute', height: 1, width: 1 }}
+                        value={otpValue}
+                        maxLength={6}
+                        keyboardType="number-pad"
+                        placeholder=""
+                        onChangeText={(text) => {
+                          // Only allow numeric input
+                          const numericText = text.replace(/[^0-9]/g, '');
+                          const digits = numericText.split('');
+                          const newDigits = ['', '', '', '', '', ''];
+                          
+                          // Fill array with entered digits
+                          digits.forEach((digit, index) => {
+                            if (index < 6) {
+                              newDigits[index] = digit;
+                            }
+                          });
+                          
+                          console.log('iOS input changed:', numericText, 'Digits:', newDigits);
+                          setOtpDigits(newDigits);
+                          setOtp(numericText);
+                          
+                          // Check if all digits are filled
+                          if (numericText.length === 6) {
+                            console.log('All 6 digits entered:', numericText);
+                          }
+                        }}
+                        onKeyPress={({ nativeEvent }) => {
+                          if (nativeEvent.key === 'Backspace') {
+                            console.log('Backspace pressed');
+                          }
+                        }}
+                        autoFocus={false}
+                      />
+                      
+                      {/* Visual OTP Boxes */}
+                      {otpDigits.map((digit, index) => (
+                        <TouchableOpacity
+                          key={index}
+                          style={[
+                            styles.iosOtpBox,
+                            digit ? styles.otpBoxActive : {}
+                          ]}
+                          onPress={() => {
+                            // Focus the hidden input when any box is tapped
+                            if (otpInputRef.current) {
+                              otpInputRef.current.focus();
+                            }
+                          }}
+                        >
+                          <BaseTextBold style={styles.iosOtpDigitText}>
+                            {digit || ''}
+                          </BaseTextBold>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  ) : (
+                    <OTPInputView
+                      ref={otpInputRef}
+                      style={{ width: '120%', height: hp(8),
+                      paddingHorizontal: 15,
+                       }}
+                      pinCount={6}
+                      code={otpValue}
+                      onCodeChanged={(code) => {
+                        // Filter out non-numeric characters
+                        const numericCode = code.replace(/[^0-9]/g, '');
+                        setOtp(numericCode);
+                        console.log('Code changed:', numericCode);
+                      }}
+                      autoFocusOnLoad={true}
+                      editable={true}
+                      keyboardType="number-pad"
+                      codeInputFieldStyle={styles.otpBox}
+                      codeInputHighlightStyle={styles.otpBoxActive}
+                      onCodeFilled={(code) => {
+                        const numericCode = code.replace(/[^0-9]/g, '');
+                        setOtp(numericCode);
+                        console.log('Code filled:', numericCode, 'Length:', numericCode.length);
+                      }}
+                      secureTextEntry={false}
+                      clearInputs={false}
+                      selectionColor={GlobalStyles.colors.Dark_Blue}
+                      placeholderCharacter=""
+                      placeholderTextColor={GlobalStyles.colors.BorderColor}
+                      // Force re-render when OTP is cleared
+                      key={otpKey}
+                    />
+                  )}
 
                 <View style={styles.resendCard}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -151,9 +255,17 @@ const OTPModal = ({ visible, onClose, onVerify, onResendOtp }: any) => {
                 </View>
                   <View style={styles.buttonRow}>
                     <TouchableOpacity style={styles.backBtn} onPress={() => {
+                      // Clear everything when closing
                       setTimer(0);
                       setCanResend(true);
                       setOtp('');
+                      setOtpDigits(['', '', '', '', '', '']); // Clear manual digits
+                      
+                      // Clear OTP input ref if possible
+                      if (otpInputRef.current && otpInputRef.current.clear) {
+                        otpInputRef.current.clear();
+                      }
+                      
                       onClose();
                     }}>
                       <BaseTextBold style={styles.backBtnBaseText}>Back</BaseTextBold>
@@ -235,35 +347,60 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
-  otpContainer: {
+  // iOS-specific OTP container - matches Android width and padding
+  iosOtpContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginVertical: RFValue(15),
     alignSelf: 'center',
-    width: '110%',
+    width: '120%', // Match Android width
+    paddingHorizontal: 15, // Match Android padding (no RFValue)
     alignItems: 'center',
+    height: hp(8), // Match Android height
   },
+  // iOS-specific OTP box - matches Android otpBox styling exactly
+  iosOtpBox: {
+    width: RFValue(35),
+    height: RFValue(42),
+    borderWidth: 1,
+    borderColor: GlobalStyles.colors.BorderColor,
+    borderRadius: RFValue(8),
+    marginHorizontal: RFValue(2),
+    backgroundColor: GlobalStyles.colors.White,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // Add padding to match Android TextInput behavior
+    paddingVertical: RFValue(8),
+    paddingHorizontal: RFValue(4),
+  },
+  // iOS-specific digit text - matches Android text rendering exactly
+  iosOtpDigitText: {
+    fontSize: RFValue(18),
+    fontWeight: 'bold',
+    color: GlobalStyles.colors.Black,
+    textAlign: 'center',
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    // Match Android line height
+    lineHeight: RFValue(22),
+  },
+  // Android OTP box styling (used by OTPInputView)
   otpBox: {
     width: RFValue(35),
     height: RFValue(42),
     borderWidth: 1,
     borderColor: GlobalStyles.colors.BorderColor,
     borderRadius: RFValue(8),
-    fontSize: RFValue(16),
+    fontSize: RFValue(18),
     textAlign: 'center',
     marginHorizontal: RFValue(2),
     backgroundColor: GlobalStyles.colors.White,
     color: GlobalStyles.colors.Black,
-    ...Platform.select({
-      ios: {
-        paddingVertical: 0,
-        paddingHorizontal: 0,
-      },
-      android: {
-        paddingVertical: RFValue(8),
-        paddingHorizontal: RFValue(4),
-      },
-    }),
+    paddingVertical: RFValue(8),
+    paddingHorizontal: RFValue(4),
+    fontWeight: 'bold',
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   otpBoxActive: {
     borderColor: GlobalStyles.colors.Dark_Blue,
@@ -277,19 +414,12 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   resendCard: {
-    // backgroundColor: GlobalStyles.colors.White,
     borderRadius: RFValue(12),
     padding: RFValue(4),
     marginTop: hp(2),
     marginHorizontal: RFValue(10),
-    // elevation: 3,
-    // shadowColor: GlobalStyles.colors.Black,
-    // shadowOffset: { width: 0, height: 2 },
-    // shadowOpacity: 0.1,
-    // shadowRadius: 4,
   },
   resendContent: {
-    // flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
@@ -373,4 +503,3 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-

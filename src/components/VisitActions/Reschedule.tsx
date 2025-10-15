@@ -320,14 +320,14 @@ const Reschedule: React.FC = () => {
         validationSchema={validationSchema}
         onSubmit={async (values, {setSubmitting, resetForm}) => {
           try {
-            console.log('🔍 Reschedule - Form submission started');
-            console.log('🔍 Reschedule - Expected response types:');
-            console.log(
-              '🔍 Reschedule - - rescheduleVisit: "reScheduleVisit/fulfilled" or "user/resScheduleVisit/fulfilled"',
-            );
-            console.log(
-              '🔍 Reschedule - - getVisits: "getVisits/fulfilled" or "user/getVisits/fulfilled"',
-            );
+            // console.log('🔍 Reschedule - Form submission started');
+            // console.log('🔍 Reschedule - Expected response types:');
+            // console.log(
+            //   '🔍 Reschedule - - rescheduleVisit: "reScheduleVisit/fulfilled" or "user/resScheduleVisit/fulfilled"',
+            //   );
+            // console.log(
+            //   '🔍 Reschedule - - getVisits: "getVisits/fulfilled" or "user/getVisits/fulfilled"',
+            //   );
 
             // Add null checks for values
             if (!values || typeof values !== 'object') {
@@ -343,15 +343,15 @@ const Reschedule: React.FC = () => {
               return;
             }
 
-            console.log('🔍 Reschedule - Raw date value:', values.date);
-            console.log(
-              '🔍 Reschedule - Date ISO string:',
-              values.date.toISOString(),
-            );
-            console.log(
-              '🔍 Reschedule - Date local string:',
-              values.date.toString(),
-            );
+            // console.log('🔍 Reschedule - Raw date value:', values.date);
+            // console.log(
+            //   '🔍 Reschedule - Date ISO string:',
+            //   values.date.toISOString(),
+            //   );
+            // console.log(
+            //   '🔍 Reschedule - Date local string:',
+            //   values.date.toString(),
+            //   );
 
             // Safe property access with null checks
             const visitId =
@@ -377,22 +377,22 @@ const Reschedule: React.FC = () => {
               visit_Detail: visitDetail,
             };
 
-            console.log('🔍 Reschedule - Form data being sent:', formData);
-            console.log('🔍 Reschedule - Visit date:', formData.visit_Date);
-            console.log('🔍 Reschedule - Visit time:', formData.Visit_Time);
-            console.log('🔍 Reschedule - Original date object:', values.date);
-            console.log(
-              '🔍 Reschedule - Original date ISO string:',
-              values.date.toISOString(),
-            );
-            console.log(
-              '🔍 Reschedule - Original date local string:',
-              values.date.toString(),
-            );
-            console.log(
-              '🔍 Reschedule - Moment formatted time:',
-              moment(values.date).format('HH:mm:ss.SSS[Z]'),
-            );
+            // console.log('🔍 Reschedule - Form data being sent:', formData);
+            // console.log('🔍 Reschedule - Visit date:', formData.visit_Date);
+            // console.log('🔍 Reschedule - Visit time:', formData.Visit_Time);
+            // console.log('🔍 Reschedule - Original date object:', values.date);
+            // console.log(
+            //   '🔍 Reschedule - Original date ISO string:',
+            //   values.date.toISOString(),
+            //   );
+            // console.log(
+            //   '🔍 Reschedule - Original date local string:',
+            //   values.date.toString(),
+            //   );
+            // console.log(
+            //   '🔍 Reschedule - Moment formatted time:',
+            //   moment(values.date).format('HH:mm:ss.SSS[Z]'),
+            //   );
 
             // Call reschedule API with error handling
             if (!dispatch || typeof dispatch !== 'function') {
@@ -404,18 +404,18 @@ const Reschedule: React.FC = () => {
             const rescheduleResponse = await dispatch(
               reScheduleVisit(formData),
             );
-            console.log(
-              '🔍 Reschedule - Reschedule API response:',
-              rescheduleResponse,
-            );
-            console.log(
-              '🔍 Reschedule - Response type:',
-              rescheduleResponse?.type,
-            );
-            console.log(
-              '🔍 Reschedule - Response payload:',
-              rescheduleResponse?.payload,
-            );
+            // console.log(
+            //   '🔍 Reschedule - Reschedule API response:',
+            //   rescheduleResponse,
+            //   );
+            // console.log(
+            //   '🔍 Reschedule - Response type:',
+            //   rescheduleResponse?.type,
+            //   );
+            // console.log(
+            //   '🔍 Reschedule - Response payload:',
+            //   rescheduleResponse?.payload,
+            //   );
 
             // Check if reschedule was successful (handle both possible response types)
             const isRescheduleSuccessful =
@@ -487,9 +487,9 @@ const Reschedule: React.FC = () => {
             }
 
             if (isRescheduleSuccessful) {
-              console.log(
-                '🔍 Reschedule - Reschedule successful, calling getVisits API',
-              );
+              // console.log(
+              //   '🔍 Reschedule - Reschedule successful, calling getVisits API',
+              //   );
 
               // Immediately call getVisits API to refresh data
               if (visitId && userEmail) {
@@ -497,23 +497,23 @@ const Reschedule: React.FC = () => {
                   if (typeof setIsRefreshingData === 'function') {
                     setIsRefreshingData(true); // Show loading state
                   }
-                  console.log('🔍 Reschedule - Starting data refresh...');
+                  // console.log('🔍 Reschedule - Starting data refresh...');
 
                   const getVisitsResponse = await dispatch(
                     getVisits({visitId, userEmail}),
                   );
-                  console.log(
-                    '🔍 Reschedule - getVisits API response:',
-                    getVisitsResponse,
-                  );
-                  console.log(
-                    '🔍 Reschedule - getVisits response type:',
-                    getVisitsResponse?.type,
-                  );
-                  console.log(
-                    '🔍 Reschedule - getVisits response payload:',
-                    getVisitsResponse?.payload,
-                  );
+                  // console.log(
+                  //   '🔍 Reschedule - getVisits API response:',
+                  //   getVisitsResponse,
+                  //   );
+                  // console.log(
+                  //   '🔍 Reschedule - getVisits response type:',
+                  //   getVisitsResponse?.type,
+                  //   );
+                  // console.log(
+                  //   '🔍 Reschedule - getVisits response payload:',
+                  //   getVisitsResponse?.payload,
+                  //   );
 
                   // Check if getVisits was successful (handle both possible response types)
                   const isGetVisitsSuccessful =
@@ -523,9 +523,9 @@ const Reschedule: React.FC = () => {
                       getVisitsResponse.payload); // If payload exists, consider it successful
 
                   if (isGetVisitsSuccessful) {
-                    console.log(
-                      '🔍 Reschedule - getVisits successful, showing success modal',
-                    );
+                    // console.log(
+                    //   '🔍 Reschedule - getVisits successful, showing success modal',
+                    //   );
                     if (typeof setIsRefreshingData === 'function') {
                       setIsRefreshingData(false); // Hide loading state
                     }
@@ -577,9 +577,9 @@ const Reschedule: React.FC = () => {
                   );
                 }
               } else {
-                console.log(
-                  '🔍 Reschedule - Missing visitId or userEmail, showing success modal',
-                );
+                // console.log(
+                //   '🔍 Reschedule - Missing visitId or userEmail, showing success modal',
+                //   );
                 // Show success modal even if we can't refresh data
                 setTimeout(() => {
                   try {
@@ -709,12 +709,12 @@ const Reschedule: React.FC = () => {
               <BaseText style={styles.subHeading}>Date Of Visit</BaseText>
               <TouchableOpacity
                 onPress={() => {
-                  console.log('🔍 Reschedule - Opening date picker');
-                  console.log(
-                    '🔍 Reschedule - Formik date value:',
-                    values.date,
-                  );
-                  console.log('🔍 Reschedule - Local date state:', date);
+                  // console.log('🔍 Reschedule - Opening date picker');
+                  // console.log(
+                  //   '🔍 Reschedule - Formik date value:',
+                  //   values.date,
+                  //   );
+                  // console.log('🔍 Reschedule - Local date state:', date);
                   setDate(values.date);
                   setShowDatePicker(true);
                 }}
@@ -742,20 +742,20 @@ const Reschedule: React.FC = () => {
               <BaseText style={styles.subHeading}>Time Of Visit</BaseText>
               <TouchableOpacity
                 onPress={() => {
-                  console.log('🔍 Reschedule - Opening time picker');
-                  console.log(
-                    '🔍 Reschedule - Current date value:',
-                    values.date,
-                  );
-                  console.log(
-                    '🔍 Reschedule - Current date string:',
-                    values.date.toISOString(),
-                  );
-                  console.log('🔍 Reschedule - Local date state:', date);
-                  console.log(
-                    '🔍 Reschedule - Local date string:',
-                    date.toDateString(),
-                  );
+                  // console.log('🔍 Reschedule - Opening time picker');
+                  // console.log(
+                  //   '🔍 Reschedule - Current date value:',
+                  //   values.date,
+                  //   );
+                  // console.log(
+                  //   '🔍 Reschedule - Current date string:',
+                  //   values.date.toISOString(),
+                  //   );
+                  // console.log('🔍 Reschedule - Local date state:', date);
+                  // console.log(
+                  //   '🔍 Reschedule - Local date string:',
+                  //   date.toDateString(),
+                  //   );
                   setDate(values.date);
                   setShowTimePicker(true);
                 }}
@@ -858,7 +858,7 @@ const Reschedule: React.FC = () => {
                 style={styles.continueButton}
                 onPress={() => {
                   try {
-                    console.log('🔍 Reschedule - Continue button pressed');
+                    // console.log('🔍 Reschedule - Continue button pressed');
 
                     // Close modal first with null checks
                     if (typeof setShowSuccessMessage === 'function') {
@@ -868,9 +868,9 @@ const Reschedule: React.FC = () => {
                     // Add small delay to ensure modal is fully closed
                     setTimeout(() => {
                       try {
-                        console.log(
-                          '🔍 Reschedule - Navigating to Visits screen',
-                        );
+                        // console.log(
+                        //   '🔍 Reschedule - Navigating to Visits screen',
+                        //   );
 
                         // Check if navigation is available
                         if (
@@ -883,17 +883,17 @@ const Reschedule: React.FC = () => {
                           return;
                         }
 
-                        console.log(
-                          '🔍 Reschedule - Current navigation state:',
-                          navigation.getState(),
-                        );
+                        // console.log(
+                        //   '🔍 Reschedule - Current navigation state:',
+                        //   navigation.getState(),
+                        //   );
 
                         // Try multiple navigation approaches
                         try {
                           // First attempt: Reset navigation stack and go to VisitScreen
-                          console.log(
-                            '🔍 Reschedule - Attempting navigation to VisitScreen with reset',
-                          );
+                          // console.log(
+                          //   '🔍 Reschedule - Attempting navigation to VisitScreen with reset',
+                          //   );
                           if (typeof navigation.reset === 'function') {
                             navigation.reset({
                               index: 0,
@@ -905,9 +905,9 @@ const Reschedule: React.FC = () => {
                               ],
                             });
 
-                            console.log(
-                              '🔍 Reschedule - Navigation attempt 1 successful',
-                            );
+                            // console.log(
+                            //   '🔍 Reschedule - Navigation attempt 1 successful',
+                            //   );
                           } else {
                             throw new Error('navigation.reset not available');
                           }
@@ -919,16 +919,16 @@ const Reschedule: React.FC = () => {
 
                           try {
                             // Second attempt: Navigate to DrawerNavigator with Visits screen
-                            console.log(
-                              '🔍 Reschedule - Attempting navigation to DrawerNavigator with Visits screen',
-                            );
+                            // console.log(
+                            //   '🔍 Reschedule - Attempting navigation to DrawerNavigator with Visits screen',
+                            //   );
                             if (typeof navigation.navigate === 'function') {
                               navigation.navigate('DrawerNavigator', {
                                 screen: 'Visits',
                               });
-                              console.log(
-                                '🔍 Reschedule - Navigation attempt 2 successful',
-                              );
+                              // console.log(
+                              //   '🔍 Reschedule - Navigation attempt 2 successful',
+                              //   );
                             } else {
                               throw new Error(
                                 'navigation.navigate not available',
@@ -942,14 +942,14 @@ const Reschedule: React.FC = () => {
 
                             try {
                               // Third attempt: Navigate directly to VisitScreen
-                              console.log(
-                                '🔍 Reschedule - Attempting navigation to VisitScreen',
-                              );
+                              // console.log(
+                              //   '🔍 Reschedule - Attempting navigation to VisitScreen',
+                              //   );
                               if (typeof navigation.navigate === 'function') {
                                 navigation.navigate('VisitScreen');
-                                console.log(
-                                  '🔍 Reschedule - Navigation attempt 3 successful',
-                                );
+                                // console.log(
+                                //   '🔍 Reschedule - Navigation attempt 3 successful',
+                                //   );
                               } else {
                                 throw new Error(
                                   'navigation.navigate not available',
@@ -962,9 +962,9 @@ const Reschedule: React.FC = () => {
                               );
 
                               // Final fallback: Go back
-                              console.log(
-                                '🔍 Reschedule - Using fallback navigation (goBack)',
-                              );
+                              // console.log(
+                              //   '🔍 Reschedule - Using fallback navigation (goBack)',
+                              //   );
                               if (typeof navigation.goBack === 'function') {
                                 navigation.goBack();
                               }
@@ -998,37 +998,37 @@ const Reschedule: React.FC = () => {
               date={values.date} // Use Formik values.date for consistency
               mode="date"
               onConfirm={selectedDate => {
-                console.log('🔍 Reschedule - Date Picker Debug Info:');
-                console.log('🔍 Reschedule - Date selected:', selectedDate);
-                console.log(
-                  '🔍 Reschedule - Date ISO string:',
-                  selectedDate.toISOString(),
-                );
-                console.log(
-                  '🔍 Reschedule - Date string:',
-                  selectedDate.toDateString(),
-                );
-                console.log(
-                  '🔍 Reschedule - Current date:',
-                  new Date().toDateString(),
-                );
-                console.log(
-                  '🔍 Reschedule - Previous Formik date:',
-                  values.date,
-                );
+                // console.log('🔍 Reschedule - Date Picker Debug Info:');
+                // console.log('🔍 Reschedule - Date selected:', selectedDate);
+                // console.log(
+                //   '🔍 Reschedule - Date ISO string:',
+                //   selectedDate.toISOString(),
+                //   );
+                // console.log(
+                //   '🔍 Reschedule - Date string:',
+                //   selectedDate.toDateString(),
+                //   );
+                // console.log(
+                //   '🔍 Reschedule - Current date:',
+                //   new Date().toDateString(),
+                //   );
+                // console.log(
+                //   '🔍 Reschedule - Previous Formik date:',
+                //   values.date,
+                //   );
 
                 setShowDatePicker(false);
                 setDate(selectedDate);
                 setFieldValue('date', selectedDate); // Update Formik values
 
-                console.log(
-                  '🔍 Reschedule - Updated local date:',
-                  selectedDate,
-                );
-                console.log(
-                  '🔍 Reschedule - Updated Formik date:',
-                  values.date,
-                );
+                // console.log(
+                //   '🔍 Reschedule - Updated local date:',
+                //   selectedDate,
+                //   );
+                // console.log(
+                //   '🔍 Reschedule - Updated Formik date:',
+                //   values.date,
+                //   );
               }}
               onCancel={() => setShowDatePicker(false)}
             />
@@ -1055,7 +1055,7 @@ const Reschedule: React.FC = () => {
                   selectedDateTime.getHours() +
                   selectedDateTime.getMinutes() / 60;
 
-                console.log('Selected Hour:', selectedHour, selectedDateTime);
+                // console.log('Selected Hour:', selectedHour, selectedDateTime);
 
                 if (selectedHour < startHour || selectedHour > endHour) {
                   Alert.alert(
@@ -1080,13 +1080,13 @@ const Reschedule: React.FC = () => {
                 setShowTimePicker(false);
                 setDate(selectedDateTime);
                 setFieldValue('date', selectedDateTime);
-                console.log(
-                  '🔍 Reschedule - Final updated date:',
-                  selectedDateTime,
-                );
+                // console.log(
+                //   '🔍 Reschedule - Final updated date:',
+                //   selectedDateTime,
+                //   );
               }}
               onCancel={() => {
-                console.log('🔍 Reschedule - Time picker cancelled');
+                // console.log('🔍 Reschedule - Time picker cancelled');
                 setShowTimePicker(false);
               }}
             />

@@ -51,28 +51,28 @@ const UnitDetailList = () => {
                   userInfo?.customerData?.matchedUser?.Email ||
                   userInfo?.userInfo?.email ||
                   userInfo?.email;
-    console.log('🔍 UnitDetailList - userEmail calculation:', email);
+    // console.log('🔍 UnitDetailList - userEmail calculation:', email);
     return email;
   }, [userInfo?.userInfo?.customerData?.matchedUser?.Email, userInfo?.customerData?.matchedUser?.Email, userInfo?.userInfo?.email, userInfo?.email]);
 
   // Debug logging
-  console.log('🔍 UnitDetailList - unitList:', unitList);
-  console.log('🔍 UnitDetailList - unitListLoading:', unitListLoading);
-  console.log('🔍 UnitDetailList - unitListError:', unitListError);
-  console.log('🔍 UnitDetailList - userEmail:', userEmail);
-  console.log('🔍 UnitDetailList - userInfo:', userInfo);
-  console.log('🔍 UnitDetailList - userInfo.userInfo.customerData:', userInfo?.userInfo?.customerData);
-  console.log('🔍 UnitDetailList - userInfo.userInfo.customerData.matchedUser:', userInfo?.userInfo?.customerData?.matchedUser);
-  console.log('🔍 UnitDetailList - userInfo.customerData:', userInfo?.customerData);
-  console.log('🔍 UnitDetailList - userInfo.customerData.matchedUser:', userInfo?.customerData?.matchedUser);
+  // console.log('🔍 UnitDetailList - unitList:', unitList);
+  // console.log('🔍 UnitDetailList - unitListLoading:', unitListLoading);
+  // console.log('🔍 UnitDetailList - unitListError:', unitListError);
+  // console.log('🔍 UnitDetailList - userEmail:', userEmail);
+  // console.log('🔍 UnitDetailList - userInfo:', userInfo);
+  // console.log('🔍 UnitDetailList - userInfo.userInfo.customerData:', userInfo?.userInfo?.customerData);
+  // console.log('🔍 UnitDetailList - userInfo.userInfo.customerData.matchedUser:', userInfo?.userInfo?.customerData?.matchedUser);
+  // console.log('🔍 UnitDetailList - userInfo.customerData:', userInfo?.customerData);
+  // console.log('🔍 UnitDetailList - userInfo.customerData.matchedUser:', userInfo?.customerData?.matchedUser);
 
   const fetchUnits = useCallback(() => {
-    console.log('🔍 UnitDetailList - fetchUnits called with userEmail:', userEmail);
+    // console.log('🔍 UnitDetailList - fetchUnits called with userEmail:', userEmail);
     if (userEmail) {
-      console.log('🔍 UnitDetailList - Dispatching getUnitList');
+      // console.log('🔍 UnitDetailList - Dispatching getUnitList');
       return dispatch(getUnitList({ userEmail }));
     }
-    console.log('🔍 UnitDetailList - No userEmail, skipping fetch');
+    // console.log('🔍 UnitDetailList - No userEmail, skipping fetch');
     return Promise.resolve(); // fallback if no email
   }, [dispatch, userEmail]);
 
@@ -90,12 +90,12 @@ const UnitDetailList = () => {
   // Get bookings data from Redux to access salesOffice
   const bookings = useSelector((state: any) => state?.user?.bookingData?.bookings);
   
-  console.log('🔍 UnitDetailList - bookings:', bookings);
+  // console.log('🔍 UnitDetailList - bookings:', bookings);
 
   const renderItem = ({ item }: { item: any }) => {
-    console.log('🔍 UnitDetailList - renderItem item:', item);
-    console.log('🔍 UnitDetailList - item.booking_id:', item?.booking_id);
-    console.log('🔍 UnitDetailList - item keys:', Object.keys(item || {}));
+    // console.log('🔍 UnitDetailList - renderItem item:', item);
+    // console.log('🔍 UnitDetailList - item.booking_id:', item?.booking_id);
+    // console.log('🔍 UnitDetailList - item keys:', Object.keys(item || {}));
     
     // Find matching booking to get salesOffice (bookings use sapId, units use booking_id)
     const matchingBooking = bookings?.find((b: any) => 
@@ -105,8 +105,8 @@ const UnitDetailList = () => {
     
     const salesOffice = matchingBooking?.salesOffice || matchingBooking?.SalesOffice;
     
-    console.log('🔍 UnitDetailList - matchingBooking:', matchingBooking);
-    console.log('🔍 UnitDetailList - extracted salesOffice:', salesOffice);
+    // console.log('🔍 UnitDetailList - matchingBooking:', matchingBooking);
+    // console.log('🔍 UnitDetailList - extracted salesOffice:', salesOffice);
     
     return (
       <BookingCard
@@ -115,7 +115,7 @@ const UnitDetailList = () => {
         subtitle={`Unit Number: \n${item.unit_number}`}
         image={{ uri: item?.image_url }}
         onPress={() => {
-          console.log('🔍 UnitDetailList - Navigating with salesOffice:', salesOffice);
+          // console.log('🔍 UnitDetailList - Navigating with salesOffice:', salesOffice);
           navigation.navigate('UnitDetailScreen', {
             bookingId: item?.booking_id,
             userEmail: userEmail || '', // Provide fallback for userEmail

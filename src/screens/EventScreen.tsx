@@ -49,7 +49,7 @@ const EventScreen: React.FC = () => {
   useFocusEffect(
     React.useCallback(() => {
       // if (events.length === 0) {
-        console.log('dispatch')
+        // console.log('dispatch')
         dispatch(getEvents());
       // }
     }, [])
@@ -76,7 +76,7 @@ const EventScreen: React.FC = () => {
     )
       .unwrap()
       .then(response => {
-        console.log('response---->', response);
+        // console.log('response---->', response);
         if(response === "Your already registered for the event.") {
           Alert.alert("Registration update",`${response}`)
           return

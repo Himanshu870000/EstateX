@@ -31,7 +31,7 @@ const UpcomingProjects = () => {
 
   const {projects} = useSelector((state: any) => state.user);
 
-  console.log(projects);
+  // console.log(projects);
 
     const { colors } = useContext(ThemeContext);
     const styles = style(colors);
@@ -61,7 +61,9 @@ const UpcomingProjects = () => {
               style={{width:'100%', height:125, borderRadius:12}}
               showLoader={true}
               useDataUrl={false}
-              onLoad={() => console.log('Project image loaded successfully:', item?.project_Name)}
+              onLoad={() => {
+                // console.log('Project image loaded successfully:', item?.project_Name)
+              }}
               onError={(error) => console.error('Project image failed to load:', item?.project_Name, error)}
             />
           ) : (

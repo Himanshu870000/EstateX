@@ -8,33 +8,33 @@ export const IS_PRODUCTION = true;
 // ============================================================================
 // ENVIRONMENT DEBUG LOGGING
 // ============================================================================
-console.log('╔════════════════════════════════════════════════════════════╗');
-console.log('║          RAMKY APP - ENVIRONMENT CONFIGURATION            ║');
-console.log('╚════════════════════════════════════════════════════════════╝');
-console.log('');
-console.log('🌍 Environment:', IS_PRODUCTION ? '🔴 PRODUCTION' : '🟡 SANDBOX');
-console.log('📅 Loaded at:', new Date().toLocaleString());
-console.log('');
-console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-console.log('📡 SALESFORCE Configuration:');
-console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-console.log('Endpoint:', IS_PRODUCTION ? 'ramky-estates-and-farms.my.salesforce.com' : 'utildev.sandbox.my.salesforce.com');
-console.log('Client ID:', IS_PRODUCTION ? 'Production Client' : 'Sandbox Client');
-console.log('');
-console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-console.log('🏢 SAP Configuration:');
-console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+// console.log('╔════════════════════════════════════════════════════════════╗');
+// console.log('║          RAMKY APP - ENVIRONMENT CONFIGURATION            ║');
+// console.log('╚════════════════════════════════════════════════════════════╝');
+// console.log('');
+// console.log('🌍 Environment:', IS_PRODUCTION ? '🔴 PRODUCTION' : '🟡 SANDBOX');
+// console.log('📅 Loaded at:', new Date().toLocaleString());
+// console.log('');
+// console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+// console.log('📡 SALESFORCE Configuration:');
+// console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+// console.log('Endpoint:', IS_PRODUCTION ? 'ramky-estates-and-farms.my.salesforce.com' : 'utildev.sandbox.my.salesforce.com');
+// console.log('Client ID:', IS_PRODUCTION ? 'Production Client' : 'Sandbox Client');
+// console.log('');
+// console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+// console.log('🏢 SAP Configuration:');
+// console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 if (IS_PRODUCTION) {
-  console.log('⚡ PRODUCTION MODE - Dynamic SAP Instance Selection');
-  console.log('   📍 salesOffice starts with "4" → Bangalore (Prod_Skylark)');
-  console.log('   📍 salesOffice other values   → Hyderabad (Prod)');
+  // console.log('⚡ PRODUCTION MODE - Dynamic SAP Instance Selection');
+  // console.log('   📍 salesOffice starts with "4" → Bangalore (Prod_Skylark)');
+  // console.log('   📍 salesOffice other values   → Hyderabad (Prod)');
 } else {
-  console.log('⚡ SANDBOX MODE - All requests use Test instance');
-  console.log('   📍 All salesOffice values → Sandbox (Test)');
+  // console.log('⚡ SANDBOX MODE - All requests use Test instance');
+  // console.log('   📍 All salesOffice values → Sandbox (Test)');
 }
-console.log('');
-console.log('════════════════════════════════════════════════════════════');
-console.log('');
+// console.log('');
+// console.log('════════════════════════════════════════════════════════════');
+// console.log('');
 
 // ============================================================================
 // SALESFORCE API CONSTANTS
@@ -154,7 +154,7 @@ export const getSAPInstance = (salesOffice: string | null | undefined): SAPInsta
   }
   
   // Log the instance selection
-  console.log(`📍 SAP Instance Selection: salesOffice="${salesOffice || 'null'}" → ${instance}`);
+  // console.log(`📍 SAP Instance Selection: salesOffice="${salesOffice || 'null'}" → ${instance}`);
   
   return instance;
 };
@@ -212,8 +212,8 @@ export const getSAPConfig = (salesOffice: string | null | undefined) => {
   const config = SAP_CONFIG[instance];
   
   // Log the configuration being used
-  console.log(`🔧 Using SAP Config: ${instance}`);
-  console.log(`   URL: ${config.BASE_URL}`);
+  // console.log(`🔧 Using SAP Config: ${instance}`);
+  // console.log(`   URL: ${config.BASE_URL}`);
   
   return config;
 };
@@ -223,51 +223,51 @@ export const getSAPConfig = (salesOffice: string | null | undefined) => {
  * Call this function anytime you want to see the current environment settings
  */
 export const logEnvironmentConfig = () => {
-  console.log('');
-  console.log('╔════════════════════════════════════════════════════════════╗');
-  console.log('║          ENVIRONMENT CONFIGURATION DETAILS                ║');
-  console.log('╚════════════════════════════════════════════════════════════╝');
-  console.log('');
-  console.log('🌍 Current Environment:', IS_PRODUCTION ? '🔴 PRODUCTION' : '🟡 SANDBOX');
-  console.log('📅 Current Time:', new Date().toLocaleString());
-  console.log('');
+  // console.log('');
+  // console.log('╔════════════════════════════════════════════════════════════╗');
+  // console.log('║          ENVIRONMENT CONFIGURATION DETAILS                ║');
+  // console.log('╚════════════════════════════════════════════════════════════╝');
+  // console.log('');
+  // console.log('🌍 Current Environment:', IS_PRODUCTION ? '🔴 PRODUCTION' : '🟡 SANDBOX');
+  // console.log('📅 Current Time:', new Date().toLocaleString());
+  // console.log('');
   
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log('📡 SALESFORCE:');
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log('Endpoint:', SFDC_ENDPOINT);
-  console.log('Token Endpoint:', SFDC_TOKEN_ENDPOINT);
-  console.log('Client ID:', SFDC_CLIENT_ID.substring(0, 20) + '...');
-  console.log('');
+  // console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  // console.log('📡 SALESFORCE:');
+  // console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  // console.log('Endpoint:', SFDC_ENDPOINT);
+  // console.log('Token Endpoint:', SFDC_TOKEN_ENDPOINT);
+  // console.log('Client ID:', SFDC_CLIENT_ID.substring(0, 20) + '...');
+  // console.log('');
   
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log('🏢 SAP INSTANCES:');
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  // console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  // console.log('🏢 SAP INSTANCES:');
+  // console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   
   if (IS_PRODUCTION) {
-    console.log('⚡ PRODUCTION MODE - Dynamic Instance Selection:');
-    console.log('');
-    console.log('📍 BANGALORE (salesOffice starts with "4"):');
-    console.log('   URL:', SAP_CONFIG[SAPInstance.BANGALORE].BASE_URL);
-    console.log('');
-    console.log('📍 HYDERABAD (all other salesOffice values):');
-    console.log('   URL:', SAP_CONFIG[SAPInstance.HYDERABAD].BASE_URL);
+    // console.log('⚡ PRODUCTION MODE - Dynamic Instance Selection:');
+    // console.log('');
+    // console.log('📍 BANGALORE (salesOffice starts with "4"):');
+    // console.log('   URL:', SAP_CONFIG[SAPInstance.BANGALORE].BASE_URL);
+    // console.log('');
+    // console.log('📍 HYDERABAD (all other salesOffice values):');
+    // console.log('   URL:', SAP_CONFIG[SAPInstance.HYDERABAD].BASE_URL);
   } else {
-    console.log('⚡ SANDBOX MODE - Single Instance:');
-    console.log('');
-    console.log('📍 SANDBOX (all salesOffice values):');
-    console.log('   URL:', SAP_CONFIG[SAPInstance.SANDBOX].BASE_URL);
+    // console.log('⚡ SANDBOX MODE - Single Instance:');
+    // console.log('');
+    // console.log('📍 SANDBOX (all salesOffice values):');
+    // console.log('   URL:', SAP_CONFIG[SAPInstance.SANDBOX].BASE_URL);
   }
   
-  console.log('');
-  console.log('💡 Example Usage:');
-  console.log('   salesOffice: "400"  →', getSAPInstance('400'));
-  console.log('   salesOffice: "425"  →', getSAPInstance('425'));
-  console.log('   salesOffice: "1025" →', getSAPInstance('1025'));
-  console.log('   salesOffice: null   →', getSAPInstance(null));
-  console.log('');
-  console.log('════════════════════════════════════════════════════════════');
-  console.log('');
+  // console.log('');
+  // console.log('💡 Example Usage:');
+  // console.log('   salesOffice: "400"  →', getSAPInstance('400'));
+  // console.log('   salesOffice: "425"  →', getSAPInstance('425'));
+  // console.log('   salesOffice: "1025" →', getSAPInstance('1025'));
+  // console.log('   salesOffice: null   →', getSAPInstance(null));
+  // console.log('');
+  // console.log('════════════════════════════════════════════════════════════');
+  // console.log('');
 };
 
 // --- Backward Compatibility: Default SAP exports (SANDBOX by default) ---

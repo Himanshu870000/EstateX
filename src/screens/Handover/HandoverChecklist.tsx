@@ -66,13 +66,13 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
 
   // Debug: Log project selection changes
   useEffect(() => {
-    console.log('Project Selection Debug:', {
-      selectedProject,
-      projectList,
-      routeSelectedProject,
-      userEmail,
-      projectListLength: projectList.length
-    });
+    // console.log('Project Selection Debug:', {
+      //   selectedProject,
+      //   projectList,
+      //   routeSelectedProject,
+      //   userEmail,
+      //   projectListLength: projectList.length
+    //   });
   }, [selectedProject, projectList, routeSelectedProject, userEmail]);
 
   useEffect(() => {
@@ -87,7 +87,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
 
   useEffect(() => {
     if (userEmail && selectedProject && selectedProject.trim() !== '') {
-      console.log('Making API call for project:', selectedProject);
+      // console.log('Making API call for project:', selectedProject);
       // Clear previous responses when project changes
       setResponses({});
       // Increment request ID to ensure fresh data
@@ -104,23 +104,23 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
         }
       }, 100);
     } else {
-      console.log('Skipping API call:', { userEmail, selectedProject });
+      // console.log('Skipping API call:', { userEmail, selectedProject });
     }
   }, [userEmail, selectedProject]);
 
   // Debug: Log API response data
   useEffect(() => {
     if (newHandoverData) {
-      console.log('API Response Debug:', {
-        projectName: newHandoverData.projectDetails?.projectName,
-        selectedProject,
-        checklistItemsCount: newHandoverData.checklistItems?.length,
-        isLoading: newHandoverLoading,
-        hasError: !!newHandoverError,
-        isMatching: newHandoverData.projectDetails?.projectName === selectedProject,
-        requestId,
-        currentRequestId
-      });
+      // console.log('API Response Debug:', {
+        //   projectName: newHandoverData.projectDetails?.projectName,
+        //   selectedProject,
+        //   checklistItemsCount: newHandoverData.checklistItems?.length,
+        //   isLoading: newHandoverLoading,
+        //   hasError: !!newHandoverError,
+        //   isMatching: newHandoverData.projectDetails?.projectName === selectedProject,
+        //   requestId,
+        //   currentRequestId
+      //   });
       
       // Check if the response matches the selected project using new logic
       const projectExistsInResponse = newHandoverData.projectName?.includes(selectedProject);
@@ -139,16 +139,16 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
         
         // Clear the mismatched data to prevent showing wrong project data
         if (currentRequestRef.current === currentRequestId) {
-          console.log('Clearing mismatched data for project:', selectedProject);
+          // console.log('Clearing mismatched data for project:', selectedProject);
           // Don't clear the data immediately, let the user see the issue
           // The shouldShowData check will handle this
         }
       } else if (!projectDetailsMatch && projectExistsInResponse) {
-        console.log('✅ Project exists in response but projectDetails is empty - this is handled gracefully', {
-          selectedProject,
-          projectNameArray: newHandoverData.projectName,
-          checklistItemsCount: newHandoverData.checklistItems?.length || 0
-        });
+        // console.log('✅ Project exists in response but projectDetails is empty - this is handled gracefully', {
+        //   selectedProject,
+        //   projectNameArray: newHandoverData.projectName,
+        //   checklistItemsCount: newHandoverData.checklistItems?.length || 0
+        //   });
       }
     }
   }, [newHandoverData, selectedProject, newHandoverLoading, newHandoverError, requestId, currentRequestId]);
@@ -156,16 +156,16 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   // Debug: Log checklist items structure
   useEffect(() => {
     if (newHandoverData?.checklistItems) {
-      console.log('Checklist Items Debug:', {
-        items: newHandoverData.checklistItems,
-        count: newHandoverData.checklistItems.length,
-        structure: newHandoverData.checklistItems.map(item => ({
-          section: item.section,
-          location: item.location,
-          questionId: item.questionId,
-          hasId: !!item.questionId
-        }))
-      });
+      // console.log('Checklist Items Debug:', {
+        //   items: newHandoverData.checklistItems,
+        //   count: newHandoverData.checklistItems.length,
+        //   structure: newHandoverData.checklistItems.map(item => ({
+          //   section: item.section,
+          //   location: item.location,
+          //   questionId: item.questionId,
+          //   hasId: !!item.questionId
+        //   }))
+      //   });
     }
   }, [newHandoverData]);
 
@@ -184,7 +184,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
   const isHandoverSubmitted = (newHandoverData?.projectDetails as any)?.isHandoverSubmitted === true;
 
   const handleProjectChange = (newProject: string) => {
-    console.log('Project changed from', selectedProject, 'to', newProject);
+    // console.log('Project changed from', selectedProject, 'to', newProject);
     setSelectedProject(newProject);
     // Clear responses immediately when project changes
     setResponses({});
@@ -251,13 +251,13 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
       responses: apiResponses,
     };
 
-    console.log('Submitting handover data:', submitPayload);
-    console.log('HandoverQuestion IDs being sent:', apiResponses.map(r => r.handoverQuestion));
+    // console.log('Submitting handover data:', submitPayload);
+    // console.log('HandoverQuestion IDs being sent:', apiResponses.map(r => r.handoverQuestion));
     
     dispatch(submitHandoverData(submitPayload))
       .unwrap()
       .then((result) => {
-        console.log('Submit success:', result);
+        // console.log('Submit success:', result);
         
         // Check if the API returned an error status
         if (result.status === 'error') {
@@ -364,7 +364,9 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
                   source={newHandoverData.projectDetails.image}
                   style={styles.projectImage}
                   resizeMode="cover"
-                  onLoad={() => console.log('Project image loaded successfully:', newHandoverData.projectDetails?.projectName)}
+                  onLoad={() => {
+                    // console.log('Project image loaded successfully:', newHandoverData.projectDetails?.projectName)
+                  }}
                   onError={(error) => console.error('Project image failed to load:', newHandoverData.projectDetails?.projectName, error)}
                   showLoader={true}
                 />
@@ -452,7 +454,7 @@ const HandoverChecklist = ({ navigation: navProp }: HandoverChecklistProps) => {
               <TouchableOpacity 
                 style={styles.retryButton}
                 onPress={() => {
-                  console.log('Manual retry triggered for project:', selectedProject);
+                  // console.log('Manual retry triggered for project:', selectedProject);
                   setRequestId(prev => prev + 1);
                   setCurrentRequestId(prev => prev + 1);
                   currentRequestRef.current = currentRequestId + 1;

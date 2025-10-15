@@ -17,7 +17,7 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
   const styles = style(colors);
 
   const {data} = route.params;
-  console.log('data---->', data);
+  // console.log('data---->', data);
 
   // Function to format date from YYYYMMDD to DD/MM/YYYY
   const formatDate = (dateString: string): string => {

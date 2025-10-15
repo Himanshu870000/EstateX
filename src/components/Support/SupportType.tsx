@@ -175,7 +175,7 @@ const SupportType = ({filter}: any) => {
       try {
         // Prevent multiple submissions
         setIsSubmittingRating(true);
-        console.log('selectedComplaint', selectedComplaint);
+        // console.log('selectedComplaint', selectedComplaint);
         const response = await dispatch(
           postSupportRating({
             CaseId: selectedComplaint.caseId,
@@ -349,7 +349,7 @@ const SupportType = ({filter}: any) => {
                       caseId: selectedComplaint.caseId,
                     }),
                   ).unwrap();
-                  console.log('Case raised again successfully');
+                  // console.log('Case raised again successfully');
 
                   // Show success modal
                   setShowSuccessModal(true);

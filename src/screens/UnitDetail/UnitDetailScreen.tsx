@@ -37,18 +37,21 @@ const UnitDetailScreen = () => {
   const styles = style(colors);
 
   // Get params with proper typing
-  const {bookingId, userEmail} = route.params as {
+  const {bookingId, userEmail, salesOffice} = route.params as {
     bookingId: string;
     userEmail?: string;
+    salesOffice?: string | null;
   };
 
+  // console.log('🔍 UnitDetailScreen - route params:', { bookingId, userEmail, salesOffice });
+
   // Memoized selectors to prevent unnecessary rerenders
-  const unitDetails = useSelector((state) => state?.user?.unitDetails);
-  const unitDetailsLoading = useSelector((state) => state?.user?.unitDetailsLoading);
-  const unitDetailsError = useSelector((state) => state?.user?.unitDetailsError);
-  const accountStatement = useSelector((state) => state?.user?.AccountStatement);
-  const accountStatementLoading = useSelector((state) => state?.user?.loading);
-  const accountStatementError = useSelector((state) => state?.user?.error);
+  const unitDetails = useSelector((state: any) => state?.user?.unitDetails);
+  const unitDetailsLoading = useSelector((state: any) => state?.user?.unitDetailsLoading);
+  const unitDetailsError = useSelector((state: any) => state?.user?.unitDetailsError);
+  const accountStatement = useSelector((state: any) => state?.user?.AccountStatement);
+  const accountStatementLoading = useSelector((state: any) => state?.user?.accountStatementLoading);
+  const accountStatementError = useSelector((state: any) => state?.user?.accountStatementError);
 
   useEffect(() => {
     if (bookingId && userEmail) {
@@ -61,21 +64,15 @@ const UnitDetailScreen = () => {
     }
   }, [dispatch, bookingId, userEmail]);
 
-  // Extract salesOffice from route params (from UnitDetailList)
-  const salesOfficeFromRoute = (route.params as any)?.salesOffice;
-  
-  console.log('🔍 UnitDetailScreen - bookingId:', bookingId);
-  console.log('🔍 UnitDetailScreen - salesOfficeFromRoute:', salesOfficeFromRoute);
-
   useEffect(() => {
     if (bookingId) {
-      console.log('🔍 UnitDetailScreen - Fetching statement with salesOffice:', salesOfficeFromRoute || 'undefined');
+      console.log('🔍 UnitDetailScreen - Fetching statement with salesOffice:', salesOffice || 'null (will auto-detect)');
       dispatch(getStatementAccount({
         documentNumber: bookingId,
-        salesOffice: salesOfficeFromRoute || null // Use route param salesOffice or null
+        salesOffice: salesOffice || null // Use salesOffice from route params
       }));
     }
-  }, [bookingId, salesOfficeFromRoute, dispatch]); 
+  }, [bookingId, salesOffice, dispatch]); 
 
   // Handle AccountStatement errors
   useEffect(() => {
@@ -91,7 +88,7 @@ const UnitDetailScreen = () => {
               if (bookingId) {
                 dispatch(getStatementAccount({
                   documentNumber: bookingId,
-                  salesOffice: salesOfficeFromRoute || null
+                  salesOffice: salesOffice || null // Use salesOffice from route params
                 }));
               }
             }
@@ -103,7 +100,7 @@ const UnitDetailScreen = () => {
         ]
       );
     }
-  }, [accountStatementError, bookingId, salesOfficeFromRoute, dispatch]);
+  }, [accountStatementError, bookingId, salesOffice, dispatch]);
 
   console.log("AccountStatement----->", accountStatement)
 
@@ -121,7 +118,7 @@ const UnitDetailScreen = () => {
     }
   };
 
-  const InfoCard = ({icon, title, children}) => (
+  const InfoCard = ({icon, title, children}: any) => (
     <View style={styles.infoCard}>
       <View style={styles.titleRow}>
         <View style={styles.iconCircle}>{icon}</View>
@@ -131,7 +128,7 @@ const UnitDetailScreen = () => {
     </View>
   );
 
-  const Accordion = ({title, children}) => {
+  const Accordion = ({title, children}: any) => {
     const [expanded, setExpanded] = React.useState(false);
     return (
       <View style={styles.accordion}>
@@ -171,8 +168,21 @@ const UnitDetailScreen = () => {
     ));
   };
 
-  // Show shimmer while loading unit details or account statement
-  const isLoading = unitDetailsLoading || accountStatementLoading;
+  // Add a timeout fallback for account statement loading
+  React.useEffect(() => {
+    if (accountStatementLoading) {
+      // If account statement is still loading after 35 seconds, show content anyway
+      const timeoutId = setTimeout(() => {
+        console.log('⚠️ Account statement loading timeout - proceeding to show content');
+      }, 35000);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [accountStatementLoading]);
+
+  // Show shimmer only while loading unit details
+  // Account statement can load in background to prevent infinite loading
+  const isLoading = unitDetailsLoading;
 
   if (isLoading) {
     return (
@@ -266,7 +276,33 @@ const UnitDetailScreen = () => {
 
         {/* Accordions */}
         <Accordion title="Statement of Account">
-          {renderDetailRows([
+          {accountStatementLoading && !accountStatement ? (
+            <View style={{paddingVertical: 20, alignItems: 'center'}}>
+              <ActivityIndicator size="small" color={GlobalStyles.colors.Primary_Blue} />
+              <BaseText style={{marginTop: 10, color: colors.text3}}>
+                Loading account statement...
+              </BaseText>
+            </View>
+          ) : accountStatementError ? (
+            <View style={{paddingVertical: 20, alignItems: 'center'}}>
+              <BaseText style={{color: 'red', textAlign: 'center'}}>
+                Failed to load account statement
+              </BaseText>
+              <TouchableOpacity
+                style={{marginTop: 10, padding: 8, backgroundColor: GlobalStyles.colors.Primary_Blue, borderRadius: 6}}
+                onPress={() => {
+                  if (bookingId) {
+                    dispatch(getStatementAccount({
+                      documentNumber: bookingId,
+                      salesOffice: salesOffice || null // Use salesOffice from route params
+                    }));
+                  }
+                }}
+              >
+                <BaseText style={{color: 'white', fontSize: RFValue(12)}}>Retry</BaseText>
+              </TouchableOpacity>
+            </View>
+          ) : renderDetailRows([
             ['Project Name:', accountStatement?.d?.SalesOfficeDescription ?? '-'],
             ['Customer Name:', accountStatement?.d?.CustomerName ?? '-'],
             ['Co-applicant:', accountStatement?.d?.CoApplicant1 ?? '-'],
@@ -429,6 +465,16 @@ const UnitDetailScreen = () => {
             ],
           ])}
         </Accordion>
+
+        {/* Show loading indicator if account statement is still loading after content is shown */}
+        {accountStatementLoading && accountStatement && (
+          <View style={{paddingVertical: 10, alignItems: 'center'}}>
+            <ActivityIndicator size="small" color={GlobalStyles.colors.Primary_Blue} />
+            <BaseText style={{marginTop: 5, color: colors.text3, fontSize: RFValue(10)}}>
+              Updating account statement...
+            </BaseText>
+          </View>
+        )}
 
       </ScrollView>
 

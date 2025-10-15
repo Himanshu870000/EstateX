@@ -99,16 +99,16 @@ const DashboardScreen = () => {
 
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {
-      console.log(
-        'Dashborad setting project id',
-        projects[0].propertyId,
-        projects[0],
-      );
+      // console.log(
+      //   'Dashborad setting project id',
+      //   projects[0].propertyId,
+      //   projects[0],
+      //   );
       dispatch(setCurrentProjectId(projects[0].propertyId));
     }
   }, [projects, currentProjectId, dispatch]);
 
-  console.log(projects);
+  // console.log(projects);
 
   useEffect(() => {
     const restoreIndices = async () => {
@@ -203,15 +203,15 @@ const DashboardScreen = () => {
     dispatch(getAppVersion())
       .unwrap()
       .then(res => {
-        console.log('response in app version ---->', res);
+        // console.log('response in app version ---->', res);
 
         const readableVersion = parseInt(
           DeviceInfo.getReadableVersion().replaceAll('.', ''),
         );
 
-        console.log('Readable version:', readableVersion);
-        console.log('Firestore Android version:', res?.android?.appUrl);
-        console.log('Firestore iOS version:', res?.iOS?.appUrl);
+        // console.log('Readable version:', readableVersion);
+        // console.log('Firestore Android version:', res?.android?.appUrl);
+        // console.log('Firestore iOS version:', res?.iOS?.appUrl);
 
         const version = Platform.select({
           android: res?.android,
@@ -222,14 +222,14 @@ const DashboardScreen = () => {
         dispatch(getMaintainaceInfo())
           .unwrap()
           .then(response => {
-            console.log(
-              'maintenance response ---->',
-              response?.underMaintenance,
-            );
+            // console.log(
+            //   'maintenance response ---->',
+            //   response?.underMaintenance,
+            //   );
             if (response?.underMaintenance) {
               setTimeout(() => {
                 setIsUnderMaintenance(response?.underMaintenance);
-                console.log('maintenance setime out true ---->');
+                // console.log('maintenance setime out true ---->');
                 setUnderMaintenanceInfo(response);
               }, 1000);
             } else {
@@ -253,7 +253,7 @@ const DashboardScreen = () => {
   };
 
   const handleForceUpdate = useCallback(() => {
-    console.log('IOS app URL ---->', versionDetail.appUrl);
+    // console.log('IOS app URL ---->', versionDetail.appUrl);
     Linking.openURL(versionDetail?.appUrl);
   });
 
@@ -416,7 +416,7 @@ const DashboardScreen = () => {
       screen: 'Bank',
     },
   ];
-  console.log('currentProject', currentProject);
+  // console.log('currentProject', currentProject);
   return (
     <View style={styles.container}>
       <ScrollView
@@ -520,7 +520,9 @@ const DashboardScreen = () => {
                 resizeMode="cover"
                 showLoader={true}
                 loaderColor={GlobalStyles.colors.Dark_Blue}
-                onLoad={() => console.log('Banner image loaded successfully')}
+                onLoad={() => {
+                  // console.log('Banner image loaded successfully')
+                }}
                 onError={error =>
                   console.error('Banner image failed to load:', error)
                 }

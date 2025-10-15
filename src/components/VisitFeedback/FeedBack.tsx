@@ -159,11 +159,11 @@ const FeedBack: React.FC = () => {
       visitId: visits?.current_visit?.visit_details?.visit_info?.visit_id,
     };
 
-    console.log('🔍 Feedback - Submitting with params:', param);
-    console.log(
-      '🔍 Feedback - Visit ID:',
-      visits?.current_visit?.visit_details?.visit_info?.visit_id,
-    );
+    // console.log('🔍 Feedback - Submitting with params:', param);
+    // console.log(
+    //   '🔍 Feedback - Visit ID:',
+    //   visits?.current_visit?.visit_details?.visit_info?.visit_id,
+    //   );
 
     try {
       await dispatch(visitFeedback(param)).unwrap();

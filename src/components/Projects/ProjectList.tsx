@@ -69,7 +69,7 @@ const ProjectList = () => {
     dispatch(getProjectUpdates({projectName}))
       .unwrap()
       .then((response: any) => {
-        console.log('response---->', response);
+        // console.log('response---->', response);
         navigation.navigate('ProjectUpdates', {projectId: projectName});
       })
       .catch((error: any) => {
@@ -109,7 +109,9 @@ const ProjectList = () => {
             style={styles.projectImage}
             showLoader={true}
             useDataUrl={false}
-            onLoad={() => console.log('Project image loaded successfully:', item?.name)}
+            onLoad={() => {
+              // console.log('Project image loaded successfully:', item?.name)
+            }}
             onError={(error) => console.error('Project image failed to load:', item?.name, error)}
           />
         </View>
@@ -142,7 +144,9 @@ const ProjectList = () => {
             style={styles.image}
             showLoader={true}
             useDataUrl={false}
-            onLoad={() => console.log('Upcoming projects banner loaded successfully')}
+            onLoad={() => {
+              // console.log('Upcoming projects banner loaded successfully')
+            }}
             onError={(error) => console.error('Upcoming projects banner failed to load:', error)}
           />
         ) : (

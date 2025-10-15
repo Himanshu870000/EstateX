@@ -104,7 +104,9 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
                   style={styles.eventImage}
                   showLoader={true}
                   useDataUrl={false}
-                  onLoad={() => console.log('Event image loaded successfully:', item.title)}
+                  onLoad={() => {
+                    // console.log('Event image loaded successfully:', item.title)
+                  }}
                   onError={(error) => console.error('Event image failed to load:', item.title, error)}
                 />
               ) : (
@@ -174,7 +176,9 @@ const UpcomingEvents: React.FC<UpcomingEventsProps> = ({
           style={{width: 80, height: 80, alignSelf: 'center', marginBottom: 20}}
           showLoader={true}
           useDataUrl={false}
-          onLoad={() => console.log('Modal GIF loaded successfully')}
+          onLoad={() => {
+            // console.log('Modal GIF loaded successfully')
+          }}
           onError={(error) => console.error('Modal GIF failed to load:', error)}
         />
         <BaseTextBold style={styles.modalTitle}>

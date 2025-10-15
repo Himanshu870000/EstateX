@@ -39,7 +39,7 @@ const BlogList = () => {
   const [refreshing, setRefreshing] = useState(false);
 
   const styles = style(colors);
-  console.log('blogs--->', blogs);
+  // console.log('blogs--->', blogs);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -88,9 +88,9 @@ const BlogList = () => {
               style={styles.image}
               showLoader={true}
               useDataUrl={false}
-              onLoad={() =>
-                console.log('Blog image loaded successfully:', item?.title)
-              }
+              onLoad={() => {
+                // console.log('Blog image loaded successfully:', item?.title)
+              }}
               onError={error =>
                 console.error('Blog image failed to load:', item?.title, error)
               }

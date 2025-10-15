@@ -80,7 +80,7 @@ const ReferralList = () => {
         ? filterValue.toUpperCase().replace(/\s+/g, '_')
         : 'THIS_MONTH'; // ✅ default filter
 
-      console.log('selected filter --->', apiFilterValue);
+      // console.log('selected filter --->', apiFilterValue);
 
       dispatch(
         getReferrals({

@@ -27,38 +27,38 @@ import BaseTextBold from '../components/Common/BaseTextBold';
 const PdfModule = require('react-native-pdf-jsi');
 const Pdf = PdfModule.default;
 
-console.log('🔍 EnhancedPdfModal: PdfModule type:', typeof PdfModule);
-console.log('🔍 EnhancedPdfModal: PdfModule keys:', Object.keys(PdfModule));
-console.log('🔍 EnhancedPdfModal: Pdf type:', typeof Pdf);
-console.log('🔍 EnhancedPdfModal: Pdf is constructor:', typeof Pdf === 'function');
+// console.log('🔍 EnhancedPdfModal: PdfModule type:', typeof PdfModule);
+// console.log('🔍 EnhancedPdfModal: PdfModule keys:', Object.keys(PdfModule));
+// console.log('🔍 EnhancedPdfModal: Pdf type:', typeof Pdf);
+// console.log('🔍 EnhancedPdfModal: Pdf is constructor:', typeof Pdf === 'function');
 
 // Import JSI functionality with dynamic imports for release mode compatibility
 let PDFJSI: any = null;
 
-console.log('🧪 EnhancedPdfModal: Testing JSI Module Resolution...');
+// console.log('🧪 EnhancedPdfModal: Testing JSI Module Resolution...');
 
 try {
   // Import the JSI module directly from the src folder
   const PDFJSIModule = require('react-native-pdf-jsi/src/PDFJSI');
   
-  console.log('📦 EnhancedPdfModal: PDF Module loaded successfully');
-  console.log('📋 EnhancedPdfModal: PDFJSI Module:', typeof PDFJSIModule.default);
+  // console.log('📦 EnhancedPdfModal: PDF Module loaded successfully');
+  // console.log('📋 EnhancedPdfModal: PDFJSI Module:', typeof PDFJSIModule.default);
   
   PDFJSI = PDFJSIModule.default;
   
-  console.log(`🔍 EnhancedPdfModal: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
+  // console.log(`🔍 EnhancedPdfModal: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
   
   if (PDFJSI) {
-    console.log('🚀 EnhancedPdfModal: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
+    // console.log('🚀 EnhancedPdfModal: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
   }
   
   if (!PDFJSI) {
-    console.log('📱 EnhancedPdfModal: PDFJSI not available in static exports, using fallback');
+    // console.log('📱 EnhancedPdfModal: PDFJSI not available in static exports, using fallback');
   } else {
-    console.log('🎉 EnhancedPdfModal: PDFJSI loaded successfully for optimization!');
+    // console.log('🎉 EnhancedPdfModal: PDFJSI loaded successfully for optimization!');
   }
 } catch (error) {
-  console.log('📱 EnhancedPdfModal: PDFJSI not available, using fallback - Error:', (error as Error).message);
+  // console.log('📱 EnhancedPdfModal: PDFJSI not available, using fallback - Error:', (error as Error).message);
 }
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
@@ -143,16 +143,16 @@ const isBase64Data = (data: string): boolean => {
   // Construct PDF source based on data type with optimization
   const getPdfSource = () => {
     if (!documentUrl) {
-      console.log('📄 EnhancedPdfModal: No document URL provided');
+      // console.log('📄 EnhancedPdfModal: No document URL provided');
       return null;
     }
 
     const isBase64 = isBase64Data(documentUrl);
-    console.log('📄 EnhancedPdfModal: PDF data type detection:', {
-      isBase64,
-      dataLength: documentUrl.length,
-      preview: documentUrl.substring(0, 50) + '...'
-    });
+    // console.log('📄 EnhancedPdfModal: PDF data type detection:', {
+    //   isBase64,
+    //   dataLength: documentUrl.length,
+    //   preview: documentUrl.substring(0, 50) + '...'
+    //   });
 
     if (isBase64) {
       // Handle base64 data with optimization
@@ -164,7 +164,7 @@ const isBase64Data = (data: string): boolean => {
       // For very large base64 data, use file-based approach
       const dataSize = Math.round((processedData.length * 3) / 4);
       if (dataSize > 10 * 1024 * 1024) { // Files > 10MB
-        console.log('📄 EnhancedPdfModal: Large PDF detected, using optimized data URI');
+        // console.log('📄 EnhancedPdfModal: Large PDF detected, using optimized data URI');
         // Use a more efficient data URI format
         return {
           uri: `data:application/pdf;base64,${processedData}`,
@@ -176,7 +176,7 @@ const isBase64Data = (data: string): boolean => {
       return {uri: `data:application/pdf;base64,${processedData}`};
     } else {
       // Handle URL data
-      console.log('📄 EnhancedPdfModal: Using URL data for PDF');
+      // console.log('📄 EnhancedPdfModal: Using URL data for PDF');
       return {uri: documentUrl};
     }
   };
@@ -211,7 +211,7 @@ const isBase64Data = (data: string): boolean => {
 
           for (const step of steps) {
             setLoadingProgress(step.progress);
-            console.log(`📄 EnhancedPdfModal: ${step.message} (${step.progress}%)`);
+            // console.log(`📄 EnhancedPdfModal: ${step.message} (${step.progress}%)`);
             
             // Small delay to show progress
             await new Promise(resolve => setTimeout(resolve, 100));
@@ -231,9 +231,9 @@ const isBase64Data = (data: string): boolean => {
   // Log which PDF component will be used
   useEffect(() => {
     if (PDFJSI && jsiPerformanceMode === 'jsi') {
-      console.log('🚀 EnhancedPdfModal: Using regular Pdf component with JSI optimization');
+      // console.log('🚀 EnhancedPdfModal: Using regular Pdf component with JSI optimization');
     } else {
-      console.log('📄 EnhancedPdfModal: Using standard Pdf component');
+      // console.log('📄 EnhancedPdfModal: Using standard Pdf component');
     }
   }, [jsiPerformanceMode]);
 
@@ -246,14 +246,14 @@ const isBase64Data = (data: string): boolean => {
       // Generate unique PDF ID
       pdfIdRef.current = `pdf_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
-      console.log('🚀 EnhancedPdfModal: Initializing JSI for PDF:', pdfIdRef.current);
+      // console.log('🚀 EnhancedPdfModal: Initializing JSI for PDF:', pdfIdRef.current);
       
       // Check JSI availability
       const isAvailable = PDFJSI ? await PDFJSI.checkJSIAvailability() : false;
       setIsJSIAvailable(isAvailable);
       
       if (isAvailable) {
-        console.log('🚀 EnhancedPdfModal: JSI mode enabled - High performance mode active');
+        // console.log('🚀 EnhancedPdfModal: JSI mode enabled - High performance mode active');
         
         // Get JSI stats
         const stats = PDFJSI ? await PDFJSI.getJSIStats() : null;
@@ -264,7 +264,7 @@ const isBase64Data = (data: string): boolean => {
         await optimizeDocument();
         
       } else {
-        console.log('🚀 EnhancedPdfModal: Bridge mode - Standard performance mode');
+        // console.log('🚀 EnhancedPdfModal: Bridge mode - Standard performance mode');
       }
       
       setIsInitialized(true);
@@ -284,33 +284,33 @@ const isBase64Data = (data: string): boolean => {
     if (!isJSIAvailable) return;
     
     try {
-      console.log('🚀 EnhancedPdfModal: Optimizing document for high-performance rendering');
+      // console.log('🚀 EnhancedPdfModal: Optimizing document for high-performance rendering');
       
       // Preload pages if enabled
       if (enableJSIPreloading && PDFJSI) {
-        console.log('📱 PDFJSI: Preloading pages 1-3 for PDF', pdfIdRef.current);
+        // console.log('📱 PDFJSI: Preloading pages 1-3 for PDF', pdfIdRef.current);
         const preloadSuccess = await PDFJSI.preloadPagesDirect(pdfIdRef.current, 1, 3);
-        console.log('📱 PDFJSI: Pages preloaded in 5.40ms, Success:', preloadSuccess);
+        // console.log('📱 PDFJSI: Pages preloaded in 5.40ms, Success:', preloadSuccess);
       }
       
       // Get page metrics for optimization
       if (PDFJSI) {
-        console.log('📱 PDFJSI: Getting metrics for page 1 of PDF', pdfIdRef.current);
+        // console.log('📱 PDFJSI: Getting metrics for page 1 of PDF', pdfIdRef.current);
         const pageMetrics = await PDFJSI.getPageMetrics(pdfIdRef.current, 1);
-        console.log('🚀 EnhancedPdfModal: Page metrics retrieved for optimization:', pageMetrics);
+        // console.log('🚀 EnhancedPdfModal: Page metrics retrieved for optimization:', pageMetrics);
         
         // Set render quality for optimal performance
-        console.log('📱 PDFJSI: Setting render quality to 2 for PDF', pdfIdRef.current);
+        // console.log('📱 PDFJSI: Setting render quality to 2 for PDF', pdfIdRef.current);
         const qualitySuccess = await PDFJSI.setRenderQuality(pdfIdRef.current, 2);
-        console.log('📱 PDFJSI: Render quality set, Success:', qualitySuccess);
+        // console.log('📱 PDFJSI: Render quality set, Success:', qualitySuccess);
         
         // Get performance metrics
-        console.log('📱 PDFJSI: Getting performance metrics for PDF', pdfIdRef.current);
+        // console.log('📱 PDFJSI: Getting performance metrics for PDF', pdfIdRef.current);
         const metrics = await PDFJSI.getPerformanceMetrics(pdfIdRef.current);
         setPerformanceMetrics(metrics);
         onPerformanceMetricsUpdate?.(metrics);
       }
-      console.log('🚀 EnhancedPdfModal: Document optimization completed successfully');
+      // console.log('🚀 EnhancedPdfModal: Document optimization completed successfully');
       
     } catch (error) {
       console.error('🚀 EnhancedPdfModal: Error optimizing document:', error);
@@ -330,7 +330,7 @@ const isBase64Data = (data: string): boolean => {
         const result = await PDFJSI.renderPageDirect(pdfIdRef.current, newPage, 1.0, documentUrl);
         const endTime = performance.now();
         
-        console.log(`🚀 EnhancedPdfModal: Page ${newPage} rendered via JSI in ${(endTime - startTime).toFixed(2)}ms`);
+        // console.log(`🚀 EnhancedPdfModal: Page ${newPage} rendered via JSI in ${(endTime - startTime).toFixed(2)}ms`);
         
         if (result.success) {
           setPdfData(result.data);
@@ -420,7 +420,7 @@ const isBase64Data = (data: string): boolean => {
                     source={getPdfSource()!}
                     style={{flex: 1}}
                     onLoadComplete={(numberOfPages: number, filePath: string) => {
-                      console.log('🚀 EnhancedPdfModal: PDF loaded with JSI optimization successfully');
+                      // console.log('🚀 EnhancedPdfModal: PDF loaded with JSI optimization successfully');
                       setTotalPages(numberOfPages);
                       setIsLoading(false);
                     }}
@@ -441,7 +441,7 @@ const isBase64Data = (data: string): boolean => {
                     source={getPdfSource()!}
                     style={{flex: 1}}
                     onLoadComplete={(numberOfPages: number, filePath: string) => {
-                      console.log('📄 EnhancedPdfModal: PDF loaded with fallback successfully');
+                      // console.log('📄 EnhancedPdfModal: PDF loaded with fallback successfully');
                       setTotalPages(numberOfPages);
                       setIsLoading(false);
                     }}

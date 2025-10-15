@@ -25,8 +25,8 @@ const BookingCard: React.FC<BookingCardProps> = ({
   image,
   onPress,
 }) => {
-  console.log('image ---> ', image);
-  console.log('image ---> ', image);
+  // console.log('image ---> ', image);
+  // console.log('image ---> ', image);
   const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
@@ -38,9 +38,9 @@ const BookingCard: React.FC<BookingCardProps> = ({
           style={styles.cardImage}
           showLoader={true}
           useDataUrl={false}
-          onLoad={() =>
-            console.log('Booking card image loaded successfully:', title)
-          }
+          onLoad={() => {
+            // console.log('Booking card image loaded successfully:', title)
+          }}
           onError={error =>
             console.error('Booking card image failed to load:', title, error)
           }

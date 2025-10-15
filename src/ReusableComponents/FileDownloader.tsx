@@ -13,7 +13,7 @@ const requestStoragePermission = async () => {
         buttonPositive: 'OK',
       },
     );
-    console.log(granted);
+    // console.log(granted);
 
     return granted === PermissionsAndroid.RESULTS.GRANTED;
   }
@@ -45,7 +45,7 @@ const FileDownloader = (onPressDownload: any) => {
       // Create a temporary URL for the blob
       const blobUrl = URL.createObjectURL(blob);
 
-      console.log('Download successful:', fileName);
+      // console.log('Download successful:', fileName);
       setimg(blobUrl);
 
       // For now, we'll just show a success message

@@ -44,7 +44,7 @@ const ServiceScreen = () => {
       .catch(() => setLoading(false));
   }, [dispatch]);
 
-  console.log('services--->', services);
+  // console.log('services--->', services);
 
   const renderShimmer = () => (
     <View style={styles.shimmerWrapper}>
