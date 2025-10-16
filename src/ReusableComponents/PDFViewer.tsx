@@ -39,7 +39,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
 
   useEffect(() => {
     if (pdfBlob && visible) {
-      console.log('🔄 Converting PDF blob to base64...');
+      // console.log('🔄 Converting PDF blob to base64...');
       setConversionError(null);
       
       // Convert blob to base64 data URL for React Native
@@ -48,7 +48,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       reader.onload = () => {
         try {
           const base64Data = reader.result as string;
-          console.log('✅ PDF converted to base64, length:', base64Data.length);
+          // console.log('✅ PDF converted to base64, length:', base64Data.length);
           setPdfUrl(base64Data);
         } catch (error) {
           console.error('❌ Error converting PDF to base64:', error);
@@ -172,23 +172,23 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 Alert.alert('Error', 'Failed to load PDF document');
               }}
               onLoadEnd={() => {
-                console.log('✅ WebView loaded PDF successfully');
+                // console.log('✅ WebView loaded PDF successfully');
               }}
               onMessage={(event) => {
-                console.log('📄 WebView message:', event.nativeEvent.data);
+                // console.log('📄 WebView message:', event.nativeEvent.data);
               }}
               injectedJavaScript={`
                 // Add some debugging to check if PDF is loaded
                 setTimeout(() => {
                   const iframe = document.querySelector('iframe');
                   if (iframe) {
-                    console.log('📄 Iframe found:', iframe.src);
+                    // console.log('📄 Iframe found:', iframe.src);
                     iframe.onload = () => {
-                      console.log('📄 PDF iframe loaded successfully');
+                      // console.log('📄 PDF iframe loaded successfully');
                       window.ReactNativeWebView.postMessage('PDF_LOADED');
                     };
                     iframe.onerror = () => {
-                      console.log('❌ PDF iframe failed to load');
+                      // console.log('❌ PDF iframe failed to load');
                       window.ReactNativeWebView.postMessage('PDF_ERROR');
                     };
                   }

@@ -17,12 +17,12 @@ export const AppUrlSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(fetchAppUrls.pending, state => {
-        console.log('⏳ Fetching app URLs...');
+        // console.log('⏳ Fetching app URLs...');
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchAppUrls.fulfilled, (state, action) => {
-        console.log('✅ Fetched app URLs successfully:', action.payload);
+        // console.log('✅ Fetched app URLs successfully:', action.payload);
         state.isLoading = false;
         state.appUrls = {
           ...state.appUrls,

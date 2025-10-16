@@ -44,7 +44,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
 
   useEffect(() => {
     if (pdfBlob && visible) {
-      console.log('🔄 Converting PDF blob to file...');
+      // console.log('🔄 Converting PDF blob to file...');
       setConversionError(null);
       
       // Validate PDF blob before processing
@@ -61,7 +61,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
           const fileName = `invoice_${Date.now()}.pdf`;
           const filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}`;
           
-          console.log('📁 Saving PDF to:', filePath);
+          // console.log('📁 Saving PDF to:', filePath);
           
           // Convert blob to base64
           const reader = new FileReader();
@@ -81,11 +81,11 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 throw new Error('Invalid PDF data format');
               }
               
-              console.log('✅ PDF converted to base64, length:', base64Content.length);
+              // console.log('✅ PDF converted to base64, length:', base64Content.length);
               
               // Write the file using react-native-blob-util
               await ReactNativeBlobUtil.fs.writeFile(filePath, base64Content, 'base64');
-              console.log('✅ PDF file saved successfully');
+              // console.log('✅ PDF file saved successfully');
               
               setPdfPath(filePath);
             } catch (writeError) {
@@ -160,21 +160,21 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 source={{ uri: `file://${pdfPath}` }}
                 style={styles.pdf}
                 onLoadComplete={(numberOfPages, filePath) => {
-                  console.log('✅ PDF loaded successfully, pages:', numberOfPages);
+                  // console.log('✅ PDF loaded successfully, pages:', numberOfPages);
                 }}
                 onError={(error) => {
                   console.error('❌ PDF error:', error);
                   setConversionError('Failed to load PDF document. Please try again.');
                 }}
                 onPageChanged={(page, numberOfPages) => {
-                  console.log('📄 Page changed:', page, 'of', numberOfPages);
+                  // console.log('📄 Page changed:', page, 'of', numberOfPages);
                 }}
                 enablePaging={true}
                 enableRTL={false}
                 enableAnnotationRendering={true}
                 trustAllCerts={false}
                 onLoadProgress={(percent) => {
-                  console.log('📊 PDF loading progress:', percent);
+                  // console.log('📊 PDF loading progress:', percent);
                 }}
               />
             )}

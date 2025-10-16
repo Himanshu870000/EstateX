@@ -54,7 +54,7 @@ const UpcomingCard: React.FC<{
   // Custom function to accurately set current visit data
   const handleVisitPress = async (visit: VisitData) => {
     try {
-      console.log('🔍 UpcomingCard - handleVisitPress called for visit:', visit);
+      // console.log('🔍 UpcomingCard - handleVisitPress called for visit:', visit);
       
       // First, fetch the complete visit details from API
       const param = {
@@ -62,24 +62,24 @@ const UpcomingCard: React.FC<{
         userEmail: currentUser?.customerData?.matchedUser?.Email,
       };
       
-      console.log('🔍 UpcomingCard - calling getVisits with params:', param);
+      // console.log('🔍 UpcomingCard - calling getVisits with params:', param);
       
       // Call the API to get complete visit details
       const response = await dispatch(getVisits(param)).unwrap();
-      console.log('🔍 UpcomingCard - getVisits API response:', response);
+      // console.log('🔍 UpcomingCard - getVisits API response:', response);
       
       // Get existing current visit data that might contain unit details
       const existingCurrentVisit = fullVisitsState?.current_visit;
-      console.log('🔍 UpcomingCard - existing current visit data:', existingCurrentVisit);
+      // console.log('🔍 UpcomingCard - existing current visit data:', existingCurrentVisit);
       
       // Check if the API response contains the current_visit data we need
       if (response?.current_visit?.visit_details) {
-        console.log('🔍 UpcomingCard - API response contains current_visit data, using it directly');
+        // console.log('🔍 UpcomingCard - API response contains current_visit data, using it directly');
         
         // Use the complete data from the API response
         dispatch(setCurrentVisit(response.current_visit));
       } else {
-        console.log('🔍 UpcomingCard - API response missing current_visit data, creating fallback structure');
+        // console.log('🔍 UpcomingCard - API response missing current_visit data, creating fallback structure');
         
         // Create fallback structure if API doesn't have current_visit
         const currentVisitData = {
@@ -230,7 +230,9 @@ const UpcomingCard: React.FC<{
                 style={styles.propertyImage}
                 showLoader={true}
                 useDataUrl={false}
-                onLoad={() => console.log('Property image loaded successfully:', item.property_name)}
+                onLoad={() => {
+                  // console.log('Property image loaded successfully:', item.property_name)
+                }}
                 onError={(error) => console.error('Property image failed to load:', item.property_name, error)}
               />
             </View>

@@ -202,6 +202,8 @@ export interface AuthState {
   sapPaymentDetails?: any;
   AppVersion?: any;
   AccountStatement?: any;
+  accountStatementLoading?: boolean;
+  accountStatementError?: string | null;
   tdsUploadLoading?: boolean;
   tdsUploadError?: string | null;
   tdsUploadSuccess?: boolean;
@@ -276,6 +278,8 @@ const initialState: AuthState = {
   bookingInvoices: undefined,
   sapStatementData: undefined,
   sapPaymentDetails: undefined,
+  accountStatementLoading: false,
+  accountStatementError: null,
   tdsUploadLoading: false,
   tdsUploadError: null,
   tdsUploadSuccess: false,
@@ -298,22 +302,22 @@ export const AuthSlice = createSlice({
       state.currentProjectId = action.payload;
     },
     updateCurrentFeedbackStatus: (state, action: PayloadAction<boolean | null>) => {
-      console.log('🔍 Redux - updateCurrentFeedbackStatus called with:', action.payload);
-      console.log('🔍 Redux - previous currentFeedbackStatus:', state.currentFeedbackStatus);
+      // console.log('🔍 Redux - updateCurrentFeedbackStatus called with:', action.payload);
+      // console.log('🔍 Redux - previous currentFeedbackStatus:', state.currentFeedbackStatus);
       state.currentFeedbackStatus = action.payload;
-      console.log('🔍 Redux - new currentFeedbackStatus:', state.currentFeedbackStatus);
+      // console.log('🔍 Redux - new currentFeedbackStatus:', state.currentFeedbackStatus);
     },
     setCurrentVisit: (state, action: PayloadAction<any>) => {
-      console.log('🔍 Redux - setCurrentVisit called with:', action.payload);
+      // console.log('🔍 Redux - setCurrentVisit called with:', action.payload);
       if (state.visits) {
         state.visits.current_visit = action.payload;
-        console.log('🔍 Redux - current_visit updated:', state.visits.current_visit);
+        // console.log('🔍 Redux - current_visit updated:', state.visits.current_visit);
       }
     },
     setActiveVisitTab: (state, action: PayloadAction<string | null>) => {
-      console.log('🔍 Redux - setActiveVisitTab called with:', action.payload);
+      // console.log('🔍 Redux - setActiveVisitTab called with:', action.payload);
       state.activeVisitTab = action.payload;
-      console.log('🔍 Redux - activeVisitTab updated:', state.activeVisitTab);
+      // console.log('🔍 Redux - activeVisitTab updated:', state.activeVisitTab);
     },
     logout: () => initialState,
   },
@@ -464,7 +468,7 @@ export const AuthSlice = createSlice({
         // If the API response contains current_visit data, use it
         // This ensures we get the fresh unit_details and booking_id from the API
         if (action.payload?.current_visit) {
-          console.log('🔍 Redux - getVisits: Using API current_visit data:', action.payload.current_visit);
+          // console.log('🔍 Redux - getVisits: Using API current_visit data:', action.payload.current_visit);
         }
 
         state.loading = false;
@@ -895,17 +899,20 @@ export const AuthSlice = createSlice({
 
     builder
       .addCase(getStatementAccount.pending, (state) => {
-        state.loading = true;
+        state.accountStatementLoading = true;
+        state.accountStatementError = null;
       })
       .addCase(
         getStatementAccount.fulfilled,
         (state, action: PayloadAction<any>) => {
-          state.loading = false;
+          state.accountStatementLoading = false;
           state.AccountStatement = action.payload;
+          state.accountStatementError = null;
         }
       )
-      .addCase(getStatementAccount.rejected, (state,) => {
-        state.loading = false;
+      .addCase(getStatementAccount.rejected, (state, action) => {
+        state.accountStatementLoading = false;
+        state.accountStatementError = action.payload as string || 'Failed to load account statement';
       });
 
     builder

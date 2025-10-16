@@ -68,15 +68,15 @@ const CancelVisit: React.FC = ({route}: any) => {
   ];
 
   // Debug logging to help troubleshoot data issues
-  console.log('🔍 CancelVisit Debug:', {
-    currentVisit: currentVisit,
-    currentVisitData: currentVisitData,
-    visitParam: visitParam,
-    propertyDetails: propertyDetails,
-    propertyName: propertyDetails[0],
-    address: propertyDetails[1],
-    unitType: propertyDetails[2]
-  });
+  // console.log('🔍 CancelVisit Debug:', {
+  //   currentVisit: currentVisit,
+  //   currentVisitData: currentVisitData,
+  //   visitParam: visitParam,
+  //   propertyDetails: propertyDetails,
+  //   propertyName: propertyDetails[0],
+  //   address: propertyDetails[1],
+  //   unitType: propertyDetails[2]
+  //   });
 
   // Auto-refresh data when component mounts if no current visit data (same as Reschedule)
   useEffect(() => {

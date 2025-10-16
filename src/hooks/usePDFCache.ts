@@ -38,7 +38,7 @@ export const usePDFCache = (options: UsePDFCacheOptions = {
         // Wait a bit for the cache manager to initialize
         await new Promise(resolve => setTimeout(resolve, 100));
         setIsReady(true);
-        console.log('🚀 PDF Cache Hook: Initialized successfully');
+        // console.log('🚀 PDF Cache Hook: Initialized successfully');
       } catch (error) {
         console.error('❌ PDF Cache Hook: Failed to initialize:', error);
         setIsReady(false);

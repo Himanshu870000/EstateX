@@ -101,7 +101,9 @@ const ImageSliderModal: React.FC<ImageSliderModalProps> = ({
                 resizeMode="cover"
                 showLoader={true}
                 useDataUrl={false}
-                onLoad={() => console.log('ImageSliderModal: Image loaded successfully:', item?.thumbnail_url || item?.image_url || item)}
+                onLoad={() => {
+                  // console.log('ImageSliderModal: Image loaded successfully:', item?.thumbnail_url || item?.image_url || item)
+                }}
                 onError={(error) => console.error('ImageSliderModal: Image failed to load:', item?.thumbnail_url || item?.image_url || item, error)}
               />
             </View>

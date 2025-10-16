@@ -140,7 +140,7 @@ const CancelledCard: React.FC<Props> = ({
     }
   };
 
-  console.log("data --->", data)
+  // console.log("data --->", data)
 
   const renderItem = ({ item }: { item: CancelledVisit }) => (
     <>

@@ -39,10 +39,10 @@ export const executeSapApiWithRetry = async <T>(
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      console.log(`📌 ${apiName} - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`);
+      // console.log(`📌 ${apiName} - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`);
 
       const result = await apiCall();
-      console.log(`✅ ${apiName} - Success on attempt ${attempt + 1}`);
+      // console.log(`✅ ${apiName} - Success on attempt ${attempt + 1}`);
       return result;
 
     } catch (error: any) {
@@ -62,7 +62,7 @@ export const executeSapApiWithRetry = async <T>(
       if (axios.isAxiosError(error)) {
         // Handle timeout errors
         if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT' || error.message.includes('timeout')) {
-          console.log(`🔄 ${apiName} Timeout Error - Retrying in ${retryDelay}ms... (${usedTimeout}ms timeout failed)`);
+          // console.log(`🔄 ${apiName} Timeout Error - Retrying in ${retryDelay}ms... (${usedTimeout}ms timeout failed)`);
           await new Promise(resolve => setTimeout(resolve, retryDelay));
           continue;
         }
@@ -75,20 +75,20 @@ export const executeSapApiWithRetry = async <T>(
           error.message.includes('Network Error') ||
           !error.response
         ) {
-          console.log(`🔄 ${apiName} Network Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
+          // console.log(`🔄 ${apiName} Network Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
           await new Promise(resolve => setTimeout(resolve, retryDelay));
           continue;
         }  
         // Handle HTTP error responses (4xx, 5xx) - retry these as well
         if (error.response && error.response.status >= 400) {
-          console.log(`🔄 ${apiName} HTTP Error ${error.response.status} - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
+          // console.log(`🔄 ${apiName} HTTP Error ${error.response.status} - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
           await new Promise(resolve => setTimeout(resolve, retryDelay));
           continue;
         }
       }
 
       // Handle generic errors that might be temporary (parsing, processing, etc.)
-      console.log(`🔄 ${apiName} Generic Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
+      // console.log(`🔄 ${apiName} Generic Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
       await new Promise(resolve => setTimeout(resolve, retryDelay));
       continue;
     }
@@ -103,11 +103,11 @@ const testSAPCredentials = () => {
   const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
   const expectedCredentials = "c2ItZjM5NDViYjctZWFkZi00YjY0LWJiYzQtYTNjY2I0NzE3M2I1IWI0MDUyMjd8aXQtcnQtcmFta3ktdGVzdC10eWR1eTh1aSFiMTgyNzIyOmM0Y2I4MDEzLWQwM2MtNGFjMy05YWVlLTUzZDQ3MzZkNGQ0ZSRtaGUyU2d5WDZRdGx4Sk1YNHBfZ0RKaEFKTGxONVpKNW4wY2pEYXVIZHlBPQ==";
 
-  console.log("🔍 Credential Test:");
-  console.log("- Generated:", credentials);
-  console.log("- Expected: ", expectedCredentials);
-  console.log("- Match:", credentials === expectedCredentials);
-  console.log("- Length match:", credentials.length === expectedCredentials.length);
+  // console.log("🔍 Credential Test:");
+  // console.log("- Generated:", credentials);
+  // console.log("- Expected: ", expectedCredentials);
+  // console.log("- Match:", credentials === expectedCredentials);
+  // console.log("- Length match:", credentials.length === expectedCredentials.length);
 
   return credentials === expectedCredentials;
 };
@@ -117,13 +117,13 @@ export const testSAPRequest = createAsyncThunk(
   "user/testSAPRequest",
   async ({ documentNumber, documentType }: { documentNumber: string; documentType: string }, { rejectWithValue }) => {
     try {
-      console.log("🧪 Testing exact curl request replication...");
+      // console.log("🧪 Testing exact curl request replication...");
 
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
       const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=%27%27`;
 
-      console.log("🌐 Test URL:", url);
-      console.log("🔑 Test Credentials:", credentials);
+      // console.log("🌐 Test URL:", url);
+      // console.log("🔑 Test Credentials:", credentials);
 
       const response = await fetch(url, {
         method: 'GET',
@@ -133,19 +133,19 @@ export const testSAPRequest = createAsyncThunk(
         }
       });
 
-      console.log("📡 Test Response:", {
-        status: response.status,
-        statusText: response.statusText,
-        headers: Object.fromEntries(response.headers.entries()),
-        ok: response.ok
-      });
+      // console.log("📡 Test Response:", {
+      //   status: response.status,
+      //   statusText: response.statusText,
+      //   headers: Object.fromEntries(response.headers.entries()),
+      //   ok: response.ok
+      //   });
 
       if (response.ok) {
         const blob = await response.blob();
-        console.log("📄 Test Blob:", {
-          size: blob.size,
-          type: blob.type
-        });
+        // console.log("📄 Test Blob:", {
+        //   size: blob.size,
+        //   type: blob.type
+        //   });
 
         // Convert to base64 for comparison
         const arrayBuffer = await blob.arrayBuffer();
@@ -161,7 +161,7 @@ export const testSAPRequest = createAsyncThunk(
         };
       } else {
         const errorText = await response.text();
-        console.log("❌ Test Error Response:", errorText);
+        // console.log("❌ Test Error Response:", errorText);
         return {
           success: false,
           status: response.status,
@@ -181,13 +181,13 @@ export const quickSAPTest = createAsyncThunk(
   "user/quickSAPTest",
   async (_, { rejectWithValue }) => {
     try {
-      console.log("🚀 QUICK SAP TEST - Testing with document 3000013727, type S01");
+      // console.log("🚀 QUICK SAP TEST - Testing with document 3000013727, type S01");
 
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
       const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%273000013727%27&DocumentType=%27S01%27&BookingID=%27%27`;
 
-      console.log("🔧 QUICK TEST URL:", url);
-      console.log("🔧 QUICK TEST CREDENTIALS:", credentials);
+      // console.log("🔧 QUICK TEST URL:", url);
+      // console.log("🔧 QUICK TEST CREDENTIALS:", credentials);
 
       const response = await fetch(url, {
         method: 'GET',
@@ -197,11 +197,11 @@ export const quickSAPTest = createAsyncThunk(
         }
       });
 
-      console.log("🔧 QUICK TEST RESULT:", {
-        status: response.status,
-        ok: response.ok,
-        headers: Object.fromEntries(response.headers.entries())
-      });
+      // console.log("🔧 QUICK TEST RESULT:", {
+      //   status: response.status,
+      //   ok: response.ok,
+      //   headers: Object.fromEntries(response.headers.entries())
+      //   });
 
       return {
         status: response.status,
@@ -378,12 +378,12 @@ export interface SAPPaymentDetailsResponse {
 }
 
 const fetchSAPInvoiceDetails = async (documentNumber: string, salesOffice?: string | null): Promise<SAPInvoiceDetail[]> => {
-  console.log(`🚀 Fetching SAP Invoice Details (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
+  // console.log(`🚀 Fetching SAP Invoice Details (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
   return sapApiClient.getInvoiceDetails(documentNumber, salesOffice);
 };
 
 const fetchSAPStatementOfAccount = async (documentNumber: string, salesOffice?: string | null): Promise<SAPStatementOfAccount | null> => {
-  console.log(`🚀 Fetching SAP Statement (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
+  // console.log(`🚀 Fetching SAP Statement (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
   try {
     return await sapApiClient.getStatementOfAccount(documentNumber, salesOffice);
   } catch (error) {
@@ -393,7 +393,7 @@ const fetchSAPStatementOfAccount = async (documentNumber: string, salesOffice?: 
 };
 
 const fetchSAPPaymentDetails = async (documentNumber: string, salesOffice?: string | null): Promise<SAPPaymentDetail[]> => {
-  console.log(`🚀 Fetching SAP Payment Details (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
+  // console.log(`🚀 Fetching SAP Payment Details (OPTIMIZED with caching): ${documentNumber}, salesOffice: ${salesOffice}`);
   return sapApiClient.getPaymentDetails(documentNumber, salesOffice);
 };
 
@@ -405,17 +405,17 @@ export const getSapDocumentList = createAsyncThunk<
   "user/getSapDocumentList",
   async (params, { rejectWithValue }) => {
     try {
-      console.log('Starting getSapDocumentList with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+      // console.log('Starting getSapDocumentList with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
       
       // Use the new dynamic SAP client with salesOffice parameter
       const documentList = await sapApiClient.getAllDocuments(params.documentNumber, params.salesOffice);
       
-      console.log('✅ SAP Document List Success:', {
-        documentNumber: params.documentNumber,
-        salesOffice: params.salesOffice,
-        documentCount: documentList?.length || 0,
-        hasBookingDocumentListSet: !!documentList
-      });
+      // console.log('✅ SAP Document List Success:', {
+      //   documentNumber: params.documentNumber,
+      //   salesOffice: params.salesOffice,
+      //   documentCount: documentList?.length || 0,
+      //   hasBookingDocumentListSet: !!documentList
+      //   });
 
             return {
         documentNumber: params.documentNumber,
@@ -445,7 +445,7 @@ export const getSapDocument = createAsyncThunk<
   "user/getSapDocument",
   async (params, { rejectWithValue }) => {
     try {
-      console.log('Starting getSapDocument with params:', params);
+      // console.log('Starting getSapDocument with params:', params);
       
       // Use the new dynamic SAP client with salesOffice parameter
       // This returns base64 content directly from SAP JSON response
@@ -456,13 +456,13 @@ export const getSapDocument = createAsyncThunk<
         params.salesOffice
       );
       
-      console.log('✅ getSapDocument: Received base64 content:', {
-        documentNumber: params.documentNumber,
-        documentType: params.documentType,
-        salesOffice: params.salesOffice,
-        contentLength: base64Content.length,
-        preview: base64Content.substring(0, 50)
-        });
+      // console.log('✅ getSapDocument: Received base64 content:', {
+      //   documentNumber: params.documentNumber,
+      //   documentType: params.documentType,
+      //   salesOffice: params.salesOffice,
+      //   contentLength: base64Content.length,
+      //   preview: base64Content.substring(0, 50)
+      //   });
 
         return {
         pdfBase64: base64Content,
@@ -483,6 +483,16 @@ export const getSapDocument = createAsyncThunk<
 );
 
 
+// Helper function to add timeout to promises
+const withTimeout = <T>(promise: Promise<T>, timeoutMs: number, errorMessage: string): Promise<T> => {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(errorMessage)), timeoutMs)
+    ),
+  ]);
+};
+
 export const getStatementAccount = createAsyncThunk<
   any,
   { documentNumber: string; salesOffice?: string | null },
@@ -491,11 +501,16 @@ export const getStatementAccount = createAsyncThunk<
   "user/getStatementAccount",
   async (params, { rejectWithValue }) => {
     try {
-      console.log('Starting getStatementAccount with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+      console.log('🔍 Starting getStatementAccount with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
       
-      // Use the new dynamic SAP client - it will default to appropriate SAP instance
-      const statementData = await sapApiClient.getStatementOfAccount(params.documentNumber, params.salesOffice);
-      console.log('✅ getStatementAccount: SAP statement data received:', statementData);
+      // Use the new dynamic SAP client with a 30-second timeout wrapper
+      const statementData = await withTimeout(
+        sapApiClient.getStatementOfAccount(params.documentNumber, params.salesOffice),
+        30000, // 30 seconds timeout
+        `SAP statement request timed out after 30 seconds for document ${params.documentNumber}`
+      );
+      
+      console.log('✅ getStatementAccount: SAP statement data received:', statementData ? 'Data available' : 'No data');
       
       if (statementData) {
         // Return the raw SAP data in the expected format for UnitDetailScreen
@@ -503,13 +518,18 @@ export const getStatementAccount = createAsyncThunk<
           d: statementData
         };
       } else {
-        console.log('No SAP statement data available for documentNumber:', params.documentNumber);
+        console.log('⚠️ No SAP statement data available for documentNumber:', params.documentNumber);
         return {
           d: null
         };
       }
     } catch (error: any) {
       console.error('❌ Error in getStatementAccount:', error);
+      console.error('❌ Error details:', {
+        message: error.message,
+        documentNumber: params.documentNumber,
+        salesOffice: params.salesOffice,
+      });
       return rejectWithValue(error.message || "Failed to fetch SAP statement");
     }
   }
@@ -570,13 +590,13 @@ const calculateDaysOverdue = (dueDate: string, unpaidAmount: string): number => 
 
 // Map SAP invoice to target structure
 const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
-  console.log('🔧 Mapping SAP invoice:', sapInvoice);
+  // console.log('🔧 Mapping SAP invoice:', sapInvoice);
 
   const daysOverdue = calculateDaysOverdue(sapInvoice.DueDate, sapInvoice.UnPaidAmount);
-  console.log('📅 Days overdue calculated:', daysOverdue);
+  // console.log('📅 Days overdue calculated:', daysOverdue);
 
   const status = calculateStatus(sapInvoice.UnPaidAmount, sapInvoice.Amount, daysOverdue);
-  console.log('🏷️ Status calculated:', status);
+  // console.log('🏷️ Status calculated:', status);
 
   const result = {
     unpaid_amount: `₹${sapInvoice.UnPaidAmount}`,
@@ -596,7 +616,7 @@ const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
     }
   };
 
-  console.log('✅ Mapped result:', result);
+  // console.log('✅ Mapped result:', result);
   return result;
 };
 
@@ -628,11 +648,11 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      console.log(`📌 SAP PDF Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
-        documentNumber,
-        documentType,
-        attempt
-      });
+      // console.log(`📌 SAP PDF Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+      //   documentNumber,
+      //   documentType,
+      //   attempt
+      //   });
 
       // Validate input parameters
       if (!documentNumber || documentNumber.trim() === '') {
@@ -643,15 +663,15 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
         throw new Error('Document type is required');
       }
 
-      console.log('🔍 Starting PDF API call for document:', documentNumber, 'type:', documentType);
+      // console.log('🔍 Starting PDF API call for document:', documentNumber, 'type:', documentType);
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      // console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
 
       const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${documentNumber}%27&DocumentType=%27${documentType}%27&BookingID=''`;
-      console.log('🌐 PDF API URL:', url);
+      // console.log('🌐 PDF API URL:', url);
 
       const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
-      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      // console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
@@ -667,16 +687,16 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
       clearTimeout(timeoutId);
 
-      console.log('📡 PDF API Response status:', response.status);
-      console.log('📡 PDF API Response headers:', response.headers);
+      // console.log('📡 PDF API Response status:', response.status);
+      // console.log('📡 PDF API Response headers:', response.headers);
 
       // Handle different response statuses with retry logic
       if (response.status === 500) {
         const errorText = await response.text();
-        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        // console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
 
         if (attempt < MAX_RETRIES) {
-          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          // console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
         } else {
@@ -694,10 +714,10 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
       if (response.status >= 400) {
         const errorText = await response.text();
-        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+        // console.log("📌 SAP Error Response:", errorText.slice(0, 500));
 
         if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
-          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          // console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
         } else {
@@ -707,32 +727,32 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
       // Check if response is JSON (new API format) or direct PDF blob (old format)
       const contentType = response.headers.get('content-type') || '';
-      console.log('📄 Response content-type:', contentType);
+      // console.log('📄 Response content-type:', contentType);
 
       if (contentType.includes('application/json')) {
-        console.log('📄 Detected JSON response - new API format');
+        // console.log('📄 Detected JSON response - new API format');
 
         // Parse JSON response to get media_src URL
         const jsonResponse = await response.json();
-        console.log('📄 JSON response:', jsonResponse);
+        // console.log('📄 JSON response:', jsonResponse);
 
         const mediaSrc = jsonResponse?.d?.__metadata?.media_src;
         const content = jsonResponse?.d?.Content;
 
-        console.log('📄 Media src URL:', mediaSrc);
-        console.log('📄 Content field:', content ? 'Present' : 'Empty');
+        // console.log('📄 Media src URL:', mediaSrc);
+        // console.log('📄 Content field:', content ? 'Present' : 'Empty');
 
         if (content && content.trim() !== '') {
           // If Content field has base64 data, create a simple blob from string
-          console.log('📄 Using base64 content from Content field');
+          // console.log('📄 Using base64 content from Content field');
           const base64Data = content;
 
           try {
             // Create a simple blob that works in React Native
             const blob = new Blob([base64Data], { type: 'application/pdf;base64' } as any);
 
-            console.log('✅ PDF blob created from base64, size:', blob.size, 'bytes');
-            console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
+            // console.log('✅ PDF blob created from base64, size:', blob.size, 'bytes');
+            // console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
             return blob;
           } catch (blobError) {
             console.warn('⚠️ Failed to create blob from base64, falling back to media_src');
@@ -743,7 +763,7 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
         if (mediaSrc) {
           // If no Content but media_src is available, fetch PDF from URL
-          console.log('📄 Fetching PDF from media_src URL:', mediaSrc);
+          // console.log('📄 Fetching PDF from media_src URL:', mediaSrc);
 
           const pdfResponse = await fetch(mediaSrc, {
             method: 'GET',
@@ -757,21 +777,21 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
           }
 
           const blob = await pdfResponse.blob();
-          console.log('✅ PDF blob fetched from media_src, size:', blob.size, 'bytes');
+          // console.log('✅ PDF blob fetched from media_src, size:', blob.size, 'bytes');
           await validatePDFBlob(blob);
-          console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
+          // console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
           return blob;
         } else {
           throw new Error('No PDF content or media_src URL found in response');
         }
       } else {
-        console.log('📄 Detected direct PDF blob response - old API format');
+        // console.log('📄 Detected direct PDF blob response - old API format');
 
         // Handle direct PDF blob response (backward compatibility)
         const blob = await response.blob();
-        console.log('✅ PDF blob received directly, size:', blob.size, 'bytes');
+        // console.log('✅ PDF blob received directly, size:', blob.size, 'bytes');
         await validatePDFBlob(blob);
-        console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
+        // console.log(`🎉 PDF document fetch completed successfully on attempt ${attempt + 1}`);
         return blob;
       }
 
@@ -780,7 +800,7 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
       // Handle AbortError (timeout)
       if (error.name === 'AbortError') {
-        console.log(`🔄 PDF Document Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        // console.log(`🔄 PDF Document Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
         if (attempt < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
@@ -791,7 +811,7 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
 
       // Handle network errors
       if (error.message.includes('Network') || error.message.includes('fetch')) {
-        console.log(`🔄 PDF Document Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        // console.log(`🔄 PDF Document Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
         if (attempt < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
@@ -807,7 +827,7 @@ const fetchPDFDocument = async (documentNumber: string, documentType: string = '
       }
 
       // Generic retry for other errors
-      console.log(`🔄 PDF Document Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      // console.log(`🔄 PDF Document Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
       continue;
     }
@@ -826,12 +846,12 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      console.log(`📌 SAP Payment PDF Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
-        receiptNo,
-        documentType,
-        bookingId,
-        attempt
-      });
+      // console.log(`📌 SAP Payment PDF Document Fetch - Attempt ${attempt + 1}/${MAX_RETRIES + 1}`, {
+      //   receiptNo,
+      //   documentType,
+      //   bookingId,
+      //   attempt
+      //   });
 
       // Validate input parameters
       if (!receiptNo || receiptNo.trim() === '') {
@@ -846,16 +866,16 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
         throw new Error('Booking ID is required');
       }
 
-      console.log('🔍 Starting Payment PDF API call for receipt:', receiptNo, 'type:', documentType, 'booking:', bookingId);
+      // console.log('🔍 Starting Payment PDF API call for receipt:', receiptNo, 'type:', documentType, 'booking:', bookingId);
       const credentials = btoa(`${SAP_USERNAME}:${SAP_PASSWORD}`);
-      console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
+      // console.log('🔑 Credentials encoded:', credentials.substring(0, 20) + '...');
 
       // Use the new BookingDocuments endpoint with ReceiptNo as DocumentNumber
       const url = `${SAP_BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${receiptNo}%27&DocumentType=%27${documentType}%27&BookingID=%27${bookingId}%27`;
-      console.log('🌐 Payment PDF API URL:', url);
+      // console.log('🌐 Payment PDF API URL:', url);
 
       const currentTimeout = TIMEOUTS[attempt] || TIMEOUTS[TIMEOUTS.length - 1];
-      console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
+      // console.log(`⏱️ Using timeout: ${currentTimeout}ms for attempt ${attempt + 1}`);
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), currentTimeout);
@@ -871,16 +891,16 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
       clearTimeout(timeoutId);
 
-      console.log('📡 Payment PDF API Response status:', response.status);
-      console.log('📡 Payment PDF API Response headers:', response.headers);
+      // console.log('📡 Payment PDF API Response status:', response.status);
+      // console.log('📡 Payment PDF API Response headers:', response.headers);
 
       // Handle different response statuses with retry logic
       if (response.status === 500) {
         const errorText = await response.text();
-        console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
+        // console.log("📌 SAP 500 Error Response:", errorText.slice(0, 500));
 
         if (attempt < MAX_RETRIES) {
-          console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          // console.log(`🔄 SAP 500 Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
         } else {
@@ -898,10 +918,10 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
       if (response.status >= 400) {
         const errorText = await response.text();
-        console.log("📌 SAP Error Response:", errorText.slice(0, 500));
+        // console.log("📌 SAP Error Response:", errorText.slice(0, 500));
 
         if (attempt < MAX_RETRIES && (response.status >= 500 || response.status === 429)) {
-          console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+          // console.log(`🔄 SAP Error ${response.status} - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
         } else {
@@ -911,31 +931,31 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
       // Check if response is JSON (new API format) or direct PDF blob (old format)
       const contentType = response.headers.get('content-type') || '';
-      console.log('📄 Payment PDF Response content-type:', contentType);
+      // console.log('📄 Payment PDF Response content-type:', contentType);
 
       if (contentType.includes('application/json')) {
-        console.log('📄 Detected JSON response - new payment API format');
+        // console.log('📄 Detected JSON response - new payment API format');
 
         // Parse JSON response to get media_src URL
         const jsonResponse = await response.json();
-        console.log('📄 Payment JSON response:', jsonResponse);
+        // console.log('📄 Payment JSON response:', jsonResponse);
 
         const mediaSrc = jsonResponse?.d?.__metadata?.media_src;
         const content = jsonResponse?.d?.Content;
 
-        console.log('📄 Payment Media src URL:', mediaSrc);
-        console.log('📄 Payment Content field:', content ? 'Present' : 'Empty');
+        // console.log('📄 Payment Media src URL:', mediaSrc);
+        // console.log('📄 Payment Content field:', content ? 'Present' : 'Empty');
 
         if (content && content.trim() !== '') {
           // If Content field has base64 data, create a simple blob from string
-          console.log('📄 Using base64 content from Payment Content field');
+          // console.log('📄 Using base64 content from Payment Content field');
           const base64Data = content;
 
           try {
             // Create a simple blob that works in React Native
             const blob = new Blob([base64Data], { type: 'application/pdf;base64' } as any);
 
-            console.log('✅ Payment PDF blob created from base64, size:', blob.size, 'bytes');
+            // console.log('✅ Payment PDF blob created from base64, size:', blob.size, 'bytes');
             return blob;
           } catch (blobError) {
             console.warn('⚠️ Failed to create payment blob from base64, falling back to media_src');
@@ -946,7 +966,7 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
         if (mediaSrc) {
           // If no Content but media_src is available, fetch PDF from URL
-          console.log('📄 Fetching payment PDF from media_src URL:', mediaSrc);
+          // console.log('📄 Fetching payment PDF from media_src URL:', mediaSrc);
 
           const pdfResponse = await fetch(mediaSrc, {
             method: 'GET',
@@ -960,20 +980,20 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
           }
 
           const blob = await pdfResponse.blob();
-          console.log('✅ Payment PDF blob fetched from media_src, size:', blob.size, 'bytes');
+          // console.log('✅ Payment PDF blob fetched from media_src, size:', blob.size, 'bytes');
           await validatePDFBlob(blob);
           return blob;
         } else {
           throw new Error('No payment PDF content or media_src URL found in response');
         }
       } else {
-        console.log('📄 Detected direct payment PDF blob response - old API format');
+        // console.log('📄 Detected direct payment PDF blob response - old API format');
 
         // Handle direct PDF blob response (backward compatibility)
         const blob = await response.blob();
-        console.log('✅ Payment PDF blob received directly, size:', blob.size, 'bytes');
+        // console.log('✅ Payment PDF blob received directly, size:', blob.size, 'bytes');
         await validatePDFBlob(blob);
-        console.log(`🎉 Payment PDF fetch completed successfully on attempt ${attempt + 1}`);
+        // console.log(`🎉 Payment PDF fetch completed successfully on attempt ${attempt + 1}`);
         return blob;
       }
 
@@ -982,7 +1002,7 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
       // Handle AbortError (timeout)
       if (error.name === 'AbortError') {
-        console.log(`🔄 Payment PDF Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        // console.log(`🔄 Payment PDF Timeout Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
         if (attempt < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
@@ -993,7 +1013,7 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
 
       // Handle network errors
       if (error.message.includes('Network') || error.message.includes('fetch')) {
-        console.log(`🔄 Payment PDF Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+        // console.log(`🔄 Payment PDF Network Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
         if (attempt < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
           continue;
@@ -1009,7 +1029,7 @@ const fetchPaymentDocumentPDF = async (receiptNo: string, documentType: string =
       }
 
       // Generic retry for other errors
-      console.log(`🔄 Payment PDF Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
+      // console.log(`🔄 Payment PDF Generic Error - Retrying in ${RETRY_DELAYS[attempt]}ms...`);
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
       continue;
     }
@@ -1026,7 +1046,7 @@ export const fetchInvoicePDF = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/fetchInvoicePDF`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting fetchInvoicePDF with params:', params);
+    // console.log('Starting fetchInvoicePDF with params:', params);
     
     // Use the new dynamic SAP client with salesOffice parameter
     // This returns base64 content directly from SAP JSON response
@@ -1037,12 +1057,12 @@ export const fetchInvoicePDF = createAsyncThunk<
       params.salesOffice
     );
     
-    console.log('✅ fetchInvoicePDF: Received base64 content:', {
-      documentNumber: params.documentNumber,
-      documentType: params.documentType,
-      salesOffice: params.salesOffice,
-      contentLength: base64Content.length
-    });
+    // console.log('✅ fetchInvoicePDF: Received base64 content:', {
+    //   documentNumber: params.documentNumber,
+    //   documentType: params.documentType,
+    //   salesOffice: params.salesOffice,
+    //   contentLength: base64Content.length
+    //   });
     
     return base64Content;
   } catch (error: any) {
@@ -1058,7 +1078,7 @@ export const fetchPaymentPDF = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/fetchPaymentPDF`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting fetchPaymentPDF with params:', params);
+    // console.log('Starting fetchPaymentPDF with params:', params);
     
     // Use the new dynamic SAP client with salesOffice parameter
     // This returns base64 content directly from SAP JSON response
@@ -1069,13 +1089,13 @@ export const fetchPaymentPDF = createAsyncThunk<
       params.salesOffice
     );
     
-    console.log('✅ fetchPaymentPDF: Received base64 content:', {
-      receiptNo: params.receiptNo,
-      documentType: params.documentType,
-      bookingId: params.bookingId,
-      salesOffice: params.salesOffice,
-      contentLength: base64Content.length
-    });
+    // console.log('✅ fetchPaymentPDF: Received base64 content:', {
+    //   receiptNo: params.receiptNo,
+    //   documentType: params.documentType,
+    //   bookingId: params.bookingId,
+    //   salesOffice: params.salesOffice,
+    //   contentLength: base64Content.length
+    //   });
     
     return base64Content;
   } catch (error: any) {
@@ -1343,7 +1363,7 @@ export const getProjectUpdates = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/getProjectUpdates`, async (params, { rejectWithValue }) => {
   try {
-    console.log('params', params)
+    // console.log('params', params)
     const response = await SF_APIS.get(
       `apexrest/projectUpdates?projectName=${params.projectName}`,
     );
@@ -1392,7 +1412,7 @@ export const getEvents = createAsyncThunk<
 >(`${USER}/getEvents`, async (params, { rejectWithValue }) => {
   try {
     const response = await SF_APIS.get(`apexrest/events`);
-    console.log('getEvents res', response);
+    // console.log('getEvents res', response);
     return response.data as EventsResponse;
   } catch (error: any) {
     return rejectWithValue(error);
@@ -1459,7 +1479,7 @@ export const scheduleVisit = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/scheduleVisit`, async (params, { rejectWithValue }) => {
   try {
-    console.log('scheduleparams==========', params);
+    // console.log('scheduleparams==========', params);
     const response = await SF_APIS.post(`apexrest/visits`, params);
     return response.data as Visits;
   } catch (error: any) {
@@ -1760,7 +1780,7 @@ export const getInvoices = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/getInvoices`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getInvoices with params:', params);
+    // console.log('Starting getInvoices with params:', params);
 
     // Step 1: Fetch the main invoice data from the existing API
     const filterParam = params.filter ? `&monthFilter=${params.filter}` : '';
@@ -1769,7 +1789,7 @@ export const getInvoices = createAsyncThunk<
     );
 
     const mainInvoiceData = response.data;
-    console.log('Main invoice data:', mainInvoiceData);
+    // console.log('Main invoice data:', mainInvoiceData);
 
     // Step 2: Handle the actual API response structure
     const mergedInvoices = [];
@@ -1777,37 +1797,37 @@ export const getInvoices = createAsyncThunk<
     // The API returns { UpdatedInvoice: [...], invoices: [...] }
     // We need to process each UpdatedInvoice and create merged data
     const updatedInvoices = mainInvoiceData.UpdatedInvoice || [];
-    console.log('UpdatedInvoice array:', updatedInvoices);
+    // console.log('UpdatedInvoice array:', updatedInvoices);
 
     for (const updatedInvoice of updatedInvoices) {
-      console.log('Processing UpdatedInvoice:', updatedInvoice);
+      // console.log('Processing UpdatedInvoice:', updatedInvoice);
 
       const sapInvoices = [];
 
       // Only try to fetch SAP details if SapId is available
       if (updatedInvoice.SapId && updatedInvoice.SapId.trim() !== '') {
         // Fetch SAP details for this SapId with correct salesOffice
-        console.log('Fetching SAP details for SapId:', updatedInvoice.SapId, 'with salesOffice:', updatedInvoice.salesOffice);
+        // console.log('Fetching SAP details for SapId:', updatedInvoice.SapId, 'with salesOffice:', updatedInvoice.salesOffice);
         try {
           const sapDetails = await fetchSAPInvoiceDetails(updatedInvoice.SapId, updatedInvoice.salesOffice);
-          console.log('SAP details received:', sapDetails);
-          console.log('SAP details type:', typeof sapDetails);
-          console.log('SAP details is array:', Array.isArray(sapDetails));
-          console.log('SAP details length:', sapDetails?.length);
+          // console.log('SAP details received:', sapDetails);
+          // console.log('SAP details type:', typeof sapDetails);
+          // console.log('SAP details is array:', Array.isArray(sapDetails));
+          // console.log('SAP details length:', sapDetails?.length);
 
           if (sapDetails && sapDetails.length > 0) {
             const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
-            console.log('Mapped SAP invoices:', mappedSapInvoices);
+            // console.log('Mapped SAP invoices:', mappedSapInvoices);
             sapInvoices.push(...mappedSapInvoices);
           } else {
-            console.log('No SAP data available for SapId:', updatedInvoice.SapId);
-            console.log('SAP details was falsy or empty array');
+            // console.log('No SAP data available for SapId:', updatedInvoice.SapId);
+            // console.log('SAP details was falsy or empty array');
           }
         } catch (sapError) {
           console.error('Error fetching SAP details for SapId:', updatedInvoice.SapId, sapError);
         }
       } else {
-        console.log('Skipping SAP fetch for UpdatedInvoice with empty SapId:', updatedInvoice);
+        // console.log('Skipping SAP fetch for UpdatedInvoice with empty SapId:', updatedInvoice);
       }
 
       // Create the merged invoice object - always create it even if no SAP data
@@ -1841,12 +1861,12 @@ export const getInvoices = createAsyncThunk<
         UpdatedInvoice: [updatedInvoice]
       };
 
-      console.log('Merged invoice created:', mergedInvoice);
+      // console.log('Merged invoice created:', mergedInvoice);
       mergedInvoices.push(mergedInvoice);
     }
 
     const result = { invoices: mergedInvoices };
-    console.log('Final result:', result);
+    // console.log('Final result:', result);
     return result;
   } catch (error: any) {
     console.error('Error in getInvoices:', error);
@@ -1861,15 +1881,15 @@ export const getInvoicesForDocument = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/getInvoicesForDocument`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getInvoicesForDocument with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+    // console.log('Starting getInvoicesForDocument with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
 
     // Fetch SAP invoice details for the specific document number
     const sapDetails = await fetchSAPInvoiceDetails(params.documentNumber, params.salesOffice);
-    console.log('SAP details received:', sapDetails);
+    // console.log('SAP details received:', sapDetails);
 
     if (sapDetails && sapDetails.length > 0) {
       const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
-      console.log('Mapped SAP invoices:', mappedSapInvoices);
+      // console.log('Mapped SAP invoices:', mappedSapInvoices);
 
       // Create the invoice object structure similar to getInvoices
       const invoiceData = {
@@ -1883,10 +1903,10 @@ export const getInvoicesForDocument = createAsyncThunk<
         }
       };
 
-      console.log('Invoice data created:', invoiceData);
+      // console.log('Invoice data created:', invoiceData);
       return invoiceData;
     } else {
-      console.log('No SAP data available for documentNumber:', params.documentNumber);
+      // console.log('No SAP data available for documentNumber:', params.documentNumber);
       return {
         details: {
           status_filters: ["Paid", "Overdue", "Unpaid"],
@@ -1957,11 +1977,11 @@ export const getSAPStatementOfAccount = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/getSAPStatementOfAccount`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getSAPStatementOfAccount with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+    // console.log('Starting getSAPStatementOfAccount with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
 
     // Fetch SAP statement data for the specific document number
     const statementData = await fetchSAPStatementOfAccount(params.documentNumber, params.salesOffice);
-    console.log('SAP statement data received:', statementData);
+    // console.log('SAP statement data received:', statementData);
 
     if (statementData) {
       // Extract all the required fields from SAP response
@@ -2011,10 +2031,10 @@ export const getSAPStatementOfAccount = createAsyncThunk<
         interestAmount: statementData.InterestAmount
       };
 
-      console.log('Statement info extracted:', statementInfo);
+      // console.log('Statement info extracted:', statementInfo);
       return statementInfo;
     } else {
-      console.log('No SAP statement data available for documentNumber:', params.documentNumber);
+      // console.log('No SAP statement data available for documentNumber:', params.documentNumber);
       return {
         // Payment summary fields
         totalCost: "0.00",
@@ -2074,25 +2094,25 @@ export const getSAPPaymentDetails = createAsyncThunk<
   { rejectValue: any }
 >(`${USER}/getSAPPaymentDetails`, async (params, { rejectWithValue }) => {
   try {
-    console.log('Starting getSAPPaymentDetails with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
+    // console.log('Starting getSAPPaymentDetails with documentNumber:', params.documentNumber, 'salesOffice:', params.salesOffice);
 
     // Fetch SAP payment details for the specific document number
     const paymentDetails = await fetchSAPPaymentDetails(params.documentNumber, params.salesOffice);
-    console.log('SAP payment details received:', paymentDetails);
-    console.log('🔍 Payment details count:', paymentDetails?.length);
+    // console.log('SAP payment details received:', paymentDetails);
+    // console.log('🔍 Payment details count:', paymentDetails?.length);
     if (paymentDetails && paymentDetails.length > 0) {
-      console.log('🔍 First payment complete object:', JSON.stringify(paymentDetails[0], null, 2));
+      // console.log('🔍 First payment complete object:', JSON.stringify(paymentDetails[0], null, 2));
     }
 
     if (paymentDetails && paymentDetails.length > 0) {
       // Transform the payment details to match the expected structure
       const transformedPaymentDetails = paymentDetails.map((payment: SAPPaymentDetail, index: number) => {
         // Debug: Log the raw payment data to see what fields are available
-        console.log(`🔍 Raw payment item ${index}:`, payment);
-        console.log(`🔍 Payment Description: "${payment.Description}"`);
-        console.log(`🔍 Payment ReceiptNo: "${payment.ReceiptNo}"`);
-        console.log(`🔍 Payment Amount: "${payment.Amount}"`);
-        console.log(`🔍 Available payment fields:`, Object.keys(payment));
+        // console.log(`🔍 Raw payment item ${index}:`, payment);
+        // console.log(`🔍 Payment Description: "${payment.Description}"`);
+        // console.log(`🔍 Payment ReceiptNo: "${payment.ReceiptNo}"`);
+        // console.log(`🔍 Payment Amount: "${payment.Amount}"`);
+        // console.log(`🔍 Available payment fields:`, Object.keys(payment));
         
         const daysOverdue = calculateDaysOverdue(payment.DueDate, payment.UnPaidAmount);
         const status = calculateStatus(payment.UnPaidAmount, payment.Amount, daysOverdue);
@@ -2104,7 +2124,7 @@ export const getSAPPaymentDetails = createAsyncThunk<
           const amount = parseFloat(payment.Amount);
           const formattedAmount = `₹${amount.toLocaleString('en-IN')}`;
           title = `Payment of ${formattedAmount}`;
-          console.log(`ℹ️  Generated fallback title: "${title}" (Description was empty)`);
+          // console.log(`ℹ️  Generated fallback title: "${title}" (Description was empty)`);
         }
 
         const transformed = {
@@ -2122,11 +2142,11 @@ export const getSAPPaymentDetails = createAsyncThunk<
           }
         };
         
-        console.log(`🔍 Transformed payment item ${index}:`, transformed);
+        // console.log(`🔍 Transformed payment item ${index}:`, transformed);
         return transformed;
       });
 
-      console.log('Transformed payment details:', transformedPaymentDetails);
+      // console.log('Transformed payment details:', transformedPaymentDetails);
 
       const paymentData = {
         details: {
@@ -2139,10 +2159,10 @@ export const getSAPPaymentDetails = createAsyncThunk<
         }
       };
 
-      console.log('Payment data created:', paymentData);
+      // console.log('Payment data created:', paymentData);
       return paymentData;
     } else {
-      console.log('No SAP payment details available for documentNumber:', params.documentNumber);
+      // console.log('No SAP payment details available for documentNumber:', params.documentNumber);
       return {
         details: {
           status_filters: ["Paid", "Overdue", "Unpaid", "Partially Paid"],
@@ -2241,11 +2261,11 @@ export const getHandoverData = createAsyncThunk<
   { rejectValue: string }
 >(`${USER}/getHandoverData`, async ({ userEmail }, { rejectWithValue }) => {
   try {
-    console.log('userEmail', userEmail);
+    // console.log('userEmail', userEmail);
     const response = await SF_APIS.get(
       `apexrest/handover?userEmail=${userEmail}`,
     );
-    console.log('getHandoverData response', response);
+    // console.log('getHandoverData response', response);
     return response.data.projects;
   } catch (error: any) {
     return rejectWithValue(error.message || 'Failed to fetch handover data');
@@ -2273,7 +2293,7 @@ export const updateHandover = createAsyncThunk(
         `/apexrest/handover?userEmail=${userEmail}&handover_id=${handover_id}`,
         { line_items },
       );
-      console.log('response', response);
+      // console.log('response', response);
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data || error.message);
@@ -2410,7 +2430,7 @@ export const getUnitList = createAsyncThunk<
       `apexrest/UnitDetails?userEmail=${params.userEmail}`
 
     );
-    console.log('res', response)
+    // console.log('res', response)
     return response.data as UnitDetailsResponse;
   } catch (error: any) {
     return rejectWithValue(error?.message || 'Something went wrong');
@@ -2506,7 +2526,7 @@ export const getUnitDetails = createAsyncThunk<
     const response = await SF_APIS.get(
       `apexrest/UnitDetails?userEmail=${params.userEmail}&bookingId=${params?.booking_Id}`
     );
-    console.log('res', response)
+    // console.log('res', response)
     return response.data as UnitDetailsResponse1;
   } catch (error: any) {
     return rejectWithValue(error?.message || 'Something went wrong');
@@ -2543,14 +2563,14 @@ export const getNewHandoverData = createAsyncThunk<
   { rejectValue: string }
 >(`${USER}/getNewHandoverData`, async ({ userEmail, selectedProject }, { rejectWithValue }) => {
   try {
-    console.log('=== getNewHandoverData START ===');
-    console.log('Parameters received:', { userEmail, selectedProject });
-    console.log('Parameter types:', {
-      userEmailType: typeof userEmail,
-      selectedProjectType: typeof selectedProject,
-      userEmailLength: userEmail?.length,
-      selectedProjectLength: selectedProject?.length
-    });
+    // console.log('=== getNewHandoverData START ===');
+    // console.log('Parameters received:', { userEmail, selectedProject });
+    // console.log('Parameter types:', {
+    //   userEmailType: typeof userEmail,
+    //   selectedProjectType: typeof selectedProject,
+    //   userEmailLength: userEmail?.length,
+    //   selectedProjectLength: selectedProject?.length
+    //   });
 
     // Validate inputs
     if (!userEmail || !selectedProject) {
@@ -2561,7 +2581,7 @@ export const getNewHandoverData = createAsyncThunk<
 
     // Special handling for Ramky One Orbit - test if it's a known issue
     if (selectedProject === 'Ramky One Orbit') {
-      console.log('🔍 SPECIAL DEBUG: Requesting Ramky One Orbit - this might be problematic');
+      // console.log('🔍 SPECIAL DEBUG: Requesting Ramky One Orbit - this might be problematic');
     }
 
     const timestamp = Date.now(); // Add timestamp to prevent caching
@@ -2580,136 +2600,136 @@ export const getNewHandoverData = createAsyncThunk<
     // Special handling for Ramky One Orbit - try direct URL first
     if (selectedProject === 'Ramky One Orbit') {
       try {
-        console.log('🔄 Trying direct URL for Ramky One Orbit...');
+        // console.log('🔄 Trying direct URL for Ramky One Orbit...');
         const directResponse = await axios.get(directUrl, {
           headers: {
             'Authorization': `Bearer ${await AsyncStorage.getItem('SFDC_AUTH_TOKEN')}`,
             'Content-Type': 'application/json'
           }
         });
-        console.log('Direct URL response for Ramky One Orbit:', {
-          requested: selectedProject,
-          received: directResponse.data?.projectDetails?.projectName,
-          match: selectedProject === directResponse.data?.projectDetails?.projectName
-        });
+        // console.log('Direct URL response for Ramky One Orbit:', {
+        //   requested: selectedProject,
+        //   received: directResponse.data?.projectDetails?.projectName,
+        //   match: selectedProject === directResponse.data?.projectDetails?.projectName
+        //   });
         if (directResponse.data?.projectDetails?.projectName === selectedProject) {
-          console.log('Direct URL worked for Ramky One Orbit! Using direct response.');
+          // console.log('Direct URL worked for Ramky One Orbit! Using direct response.');
           return directResponse.data;
         }
       } catch (directError) {
-        console.log('Direct URL retry failed for Ramky One Orbit:', directError);
+        // console.log('Direct URL retry failed for Ramky One Orbit:', directError);
       }
     }
 
-    console.log('URL construction:', {
-      originalProject: selectedProject,
-      encodedProject: encodedProject,
-      finalUrl: url,
-      alternativeUrl: alternativeUrl,
-      unencodedUrl: unencodedUrl,
-      timestamp: timestamp
-    });
+    // console.log('URL construction:', {
+    //   originalProject: selectedProject,
+    //   encodedProject: encodedProject,
+    //   finalUrl: url,
+    //   alternativeUrl: alternativeUrl,
+    //   unencodedUrl: unencodedUrl,
+    //   timestamp: timestamp
+    //   });
 
     // Compare with curl request
     const curlEquivalent = `${SFDC_HANDOVER_ENDPOINT}?userEmail=${userEmail}&selectedProject=${encodedProject}`;
-    console.log('🔗 CURL EQUIVALENT:', curlEquivalent);
-    console.log('🔗 OUR URL:', url);
-    console.log('🔗 URL MATCH:', curlEquivalent.includes(encodedProject) && url.includes(encodedProject));
+    // console.log('🔗 CURL EQUIVALENT:', curlEquivalent);
+    // console.log('🔗 OUR URL:', url);
+    // console.log('🔗 URL MATCH:', curlEquivalent.includes(encodedProject) && url.includes(encodedProject));
 
-    console.log('🔗 DIRECT URL:', directUrl);
+    // console.log('🔗 DIRECT URL:', directUrl);
 
     const response = await SF_APIS.get(url);
 
-    console.log('🔍 RESPONSE ANALYSIS:');
-    console.log('- Response received:', !!response);
-    console.log('- Response data:', !!response.data);
-    console.log('- Project details:', !!response.data?.projectDetails);
-    console.log('- Project name:', response.data?.projectDetails?.projectName);
-    console.log('- Requested project:', selectedProject);
-    console.log('- Mismatch condition:', response.data?.projectDetails?.projectName !== selectedProject);
+    // console.log('🔍 RESPONSE ANALYSIS:');
+    // console.log('- Response received:', !!response);
+    // console.log('- Response data:', !!response.data);
+    // console.log('- Project details:', !!response.data?.projectDetails);
+    // console.log('- Project name:', response.data?.projectDetails?.projectName);
+    // console.log('- Requested project:', selectedProject);
+    // console.log('- Mismatch condition:', response.data?.projectDetails?.projectName !== selectedProject);
 
     // If the response doesn't match, try the unencoded URL
     if (response.data?.projectDetails?.projectName !== selectedProject) {
-      console.log('Project mismatch detected, trying alternative URLs...');
+      // console.log('Project mismatch detected, trying alternative URLs...');
 
       // Try direct URL first (bypass baseURL configuration)
       try {
-        console.log('🔄 Trying direct URL...');
+        // console.log('🔄 Trying direct URL...');
         const directResponse = await axios.get(directUrl, {
           headers: {
             'Authorization': `Bearer ${await AsyncStorage.getItem('SFDC_AUTH_TOKEN')}`,
             'Content-Type': 'application/json'
           }
         });
-        console.log('Direct URL response:', {
-          requested: selectedProject,
-          received: directResponse.data?.projectDetails?.projectName,
-          match: selectedProject === directResponse.data?.projectDetails?.projectName
-        });
+        // console.log('Direct URL response:', {
+        //   requested: selectedProject,
+        //   received: directResponse.data?.projectDetails?.projectName,
+        //   match: selectedProject === directResponse.data?.projectDetails?.projectName
+        //   });
         if (directResponse.data?.projectDetails?.projectName === selectedProject) {
-          console.log('Direct URL worked! Using direct response.');
+          // console.log('Direct URL worked! Using direct response.');
           return directResponse.data;
         }
       } catch (directError) {
-        console.log('Direct URL retry failed:', directError);
+        // console.log('Direct URL retry failed:', directError);
       }
 
       // Try unencoded URL
       try {
         const retryResponse = await SF_APIS.get(unencodedUrl);
-        console.log('Unencoded URL response:', {
-          requested: selectedProject,
-          received: retryResponse.data?.projectDetails?.projectName,
-          match: selectedProject === retryResponse.data?.projectDetails?.projectName
-        });
+        // console.log('Unencoded URL response:', {
+        //   requested: selectedProject,
+        //   received: retryResponse.data?.projectDetails?.projectName,
+        //   match: selectedProject === retryResponse.data?.projectDetails?.projectName
+        //   });
         if (retryResponse.data?.projectDetails?.projectName === selectedProject) {
-          console.log('Unencoded URL worked! Using retry response.');
+          // console.log('Unencoded URL worked! Using retry response.');
           return retryResponse.data;
         }
       } catch (retryError) {
-        console.log('Unencoded URL retry failed:', retryError);
+        // console.log('Unencoded URL retry failed:', retryError);
       }
 
       // Try alternative parameter name
       try {
         const altResponse = await SF_APIS.get(alternativeUrl);
-        console.log('Alternative URL response:', {
-          requested: selectedProject,
-          received: altResponse.data?.projectDetails?.projectName,
-          match: selectedProject === altResponse.data?.projectDetails?.projectName
-        });
+        // console.log('Alternative URL response:', {
+        //   requested: selectedProject,
+        //   received: altResponse.data?.projectDetails?.projectName,
+        //   match: selectedProject === altResponse.data?.projectDetails?.projectName
+        //   });
         if (altResponse.data?.projectDetails?.projectName === selectedProject) {
-          console.log('Alternative URL worked! Using alt response.');
+          // console.log('Alternative URL worked! Using alt response.');
           return altResponse.data;
         }
       } catch (altError) {
-        console.log('Alternative URL retry failed:', altError);
+        // console.log('Alternative URL retry failed:', altError);
       }
     }
 
-    console.log('=== API RESPONSE ===');
-    console.log('Response status:', response.status);
-    console.log('Response headers:', response.headers);
-    console.log('Response data:', response.data);
-    console.log('Project comparison:', {
-      requested: selectedProject,
-      received: response.data?.projectDetails?.projectName,
-      match: selectedProject === response.data?.projectDetails?.projectName
-    });
+    // console.log('=== API RESPONSE ===');
+    // console.log('Response status:', response.status);
+    // console.log('Response headers:', response.headers);
+    // console.log('Response data:', response.data);
+    // console.log('Project comparison:', {
+    //   requested: selectedProject,
+    //   received: response.data?.projectDetails?.projectName,
+    //   match: selectedProject === response.data?.projectDetails?.projectName
+    //   });
 
     // Additional debugging for project mismatch
     if (response.data?.projectDetails?.projectName !== selectedProject) {
-      console.log('🚨 PROJECT MISMATCH ANALYSIS:');
-      console.log('- Requested project:', selectedProject);
-      console.log('- Received project:', response.data?.projectDetails?.projectName);
-      console.log('- Available projects in response:', response.data?.projectName);
-      console.log('- Full response structure:', JSON.stringify(response.data, null, 2));
+      // console.log('🚨 PROJECT MISMATCH ANALYSIS:');
+      // console.log('- Requested project:', selectedProject);
+      // console.log('- Received project:', response.data?.projectDetails?.projectName);
+      // console.log('- Available projects in response:', response.data?.projectName);
+      // console.log('- Full response structure:', JSON.stringify(response.data, null, 2));
 
       // Check if the API returns multiple projects and we need to filter
       if (response.data?.projectName && Array.isArray(response.data.projectName)) {
-        console.log('📋 Available projects from API:', response.data.projectName);
+        // console.log('📋 Available projects from API:', response.data.projectName);
         const hasRequestedProject = response.data.projectName.includes(selectedProject);
-        console.log(`- Does API have ${selectedProject}?`, hasRequestedProject);
+        // console.log(`- Does API have ${selectedProject}?`, hasRequestedProject);
       }
     }
     // Final validation: ensure the response matches the requested project
@@ -2737,7 +2757,7 @@ export const getNewHandoverData = createAsyncThunk<
       // The component will handle this gracefully
     }
 
-    console.log('=== getNewHandoverData END ===');
+    // console.log('=== getNewHandoverData END ===');
 
     return response.data;
   } catch (error: any) {
@@ -2767,12 +2787,12 @@ export const submitHandoverData = createAsyncThunk<
   { rejectValue: string }
 >(`${USER}/submitHandoverData`, async (payload, { rejectWithValue }) => {
   try {
-    console.log('submitHandoverData payload', payload);
+    // console.log('submitHandoverData payload', payload);
     const response = await SF_APIS.post(
       `/apexrest/handover`,
       payload,
     );
-    console.log('submitHandoverData response', response);
+    // console.log('submitHandoverData response', response);
     return response.data;
   } catch (error: any) {
     return rejectWithValue(error.message || 'Failed to submit handover data');
@@ -2824,7 +2844,7 @@ export const getAppVersion = createAsyncThunk<AppVersion, void>(
         },
       };
 
-      console.log("Parsed Firestore version ---->", version);
+      // console.log("Parsed Firestore version ---->", version);
 
       return version;
     } catch (error: any) {
@@ -2853,12 +2873,12 @@ export const getMaintainaceInfo = createAsyncThunk<
         .doc("maintenanceInfo")
         .get();
 
-      console.log("firebaseSnapshot", firebaseSnapshot);
+      // console.log("firebaseSnapshot", firebaseSnapshot);
 
       const response = firebaseSnapshot.data() as MaintenanceInfo | undefined;
       return response ?? null;
     } catch (error: any) {
-      console.log("Error: ", error);
+      // console.log("Error: ", error);
       return rejectWithValue(error.message ?? "Unknown error");
     }
   }
@@ -2900,20 +2920,20 @@ export const uploadTDSDocument = createAsyncThunk<
       return rejectWithValue('File size too large. Maximum size is 10MB.');
     }
 
-    console.log('uploadTDSDocument payload:', {
-      userEmail: payload.userEmail,
-      projectName: payload.projectName,
-      invoiceNumber: payload.invoiceNumber,
-      fileBodyLength: payload.fileBody.length,
-      estimatedFileSize: `${Math.round(estimatedOriginalSize / 1024)}KB`
-    });
+    // console.log('uploadTDSDocument payload:', {
+    //   userEmail: payload.userEmail,
+    //   projectName: payload.projectName,
+    //   invoiceNumber: payload.invoiceNumber,
+    //   fileBodyLength: payload.fileBody.length,
+    //   estimatedFileSize: `${Math.round(estimatedOriginalSize / 1024)}KB`
+    //   });
 
     const response = await SF_APIS.post(
       `/apexrest/TDSDocument`,
       payload,
     );
 
-    console.log('uploadTDSDocument response:', response.data);
+    // console.log('uploadTDSDocument response:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('uploadTDSDocument error:', error);
@@ -2952,7 +2972,7 @@ export const deleteAccount = createAsyncThunk<
         `apexrest/userLogin`, 
         params
       );
-      console.log('account deleted successfully',response.data)
+      // console.log('account deleted successfully',response.data)
       return { message: response.data } as DeleteAccountResponse;
     } catch (error: any) {
       return rejectWithValue(error?.message || 'Something went wrong');

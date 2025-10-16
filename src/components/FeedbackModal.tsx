@@ -54,7 +54,7 @@ const FeedbackModal = ({
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = (values: any) => {
-    console.log('Form values:', values);
+    // console.log('Form values:', values);
     const params = {
       email: values.email,
       phone: values.mobile,
@@ -66,7 +66,7 @@ const FeedbackModal = ({
     dispatch(postFaceIssue(params))
       .unwrap()
       .then(response => {
-        console.log('response---->', response);
+        // console.log('response---->', response);
 
         Alert.alert(
           'Submitted Successfully',

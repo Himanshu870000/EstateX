@@ -76,7 +76,7 @@ const ContactUs = () => {
       setContacts(selected?.property || []);
     }
   };
-  console.log('projectNames', projectNames);
+  // console.log('projectNames', projectNames);
 
   return (
     <View style={styles.container}>

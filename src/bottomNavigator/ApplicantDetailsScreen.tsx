@@ -17,7 +17,7 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
   const styles = style(colors);
 
   const {data} = route.params;
-  console.log('data---->', data);
+  // console.log('data---->', data);
 
  // utils/masking.js (or inline)
 const maskLast4 = (val) => {

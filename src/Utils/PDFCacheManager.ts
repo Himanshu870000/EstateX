@@ -94,7 +94,7 @@ class PDFCacheManager {
       const dirExists = await ReactNativeBlobUtil.fs.exists(this.cacheDir);
       if (!dirExists) {
         await ReactNativeBlobUtil.fs.mkdir(this.cacheDir);
-        console.log('📁 PDF Cache: Created cache directory:', this.cacheDir);
+        // console.log('📁 PDF Cache: Created cache directory:', this.cacheDir);
       }
 
       // Load metadata if it exists
@@ -105,7 +105,7 @@ class PDFCacheManager {
         await this.performCleanup();
       }
 
-      console.log('🚀 PDF Cache: Initialized successfully');
+      // console.log('🚀 PDF Cache: Initialized successfully');
     } catch (error) {
       console.error('❌ PDF Cache: Failed to initialize:', error);
     }
@@ -118,7 +118,7 @@ class PDFCacheManager {
         const metadataContent = await ReactNativeBlobUtil.fs.readFile(this.metadataFile, 'utf8');
         const metadata = JSON.parse(metadataContent);
         this.cacheStats = { ...this.cacheStats, ...metadata.stats };
-        console.log('📊 PDF Cache: Loaded metadata:', this.cacheStats);
+        // console.log('📊 PDF Cache: Loaded metadata:', this.cacheStats);
       }
     } catch (error) {
       console.warn('⚠️ PDF Cache: Failed to load metadata:', error);
@@ -175,7 +175,7 @@ class PDFCacheManager {
 
       const fileExists = await ReactNativeBlobUtil.fs.exists(cacheFile);
       if (!fileExists) {
-        console.log('📄 PDF Cache: Cache miss for', cacheKey);
+        // console.log('📄 PDF Cache: Cache miss for', cacheKey);
         return null;
       }
 
@@ -187,7 +187,7 @@ class PDFCacheManager {
       const now = Date.now();
       const ttlMs = this.config.ttlDays * 24 * 60 * 60 * 1000;
       if (now - cachedPDF.cachedAt > ttlMs) {
-        console.log('📄 PDF Cache: Cache expired for', cacheKey);
+        // console.log('📄 PDF Cache: Cache expired for', cacheKey);
         await this.removeCachedPDF(documentNumber, documentType);
         return null;
       }
@@ -204,7 +204,7 @@ class PDFCacheManager {
       // Handle file-based storage
       if (cachedPDF.filePath && await ReactNativeBlobUtil.fs.exists(cachedPDF.filePath)) {
         try {
-          console.log('📄 PDF Cache: Loading from file storage...');
+          // console.log('📄 PDF Cache: Loading from file storage...');
           onProgress?.(10);
           
           // Read file in chunks for large files
@@ -227,7 +227,7 @@ class PDFCacheManager {
       // Restore data if needed (simple decompression)
       if (cachedPDF.isCompressed && this.config.enableCompression) {
         try {
-          console.log('📄 PDF Cache: Restoring optimized PDF data...');
+          // console.log('📄 PDF Cache: Restoring optimized PDF data...');
           onProgress?.(70);
           
           // Simple restoration by adding back padding if needed
@@ -236,7 +236,7 @@ class PDFCacheManager {
             base64Data += '='.repeat(paddingNeeded);
           }
           
-          console.log(`📄 PDF Cache: Restored from ${cachedPDF.compressedSize} to ${cachedPDF.originalSize} bytes`);
+          // console.log(`📄 PDF Cache: Restored from ${cachedPDF.compressedSize} to ${cachedPDF.originalSize} bytes`);
           onProgress?.(90);
         } catch (decompressError) {
           console.warn('⚠️ PDF Cache: Restoration failed, removing corrupted cache:', decompressError);
@@ -253,7 +253,7 @@ class PDFCacheManager {
       }
 
       const loadTime = Date.now() - startTime;
-      console.log(`📄 PDF Cache: Progressive cache hit for ${cacheKey} (${loadTime}ms)`);
+      // console.log(`📄 PDF Cache: Progressive cache hit for ${cacheKey} (${loadTime}ms)`);
       
       onProgress?.(100);
       
@@ -284,7 +284,7 @@ class PDFCacheManager {
       const chunkSize = this.config.chunkSize;
       const totalChunks = Math.ceil(fileSize / chunkSize);
       
-      console.log(`📄 PDF Cache: Reading file in ${totalChunks} chunks (${chunkSize} bytes each)`);
+      // console.log(`📄 PDF Cache: Reading file in ${totalChunks} chunks (${chunkSize} bytes each)`);
       
       let result = '';
       let processedBytes = 0;
@@ -361,7 +361,7 @@ class PDFCacheManager {
 
       const fileExists = await ReactNativeBlobUtil.fs.exists(cacheFile);
       if (!fileExists) {
-        console.log('📄 PDF Cache: Cache miss for', cacheKey);
+        // console.log('📄 PDF Cache: Cache miss for', cacheKey);
         return null;
       }
 
@@ -373,7 +373,7 @@ class PDFCacheManager {
       const now = Date.now();
       const ttlMs = this.config.ttlDays * 24 * 60 * 60 * 1000;
       if (now - cachedPDF.cachedAt > ttlMs) {
-        console.log('📄 PDF Cache: Cache expired for', cacheKey);
+        // console.log('📄 PDF Cache: Cache expired for', cacheKey);
         await this.removeCachedPDF(documentNumber, documentType);
         return null;
       }
@@ -390,7 +390,7 @@ class PDFCacheManager {
       // Handle file-based storage
       if (cachedPDF.filePath && await ReactNativeBlobUtil.fs.exists(cachedPDF.filePath)) {
         try {
-          console.log('📄 PDF Cache: Loading from file storage...');
+          // console.log('📄 PDF Cache: Loading from file storage...');
           base64Data = await ReactNativeBlobUtil.fs.readFile(cachedPDF.filePath, 'base64');
         } catch (fileError) {
           console.warn('⚠️ PDF Cache: Failed to read cached file, removing corrupted cache:', fileError);
@@ -404,7 +404,7 @@ class PDFCacheManager {
       // Restore data if needed (simple decompression)
       if (cachedPDF.isCompressed && this.config.enableCompression) {
         try {
-          console.log('📄 PDF Cache: Restoring optimized PDF data...');
+          // console.log('📄 PDF Cache: Restoring optimized PDF data...');
           
           // Simple restoration by adding back padding if needed
           const paddingNeeded = (4 - (base64Data.length % 4)) % 4;
@@ -412,7 +412,7 @@ class PDFCacheManager {
             base64Data += '='.repeat(paddingNeeded);
           }
           
-          console.log(`📄 PDF Cache: Restored from ${cachedPDF.compressedSize} to ${cachedPDF.originalSize} bytes`);
+          // console.log(`📄 PDF Cache: Restored from ${cachedPDF.compressedSize} to ${cachedPDF.originalSize} bytes`);
         } catch (decompressError) {
           console.warn('⚠️ PDF Cache: Restoration failed, removing corrupted cache:', decompressError);
           await this.removeCachedPDF(documentNumber, documentType);
@@ -428,7 +428,7 @@ class PDFCacheManager {
       }
 
       const loadTime = Date.now() - startTime;
-      console.log(`📄 PDF Cache: Cache hit for ${cacheKey} (${loadTime}ms)`);
+      // console.log(`📄 PDF Cache: Cache hit for ${cacheKey} (${loadTime}ms)`);
       
       // Update stats
       this.updateCacheHitStats(loadTime);
@@ -475,7 +475,7 @@ class PDFCacheManager {
       // Simple compression using built-in methods (since react-native-compressor is not available)
       if (this.config.enableCompression && originalSize > 1024 * 1024) { // Only compress files > 1MB
         try {
-          console.log('📄 PDF Cache: Applying simple compression to PDF data...');
+          // console.log('📄 PDF Cache: Applying simple compression to PDF data...');
           
           // Simple base64 optimization by removing padding and whitespace
           const optimizedData = base64Data.replace(/\s/g, '').replace(/=+$/, '');
@@ -485,7 +485,7 @@ class PDFCacheManager {
             isCompressed = true;
             compressedSize = Math.round((optimizedData.length * 3) / 4);
             compressionRatio = compressedSize / originalSize;
-            console.log(`📄 PDF Cache: Optimized from ${originalSize} to ${compressedSize} bytes (${(compressionRatio * 100).toFixed(1)}%)`);
+            // console.log(`📄 PDF Cache: Optimized from ${originalSize} to ${compressedSize} bytes (${(compressionRatio * 100).toFixed(1)}%)`);
           }
         } catch (compressError) {
           console.warn('⚠️ PDF Cache: Compression failed, using original data:', compressError);
@@ -502,12 +502,12 @@ class PDFCacheManager {
           const fileDirExists = await ReactNativeBlobUtil.fs.exists(fileDir);
           if (!fileDirExists) {
             await ReactNativeBlobUtil.fs.mkdir(fileDir);
-            console.log('📁 PDF Cache: Created files directory:', fileDir);
+            // console.log('📁 PDF Cache: Created files directory:', fileDir);
           }
           
           filePath = `${fileDir}/${cacheKey}.pdf`;
           await ReactNativeBlobUtil.fs.writeFile(filePath, processedData, 'base64');
-          console.log(`📄 PDF Cache: Stored large file at ${filePath}`);
+          // console.log(`📄 PDF Cache: Stored large file at ${filePath}`);
           
           // Clear the base64 data to save memory
           processedData = '';
@@ -544,7 +544,7 @@ class PDFCacheManager {
       
       await ReactNativeBlobUtil.fs.writeFile(cacheFile, JSON.stringify(metadata, null, 2), 'utf8');
 
-      console.log(`📄 PDF Cache: Cached ${cacheKey} (${compressedSize} bytes${isCompressed ? ', compressed' : ''}${filePath ? ', file storage' : ''})`);
+      // console.log(`📄 PDF Cache: Cached ${cacheKey} (${compressedSize} bytes${isCompressed ? ', compressed' : ''}${filePath ? ', file storage' : ''})`);
       
       // Update stats
       this.cacheStats.totalDocuments++;
@@ -570,7 +570,7 @@ class PDFCacheManager {
       const fileExists = await ReactNativeBlobUtil.fs.exists(cacheFile);
       if (fileExists) {
         await ReactNativeBlobUtil.fs.unlink(cacheFile);
-        console.log('📄 PDF Cache: Removed cached PDF:', cacheKey);
+        // console.log('📄 PDF Cache: Removed cached PDF:', cacheKey);
         return true;
       }
 
@@ -615,7 +615,7 @@ class PDFCacheManager {
       
       // If adding this file would exceed size limit, clean up old files
       if (this.cacheStats.totalSize + requiredSize > maxSizeBytes) {
-        console.log('🧹 PDF Cache: Cache size limit reached, performing cleanup...');
+        // console.log('🧹 PDF Cache: Cache size limit reached, performing cleanup...');
         await this.performLRUCleanup();
       }
 
@@ -666,7 +666,7 @@ class PDFCacheManager {
         this.cacheStats.totalDocuments--;
         this.cacheStats.totalSize -= data.fileSize;
         
-        console.log('🧹 PDF Cache: Removed old cached file:', file);
+        // console.log('🧹 PDF Cache: Removed old cached file:', file);
       }
 
       await this.saveMetadata();
@@ -696,7 +696,7 @@ class PDFCacheManager {
             await ReactNativeBlobUtil.fs.unlink(`${this.cacheDir}/${file}`);
             this.cacheStats.totalDocuments--;
             this.cacheStats.totalSize -= data.fileSize;
-            console.log('🧹 PDF Cache: Removed expired file:', file);
+            // console.log('🧹 PDF Cache: Removed expired file:', file);
           }
         } catch (error) {
           // Skip corrupted files
@@ -749,7 +749,7 @@ class PDFCacheManager {
       };
 
       await this.saveMetadata();
-      console.log('🧹 PDF Cache: Cleared all cached data');
+      // console.log('🧹 PDF Cache: Cleared all cached data');
 
       return true;
     } catch (error) {

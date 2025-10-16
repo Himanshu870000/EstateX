@@ -6,15 +6,15 @@ export const fetchAppUrls = createAsyncThunk(
   `${APPURLSLISE}/fetchAppUrls`,
   async (_, { rejectWithValue }) => {
     try {
-      console.log('🔄 Fetching Remote Configs...');
+      // console.log('🔄 Fetching Remote Configs...');
 
       // Fetch and activate remote config in one step
       const activated = await remoteConfig().fetchAndActivate();
-      console.log('✅ Remote Config activated:', activated);
+      // console.log('✅ Remote Config activated:', activated);
 
       // Get all remote config values
       const remoteConfigs = remoteConfig().getAll();
-      console.log('📦 Raw remote configs:', remoteConfigs);
+      // console.log('📦 Raw remote configs:', remoteConfigs);
 
       // Flatten structure
       const flattened = {};
@@ -22,7 +22,7 @@ export const fetchAppUrls = createAsyncThunk(
         flattened[key] = remoteConfigs[key]?._value || '';
       }
 
-      console.log('🧩 Flattened remote configs:', flattened);
+      // console.log('🧩 Flattened remote configs:', flattened);
       return flattened;
     } catch (error) {
       console.error('❌ Error fetching remote configs:', error);

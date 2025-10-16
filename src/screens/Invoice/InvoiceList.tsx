@@ -51,21 +51,21 @@ const InvoiceList = () => {
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);
 
-  console.log(loading);
-  console.log('📋 InvoiceList - Current invoices data:', invoices);
-  console.log('📋 InvoiceList - Invoices array:', invoices?.invoices);
-  console.log('📋 InvoiceList - Current user:', currentUser?.customerData?.matchedUser?.Email);
+  // console.log(loading);
+  // console.log('📋 InvoiceList - Current invoices data:', invoices);
+  // console.log('📋 InvoiceList - Invoices array:', invoices?.invoices);
+  // console.log('📋 InvoiceList - Current user:', currentUser?.customerData?.matchedUser?.Email);
 
   const fetchInvoices = useCallback(async () => {
     if (currentUser?.customerData?.matchedUser?.Email) {
       const params = {
         userEmail: currentUser.customerData.matchedUser.Email,
       };
-      console.log('📋 InvoiceList: Fetching invoices (OPTIMIZED):', params);
+      // console.log('📋 InvoiceList: Fetching invoices (OPTIMIZED):', params);
       
       try {
         await dispatch(getInvoices(params)).unwrap();
-        console.log('✅ InvoiceList: Invoices fetched successfully');
+        // console.log('✅ InvoiceList: Invoices fetched successfully');
       } catch (error: any) {
         console.error('❌ InvoiceList: Invoices fetch failed:', error);
         const invAny: any = invoices as any;
@@ -79,7 +79,7 @@ const InvoiceList = () => {
         );
       }
     } else {
-      console.log('⚠️ InvoiceList: No user email available');
+      // console.log('⚠️ InvoiceList: No user email available');
     }
   }, [dispatch, currentUser]);
 
@@ -138,7 +138,7 @@ const InvoiceList = () => {
 
     // Show items with valid project data, even if they don't have SAP data yet
     if (!hasValidData) {
-      console.log('⚠️ Skipping item without valid project data:', item);
+      // console.log('⚠️ Skipping item without valid project data:', item);
       return null;
     }
 

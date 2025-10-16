@@ -31,7 +31,7 @@ const CancelledDetails: React.FC = () => {
 
 
   const visit_details = useSelector((state: any) => state.user.visits?.current_visit?.visit_details);
-  console.log(visit_details);
+  // console.log(visit_details);
 
 
   const formatDate = (date: string) => {

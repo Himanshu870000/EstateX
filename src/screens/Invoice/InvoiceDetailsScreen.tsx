@@ -39,6 +39,7 @@ import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import VerificationSuccessModal from '../../components/VerificationSuccessModal';
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
+import InvoiceDetailsShimmer from '../../components/Shimmer/InvoiceDetailsShimmer';
 
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
@@ -46,46 +47,46 @@ let PDFJSI: any = null;
 let usePDFJSI: any = null;
 let isReleaseBuild = false;
 
-console.log('🧪 InvoiceDetailsScreen: Testing JSI Module Resolution...');
+// console.log('🧪 InvoiceDetailsScreen: Testing JSI Module Resolution...');
 
 // Detect release build environment
 try {
   isReleaseBuild = !__DEV__ && !(global as any).__DEV__;
-  console.log(`🏗️ InvoiceDetailsScreen: Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
+  // console.log(`🏗️ InvoiceDetailsScreen: Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
 } catch (error) {
   isReleaseBuild = true;
-  console.log('🏗️ InvoiceDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)');
+  // console.log('🏗️ InvoiceDetailsScreen: Build Environment: UNKNOWN (assuming RELEASE)');
 }
 
 try {
   const pdfModule = require('react-native-pdf');
   
-  console.log('📦 InvoiceDetailsScreen: PDF Module loaded successfully');
-  console.log('📋 InvoiceDetailsScreen: Available exports:', Object.keys(pdfModule));
+  // console.log('📦 InvoiceDetailsScreen: PDF Module loaded successfully');
+  // console.log('📋 InvoiceDetailsScreen: Available exports:', Object.keys(pdfModule));
   
   // Test different ways to access JSI modules
   PDFJSI = pdfModule.PDFJSI || pdfModule.default?.PDFJSI;
   usePDFJSI = pdfModule.usePDFJSI || pdfModule.default?.usePDFJSI;
   
-  console.log(`🔍 InvoiceDetailsScreen: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
-  console.log(`🔍 InvoiceDetailsScreen: usePDFJSI found: ${usePDFJSI ? '✅' : '❌'} (type: ${typeof usePDFJSI})`);
+  // console.log(`🔍 InvoiceDetailsScreen: PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`);
+  // console.log(`🔍 InvoiceDetailsScreen: usePDFJSI found: ${usePDFJSI ? '✅' : '❌'} (type: ${typeof usePDFJSI})`);
   
   if (PDFJSI) {
-    console.log('🚀 InvoiceDetailsScreen: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
+    // console.log('🚀 InvoiceDetailsScreen: PDFJSI methods available:', Object.getOwnPropertyNames(PDFJSI));
   }
   
   if (!PDFJSI || !usePDFJSI) {
-    console.log('📱 InvoiceDetailsScreen: PDFJSI not available in static exports, using fallback');
+    // console.log('📱 InvoiceDetailsScreen: PDFJSI not available in static exports, using fallback');
   } else {
-    console.log('🎉 InvoiceDetailsScreen: PDFJSI modules loaded successfully!');
+    // console.log('🎉 InvoiceDetailsScreen: PDFJSI modules loaded successfully!');
   }
 } catch (error) {
-  console.log('📱 InvoiceDetailsScreen: PDFJSI not available, using fallback - Error:', (error as Error).message);
+  // console.log('📱 InvoiceDetailsScreen: PDFJSI not available, using fallback - Error:', (error as Error).message);
 }
 
 // 🚀 Release Build Safety: Create fallback JSI functions
 if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
-  console.log('🛡️ InvoiceDetailsScreen: RELEASE BUILD - Creating JSI fallback functions');
+  // console.log('🛡️ InvoiceDetailsScreen: RELEASE BUILD - Creating JSI fallback functions');
   
   PDFJSI = {
     checkJSIAvailability: async () => false,
@@ -120,7 +121,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     getPDFInstances: () => []
   });
   
-  console.log('🛡️ InvoiceDetailsScreen: JSI fallback functions created');
+  // console.log('🛡️ InvoiceDetailsScreen: JSI fallback functions created');
 }
 
 // Function to format numbers with Indian comma system
@@ -253,9 +254,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   
   // Extract the correct data structure from the API response
   const item: any = useMemo(() => {
-    console.log('Raw invoices data:', invoices);
-    console.log('Route params item:', route.params.item);
-    console.log('Selected month:', selectedMonth);
+    // console.log('Raw invoices data:', invoices);
+    // console.log('Route params item:', route.params.item);
+    // console.log('Selected month:', selectedMonth);
     
     // If we have route params item, try to find matching item from current API response
     if (route.params.item && invoices?.invoices) {
@@ -265,18 +266,18 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       );
       
       if (matchingItem) {
-        console.log('Found matching item for project:', currentProjectName);
+        // console.log('Found matching item for project:', currentProjectName);
         return matchingItem;
       }
     }
     
     // Fallback to first invoice from API response
     if (invoices?.invoices && Array.isArray(invoices.invoices) && invoices.invoices.length > 0) {
-      console.log('Using first invoice from API:', invoices.invoices[0]);
+      // console.log('Using first invoice from API:', invoices.invoices[0]);
       return invoices.invoices[0];
     }
     
-    console.log('No invoices data found');
+    // console.log('No invoices data found');
     return {};
   }, [invoices, route.params.item, selectedMonth]);
 
@@ -296,12 +297,12 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           userEmail: userInfo.customerData.matchedUser.Email,
           filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
         };
-        console.log('📋 InvoiceDetailsScreen: Fetching invoices (OPTIMIZED):', params);
+        // console.log('📋 InvoiceDetailsScreen: Fetching invoices (OPTIMIZED):', params);
         
         dispatch(getInvoices(params))
           .unwrap()
           .then(() => {
-            console.log('✅ InvoiceDetailsScreen: Invoices fetched successfully');
+            // console.log('✅ InvoiceDetailsScreen: Invoices fetched successfully');
           })
           .catch((error: any) => {
             console.error('❌ InvoiceDetailsScreen: Invoices fetch failed:', error);
@@ -313,7 +314,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
             );
           });
       } else {
-        console.log('⚠️ InvoiceDetailsScreen: No user email available');
+        // console.log('⚠️ InvoiceDetailsScreen: No user email available');
       }
     }, [dispatch, selectedMonth, userInfo])
   );
@@ -332,15 +333,15 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   // 🚀 JSI Initialization and Performance Monitoring
   React.useEffect(() => {
     const initializeJSI = async () => {
-      console.log('🚀 InvoiceDetailsScreen: JSI initialization check:', {
-        isInitialized,
-        isJSIAvailable,
-        hasPDFJSI: !!PDFJSI
-      });
+      // console.log('🚀 InvoiceDetailsScreen: JSI initialization check:', {
+      //   isInitialized,
+      //   isJSIAvailable,
+      //   hasPDFJSI: !!PDFJSI
+      //   });
 
       if (isInitialized) {
         if (isJSIAvailable && PDFJSI) {
-          console.log('🚀 InvoiceDetailsScreen: JSI initialized successfully - High performance mode enabled!');
+          // console.log('🚀 InvoiceDetailsScreen: JSI initialized successfully - High performance mode enabled!');
           
           try {
             // Get JSI statistics
@@ -350,31 +351,31 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
             // Set performance mode based on JSI availability
             setJsiPerformanceMode('jsi');
             
-            console.log('🚀 InvoiceDetailsScreen: JSI Stats:', {
-              version: stats?.version,
-              performanceLevel: stats?.performanceLevel,
-              directMemoryAccess: stats?.directMemoryAccess,
-              bridgeOptimized: stats?.bridgeOptimized
-            });
+            // console.log('🚀 InvoiceDetailsScreen: JSI Stats:', {
+            //   version: stats?.version,
+            //   performanceLevel: stats?.performanceLevel,
+            //   directMemoryAccess: stats?.directMemoryAccess,
+            //   bridgeOptimized: stats?.bridgeOptimized
+            //   });
             
           } catch (error) {
             console.error('🚀 InvoiceDetailsScreen: Error getting JSI stats:', error);
             setJsiPerformanceMode('bridge');
           }
         } else {
-          console.log('🚀 InvoiceDetailsScreen: JSI not available - Using bridge mode');
+          // console.log('🚀 InvoiceDetailsScreen: JSI not available - Using bridge mode');
           setJsiPerformanceMode('bridge');
         }
         
         // Mark JSI initialization as complete (whether JSI is available or not)
         setJsiInitializationComplete(true);
       } else {
-        console.log('🚀 InvoiceDetailsScreen: JSI still initializing...');
+        // console.log('🚀 InvoiceDetailsScreen: JSI still initializing...');
         setJsiPerformanceMode('auto');
         
         // Set a timeout to ensure initialization completes even if hook fails
         const timeout = setTimeout(() => {
-          console.log('🚀 InvoiceDetailsScreen: JSI initialization timeout - Using bridge mode');
+          // console.log('🚀 InvoiceDetailsScreen: JSI initialization timeout - Using bridge mode');
           setJsiPerformanceMode('bridge');
           setJsiInitializationComplete(true);
         }, 3000); // 3 second timeout
@@ -391,21 +392,21 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     const checkJSIDirectly = async () => {
       if (!isInitialized && PDFJSI) {
         try {
-          console.log('🚀 InvoiceDetailsScreen: Checking JSI availability directly...');
+          // console.log('🚀 InvoiceDetailsScreen: Checking JSI availability directly...');
           const isAvailable = await PDFJSI.checkJSIAvailability();
           
           if (isAvailable) {
-            console.log('🚀 InvoiceDetailsScreen: JSI detected directly - Setting to JSI mode');
+            // console.log('🚀 InvoiceDetailsScreen: JSI detected directly - Setting to JSI mode');
             setJsiPerformanceMode('jsi');
           } else {
-            console.log('🚀 InvoiceDetailsScreen: JSI not available directly - Setting to bridge mode');
+            // console.log('🚀 InvoiceDetailsScreen: JSI not available directly - Setting to bridge mode');
             setJsiPerformanceMode('bridge');
           }
           
           // Mark JSI initialization as complete
           setJsiInitializationComplete(true);
         } catch (error) {
-          console.log('🚀 InvoiceDetailsScreen: JSI check failed - Using bridge mode');
+          // console.log('🚀 InvoiceDetailsScreen: JSI check failed - Using bridge mode');
           setJsiPerformanceMode('bridge');
           setJsiInitializationComplete(true);
         }
@@ -421,7 +422,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   React.useEffect(() => {
     const ensureInitialization = () => {
       if (!jsiInitializationComplete) {
-        console.log('🚀 InvoiceDetailsScreen: Ensuring JSI initialization completes...');
+        // console.log('🚀 InvoiceDetailsScreen: Ensuring JSI initialization completes...');
         setJsiPerformanceMode('bridge');
         setJsiInitializationComplete(true);
       }
@@ -435,17 +436,37 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   const filterOptions = ['This Month', 'This Year', 'Last Month', 'Last Year'];
 
 
-  // Filter invoices based on selected status
+  // Filter invoices based on selected status and remove duplicates
   const filteredInvoices = useMemo(() => {
-    console.log('Item details:', item?.details);
-    console.log('Item invoices:', item?.details?.invoices);
+    // console.log('Item details:', item?.details);
+    // console.log('Item invoices:', item?.details?.invoices);
     if (!item?.details?.invoices) return [];
 
+    // First, deduplicate invoices based on invoice_no (primary unique identifier)
+    const uniqueInvoicesMap = new Map();
+    
+    item.details.invoices.forEach((invoice: any) => {
+      // Use invoice_no as the unique key (or fallback to other identifiers)
+      const uniqueKey = invoice.invoice_no || invoice.InvoiceNo || invoice.invoice_id || invoice.InvoiceID;
+      
+      // Only add if we haven't seen this invoice_no before
+      if (uniqueKey && !uniqueInvoicesMap.has(uniqueKey)) {
+        uniqueInvoicesMap.set(uniqueKey, invoice);
+      }
+    });
+    
+    // Convert map back to array
+    const uniqueInvoices = Array.from(uniqueInvoicesMap.values());
+    
+    // console.log('Original invoices count:', item.details.invoices.length);
+    // console.log('Unique invoices count:', uniqueInvoices.length);
+
+    // Then filter by status
     if (selectedStatusFilter === 'All') {
-      return item.details.invoices;
+      return uniqueInvoices;
     }
 
-    return item.details.invoices.filter((invoice: any) => {
+    return uniqueInvoices.filter((invoice: any) => {
       const status = invoice.status?.[0] || '';
       return status.toLowerCase() === selectedStatusFilter.toLowerCase();
     });
@@ -466,26 +487,26 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         return;
       }
       
-      console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'original:', originalInvoiceNo, 'type:', documentType);
+      // console.log('🔍 Opening PDF for InvoiceID:', invoiceId, 'original:', originalInvoiceNo, 'type:', documentType);
 
       // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
       if (isCacheReady) {
         try {
-          console.log('📄 Checking file cache for invoice:', {
-            invoiceId,
-            originalInvoiceNo,
-            documentType
-          });
+          // console.log('📄 Checking file cache for invoice:', {
+          //   invoiceId,
+          //   originalInvoiceNo,
+          //   documentType
+          //   });
 
           const cachedData = await getCachedPDF(originalInvoiceNo, documentType);
           if (cachedData) {
-            console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
+            // console.log('🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)');
             
             setSelectedDocumentUrl(cachedData);
             setModalVisible(true);
             return;
           } else {
-            console.log('📄 PDF Cache: Cache MISS for invoice:', originalInvoiceNo, documentType);
+            // console.log('📄 PDF Cache: Cache MISS for invoice:', originalInvoiceNo, documentType);
           }
         } catch (cacheError) {
           console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
@@ -500,7 +521,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           salesOffice: item?.UpdatedInvoice?.[0]?.salesOffice || item?.details?.salesOffice
         })).unwrap();
         
-        console.log('✅ PDF fetched successfully, base64 length:', base64Content.length);
+        // console.log('✅ PDF fetched successfully, base64 length:', base64Content.length);
         
         // Validate base64 content
         if (!base64Content || base64Content.length === 0) {
@@ -511,7 +532,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         if (isCacheReady) {
           try {
             await cachePDF(originalInvoiceNo, documentType, `Invoice_${originalInvoiceNo}.pdf`, base64Content);
-            console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
+            // console.log('📄 PDF Cache: Successfully cached invoice PDF for future use');
           } catch (cacheError) {
             console.warn('⚠️ PDF Cache: Failed to cache invoice PDF:', cacheError);
           }
@@ -544,16 +565,16 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       if (Platform.OS === 'android') {
         // For Android API level 30+ (Android 11+), we don't need storage permission for Downloads folder
         if (Platform.Version >= 30) {
-          console.log('✅ Android 11+ detected, no storage permission needed');
+          // console.log('✅ Android 11+ detected, no storage permission needed');
           // Test if we can write to the public Downloads folder
           try {
             const testPath = `/storage/emulated/0/Download/test_${Date.now()}.txt`;
             await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
             await ReactNativeBlobUtil.fs.unlink(testPath);
-            console.log('✅ Public Downloads folder accessible');
+            // console.log('✅ Public Downloads folder accessible');
             return true;
           } catch (error) {
-            console.log('❌ Public Downloads folder not accessible:', error);
+            // console.log('❌ Public Downloads folder not accessible:', error);
             return false;
           }
         }
@@ -562,7 +583,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         const granted = await PermissionsAndroid.check(
           PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
         );
-        console.log('🔍 Android storage permission check:', granted);
+        // console.log('🔍 Android storage permission check:', granted);
         return granted;
       } else {
         // For iOS, check if we can access Documents directory
@@ -570,10 +591,10 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           const testPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/test.txt`;
           await ReactNativeBlobUtil.fs.writeFile(testPath, 'test', 'utf8');
           await ReactNativeBlobUtil.fs.unlink(testPath);
-          console.log('✅ iOS Documents directory accessible');
+          // console.log('✅ iOS Documents directory accessible');
           return true;
         } catch (error) {
-          console.log('❌ iOS Documents directory not accessible:', error);
+          // console.log('❌ iOS Documents directory not accessible:', error);
           return false;
         }
       }
@@ -588,7 +609,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       if (Platform.OS === 'android') {
         // For Android API level 30+ (Android 11+), we don't need storage permission
         if (Platform.Version >= 30) {
-          console.log('✅ Android 11+ detected, no permission request needed');
+          // console.log('✅ Android 11+ detected, no permission request needed');
           return true;
         }
         
@@ -605,7 +626,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         );
         
         const isGranted = granted === PermissionsAndroid.RESULTS.GRANTED;
-        console.log('🔍 Android storage permission request result:', isGranted);
+        // console.log('🔍 Android storage permission request result:', isGranted);
         return isGranted;
       } else {
         // For iOS, we need to guide users to enable file sharing
@@ -690,20 +711,20 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         return;
       }
       
-      console.log('📥 Starting download for InvoiceID:', invoiceId, 'original:', originalInvoiceNo, 'type:', documentType);
-      console.log('🔑 Loading key:', loadingKey);
-      console.log('📊 Current downloadLoading state:', downloadLoading);
+      // console.log('📥 Starting download for InvoiceID:', invoiceId, 'original:', originalInvoiceNo, 'type:', documentType);
+      // console.log('🔑 Loading key:', loadingKey);
+      // console.log('📊 Current downloadLoading state:', downloadLoading);
       
       setDownloadLoading(prev => {
         const newState = { ...prev, [loadingKey]: true };
-        console.log('🔄 Updated downloadLoading state:', newState);
+        // console.log('🔄 Updated downloadLoading state:', newState);
         return newState;
       });
       
       // Ensure we have storage permission before proceeding
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
-        console.log('❌ Storage permission not granted');
+        // console.log('❌ Storage permission not granted');
         setDownloadLoading(prev => ({ ...prev, [loadingKey]: false }));
         return;
       }
@@ -715,7 +736,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         salesOffice: item?.UpdatedInvoice?.[0]?.salesOffice || item?.details?.salesOffice
       })).unwrap();
       
-      console.log('✅ PDF fetched for download, base64 length:', base64Content.length);
+      // console.log('✅ PDF fetched for download, base64 length:', base64Content.length);
       
       // Validate base64 content
       if (!base64Content || base64Content.length === 0) {
@@ -735,11 +756,11 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         downloadPath = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
       }
       
-      console.log('📁 Saving PDF to:', downloadPath);
+      // console.log('📁 Saving PDF to:', downloadPath);
       
       // Write the file
       await ReactNativeBlobUtil.fs.writeFile(downloadPath, base64Content, 'base64');
-      console.log('✅ PDF downloaded successfully to:', downloadPath);
+      // console.log('✅ PDF downloaded successfully to:', downloadPath);
       
       setDownloadLoading(prev => ({ ...prev, [loadingKey]: false }));
       
@@ -763,7 +784,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     }
   };
 
-  console.log("filteredInvoices---->", filteredInvoices)
+  // console.log("filteredInvoices---->", filteredInvoices)
 
   const InvoiceCard = ({
     title,
@@ -780,13 +801,13 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     document_url,
     invoiceId
   }: InvoiceCardProps) => {
-    console.log('📋 InvoiceCard rendered:', {
-      invoiceId,
-      invoiceNo,
-      title,
-      loadingKey: `download_${invoiceId?.trim()}_INV`,
-      isCurrentlyLoading: downloadLoading[`download_${invoiceId?.trim()}_INV`]
-    });
+    // console.log('📋 InvoiceCard rendered:', {
+    //   invoiceId,
+    //   invoiceNo,
+    //   title,
+    //   loadingKey: `download_${invoiceId?.trim()}_INV`,
+    //   isCurrentlyLoading: downloadLoading[`download_${invoiceId?.trim()}_INV`]
+    //   });
     
     return (
       <View style={styles.card}>
@@ -861,9 +882,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
             </TouchableOpacity>
             <TouchableOpacity 
               onPress={() => {
-                console.log('🎯 Download button pressed for invoiceId:', invoiceId);
-                console.log('🔑 Loading key:', `download_${invoiceId?.trim()}_INV`);
-                console.log('🔍 Current loading state for key:', downloadLoading[`download_${invoiceId?.trim()}_INV`]);
+                // console.log('🎯 Download button pressed for invoiceId:', invoiceId);
+                // console.log('🔑 Loading key:', `download_${invoiceId?.trim()}_INV`);
+                // console.log('🔍 Current loading state for key:', downloadLoading[`download_${invoiceId?.trim()}_INV`]);
                 if (invoiceId) {
                   handleDownloadButton(invoiceId);
                 }
@@ -893,7 +914,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   const handleMonthChange = (month: string) => {
     setSelectedMonth(month);
-    console.log('Month filter changed to:', month);
+    // console.log('Month filter changed to:', month);
   };
 
   const handleStatusFilter = (status: string) => {
@@ -902,7 +923,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   // TDS Action Handler
   const handleTdsAction = (invoiceNo: string, receiptNo: string) => {
-    console.log('🔍 TDS Action triggered for Invoice:', invoiceNo, 'Receipt:', receiptNo);
+    // console.log('🔍 TDS Action triggered for Invoice:', invoiceNo, 'Receipt:', receiptNo);
     
     Alert.alert(
       'TDS Submission',
@@ -916,23 +937,21 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           text: 'OK',
           onPress: () => {
             // TODO: Implement TDS submission logic
-            console.log('TDS submission for Invoice:', invoiceNo, 'Receipt:', receiptNo);
+            // console.log('TDS submission for Invoice:', invoiceNo, 'Receipt:', receiptNo);
           },
         },
       ]
     );
   };
 
-  console.log('item',item)
-  console.log('item.details?.UpdatedInvoice?.[0]?.SapId',item?.UpdatedInvoice?.[0]?.SapId)
+  // console.log('item',item)
+  // console.log('item.details?.UpdatedInvoice?.[0]?.SapId',item?.UpdatedInvoice?.[0]?.SapId)
   return (
     <>
       <BackButton onPress={() => navigation.goBack()} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         {loading ? (
-          <View style={styles.loadingContainer}>
-            <BaseTextBold style={styles.loadingText}>Loading invoices...</BaseTextBold>
-          </View>
+          <InvoiceDetailsShimmer colors={colors} />
         ) : !item?.details ? (
           <View style={styles.noDataContainer}>
             <BaseTextBold style={styles.noDataText}>No invoice data available</BaseTextBold>

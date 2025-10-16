@@ -131,7 +131,9 @@ const BankScreen: React.FC = () => {
                     resizeMode="contain"
                     showLoader={true}
                     useDataUrl={false}
-                    onLoad={() => console.log('Bank image loaded successfully:', bankDetails[rowIndex * 2].bank_name)}
+                    onLoad={() => {
+                      // console.log('Bank image loaded successfully:', bankDetails[rowIndex * 2].bank_name)
+                    }}
                     onError={(error) => console.error('Bank image failed to load:', bankDetails[rowIndex * 2].bank_name, error)}
                   />
                   <BaseTextBold style={styles.bankName}>{bankDetails[rowIndex * 2].bank_name}</BaseTextBold>
@@ -150,7 +152,9 @@ const BankScreen: React.FC = () => {
                       resizeMode="contain"
                       showLoader={true}
                       useDataUrl={false}
-                      onLoad={() => console.log('Bank image loaded successfully:', bankDetails[rowIndex * 2 + 1].bank_name)}
+                      onLoad={() => {
+                        // console.log('Bank image loaded successfully:', bankDetails[rowIndex * 2 + 1].bank_name)
+                      }}
                       onError={(error) => console.error('Bank image failed to load:', bankDetails[rowIndex * 2 + 1].bank_name, error)}
                     />
                     <BaseTextBold style={styles.bankName}>{bankDetails[rowIndex * 2 + 1].bank_name}</BaseTextBold>
@@ -190,7 +194,9 @@ const BankScreen: React.FC = () => {
                       resizeMode="contain"
                       showLoader={true}
                       useDataUrl={false}
-                      onLoad={() => console.log('Modal bank image loaded successfully:', selectedBank.bank_name)}
+                      onLoad={() => {
+                        // console.log('Modal bank image loaded successfully:', selectedBank.bank_name)
+                      }}
                       onError={(error) => console.error('Modal bank image failed to load:', selectedBank.bank_name, error)}
                     />
                     <View>

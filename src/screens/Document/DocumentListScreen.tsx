@@ -46,7 +46,7 @@ const DocumentListScreen = () => {
   const styles = style(colors);
 
   const fetchDocuments = useCallback(async () => {
-    console.log('📌 DocumentListScreen: Fetching documents (OPTIMIZED)');
+    // console.log('📌 DocumentListScreen: Fetching documents (OPTIMIZED)');
     setLoading(true);
     const params = {
       userEmail: currentUser?.customerData?.matchedUser?.Email,
@@ -54,7 +54,7 @@ const DocumentListScreen = () => {
     
     try {
       await dispatch(getDocuments(params)).unwrap();
-      console.log('✅ DocumentListScreen: Documents fetched successfully');
+      // console.log('✅ DocumentListScreen: Documents fetched successfully');
     } catch (error: any) {
       console.error('❌ DocumentListScreen: Documents fetch failed:', error);
       const docsAny: any = documents as any;
@@ -94,7 +94,7 @@ const DocumentListScreen = () => {
     </View>
   );
 
-  console.log('documents ---->', documents);
+  // console.log('documents ---->', documents);
 
   const renderEmptyComponent = () => {
     if (loading) return null;

@@ -54,7 +54,9 @@ const DocumentViewer = ({visible, onClose, uri, fileType}: Props) => {
               style={styles.image}
               showLoader={true}
               useDataUrl={false}
-              onLoad={() => console.log('Document image loaded successfully')}
+              onLoad={() => {
+                // console.log('Document image loaded successfully')
+              }}
               onError={(error) => console.error('Document image failed to load:', error)}
             />
           ) : (

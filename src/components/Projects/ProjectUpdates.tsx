@@ -64,7 +64,7 @@ const GoogleDriveVideo = ({videoUrl, style, onLoad}: GoogleDriveVideoProps) => {
   const webViewUrl = getWebViewUrl(videoUrl);
 
   const handleWebViewLoad = () => {
-    console.log('GoogleDriveVideo: WebView loaded successfully:', webViewUrl);
+    // console.log('GoogleDriveVideo: WebView loaded successfully:', webViewUrl);
     setIsLoading(false);
     setHasError(false);
     if (onLoad) onLoad();
@@ -166,7 +166,7 @@ const ProjectUpdates = ({route}: any) => {
   const [videoList, setVideoList] = useState<any[]>([]);
 
   const handleVideoPress = (videos: any[], index: number) => {
-    console.log('videos the Consoles --->', videos, index);
+    // console.log('videos the Consoles --->', videos, index);
     setVideoList(videos);
     setCurrentVideoIndex(index);
     setVideoViewerVisible(true);
@@ -192,41 +192,41 @@ const ProjectUpdates = ({route}: any) => {
     [];
 
   // Debug logging
-  console.log('ProjectUpdates: projectUpdates:', projectUpdates);
-  console.log(
-    'ProjectUpdates: projectUpdates.project:',
-    projectUpdates?.project,
-  );
-  console.log(
-    'ProjectUpdates: projectUpdates.project?.updates:',
-    projectUpdates?.project?.updates,
-  );
-  console.log(
-    'ProjectUpdates: projectUpdates.updates:',
-    projectUpdates?.updates,
-  );
-  console.log(
-    'ProjectUpdates: projectUpdates.payload:',
-    projectUpdates?.payload,
-  );
-  console.log(
-    'ProjectUpdates: projectUpdates.payload?.updates:',
-    projectUpdates?.payload?.updates,
-  );
-  console.log('ProjectUpdates: extracted updates:', updates);
-  console.log('ProjectUpdates: updates length:', updates?.length);
-  console.log('ProjectUpdates: loading:', loading);
-  console.log('ProjectUpdates: route.params:', params);
+  // console.log('ProjectUpdates: projectUpdates:', projectUpdates);
+  // console.log(
+  //   'ProjectUpdates: projectUpdates.project:',
+  //   projectUpdates?.project,
+  //   );
+  // console.log(
+  //   'ProjectUpdates: projectUpdates.project?.updates:',
+  //   projectUpdates?.project?.updates,
+  //   );
+  // console.log(
+  //   'ProjectUpdates: projectUpdates.updates:',
+  //   projectUpdates?.updates,
+  //   );
+  // console.log(
+  //   'ProjectUpdates: projectUpdates.payload:',
+  //   projectUpdates?.payload,
+  //   );
+  // console.log(
+  //   'ProjectUpdates: projectUpdates.payload?.updates:',
+  //   projectUpdates?.payload?.updates,
+  //   );
+  // console.log('ProjectUpdates: extracted updates:', updates);
+  // console.log('ProjectUpdates: updates length:', updates?.length);
+  // console.log('ProjectUpdates: loading:', loading);
+  // console.log('ProjectUpdates: route.params:', params);
 
   useEffect(() => {
     if (params?.projectId) {
-      console.log(
-        'ProjectUpdates: Fetching updates for projectId:',
-        params.projectId,
-      );
+      // console.log(
+      //   'ProjectUpdates: Fetching updates for projectId:',
+      //   params.projectId,
+      //   );
       dispatch(getProjectUpdates({projectName: params.projectId}));
     } else {
-      console.log('ProjectUpdates: No projectId provided in route params');
+      // console.log('ProjectUpdates: No projectId provided in route params');
     }
   }, [params?.projectId, dispatch]);
 
@@ -342,12 +342,12 @@ const ProjectUpdates = ({route}: any) => {
                                 style={styles.thumbnail}
                                 showLoader={true}
                                 useDataUrl={false}
-                                onLoad={() =>
-                                  console.log(
-                                    'Project update image loaded successfully:',
-                                    img?.thumbnail_url, 'Project update image loaded -->:', img?.image_url , 'Project update image loaded ==>:', img?.banner_image_url,
-                                  )
-                                }
+                                onLoad={() => {
+                                  // console.log(
+                                  //   'Project update image loaded successfully:',
+                                  //   img?.thumbnail_url, 'Project update image loaded -->:', img?.image_url , 'Project update image loaded ==>:', img?.banner_image_url,
+                                  //   )
+                                }}
                                 onError={error =>
                                   console.error(
                                     'Project update image failed to load:',
@@ -387,17 +387,17 @@ const ProjectUpdates = ({route}: any) => {
                     month.media.videos.slice(0, 2).map((video: any, videoIndex: number) => {
                       const remainingCount = month.media.videos.length - 2;
 
-                      console.log(`🎬 Video [${videoIndex}] object:`, video);
-                      console.log(`🔹 video.video_thumbnail:`, video?.video_thumbnail);
+                      // console.log(`🎬 Video [${videoIndex}] object:`, video);
+                      // console.log(`🔹 video.video_thumbnail:`, video?.video_thumbnail);
 
                       return (
                         <TouchableOpacity
                           key={videoIndex}
                           onPress={() => {
-                            console.log('▶️ handleVideoPress called with:', {
-                              totalVideos: month.media.videos.length,
-                              pressedIndex: videoIndex,
-                            });
+                            // console.log('▶️ handleVideoPress called with:', {
+                            //   totalVideos: month.media.videos.length,
+                            //   pressedIndex: videoIndex,
+                            //   });
                             handleVideoPress(month.media.videos, videoIndex);
                           }}
                           style={styles.imageWrapper}>
@@ -410,12 +410,12 @@ const ProjectUpdates = ({route}: any) => {
                                 style={styles.thumbnail}
                                 showLoader={true}
                                 useDataUrl={false}
-                                onLoad={() =>
-                                  console.log(
-                                    '✅ SmartImage loaded successfully:',
-                                    video.video_thumbnail,
-                                  )
-                                }
+                                onLoad={() =>{
+                                  // console.log(
+                                  //   '✅ SmartImage loaded successfully:',
+                                  //   video.video_thumbnail,
+                                  //   )
+                                }}
                                 onError={error =>
                                   console.error(
                                     '❌ SmartImage failed to load:',
@@ -508,9 +508,9 @@ const ProjectUpdates = ({route}: any) => {
                     onError={error =>
                       console.error('Video playback error:', error)
                     }
-                    onLoad={() =>
-                      console.log('Video loaded successfully:', videoUrl)
-                    }
+                    onLoad={() =>{
+                      // console.log('Video loaded successfully:', videoUrl)
+                    }}
                   />
                 </View>
               );

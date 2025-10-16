@@ -69,7 +69,7 @@ const ScheduleForm: React.FC = () => {
         value: item,
       }));
       setProjects(data);
-      console.log(visits?.projectName);
+      // console.log(visits?.projectName);
     }
   }, [visits]);
 
@@ -116,16 +116,16 @@ const ScheduleForm: React.FC = () => {
             validationSchema={validationSchema}
             onSubmit={(values, {setSubmitting}) => {
               Keyboard.dismiss();
-              console.log('🔍 ScheduleForm - Form submission started');
-              console.log('🔍 ScheduleForm - Raw date value:', date);
-              console.log(
-                '🔍 ScheduleForm - Date ISO string:',
-                date.toISOString(),
-              );
-              console.log(
-                '🔍 ScheduleForm - Date local string:',
-                date.toString(),
-              );
+              // console.log('🔍 ScheduleForm - Form submission started');
+              // console.log('🔍 ScheduleForm - Raw date value:', date);
+              // console.log(
+              //   '🔍 ScheduleForm - Date ISO string:',
+              //   date.toISOString(),
+              //   );
+              // console.log(
+              //   '🔍 ScheduleForm - Date local string:',
+              //   date.toString(),
+              //   );
 
               const formData = {
                 property_id: values.selectedProject || '',
@@ -136,9 +136,9 @@ const ScheduleForm: React.FC = () => {
                 visitor_Email: userInfo?.customerData?.matchedUser?.Email,
               };
 
-              console.log('🔍 ScheduleForm - Form data being sent:', formData);
-              console.log('🔍 ScheduleForm - Visit date:', formData.visit_date);
-              console.log('🔍 ScheduleForm - Visit time:', formData.visit_time);
+              // console.log('🔍 ScheduleForm - Form data being sent:', formData);
+              // console.log('🔍 ScheduleForm - Visit date:', formData.visit_date);
+              // console.log('🔍 ScheduleForm - Visit time:', formData.visit_time);
 
               dispatch(scheduleVisit(formData)).then(() => {
                 const param = {
@@ -214,12 +214,12 @@ const ScheduleForm: React.FC = () => {
                 <BaseText style={styles.label}>Time of Visit</BaseText>
                 <TouchableOpacity
                   onPress={() => {
-                    console.log('🔍 ScheduleForm - Opening time picker');
-                    console.log('🔍 ScheduleForm - Current date value:', date);
-                    console.log(
-                      '🔍 ScheduleForm - Current date string:',
-                      date.toISOString(),
-                    );
+                    // console.log('🔍 ScheduleForm - Opening time picker');
+                    // console.log('🔍 ScheduleForm - Current date value:', date);
+                    // console.log(
+                    //   '🔍 ScheduleForm - Current date string:',
+                    //   date.toISOString(),
+                    // );
                     setShowTimePicker(true);
                   }}
                   style={styles.inputContainer}>
@@ -288,14 +288,14 @@ const ScheduleForm: React.FC = () => {
                   date={date}
                   mode="date"
                   onConfirm={selectedDate => {
-                    console.log(
-                      '🔍 ScheduleForm - Date selected:',
-                      selectedDate,
-                    );
-                    console.log(
-                      '🔍 ScheduleForm - Date ISO string:',
-                      selectedDate.toISOString(),
-                    );
+                    // console.log(
+                    //   '🔍 ScheduleForm - Date selected:',
+                    //   selectedDate,
+                    //   );
+                    // console.log(
+                    //   '🔍 ScheduleForm - Date ISO string:',
+                    //   selectedDate.toISOString(),
+                    //   );
 
                     setShowDatePicker(false);
                     setDate(selectedDate);
@@ -324,11 +324,11 @@ const ScheduleForm: React.FC = () => {
                       selectedDateTime.getHours() +
                       selectedDateTime.getMinutes() / 60;
 
-                    console.log(
-                      'Selected Hour:',
-                      selectedHour,
-                      selectedDateTime,
-                    ); // helpful debug log
+                    // console.log(
+                    //   'Selected Hour:',
+                    //   selectedHour,
+                    //   selectedDateTime,
+                    //   ); // helpful debug log
 
                     if (selectedHour < startHour || selectedHour > endHour) {
                       Alert.alert(
@@ -355,13 +355,13 @@ const ScheduleForm: React.FC = () => {
                     setShowTimePicker(false);
                     setDate(selectedDateTime);
 
-                    console.log(
-                      '🔍 ScheduleForm - Selected Time:',
-                      selectedDateTime,
-                    );
+                    // console.log(
+                    //   '🔍 ScheduleForm - Selected Time:',
+                    //   selectedDateTime,
+                    //   );
                   }}
                   onCancel={() => {
-                    console.log('🔍 ScheduleForm - Time picker cancelled');
+                    // console.log('🔍 ScheduleForm - Time picker cancelled');
                     setShowTimePicker(false);
                   }}
                 />

@@ -31,7 +31,7 @@ class SAPAPIClient {
     const sapConfig = getSAPConfig(salesOffice);
     const instance = getSAPInstance(salesOffice);
     
-    console.log(`🔧 Creating SAP client for instance: ${instance}`);
+    // console.log(`🔧 Creating SAP client for instance: ${instance}`);
     
     const axiosInstance = axios.create({
       timeout: 120000, // 120 seconds (2 minutes) - increased for large files
@@ -47,7 +47,7 @@ class SAPAPIClient {
     // Add request interceptor for logging
     axiosInstance.interceptors.request.use(
       config => {
-        console.log(`🌐 SAP API Request [${instance}]: ${config.method?.toUpperCase()} ${config.url}`);
+        // console.log(`🌐 SAP API Request [${instance}]: ${config.method?.toUpperCase()} ${config.url}`);
         return config;
       },
       error => Promise.reject(error)
@@ -56,7 +56,7 @@ class SAPAPIClient {
     // Add response interceptor for logging
     axiosInstance.interceptors.response.use(
       response => {
-        console.log(`✅ SAP API Response [${instance}]: ${response.status} ${response.config.url}`);
+        // console.log(`✅ SAP API Response [${instance}]: ${response.status} ${response.config.url}`);
         return response;
       },
       error => {
@@ -116,7 +116,7 @@ class SAPAPIClient {
     
     // Check if request is already in flight (request deduplication)
     if (inFlightRequests.has(cacheKey)) {
-      console.log('📡 Request deduplication active for:', cacheKey);
+      // console.log('📡 Request deduplication active for:', cacheKey);
       return inFlightRequests.get(cacheKey)!;
     }
     
@@ -124,7 +124,7 @@ class SAPAPIClient {
     const requestPromise = (async () => {
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-          console.log(`📌 Attempt ${attempt + 1}/${maxRetries + 1} for ${cacheKey}`);
+          // console.log(`📌 Attempt ${attempt + 1}/${maxRetries + 1} for ${cacheKey}`);
           
           const result = await apiCall();
           
@@ -133,7 +133,7 @@ class SAPAPIClient {
             await sapCache.set(cacheKey, result, cacheTTL);
           }
           
-          console.log(`✅ Success on attempt ${attempt + 1} for ${cacheKey}`);
+          // console.log(`✅ Success on attempt ${attempt + 1} for ${cacheKey}`);
           return result;
           
         } catch (error: any) {
@@ -146,7 +146,7 @@ class SAPAPIClient {
           
           // Retry with delay
           const delay = retryDelays[attempt] || retryDelays[retryDelays.length - 1];
-          console.log(`🔄 Retrying in ${delay}ms...`);
+          // console.log(`🔄 Retrying in ${delay}ms...`);
           await new Promise(resolve => setTimeout(resolve, delay));
         }
       }
@@ -185,19 +185,19 @@ class SAPAPIClient {
         // Use URL-encoded format like Postman (working format)
         const url = `${sapConfig.INVOICE_DETAILS_URL}?%24DocumentNumber=%27${documentNumber}%27`;
         
-        console.log(`🔍 SAP Invoice Details [${instance}] URL: ${url}`);
+        // console.log(`🔍 SAP Invoice Details [${instance}] URL: ${url}`);
         
         // Create axios instance with correct configuration
         const axiosInstance = this.createAxiosInstance(salesOffice);
         
         const response = await axiosInstance.get(url);
         
-        console.log(`🔍 SAP Invoice Details Response [${instance}]:`, {
-          status: response.status,
-          statusText: response.statusText,
-          dataKeys: Object.keys(response.data || {}),
-          hasInvoiceDetailsSet: !!response.data?.InvoiceDetailsSet
-        });
+        // console.log(`🔍 SAP Invoice Details Response [${instance}]:`, {
+        //   status: response.status,
+        //   statusText: response.statusText,
+        //   dataKeys: Object.keys(response.data || {}),
+        //   hasInvoiceDetailsSet: !!response.data?.InvoiceDetailsSet
+        // });
         
         // Extract invoice details from the response
         const data = response.data?.InvoiceDetailsSet;
@@ -209,11 +209,11 @@ class SAPAPIClient {
         // Extract the InvoiceDetails array from InvoiceDetailsSet
         const invoiceDetails = data.InvoiceDetails || [];
         
-        console.log(`🔍 Extracted invoice details:`, {
-          count: Array.isArray(invoiceDetails) ? invoiceDetails.length : 1,
-          isArray: Array.isArray(invoiceDetails),
-          sample: Array.isArray(invoiceDetails) ? invoiceDetails[0] : invoiceDetails
-        });
+        // console.log(`🔍 Extracted invoice details:`, {
+        //   count: Array.isArray(invoiceDetails) ? invoiceDetails.length : 1,
+        //   isArray: Array.isArray(invoiceDetails),
+        //   sample: Array.isArray(invoiceDetails) ? invoiceDetails[0] : invoiceDetails
+        //   });
         
         // Handle both single object and array responses
         if (Array.isArray(invoiceDetails)) {
@@ -245,17 +245,17 @@ class SAPAPIClient {
         // Use URL-encoded format like Postman (working format)
         const url = `${sapConfig.STATEMENT_URL}?%24DocumentNumber=%27${documentNumber}%27&%24format=json`;
         
-        console.log(`🔍 SAP Statement [${instance}] URL: ${url}`);
+        // console.log(`🔍 SAP Statement [${instance}] URL: ${url}`);
         
         // Create axios instance with correct configuration
         const axiosInstance = this.createAxiosInstance(salesOffice);
         
         const response = await axiosInstance.get(url);
-        console.log(`🔍 SAP Statement Response [${instance}]:`, {
-          status: response.status,
-          dataKeys: Object.keys(response.data || {}),
-          hasData: !!response.data?.d
-        });
+        // console.log(`🔍 SAP Statement Response [${instance}]:`, {
+        //   status: response.status,
+        //   dataKeys: Object.keys(response.data || {}),
+        //   hasData: !!response.data?.d
+        // });
         return response.data?.d || null;
       },
       { useCache }
@@ -281,17 +281,17 @@ class SAPAPIClient {
         // Use URL-encoded format like Postman (working format)
         const url = `${sapConfig.PAYMENT_DETAILS_URL}?%24DocumentNumber=%27${documentNumber}%27`;
         
-        console.log(`🔍 SAP Payment Details [${instance}] URL: ${url}`);
+        // console.log(`🔍 SAP Payment Details [${instance}] URL: ${url}`);
         
         // Create axios instance with correct configuration
         const axiosInstance = this.createAxiosInstance(salesOffice);
         
         const response = await axiosInstance.get(url);
-        console.log(`🔍 SAP Payment Details Response [${instance}]:`, {
-          status: response.status,
-          dataKeys: Object.keys(response.data || {}),
-          hasPaymentDetailsSet: !!response.data?.PaymentDetailsSet
-        });
+        // console.log(`🔍 SAP Payment Details Response [${instance}]:`, {
+        //   status: response.status,
+        //   dataKeys: Object.keys(response.data || {}),
+        //   hasPaymentDetailsSet: !!response.data?.PaymentDetailsSet
+        // });
         
         const data = response.data?.PaymentDetailsSet;
         
@@ -303,11 +303,11 @@ class SAPAPIClient {
         // Extract the PaymentDetails array from PaymentDetailsSet
         const paymentDetails = data.PaymentDetails || [];
         
-        console.log(`🔍 Extracted payment details:`, {
-          count: Array.isArray(paymentDetails) ? paymentDetails.length : 1,
-          isArray: Array.isArray(paymentDetails),
-          sample: Array.isArray(paymentDetails) ? paymentDetails[0] : paymentDetails
-        });
+        // console.log(`🔍 Extracted payment details:`, {
+        //   count: Array.isArray(paymentDetails) ? paymentDetails.length : 1,
+        //   isArray: Array.isArray(paymentDetails),
+        //   sample: Array.isArray(paymentDetails) ? paymentDetails[0] : paymentDetails
+        //   });
         
         // Handle both single object and array responses
         if (Array.isArray(paymentDetails)) {
@@ -343,19 +343,19 @@ class SAPAPIClient {
         // Use the simple URL format like the old thunk
         const url = `${sapConfig.BOOKING_DOCUMENTS_URL}?$DocumentNumber='${documentNumber}'`;
         
-        console.log(`🔍 SAP All Documents [${instance}] URL: ${url}`);
+        // console.log(`🔍 SAP All Documents [${instance}] URL: ${url}`);
         
         const axiosInstance = this.createAxiosInstance(salesOffice);
         const response = await axiosInstance.get(url);
         
-        console.log(`✅ SAP All Documents Response [${instance}]:`, {
-          status: response.status,
-          dataKeys: Object.keys(response.data || {}),
-          hasBookingDocumentListSet: !!response.data?.BookingDocumentListSet,
-          bookingDocumentListSetKeys: response.data?.BookingDocumentListSet ? Object.keys(response.data.BookingDocumentListSet) : 'null',
-          bookingDocumentList: response.data?.BookingDocumentListSet?.BookingDocumentList,
-          bookingDocumentListLength: response.data?.BookingDocumentListSet?.BookingDocumentList?.length || 0
-        });
+        // console.log(`✅ SAP All Documents Response [${instance}]:`, {
+        //   status: response.status,
+        //   dataKeys: Object.keys(response.data || {}),
+        //   hasBookingDocumentListSet: !!response.data?.BookingDocumentListSet,
+        //   bookingDocumentListSetKeys: response.data?.BookingDocumentListSet ? Object.keys(response.data.BookingDocumentListSet) : 'null',
+        //   bookingDocumentList: response.data?.BookingDocumentListSet?.BookingDocumentList,
+        //   bookingDocumentListLength: response.data?.BookingDocumentListSet?.BookingDocumentList?.length || 0
+        // });
         
         return response.data;
       },
@@ -382,17 +382,17 @@ class SAPAPIClient {
         // Use URL-encoded format like Postman (working format)
         const url = `${sapConfig.BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${receiptNo}%27&DocumentType=%27${documentType}%27&BookingID=%27${bookingId}%27`;
         
-        console.log(`🔍 SAP Booking Documents [${instance}] URL: ${url}`);
+        // console.log(`🔍 SAP Booking Documents [${instance}] URL: ${url}`);
         
         // Create axios instance with correct configuration
         const axiosInstance = this.createAxiosInstance(salesOffice);
         
         const response = await axiosInstance.get(url);
-        console.log(`🔍 SAP Booking Documents Response [${instance}]:`, {
-          status: response.status,
-          dataKeys: Object.keys(response.data || {}),
-          hasData: !!response.data?.d
-        });
+        // console.log(`🔍 SAP Booking Documents Response [${instance}]:`, {
+        //   status: response.status,
+        //   dataKeys: Object.keys(response.data || {}),
+        //   hasData: !!response.data?.d
+        // });
         return response.data?.d;
       },
       { 
@@ -412,7 +412,7 @@ class SAPAPIClient {
    * @param useCache - Whether to use cache
    */
   async batchGetInvoiceDetails(documentNumbers: string[], salesOffice?: string | null, useCache: boolean = true) {
-    console.log(`📦 Batch fetching ${documentNumbers.length} invoice details`);
+    // console.log(`📦 Batch fetching ${documentNumbers.length} invoice details`);
     
     const startTime = Date.now();
     
@@ -422,7 +422,7 @@ class SAPAPIClient {
     );
     
     const duration = Date.now() - startTime;
-    console.log(`📦 Batch fetch completed in ${duration}ms`);
+    // console.log(`📦 Batch fetch completed in ${duration}ms`);
     
     return results.map((result, index) => {
       if (result.status === 'fulfilled') {
@@ -478,16 +478,16 @@ class SAPAPIClient {
         
         const url = `${sapConfig.BASE_URL}/CustomerDetails?$Customer='${customerId}'`;
         
-        console.log(`🔍 SAP Customer Details [${instance}] URL: ${url}`);
+        // console.log(`🔍 SAP Customer Details [${instance}] URL: ${url}`);
         
         const axiosInstance = this.createAxiosInstance(salesOffice);
         const response = await axiosInstance.get(url);
         
-        console.log(`✅ SAP Customer Details Response [${instance}]:`, {
-          status: response.status,
-          customerId,
-          dataKeys: Object.keys(response.data || {})
-        });
+        // console.log(`✅ SAP Customer Details Response [${instance}]:`, {
+        //   status: response.status,
+        //   customerId,
+        //   dataKeys: Object.keys(response.data || {})
+        // });
         
         return response.data;
       },
@@ -501,7 +501,7 @@ class SAPAPIClient {
    * @param salesOffice - The salesOffice to determine which SAP instance to use
    */
   async testConnectivity(documentNumber: string = '3000006097', salesOffice?: string | null) {
-    console.log('🧪 Testing SAP API connectivity...');
+    // console.log('🧪 Testing SAP API connectivity...');
     
     try {
       // Get the appropriate SAP configuration
@@ -510,7 +510,7 @@ class SAPAPIClient {
       
       // Test basic connectivity with a simple request (URL-encoded format)
       const testUrl = `${sapConfig.BASE_URL}/InvoiceDetails?%24DocumentNumber=%27${documentNumber}%27`;
-      console.log(`🧪 Test URL [${instance}]:`, testUrl);
+      // console.log(`🧪 Test URL [${instance}]:`, testUrl);
       
       // Create axios instance with correct configuration
       const axiosInstance = this.createAxiosInstance(salesOffice);
@@ -520,13 +520,13 @@ class SAPAPIClient {
         validateStatus: (status) => status < 500 // Accept any status < 500 for testing
       });
       
-      console.log(`🧪 Test Response [${instance}]:`, {
-        status: response.status,
-        statusText: response.statusText,
-        headers: Object.keys(response.headers),
-        dataKeys: Object.keys(response.data || {}),
-        hasInvoiceDetailsSet: !!response.data?.InvoiceDetailsSet
-      });
+      // console.log(`🧪 Test Response [${instance}]:`, {
+      //   status: response.status,
+      //   statusText: response.statusText,
+      //   headers: Object.keys(response.headers),
+      //   dataKeys: Object.keys(response.data || {}),
+      //   hasInvoiceDetailsSet: !!response.data?.InvoiceDetailsSet
+      //   });
       
       return {
         success: true,
@@ -571,7 +571,7 @@ class SAPAPIClient {
     // Use URL-encoded format like Postman (working format)
     const url = `${sapConfig.BOOKING_DOCUMENTS_URL}?%24DocumentNumber=%27${receiptNo}%27&DocumentType=%27${documentType}%27&BookingID=%27${bookingId}%27`;
 
-    console.log(`🔍 SAP PDF Document [${instance}] URL: ${url}`);
+    // console.log(`🔍 SAP PDF Document [${instance}] URL: ${url}`);
 
     const axiosInstance = this.createAxiosInstance(salesOffice);
     
@@ -583,14 +583,14 @@ class SAPAPIClient {
       maxBodyLength: Infinity // Remove body length limit
     });
 
-    console.log(`✅ SAP PDF Document Response [${instance}]:`, {
-      status: response.status,
-      contentType: response.headers['content-type'],
-      hasData: !!response.data?.d,
-      hasContent: !!response.data?.d?.Content,
-      contentLength: response.data?.d?.Content?.length || 0,
-      contentSizeMB: response.data?.d?.Content ? (response.data.d.Content.length / (1024 * 1024)).toFixed(2) : 0
-    });
+    // console.log(`✅ SAP PDF Document Response [${instance}]:`, {
+    //   status: response.status,
+    //   contentType: response.headers['content-type'],
+    //   hasData: !!response.data?.d,
+    //   hasContent: !!response.data?.d?.Content,
+    //   contentLength: response.data?.d?.Content?.length || 0,
+    //   contentSizeMB: response.data?.d?.Content ? (response.data.d.Content.length / (1024 * 1024)).toFixed(2) : 0
+    //   });
 
     // Extract base64 content from JSON response
     const base64Content = response.data?.d?.Content;
@@ -605,7 +605,7 @@ class SAPAPIClient {
       throw new Error('Invalid or missing PDF content in SAP response');
     }
     
-    console.log(`✅ SAP PDF Document [${instance}]: Base64 content extracted (${(base64Content.length / (1024 * 1024)).toFixed(2)} MB)`);
+    // console.log(`✅ SAP PDF Document [${instance}]: Base64 content extracted (${(base64Content.length / (1024 * 1024)).toFixed(2)} MB)`);
 
     return base64Content;
   }

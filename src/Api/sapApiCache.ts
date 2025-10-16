@@ -26,7 +26,7 @@ class SAPAPICache {
     // Check memory cache first (fastest)
     const memEntry = this.memoryCache.get(key);
     if (memEntry && Date.now() - memEntry.timestamp < memEntry.expiresIn) {
-      console.log('📦 Cache HIT (memory):', key);
+      // console.log('📦 Cache HIT (memory):', key);
       return memEntry.data;
     }
     
@@ -36,7 +36,7 @@ class SAPAPICache {
       if (cached) {
         const entry: CacheEntry<T> = JSON.parse(cached);
         if (Date.now() - entry.timestamp < entry.expiresIn) {
-          console.log('📦 Cache HIT (storage):', key);
+          // console.log('📦 Cache HIT (storage):', key);
           // Restore to memory cache for faster future access
           this.memoryCache.set(key, entry);
           return entry.data;
@@ -49,7 +49,7 @@ class SAPAPICache {
       console.error('📦 Cache read error:', error);
     }
     
-    console.log('📦 Cache MISS:', key);
+    // console.log('📦 Cache MISS:', key);
     return null;
   }
   
@@ -73,7 +73,7 @@ class SAPAPICache {
         this.CACHE_PREFIX + key,
         JSON.stringify(entry)
       );
-      console.log('📦 Cache SET:', key, `(TTL: ${ttl}ms)`);
+      // console.log('📦 Cache SET:', key, `(TTL: ${ttl}ms)`);
     } catch (error) {
       console.error('📦 Cache write error:', error);
     }
@@ -83,7 +83,7 @@ class SAPAPICache {
    * Invalidate cache entries matching pattern
    */
   async invalidate(pattern: string): Promise<void> {
-    console.log('📦 Cache INVALIDATE pattern:', pattern);
+    // console.log('📦 Cache INVALIDATE pattern:', pattern);
     
     // Clear from memory cache
     const keysToDelete: string[] = [];
@@ -95,7 +95,7 @@ class SAPAPICache {
     
     keysToDelete.forEach(key => {
       this.memoryCache.delete(key);
-      console.log('📦 Deleted from memory:', key);
+      // console.log('📦 Deleted from memory:', key);
     });
     
     // Clear from persistent cache
@@ -107,7 +107,7 @@ class SAPAPICache {
       
       if (matchingKeys.length > 0) {
         await AsyncStorage.multiRemove(matchingKeys);
-        console.log('📦 Deleted from storage:', matchingKeys.length, 'entries');
+        // console.log('📦 Deleted from storage:', matchingKeys.length, 'entries');
       }
     } catch (error) {
       console.error('📦 Cache invalidation error:', error);
@@ -118,7 +118,7 @@ class SAPAPICache {
    * Clear all cache
    */
   async clear(): Promise<void> {
-    console.log('📦 Cache CLEAR ALL');
+    // console.log('📦 Cache CLEAR ALL');
     
     // Clear memory cache
     this.memoryCache.clear();
@@ -130,7 +130,7 @@ class SAPAPICache {
       
       if (cacheKeys.length > 0) {
         await AsyncStorage.multiRemove(cacheKeys);
-        console.log('📦 Cleared', cacheKeys.length, 'cache entries');
+        // console.log('📦 Cleared', cacheKeys.length, 'cache entries');
       }
     } catch (error) {
       console.error('📦 Cache clear error:', error);

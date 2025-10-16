@@ -8,11 +8,39 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Platform,
 } from 'react-native';
 import Pdf from 'react-native-pdf-jsi';
 import GlobalStyles from '../assets/GlobalStyles/ColorCode';
 import Imagepath from '../Utils/imagepath';
 import {RFValue} from 'react-native-responsive-fontsize';
+
+// 🍎 iOS Safety: Prevent JSI errors by wrapping Pdf component with error boundary
+// The react-native-pdf-jsi module attempts to check JSI availability on initialization,
+// but iOS native module doesn't have checkJSIAvailability method implemented
+// This causes: "RNPDFPdfViewManager.checkJSIAvailability is not a function"
+
+// Detect if we're running on iOS
+const isIOS = Platform.OS === 'ios';
+
+// Create a safe wrapper component for iOS that suppresses JSI errors
+class IOSSafePdfWrapper extends React.Component<any> {
+  componentDidCatch(error: Error, errorInfo: any) {
+    // Suppress JSI-related errors on iOS silently
+    if (isIOS && error.message && 
+        (error.message.includes('checkJSIAvailability') || 
+         error.message.includes('RNPDFPdfViewManager'))) {
+      // console.log('🍎 iOS: Suppressed JSI availability check error (expected behavior)');
+      return;
+    }
+    // Re-throw other errors
+    throw error;
+  }
+
+  render() {
+    return this.props.children;
+  }
+}
 
 interface DocumentViewerWebProps {
   modalVisible: boolean;
@@ -48,46 +76,52 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
   const [loadEndTime, setLoadEndTime] = useState<number | null>(null);
   const [actualLoadTime, setActualLoadTime] = useState<number | null>(null);
 
-  // Enhanced progressive loading methods
+  // Enhanced progressive loading methods with iOS safety
   const handleGetPerformanceMetrics = async () => {
     try {
-      if (pdfRef.current) {
-        console.log('🔍 [Enhanced PDF] Getting performance metrics...');
-        const metrics = await pdfRef.current.getPerformanceMetrics();
+      if (pdfRef.current && (pdfRef.current as any).getPerformanceMetrics) {
+        // console.log('🔍 [Enhanced PDF] Getting performance metrics...');
+        const metrics = await (pdfRef.current as any).getPerformanceMetrics();
         setPerformanceMetrics(metrics);
-        console.log('📊 [Enhanced PDF] Performance metrics:', metrics);
+        // console.log('📊 [Enhanced PDF] Performance metrics:', metrics);
         setShowMetrics(true);
       }
     } catch (error) {
-      console.error('❌ [Enhanced PDF] Error getting performance metrics:', error);
+      // Silently handle iOS JSI errors
+      if (!isIOS) {
+        console.error('❌ [Enhanced PDF] Error getting performance metrics:', error);
+      }
     }
   };
 
   const handleClearCache = async () => {
     try {
-      if (pdfRef.current) {
-        console.log('🗑️ [Enhanced PDF] Clearing cache...');
-        await pdfRef.current.clearCache();
+      if (pdfRef.current && (pdfRef.current as any).clearCache) {
+        // console.log('🗑️ [Enhanced PDF] Clearing cache...');
+        await (pdfRef.current as any).clearCache();
         setPerformanceMetrics(null);
-        console.log('✅ [Enhanced PDF] Cache cleared successfully');
+        // console.log('✅ [Enhanced PDF] Cache cleared successfully');
         Alert.alert('Success', 'Cache cleared successfully');
       }
     } catch (error) {
-      console.error('❌ [Enhanced PDF] Error clearing cache:', error);
-      Alert.alert('Error', 'Failed to clear cache');
+      // Silently handle iOS JSI errors
+      if (!isIOS) {
+        console.error('❌ [Enhanced PDF] Error clearing cache:', error);
+        Alert.alert('Error', 'Failed to clear cache');
+      }
     }
   };
 
   const handlePreloadPages = async (startPage: number = 1, endPage: number = 5) => {
     try {
-      if (pdfRef.current && totalPages > 0) {
+      if (pdfRef.current && totalPages > 0 && (pdfRef.current as any).preloadPages) {
         setIsPreloading(true);
         setPreloadProgress(0);
-        console.log(`🚀 [Enhanced PDF] Preloading pages ${startPage}-${endPage}...`);
+        // console.log(`🚀 [Enhanced PDF] Preloading pages ${startPage}-${endPage}...`);
         
-        await pdfRef.current.preloadPages(startPage, endPage);
+        await (pdfRef.current as any).preloadPages(startPage, endPage);
         
-        console.log(`✅ [Enhanced PDF] Pages ${startPage}-${endPage} preloaded successfully`);
+        // console.log(`✅ [Enhanced PDF] Pages ${startPage}-${endPage} preloaded successfully`);
         setPreloadProgress(100);
         setTimeout(() => {
           setPreloadProgress(0);
@@ -95,7 +129,10 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
         }, 1000);
       }
     } catch (error) {
-      console.error('❌ [Enhanced PDF] Error preloading pages:', error);
+      // Silently handle iOS JSI errors
+      if (!isIOS) {
+        console.error('❌ [Enhanced PDF] Error preloading pages:', error);
+      }
       setIsPreloading(false);
       setPreloadProgress(0);
     }
@@ -103,10 +140,10 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
 
   const handleSearchText = async (searchTerm: string = 'test') => {
     try {
-      if (pdfRef.current) {
-        console.log(`🔍 [Enhanced PDF] Searching for text: "${searchTerm}"`);
-        const results = await pdfRef.current.searchText(searchTerm);
-        console.log('🔍 [Enhanced PDF] Search results:', results);
+      if (pdfRef.current && (pdfRef.current as any).searchText) {
+        // console.log(`🔍 [Enhanced PDF] Searching for text: "${searchTerm}"`);
+        const results = await (pdfRef.current as any).searchText(searchTerm);
+        // console.log('🔍 [Enhanced PDF] Search results:', results);
         Alert.alert(
           'Search Results',
           `Found ${results.totalMatches} matches for "${searchTerm}"`,
@@ -114,15 +151,18 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
         );
       }
     } catch (error) {
-      console.error('❌ [Enhanced PDF] Error searching text:', error);
-      Alert.alert('Error', 'Failed to search text');
+      // Silently handle iOS JSI errors
+      if (!isIOS) {
+        console.error('❌ [Enhanced PDF] Error searching text:', error);
+        Alert.alert('Error', 'Failed to search text');
+      }
     }
   };
 
   // Auto-preload pages when document loads
   useEffect(() => {
     if (totalPages > 0 && !isPreloading) {
-      console.log(`🔄 [Enhanced PDF] Auto-preloading pages 1-${Math.min(5, totalPages)} for ${totalPages} page document`);
+      // console.log(`🔄 [Enhanced PDF] Auto-preloading pages 1-${Math.min(5, totalPages)} for ${totalPages} page document`);
       handlePreloadPages(1, Math.min(5, totalPages));
     }
   }, [totalPages]);
@@ -133,7 +173,7 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
       setLoadStartTime(null);
       setLoadEndTime(null);
       setActualLoadTime(null);
-      console.log(`🔄 [Enhanced PDF] Load time tracking reset`);
+      // console.log(`🔄 [Enhanced PDF] Load time tracking reset`);
     }
   }, [modalVisible]);
 
@@ -157,100 +197,108 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
   // ✅ Construct pdf source based on data type
   const getPdfSource = () => {
     if (!selectedDocumentUrl) {
-      console.log('📄 No document URL provided');
+      // console.log('📄 No document URL provided');
       return null;
     }
 
     const isBase64 = isBase64Data(selectedDocumentUrl);
-    console.log('📄 PDF data type detection:', {
-      isBase64,
-      dataLength: selectedDocumentUrl.length,
-      preview: selectedDocumentUrl.substring(0, 50) + '...'
-    });
+    // console.log('📄 PDF data type detection:', {
+    //   isBase64,
+    //   dataLength: selectedDocumentUrl.length,
+    //   preview: selectedDocumentUrl.substring(0, 50) + '...'
+    //   });
 
     if (isBase64) {
       // Handle base64 data (DocumentDetailList case)
-      console.log('📄 Using base64 data for PDF');
+      // console.log('📄 Using base64 data for PDF');
       return {uri: `data:application/pdf;base64,${selectedDocumentUrl}`};
     } else {
       // Handle URL data (InvoiceDetails/BookingDetails fallback case)
-      console.log('📄 Using URL data for PDF');
+      // console.log('📄 Using URL data for PDF');
       return {uri: selectedDocumentUrl};
     }
   };
 
   const pdfSource = getPdfSource();
 
-  return (
-    <Modal visible={modalVisible} transparent animationType="fade">
-      <View style={styles.modalBackground}>
-        <View style={styles.modalInner}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Imagepath.CLOSE_SVG width={30} height={30} />
-          </TouchableOpacity>
+  // 🍎 iOS: Wrap Pdf rendering with error suppression
+  const renderPdf = () => {
+    // Suppress console errors for iOS JSI availability check
+    if (isIOS && console.error) {
+      const originalConsoleError = console.error;
+      const patchedConsoleError = (...args: any[]) => {
+        // Suppress JSI-related errors on iOS
+        const message = args[0]?.toString() || '';
+        if (message.includes('PDFJSI') && 
+            (message.includes('checkJSIAvailability') || 
+             message.includes('RNPDFPdfViewManager'))) {
+          // Silently ignore iOS JSI errors
+          return;
+        }
+        originalConsoleError.apply(console, args);
+      };
+      console.error = patchedConsoleError;
+      
+      // Restore after component mount
+      setTimeout(() => {
+        console.error = originalConsoleError;
+      }, 2000);
+    }
 
-          <View style={styles.pdfWrapper}>
-            {loading || (!selectedDocumentUrl && modalVisible) ? (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator
-                  size="large"
-                  color={GlobalStyles.colors.Primary_Blue}
-                />
-                <Text style={styles.loadingText}>Loading PDF...</Text>
-              </View>
-            ) : pdfSource ? (
-              <View style={{flex: 1}}>
-                <Pdf
+    // Using enhanced react-native-pdf-jsi props that may not be in type definitions
+    const PdfComponent = Pdf as any;
+    return (
+      <PdfComponent
                   ref={pdfRef}
-                  source={pdfSource}
+                  source={pdfSource!}
                   style={{flex: 1}}
                   onLoadStart={() => {
                     const startTime = Date.now();
                     setLoadStartTime(startTime);
-                    console.log(`🚀 [Enhanced PDF] Load started at: ${startTime}`);
-                    console.log(`📊 [Enhanced PDF] Load tracking initialized`);
+                    // console.log(`🚀 [Enhanced PDF] Load started at: ${startTime}`);
+                    // console.log(`📊 [Enhanced PDF] Load tracking initialized`);
                   }}
-                  onLoadComplete={(numberOfPages, filePath, size, tableContents) => {
+                  onLoadComplete={(numberOfPages: any, filePath: any, size: any, tableContents: any) => {
                     const endTime = Date.now();
                     const loadTime = loadStartTime ? endTime - loadStartTime : 0;
                     
                     setLoadEndTime(endTime);
                     setActualLoadTime(loadTime);
                     
-                    console.log(`✅ [Enhanced PDF] Load completed successfully:`, {
-                      pages: numberOfPages,
-                      filePath: filePath,
-                      size: size,
-                      tableContents: tableContents,
-                      loadTime: `${loadTime}ms`,
-                      startTime: loadStartTime,
-                      endTime: endTime
-                    });
+                    // console.log(`✅ [Enhanced PDF] Load completed successfully:`, {
+                    //   pages: numberOfPages,
+                    //   filePath: filePath,
+                    //   size: size,
+                    //   tableContents: tableContents,
+                    //   loadTime: `${loadTime}ms`,
+                    //   startTime: loadStartTime,
+                    //   endTime: endTime
+                    //   });
                     
-                    console.log(`⚡ [Enhanced PDF] Total load time: ${loadTime}ms`);
-                    console.log(`📈 [Enhanced PDF] Load performance: ${loadTime < 2000 ? 'EXCELLENT' : loadTime < 5000 ? 'GOOD' : 'NEEDS OPTIMIZATION'}`);
+                    // console.log(`⚡ [Enhanced PDF] Total load time: ${loadTime}ms`);
+                    // console.log(`📈 [Enhanced PDF] Load performance: ${loadTime < 2000 ? 'EXCELLENT' : loadTime < 5000 ? 'GOOD' : 'NEEDS OPTIMIZATION'}`);
                     
                     setTotalPages(numberOfPages);
                     // Auto-get performance metrics after load
                     setTimeout(() => handleGetPerformanceMetrics(), 1000);
                   }}
-                  onError={error => {
+                  onError={(error: any) => {
                     console.error('❌ [Enhanced PDF] Load error:', error);
                     console.error('❌ [Enhanced PDF] PDF source that failed:', pdfSource);
                   }}
-                  onLoadProgress={progress => {
-                    console.log(`📄 [Enhanced PDF] Loading progress: ${Math.round(progress * 100)}%`);
+                  onLoadProgress={(progress: any) => {
+                    // console.log(`📄 [Enhanced PDF] Loading progress: ${Math.round(progress * 100)}%`);
                   }}
-                  onPageChanged={(page, numberOfPages) => {
-                    console.log(`📖 [Enhanced PDF] Page changed: ${page}/${numberOfPages}`);
+                  onPageChanged={(page: any, numberOfPages: any) => {
+                    // console.log(`📖 [Enhanced PDF] Page changed: ${page}/${numberOfPages}`);
                     setCurrentPage(page);
                     setTotalPages(numberOfPages);
                   }}
-                  onScaleChanged={(scale) => {
-                    console.log(`🔍 [Enhanced PDF] Scale changed: ${scale}`);
+                  onScaleChanged={(scale: any) => {
+                    // console.log(`🔍 [Enhanced PDF] Scale changed: ${scale}`);
                   }}
-                  onPageSingleTap={(page, x, y) => {
-                    console.log(`👆 [Enhanced PDF] Page single tap: page ${page} at (${x}, ${y})`);
+                  onPageSingleTap={(page: any, x: any, y: any) => {
+                    // console.log(`👆 [Enhanced PDF] Page single tap: page ${page} at (${x}, ${y})`);
                   }}
                   
                   // Enhanced progressive loading properties
@@ -275,9 +323,33 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
                   maxScale={3.0}
                   horizontal={false}
                 />
+      );
+  };
+
+  return (
+    <Modal visible={modalVisible} transparent animationType="fade">
+      <View style={styles.modalBackground}>
+        <View style={styles.modalInner}>
+          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <Imagepath.CLOSE_SVG width={30} height={30} />
+          </TouchableOpacity>
+
+          <View style={styles.pdfWrapper}>
+            {loading || (!selectedDocumentUrl && modalVisible) ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator
+                  size="large"
+                  color={GlobalStyles.colors.Primary_Blue}
+                />
+                <Text style={styles.loadingText}>Loading PDF...</Text>
+              </View>
+            ) : pdfSource ? (
+              <IOSSafePdfWrapper>
+                <View style={{flex: 1}}>
+                  {renderPdf()}
                 
-                {/* Progressive Loading UI */}
-                {isPreloading && (
+                  {/* Progressive Loading UI */}
+                  {isPreloading && (
                   <View style={styles.preloadOverlay}>
                     <View style={styles.preloadContainer}>
                       <ActivityIndicator
@@ -297,8 +369,9 @@ const DocumentViewerPdf: React.FC<DocumentViewerWebProps> = ({
                       </View>
                     </View>
                   </View>
-                )}
-              </View>
+                  )}
+                </View>
+              </IOSSafePdfWrapper>
             ) : (
               <View style={styles.errorContainer}>
                 <Text style={styles.errorText}>

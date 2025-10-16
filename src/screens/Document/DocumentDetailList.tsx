@@ -50,16 +50,16 @@ let PDFJSI: any = null;
 let usePDFJSI: any = null;
 let isReleaseBuild = false;
 
-console.log('🧪 Testing JSI Module Resolution...');
+// console.log('🧪 Testing JSI Module Resolution...');
 
 // Detect release build environment
 try {
   // Check if we're in a release build by looking for development indicators
   isReleaseBuild = !__DEV__ && !(global as any).__DEV__;
-  console.log(`🏗️ Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
+  // console.log(`🏗️ Build Environment: ${isReleaseBuild ? 'RELEASE' : 'DEBUG'}`);
 } catch (error) {
   isReleaseBuild = true; // Assume release if we can't determine
-  console.log('🏗️ Build Environment: UNKNOWN (assuming RELEASE)');
+  // console.log('🏗️ Build Environment: UNKNOWN (assuming RELEASE)');
 }
 
 try {
@@ -67,57 +67,57 @@ try {
   const PDFJSIModule = require('react-native-pdf-jsi/src/PDFJSI');
   const usePDFJSIModule = require('react-native-pdf-jsi/src/hooks/usePDFJSI');
 
-  console.log('📦 PDF Module loaded successfully');
-  console.log('📋 PDFJSI Module:', typeof PDFJSIModule.default);
+  // console.log('📦 PDF Module loaded successfully');
+  // console.log('📋 PDFJSI Module:', typeof PDFJSIModule.default);
 
   // Test different ways to access JSI modules
   PDFJSI = PDFJSIModule.default;
   usePDFJSI = usePDFJSIModule.default;
 
-  console.log(
-    `🔍 PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`,
-  );
-  console.log(
-    `🔍 usePDFJSI found: ${usePDFJSI ? '✅' : '❌'
-    } (type: ${typeof usePDFJSI})`,
-  );
+  // console.log(
+  //   `🔍 PDFJSI found: ${PDFJSI ? '✅' : '❌'} (type: ${typeof PDFJSI})`,
+  //   );
+  // console.log(
+  //   `🔍 usePDFJSI found: ${usePDFJSI ? '✅' : '❌'
+  //   } (type: ${typeof usePDFJSI})`,
+  //   );
 
   if (PDFJSI) {
-    console.log(
-      '🚀 PDFJSI methods available:',
-      Object.getOwnPropertyNames(PDFJSI),
-    );
+    // console.log(
+    //   '🚀 PDFJSI methods available:',
+    //   Object.getOwnPropertyNames(PDFJSI),
+    //   );
   }
 
   if (!PDFJSI || !usePDFJSI) {
-    console.log(
-      '📱 JSI: PDFJSI not available in static exports, using fallback',
-    );
+    // console.log(
+    //   '📱 JSI: PDFJSI not available in static exports, using fallback',
+    //   );
   } else {
-    console.log('🎉 JSI: PDFJSI modules loaded successfully!');
+    // console.log('🎉 JSI: PDFJSI modules loaded successfully!');
   }
 } catch (error) {
-  console.log(
-    '📱 JSI: PDFJSI not available, using fallback - Error:',
-    (error as Error).message,
-  );
+  // console.log(
+  //   '📱 JSI: PDFJSI not available, using fallback - Error:',
+  //   (error as Error).message,
+  //   );
 }
 
 
 // 🚀 Release Build Safety: Create fallback JSI functions
 if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
-  console.log(
-    '🛡️ RELEASE BUILD: Creating JSI fallback functions for stability',
-  );
+  // console.log(
+  //   '🛡️ RELEASE BUILD: Creating JSI fallback functions for stability',
+  //   );
 
   // Create a safe fallback PDFJSI object
   PDFJSI = {
     checkJSIAvailability: async () => {
-      console.log('🛡️ JSI Fallback: checkJSIAvailability called');
+      // console.log('🛡️ JSI Fallback: checkJSIAvailability called');
       return false;
     },
     getJSIStats: async () => {
-      console.log('🛡️ JSI Fallback: getJSIStats called');
+      // console.log('🛡️ JSI Fallback: getJSIStats called');
       return {
         version: '1.0.0-fallback',
         performanceLevel: 'FALLBACK',
@@ -130,49 +130,49 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       };
     },
     renderPageDirect: async () => {
-      console.log('🛡️ JSI Fallback: renderPageDirect called');
+      // console.log('🛡️ JSI Fallback: renderPageDirect called');
       return { success: false, error: 'JSI not available in release build' };
     },
     getPageMetrics: async () => {
-      console.log('🛡️ JSI Fallback: getPageMetrics called');
+      // console.log('🛡️ JSI Fallback: getPageMetrics called');
       return { success: false, error: 'JSI not available in release build' };
     },
     preloadPagesDirect: async () => {
-      console.log('🛡️ JSI Fallback: preloadPagesDirect called');
+      // console.log('🛡️ JSI Fallback: preloadPagesDirect called');
       return false;
     },
     getCacheMetrics: async () => {
-      console.log('🛡️ JSI Fallback: getCacheMetrics called');
+      // console.log('🛡️ JSI Fallback: getCacheMetrics called');
       return { success: false, error: 'JSI not available in release build' };
     },
     clearCacheDirect: async () => {
-      console.log('🛡️ JSI Fallback: clearCacheDirect called');
+      // console.log('🛡️ JSI Fallback: clearCacheDirect called');
       return false;
     },
     optimizeMemory: async () => {
-      console.log('🛡️ JSI Fallback: optimizeMemory called');
+      // console.log('🛡️ JSI Fallback: optimizeMemory called');
       return false;
     },
     searchTextDirect: async () => {
-      console.log('🛡️ JSI Fallback: searchTextDirect called');
+      // console.log('🛡️ JSI Fallback: searchTextDirect called');
       return [];
     },
     getPerformanceMetrics: async () => {
-      console.log('🛡️ JSI Fallback: getPerformanceMetrics called');
+      // console.log('🛡️ JSI Fallback: getPerformanceMetrics called');
       return { success: false, error: 'JSI not available in release build' };
     },
     setRenderQuality: async () => {
-      console.log('🛡️ JSI Fallback: setRenderQuality called');
+      // console.log('🛡️ JSI Fallback: setRenderQuality called');
       return false;
     },
   };
 
   // Create a safe fallback usePDFJSI hook
   usePDFJSI = (options: any) => {
-    console.log(
-      '🛡️ JSI Fallback: usePDFJSI hook called with options:',
-      options,
-    );
+    // console.log(
+    //   '🛡️ JSI Fallback: usePDFJSI hook called with options:',
+    //   options,
+    //   );
     return {
       isJSIAvailable: false,
       isInitialized: true, // Mark as initialized to prevent infinite loading
@@ -205,9 +205,9 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     };
   };
 
-  console.log(
-    '🛡️ JSI Fallback: Created safe fallback functions for release build',
-  );
+  // console.log(
+  //   '🛡️ JSI Fallback: Created safe fallback functions for release build',
+  //   );
 }
 
 import EnhancedPdfModal from '../../ReusableComponents/EnhancedPdfModal';
@@ -394,40 +394,40 @@ const DocumentDetailList = ({ route }: any) => {
 
   // Debug logging for document list
   useEffect(() => {
-    console.log(
-      '📌 DocumentDetailList: SapDocumentList state changed:',
-      SapDocumentList,
-    );
-    console.log('📌 DocumentDetailList: sapDocs normalized:', documentsData);
-    console.log('📌 DocumentDetailList: fallbackDocuments:', fallbackDocuments);
-    console.log('📌 DocumentDetailList: final documents:', documents);
-    console.log('📌 DocumentDetailList: loadingDocs state:', loadingDocs);
+    // console.log(
+    //   '📌 DocumentDetailList: SapDocumentList state changed:',
+    //   SapDocumentList,
+    //   );
+    // console.log('📌 DocumentDetailList: sapDocs normalized:', sapDocs);
+    // console.log('📌 DocumentDetailList: fallbackDocuments:', fallbackDocuments);
+    // console.log('📌 DocumentDetailList: final documents:', documents);
+    // console.log('📌 DocumentDetailList: loadingDocs state:', loadingDocs);
   }, [SapDocumentList, sapDocs, fallbackDocuments, documents, loadingDocs]);
 
   // Debug logging for PDF modal
   useEffect(() => {
-    console.log('📌 DocumentDetailList: PDF Modal state changed:', {
-      modalVisible,
-      selectedDocumentUrl,
-      isJSIAvailable,
-      isInitialized,
-    });
+    // console.log('📌 DocumentDetailList: PDF Modal state changed:', {
+    //   modalVisible,
+    //   selectedDocumentUrl,
+    //   isJSIAvailable,
+    //   isInitialized,
+    //   });
   }, [modalVisible, selectedDocumentUrl, isJSIAvailable, isInitialized]);
 
   // 🚀 JSI Initialization and Performance Monitoring
   useEffect(() => {
     const initializeJSI = async () => {
-      console.log('🚀 DocumentDetailList: JSI initialization check:', {
-        isInitialized,
-        isJSIAvailable,
-        hasPDFJSI: !!PDFJSI,
-      });
+      // console.log('🚀 DocumentDetailList: JSI initialization check:', {
+      //   isInitialized,
+      //   isJSIAvailable,
+      //   hasPDFJSI: !!PDFJSI,
+      //   });
 
       if (isInitialized) {
         if (isJSIAvailable && PDFJSI) {
-          console.log(
-            '🚀 DocumentDetailList: JSI initialized successfully - High performance mode enabled!',
-          );
+          // console.log(
+          //   '🚀 DocumentDetailList: JSI initialized successfully - High performance mode enabled!',
+          //   );
 
           try {
             // Get JSI statistics
@@ -437,12 +437,12 @@ const DocumentDetailList = ({ route }: any) => {
             // Set performance mode based on JSI availability
             setJsiPerformanceMode('jsi');
 
-            console.log('🚀 DocumentDetailList: JSI Stats:', {
-              version: stats?.version,
-              performanceLevel: stats?.performanceLevel,
-              directMemoryAccess: stats?.directMemoryAccess,
-              bridgeOptimized: stats?.bridgeOptimized,
-            });
+            // console.log('🚀 DocumentDetailList: JSI Stats:', {
+            //   version: stats?.version,
+            //   performanceLevel: stats?.performanceLevel,
+            //   directMemoryAccess: stats?.directMemoryAccess,
+            //   bridgeOptimized: stats?.bridgeOptimized,
+            //   });
           } catch (error) {
             console.error(
               '🚀 DocumentDetailList: Error getting JSI stats:',
@@ -451,16 +451,16 @@ const DocumentDetailList = ({ route }: any) => {
             setJsiPerformanceMode('bridge');
           }
         } else {
-          console.log(
-            '🚀 DocumentDetailList: JSI not available - Using bridge mode',
-          );
+          // console.log(
+          //   '🚀 DocumentDetailList: JSI not available - Using bridge mode',
+          //   );
           setJsiPerformanceMode('bridge');
         }
 
         // Mark JSI initialization as complete (whether JSI is available or not)
         setJsiInitializationComplete(true);
       } else {
-        console.log('🚀 DocumentDetailList: JSI still initializing...');
+        // console.log('🚀 DocumentDetailList: JSI still initializing...');
         setJsiPerformanceMode('auto');
       }
     };
@@ -473,32 +473,32 @@ const DocumentDetailList = ({ route }: any) => {
     const checkJSIDirectly = async () => {
       if (!isInitialized && PDFJSI) {
         try {
-          console.log(
-            '🚀 DocumentDetailList: Checking JSI availability directly...',
-          );
+          // console.log(
+          //   '🚀 DocumentDetailList: Checking JSI availability directly...',
+          //   );
           const isAvailable = await PDFJSI.checkJSIAvailability();
 
           if (isAvailable) {
-            console.log(
-              '🚀 DocumentDetailList: JSI detected directly - Setting to JSI mode',
-            );
+            // console.log(
+            //   '🚀 DocumentDetailList: JSI detected directly - Setting to JSI mode',
+            //   );
             setJsiPerformanceMode('jsi');
 
             // 🧪 Test JSI functionality
             await testJSIFunctionality();
           } else {
-            console.log(
-              '🚀 DocumentDetailList: JSI not available directly - Setting to bridge mode',
-            );
+            // console.log(
+            //   '🚀 DocumentDetailList: JSI not available directly - Setting to bridge mode',
+            //   );
             setJsiPerformanceMode('bridge');
           }
 
           // Mark JSI initialization as complete
           setJsiInitializationComplete(true);
         } catch (error) {
-          console.log(
-            '🚀 DocumentDetailList: JSI check failed - Using bridge mode',
-          );
+          // console.log(
+          //   '🚀 DocumentDetailList: JSI check failed - Using bridge mode',
+          //   );
           setJsiPerformanceMode('bridge');
           setJsiInitializationComplete(true);
         }
@@ -515,7 +515,7 @@ const DocumentDetailList = ({ route }: any) => {
   useEffect(() => {
     const fallbackTimer = setTimeout(() => {
       if (!jsiInitializationComplete) {
-        console.log('🚀 DocumentDetailList: Setting JSI initialization complete as fallback');
+        // console.log('🚀 DocumentDetailList: Setting JSI initialization complete as fallback');
         setJsiInitializationComplete(true);
         setJsiPerformanceMode('bridge');
       }
@@ -529,11 +529,11 @@ const DocumentDetailList = ({ route }: any) => {
     if (!PDFJSI) return;
 
     try {
-      console.log('🧪 Testing JSI functionality...');
+      // console.log('🧪 Testing JSI functionality...');
 
       // Test 1: Get JSI stats
       const stats = await PDFJSI.getJSIStats();
-      console.log('🧪 JSI Stats test:', stats);
+      // console.log('🧪 JSI Stats test:', stats);
 
       // Test 2: Test individual methods
       const methods = [
@@ -550,18 +550,18 @@ const DocumentDetailList = ({ route }: any) => {
 
       for (const method of methods) {
         const methodExists = typeof PDFJSI[method] === 'function';
-        console.log(
-          `🧪 JSI Method ${method}: ${methodExists ? '✅ Available' : '❌ Missing'
-          }`,
-        );
+        // console.log(
+        //   `🧪 JSI Method ${method}: ${methodExists ? '✅ Available' : '❌ Missing'
+        //   }`,
+        //   );
       }
 
-      console.log('🧪 JSI functionality test completed successfully!');
+      // console.log('🧪 JSI functionality test completed successfully!');
     } catch (error) {
-      console.log(
-        '🧪 JSI functionality test failed:',
-        (error as Error).message,
-      );
+      // console.log(
+      //   '🧪 JSI functionality test failed:',
+      //   (error as Error).message,
+      //   );
     }
   };
 
@@ -570,9 +570,9 @@ const DocumentDetailList = ({ route }: any) => {
     if (documentsData?.item?.SapId) {
       setLoadingDocs(true);
 
-      console.log('📌 DocumentDetailList: Fetching document list (OPTIMIZED)');
-      console.log('📌 DocumentDetailList: SapId:', documentsData.item.SapId);
-      console.log('📌 DocumentDetailList: SalesOffice:', documentsData.item.SalesOffice);
+      // console.log('📌 DocumentDetailList: Fetching document list (OPTIMIZED)');
+      // console.log('📌 DocumentDetailList: SapId:', documentsData.item.SapId);
+      // console.log('📌 DocumentDetailList: SalesOffice:', documentsData.item.SalesOffice);
 
       // Validate SapId early and inform user
       const sapId = documentsData.item.SapId;
@@ -596,10 +596,10 @@ const DocumentDetailList = ({ route }: any) => {
       )
         .unwrap()
         .then((result: any) => {
-          console.log(
-            '✅ DocumentDetailList: Document list fetched successfully:',
-            result,
-          );
+          // console.log(
+          //   '✅ DocumentDetailList: Document list fetched successfully:',
+          //   result,
+          //   );
           setLoadingDocs(false);
         })
         .catch((error: any) => {
@@ -616,9 +616,9 @@ const DocumentDetailList = ({ route }: any) => {
           );
         });
     } else {
-      console.log(
-        '📌 DocumentDetailList: No SapId available, skipping document list fetch',
-      );
+      // console.log(
+      //   '📌 DocumentDetailList: No SapId available, skipping document list fetch',
+      //   );
       setLoadingDocs(false);
       Alert.alert(
         'Missing Booking ID',
@@ -642,7 +642,7 @@ const DocumentDetailList = ({ route }: any) => {
   const handleOptimizeMemory = async () => {
     try {
       if (isJSIAvailable) {
-        console.log('🚀 JSI: Optimizing memory for all PDF instances');
+        // console.log('🚀 JSI: Optimizing memory for all PDF instances');
 
         // Get all PDF instances and optimize memory for each
         const instances = getPDFInstances();
@@ -663,9 +663,9 @@ const DocumentDetailList = ({ route }: any) => {
         // Clear performance history to free up memory
         clearPerformanceHistory();
 
-        console.log(
-          `🚀 JSI: Memory optimization completed for ${optimizedCount} instances`,
-        );
+        // console.log(
+        //   `🚀 JSI: Memory optimization completed for ${optimizedCount} instances`,
+        //   );
       }
     } catch (error) {
       console.error('🚀 Error optimizing memory:', error);
@@ -683,7 +683,7 @@ const DocumentDetailList = ({ route }: any) => {
       // 🚀 Cleanup JSI instances
       if (isJSIAvailable) {
         try {
-          console.log('🚀 JSI: Cleaning up PDF instances on component unmount');
+          // console.log('🚀 JSI: Cleaning up PDF instances on component unmount');
           const instances = getPDFInstances();
           instances.forEach((instance: any) => {
             removePDFInstance(instance.id);
@@ -706,7 +706,7 @@ const DocumentDetailList = ({ route }: any) => {
 
       return () => {
         // Screen unfocused - cleanup
-        console.log('📌 DocumentDetailList: Screen lost focus, cleaning up');
+        // console.log('📌 DocumentDetailList: Screen lost focus, cleaning up');
 
         // Reset loading states
         setLoading(false);
@@ -925,6 +925,7 @@ const DocumentDetailList = ({ route }: any) => {
     }
   };
   
+  
 
   // TDS Upload Functions
   const validateInvoiceNumber = (number: string) => {
@@ -965,7 +966,7 @@ const DocumentDetailList = ({ route }: any) => {
                    trimmedNumber.length >= 3 && 
                    trimmedNumber.length <= 50;
     
-    console.log('🔍 Invoice validation:', { number: trimmedNumber, isValid });
+    // console.log('🔍 Invoice validation:', { number: trimmedNumber, isValid });
     return isValid;
   };
 
@@ -1028,13 +1029,13 @@ const DocumentDetailList = ({ route }: any) => {
         'App-Prefs:root=General',
       ];
 
-      console.log('Checking available settings URLs:');
+      // console.log('Checking available settings URLs:');
       for (const url of urls) {
         try {
           const canOpen = await Linking.canOpenURL(url);
-          console.log(`${url}: ${canOpen ? 'Available' : 'Not available'}`);
+          // console.log(`${url}: ${canOpen ? 'Available' : 'Not available'}`);
         } catch (error: any) {
-          console.log(`${url}: Error checking - ${error.message}`);
+          // console.log(`${url}: Error checking - ${error.message}`);
         }
       }
     }
@@ -1057,11 +1058,11 @@ const DocumentDetailList = ({ route }: any) => {
             const canOpen = await Linking.canOpenURL(url);
             if (canOpen) {
               await Linking.openURL(url);
-              console.log(`Successfully opened settings with URL: ${url}`);
+              // console.log(`Successfully opened settings with URL: ${url}`);
               return;
             }
           } catch (urlError: any) {
-            console.log(`Failed to open URL ${url}:`, urlError);
+            // console.log(`Failed to open URL ${url}:`, urlError);
             continue;
           }
         }
@@ -1077,7 +1078,7 @@ const DocumentDetailList = ({ route }: any) => {
               onPress: () => {
                 // Try one more time with a simpler approach
                 Linking.openURL('App-Prefs:root=General').catch(() => {
-                  console.log('Final attempt to open settings failed');
+                  // console.log('Final attempt to open settings failed');
                 });
               },
             },
@@ -1158,7 +1159,7 @@ const DocumentDetailList = ({ route }: any) => {
                     text: 'Open Settings',
                     onPress: () => {
                       // You can use Linking.openSettings() here if needed
-                      console.log('User should open settings');
+                      // console.log('User should open settings');
                     },
                   },
                 ],
@@ -1198,7 +1199,7 @@ const DocumentDetailList = ({ route }: any) => {
                   text: 'Open Settings',
                   onPress: () => {
                     // You can use Linking.openSettings() here if needed
-                    console.log('User should open settings');
+                    // console.log('User should open settings');
                   },
                 },
               ],
@@ -1219,10 +1220,10 @@ const DocumentDetailList = ({ route }: any) => {
 
   // @https://react-native-documents.github.io/docs/install  go through the link and use the @react-native-documents/picker package and implement the logic
   const handleInvoiceNumberChange = (text: string) => {
-    console.log('🔍 Invoice number changing:', {
-      text,
-      currentValue: invoiceNumber,
-    });
+    // console.log('🔍 Invoice number changing:', {
+    //   text,
+    //   currentValue: invoiceNumber,
+    //   });
     setInvoiceNumber(text);
     validateInvoiceNumber(text);
   };
@@ -1236,7 +1237,7 @@ const DocumentDetailList = ({ route }: any) => {
       const hasPermission = await checkAndRequestPermissions();
 
       if (!hasPermission) {
-        console.log('Permission denied or not granted');
+        // console.log('Permission denied or not granted');
         setCheckingPermissions(false);
         setPermissionDenied(true);
 
@@ -1252,7 +1253,7 @@ const DocumentDetailList = ({ route }: any) => {
       // Reset permission denied state if permission is granted
       setPermissionDenied(false);
 
-      console.log('Permission granted, proceeding with file picker');
+      // console.log('Permission granted, proceeding with file picker');
       setCheckingPermissions(false);
 
       // Try different configurations for iOS
@@ -1278,16 +1279,16 @@ const DocumentDetailList = ({ route }: any) => {
         };
       }
 
-      console.log('Using picker config:', pickerConfig);
+      // console.log('Using picker config:', pickerConfig);
       let results;
 
       try {
         results = await pick(pickerConfig);
       } catch (firstError) {
-        console.log(
-          'First picker attempt failed, trying fallback:',
-          firstError,
-        );
+        // console.log(
+        //   'First picker attempt failed, trying fallback:',
+        //   firstError,
+        //   );
 
         // Fallback configuration for iOS
         if (Platform.OS === 'ios') {
@@ -1312,11 +1313,11 @@ const DocumentDetailList = ({ route }: any) => {
 
           for (const fallbackConfig of fallbackConfigs) {
             try {
-              console.log('Trying fallback config:', fallbackConfig);
+              // console.log('Trying fallback config:', fallbackConfig);
               results = await pick(fallbackConfig);
               break; // If successful, break out of the loop
             } catch (fallbackError) {
-              console.log('Fallback config failed:', fallbackError);
+              // console.log('Fallback config failed:', fallbackError);
               continue; // Try next config
             }
           }
@@ -1332,7 +1333,7 @@ const DocumentDetailList = ({ route }: any) => {
 
       if (results && results.length > 0) {
         const file = results[0];
-        console.log('Selected file:', file);
+        // console.log('Selected file:', file);
 
         try {
           let fileUri = file.uri;
@@ -1342,12 +1343,12 @@ const DocumentDetailList = ({ route }: any) => {
           try {
             base64Data = await RNFetchBlob.fs.readFile(file.uri, 'base64');
             fileUri = file.uri;
-            console.log('Successfully read file directly from:', file.uri);
+            // console.log('Successfully read file directly from:', file.uri);
           } catch (directReadError) {
-            console.log(
-              'Direct read failed, creating local copy:',
-              directReadError,
-            );
+            // console.log(
+            //   'Direct read failed, creating local copy:',
+            //   directReadError,
+            //   );
 
             // If direct read fails, create local copy
             const [localCopy] = await keepLocalCopy({
@@ -1366,10 +1367,10 @@ const DocumentDetailList = ({ route }: any) => {
                 'base64',
               );
               fileUri = localCopy.localUri;
-              console.log(
-                'Successfully created local copy at:',
-                localCopy.localUri,
-              );
+              // console.log(
+              //   'Successfully created local copy at:',
+              //   localCopy.localUri,
+              //   );
             } else {
               throw new Error(
                 localCopy.copyError || 'Failed to create local copy',
@@ -1377,12 +1378,12 @@ const DocumentDetailList = ({ route }: any) => {
             }
           }
 
-          console.log('File processed successfully:', {
-            name: file.name,
-            size: file.size,
-            uri: fileUri,
-            base64Length: base64Data.length,
-          });
+          // console.log('File processed successfully:', {
+          //   name: file.name,
+          //   size: file.size,
+          //   uri: fileUri,
+          //   base64Length: base64Data.length,
+          //   });
 
           // Create file object for validation
           const fileObject = {
@@ -1419,7 +1420,7 @@ const DocumentDetailList = ({ route }: any) => {
           );
         }
       } else {
-        console.log('User dismissed picker');
+        // console.log('User dismissed picker');
       }
     } catch (error: any) {
       console.error('File picker error:', error);
@@ -1432,13 +1433,13 @@ const DocumentDetailList = ({ route }: any) => {
         error.message?.includes('cancelled') ||
         error.message?.includes('NSCocoaErrorDomain')
       ) {
-        console.log('User canceled file picker');
+        // console.log('User canceled file picker');
         return;
       }
 
       // Handle iOS-specific errors
       if (Platform.OS === 'ios' && error.message?.includes('3072')) {
-        console.log('iOS document picker canceled by user');
+        // console.log('iOS document picker canceled by user');
         return;
       }
 
@@ -1508,17 +1509,17 @@ const DocumentDetailList = ({ route }: any) => {
         return;
       }
 
-      console.log(
-        '📌 DocumentDetailList: Uploading TDS document (OPTIMIZED):',
-        {
-          userEmail,
-          projectName: projectName,
-          invoiceNumber: invoiceNumber.trim(),
-          fileName: selectedTDSFile.name,
-          fileSize: selectedTDSFile.size,
-          base64Length: fileData.length,
-        },
-      );
+      // console.log(
+      //   '📌 DocumentDetailList: Uploading TDS document (OPTIMIZED):',
+      //   {
+      //   userEmail,
+      //   projectName: projectName,
+      //   invoiceNumber: invoiceNumber.trim(),
+      //   fileName: selectedTDSFile.name,
+      //   fileSize: selectedTDSFile.size,
+      //   base64Length: fileData.length,
+      //   },
+      //   );
 
       // Dispatch directly - retry handled by thunk
       const result = await dispatch(
@@ -1530,7 +1531,7 @@ const DocumentDetailList = ({ route }: any) => {
         }),
       ).unwrap();
 
-      console.log('✅ DocumentDetailList: TDS upload successful:', result);
+      // console.log('✅ DocumentDetailList: TDS upload successful:', result);
 
       // Show glassmorphism success modal instead of alert
       setSuccessModalVisible(true);
@@ -1885,15 +1886,15 @@ const DocumentDetailList = ({ route }: any) => {
                     const isUploading = uploadingTDS || tdsUploadLoading;
                     const isDisabled = !hasFile || !validInvoice || isUploading;
 
-                    console.log('🔍 Upload button state:', {
-                      hasFile,
-                      validInvoice,
-                      isUploading,
-                      isDisabled,
-                      invoiceNumber,
-                      selectedTDSFile: selectedTDSFile?.name,
-                      fileValid: selectedTDSFile ? isFileValid(selectedTDSFile) : false,
-                    });
+                    // console.log('🔍 Upload button state:', {
+                    //   hasFile,
+                    //   validInvoice,
+                    //   isUploading,
+                    //   isDisabled,
+                    //   invoiceNumber,
+                    //   selectedTDSFile: selectedTDSFile?.name,
+                    //   fileValid: selectedTDSFile ? isFileValid(selectedTDSFile) : false,
+                    //   });
 
                     return isDisabled;
                   })()}>

@@ -99,10 +99,10 @@ const EnhancedPdfTest: React.FC<EnhancedPdfTestProps> = ({ source, onClose }) =>
           cacheSize={32768}
           renderQuality={2}
           onLoadComplete={(numberOfPages, filePath) => {
-            console.log(`Enhanced PDF loaded: ${numberOfPages} pages`);
+            // console.log(`Enhanced PDF loaded: ${numberOfPages} pages`);
           }}
           onPageChanged={(page, numberOfPages) => {
-            console.log(`Enhanced PDF page changed: ${page}/${numberOfPages}`);
+            // console.log(`Enhanced PDF page changed: ${page}/${numberOfPages}`);
           }}
           onError={(error) => {
             console.error('Enhanced PDF error:', error);

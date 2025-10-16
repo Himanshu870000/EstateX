@@ -31,7 +31,6 @@ import { wp } from '../Utils/Responsive';
 const ServiceScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
   const dispatch = useDispatch<AppDispatch>();
   const {services} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
@@ -44,7 +43,7 @@ const ServiceScreen = () => {
       .catch(() => setLoading(false));
   }, [dispatch]);
 
-  console.log('services--->', services);
+  // console.log('services--->', services);
 
   const renderShimmer = () => (
     <View style={styles.shimmerWrapper}>

@@ -81,10 +81,10 @@ const VisitScreen: React.FC = () => {
   // Handle activeTab parameter from navigation
   useEffect(() => {
     if (activeVisitTab) {
-      console.log(
-        '🔍 VisitScreen - setting active tab from Redux:',
-        activeVisitTab,
-      );
+      // console.log(
+        // '🔍 VisitScreen - setting active tab from Redux:',
+        // activeVisitTab,
+      // );
       setSelectedType(activeVisitTab as VisitType);
       // Clear the active tab after setting it
       dispatch(setActiveVisitTab(null));
@@ -94,13 +94,13 @@ const VisitScreen: React.FC = () => {
   // Reusable custom method to handle visit press for all visit types
   const handleVisitPress = async (visit: any, visitType: VisitType) => {
     try {
-      console.log(
-        '🔍 VisitScreen - handleVisitPress called for visit:',
-        JSON.stringify(visit, null, 2),
-        'type:',
-        visitType,
-      );
-      console.log('🔍 VisitScreen - visit keys:', Object.keys(visit));
+      // console.log(
+      //   '🔍 VisitScreen - handleVisitPress called for visit:',
+      //   JSON.stringify(visit, null, 2),
+      //   'type:',
+      //   visitType,
+      //   );
+      // console.log('🔍 VisitScreen - visit keys:', Object.keys(visit));
 
       // First, fetch the complete visit details from API
       const param = {
@@ -108,31 +108,31 @@ const VisitScreen: React.FC = () => {
         userEmail: currentUser?.customerData?.matchedUser?.Email,
       };
 
-      console.log('🔍 VisitScreen - calling getVisits with params:', param);
+      // console.log('🔍 VisitScreen - calling getVisits with params:', param);
 
       // Call the API to get complete visit details
       const response = await dispatch(getVisits(param)).unwrap();
-      console.log('🔍 VisitScreen - getVisits API response:', JSON.stringify(response, null, 2));
+      // console.log('🔍 VisitScreen - getVisits API response:', JSON.stringify(response, null, 2));
 
       // Check if the API response contains the current_visit data we need
       if ((response as any)?.current_visit?.visit_details) {
-        console.log(
-          '🔍 VisitScreen - API response contains current_visit data, using it directly',
-        );
+        // console.log(
+        //   '🔍 VisitScreen - API response contains current_visit data, using it directly',
+        //   );
 
         // Use the complete data from the API response
         dispatch(setCurrentVisit((response as any).current_visit));
       } else {
-        console.log(
-          '🔍 VisitScreen - API response missing current_visit data, creating fallback structure',
-        );
-        console.log('🔍 VisitScreen - visit object for fallback:', JSON.stringify(visit, null, 2));
-        console.log('🔍 VisitScreen - visit.completed_date:', visit.completed_date);
-        console.log('🔍 VisitScreen - visit.completed_time:', visit.completed_time);
-        console.log('🔍 VisitScreen - visit.visit_CompletedDate:', visit.visit_CompletedDate);
-        console.log('🔍 VisitScreen - visit.visit_completed_date:', visit.visit_completed_date);
-        console.log('🔍 VisitScreen - visit.visit_completed_time:', visit.visit_completed_time);
-        console.log('🔍 VisitScreen - visit keys:', Object.keys(visit));
+        // console.log(
+        //   '🔍 VisitScreen - API response missing current_visit data, creating fallback structure',
+        //   );
+        // console.log('🔍 VisitScreen - visit object for fallback:', JSON.stringify(visit, null, 2));
+        // console.log('🔍 VisitScreen - visit.completed_date:', visit.completed_date);
+        // console.log('🔍 VisitScreen - visit.completed_time:', visit.completed_time);
+        // console.log('🔍 VisitScreen - visit.visit_CompletedDate:', visit.visit_CompletedDate);
+        // console.log('🔍 VisitScreen - visit.visit_completed_date:', visit.visit_completed_date);
+        // console.log('🔍 VisitScreen - visit.visit_completed_time:', visit.visit_completed_time);
+        // console.log('🔍 VisitScreen - visit keys:', Object.keys(visit));
 
         // Get existing current visit data that might contain unit details
         const existingCurrentVisit = fullVisitsState?.current_visit;
@@ -215,8 +215,8 @@ const VisitScreen: React.FC = () => {
   };
 
   const onPressfeedback = async (params: any) => {
-    console.log('🔍 VisitScreen - onPressfeedback called with params:', params);
-    console.log('🔍 VisitScreen - visit object:', params?.visit);
+    // console.log('🔍 VisitScreen - onPressfeedback called with params:', params);
+    // console.log('🔍 VisitScreen - visit object:', params?.visit);
 
     const param = {
       visitId: params?.visit?.visit_id,
@@ -225,17 +225,17 @@ const VisitScreen: React.FC = () => {
 
     // Get existing current visit data that might contain unit details
     const existingCurrentVisit = fullVisitsState?.current_visit;
-    console.log(
-      '🔍 VisitScreen - existing current visit data for feedback:',
-      existingCurrentVisit,
-    );
+    // console.log(
+    //   '🔍 VisitScreen - existing current visit data for feedback:',
+    //   existingCurrentVisit,
+    //   );
 
     // Set current visit for feedback
     if (params?.visit) {
-      console.log(
-        '🔍 VisitScreen - setting current visit for feedback:',
-        params.visit,
-      );
+      // console.log(
+      //   '🔍 VisitScreen - setting current visit for feedback:',
+      //   params.visit,
+      //   );
       const currentVisitData = {
         visit_details: {
           visit_info: {
@@ -288,15 +288,15 @@ const VisitScreen: React.FC = () => {
 
     // Set feedback status based on the visit's feedBackStatus
     const feedbackStatus = params?.visit?.feedBackStatus ?? false;
-    console.log(
-      '🔍 VisitScreen - visit feedBackStatus:',
-      params?.visit?.feedBackStatus,
-    );
-    console.log('🔍 VisitScreen - setting feedbackStatus to:', feedbackStatus);
-    console.log(
-      '🔍 VisitScreen - visit_id being used:',
-      params?.visit?.visit_id,
-    );
+    // console.log(
+    //   '🔍 VisitScreen - visit feedBackStatus:',
+    //   params?.visit?.feedBackStatus,
+    //   );
+    // console.log('🔍 VisitScreen - setting feedbackStatus to:', feedbackStatus);
+    // console.log(
+    //   '🔍 VisitScreen - visit_id being used:',
+    //   params?.visit?.visit_id,
+    //   );
 
     // Update Redux state with the correct feedback status
     dispatch(updateCurrentFeedbackStatus(feedbackStatus));

@@ -31,7 +31,7 @@ const BlogScreen = ({route}) => {
     return `${day} ${month}, ${year}`; // Adds a comma after the month
   };
   
-  console.log(blogData?.blogData?.image_url);
+  // console.log(blogData?.blogData?.image_url);
 
   return (
     <View style={{backgroundColor: colors.background, flex: 1}}>
@@ -43,7 +43,9 @@ const BlogScreen = ({route}) => {
             style={styles.image}
             showLoader={true}
             useDataUrl={false}
-            onLoad={() => console.log('Blog detail image loaded successfully')}
+            onLoad={() => {
+              // console.log('Blog detail image loaded successfully')
+            }}
             onError={error =>
               console.error('Blog detail image failed to load:', error)
             }

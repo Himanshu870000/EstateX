@@ -50,7 +50,7 @@ export function openLocation(lat: string, lng: string,title:string): void {
         ios: `${scheme}${label}@${latLng}`,
         android: `${scheme}${latLng}(${label})`
     });
-    console.log(url)
+    // console.log(url)
     Linking.openURL(url);
 }
 
@@ -66,7 +66,7 @@ const requestStoragePermission = async () => {
                 buttonPositive: 'OK',
             }
         );
-        console.log(granted);
+        // console.log(granted);
 
         return granted === PermissionsAndroid.RESULTS.GRANTED;
     }
