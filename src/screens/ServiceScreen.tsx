@@ -31,7 +31,6 @@ import { wp } from '../Utils/Responsive';
 const ServiceScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
   const dispatch = useDispatch<AppDispatch>();
   const {services} = useSelector((state: any) => state.user);
   const [loading, setLoading] = useState(true);
