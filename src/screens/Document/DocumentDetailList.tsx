@@ -729,7 +729,7 @@ const DocumentDetailList = ({ route }: any) => {
       // 🧩 1️⃣ If active tab is not "My Documents" → treat as Property Documents
       if (activeTab !== 'My Documents') {
         if (item?.view_url) {
-          console.log('🌐 Opening Property Document (via view_url):', item.view_url);
+          // console.log('🌐 Opening Property Document (via view_url):', item.view_url);
   
           // Directly set the SharePoint/Drive link to open in WebView
           setSelectedDocumentUrl(item.view_url);
@@ -748,15 +748,15 @@ const DocumentDetailList = ({ route }: any) => {
       // 🚀 Step 1: Check local cache first
       if (isCacheReady) {
         try {
-          console.log('📄 Checking file cache for document:', {
-            documentNumber: DocumentNumber,
-            documentType: DocumentType,
-            fileName: item.FileName,
-          });
+          // console.log('📄 Checking file cache for document:', {
+          //   documentNumber: DocumentNumber,
+          //   documentType: DocumentType,
+          //   fileName: item.FileName,
+          // });
   
           const cachedData = await getCachedPDF(DocumentNumber, DocumentType);
           if (cachedData) {
-            console.log('🚀 PDF Cache: HIT! Loading from local storage');
+            // console.log('🚀 PDF Cache: HIT! Loading from local storage');
   
             // Optional JSI performance optimization
             if (isJSIAvailable && jsiPerformanceMode === 'jsi') {
@@ -769,10 +769,10 @@ const DocumentDetailList = ({ route }: any) => {
                 });
                 await preloadPages(pdfId, 1, 3);
                 const metrics = await getPageMetrics(pdfId, 1);
-                console.log('🚀 JSI metrics (cache):', metrics);
+                // console.log('🚀 JSI metrics (cache):', metrics);
                 await updatePerformanceMetrics(pdfId);
               } catch (jsiError) {
-                console.warn('⚠️ JSI preloading failed (cache):', jsiError);
+                // console.warn('⚠️ JSI preloading failed (cache):', jsiError);
               }
             }
   
@@ -780,7 +780,7 @@ const DocumentDetailList = ({ route }: any) => {
             setModalVisible(true);
             return;
           } else {
-            console.log('📄 PDF Cache: MISS');
+            // console.log('📄 PDF Cache: MISS');
           }
         } catch (cacheError) {
           console.warn('⚠️ Cache check error:', cacheError);
@@ -789,11 +789,11 @@ const DocumentDetailList = ({ route }: any) => {
   
       // 🚀 Step 2: If Content field already contains PDF base64 data
       if (item?.Content && typeof item.Content === 'string' && item.Content.length > 100) {
-        console.log('📄 Using inline Content field (base64):', {
-          documentNumber: DocumentNumber,
-          documentType: DocumentType,
-          contentSize: item.Content.length,
-        });
+        // console.log('📄 Using inline Content field (base64):', {
+        //   documentNumber: DocumentNumber,
+        //   documentType: DocumentType,
+        //   contentSize: item.Content.length,
+        // });
   
         // Cache it for next time
         if (isCacheReady) {
@@ -816,7 +816,7 @@ const DocumentDetailList = ({ route }: any) => {
             });
             await preloadPages(pdfId, 1, 3);
             const metrics = await getPageMetrics(pdfId, 1);
-            console.log('🚀 JSI metrics (content field):', metrics);
+            // console.log('🚀 JSI metrics (content field):', metrics);
             await updatePerformanceMetrics(pdfId);
           } catch (jsiError) {
             console.warn('⚠️ JSI preloading failed (content field):', jsiError);
@@ -831,10 +831,10 @@ const DocumentDetailList = ({ route }: any) => {
       // 🚀 Step 3: Fetch document via API (SAP)
       setLoadingDocId(DocumentType);
       setLoading(true);
-      console.log('📄 Fetching document via API:', {
-        documentNumber: DocumentNumber,
-        documentType: DocumentType,
-      });
+      // console.log('📄 Fetching document via API:', {
+      //   documentNumber: DocumentNumber,
+      //   documentType: DocumentType,
+      // });
   
       dispatch(
         getSapDocument({
@@ -845,19 +845,19 @@ const DocumentDetailList = ({ route }: any) => {
       )
         .unwrap()
         .then(async (res: any) => {
-          console.log('📄 Document fetched:', {
-            documentNumber: res.documentNumber,
-            documentType: res.documentType,
-            fileName: res.fileName,
-            base64Length: res.pdfBase64?.length,
-            isFallback: res.isFallback,
-          });
+          // console.log('📄 Document fetched:', {
+          //   documentNumber: res.documentNumber,
+          //   documentType: res.documentType,
+          //   fileName: res.fileName,
+          //   base64Length: res.pdfBase64?.length,
+          //   isFallback: res.isFallback,
+          // });
   
           // Cache for future
           if (isCacheReady && res.pdfBase64 && !res.isFallback) {
             try {
               await cachePDF(DocumentNumber, DocumentType, res.fileName, res.pdfBase64);
-              console.log('📄 Cached API-fetched PDF');
+              // console.log('📄 Cached API-fetched PDF');
             } catch (cacheError) {
               console.warn('⚠️ Failed to cache API PDF:', cacheError);
             }
@@ -874,7 +874,7 @@ const DocumentDetailList = ({ route }: any) => {
               });
               await preloadPages(pdfId, 1, 3);
               const metrics = await getPageMetrics(pdfId, 1);
-              console.log('🚀 JSI metrics (API):', metrics);
+              // console.log('🚀 JSI metrics (API):', metrics);
               const size = res.pdfBase64.length;
               const quality = size > 1000000 ? 2 : 3;
               await setRenderQuality(pdfId, quality);
@@ -899,7 +899,7 @@ const DocumentDetailList = ({ route }: any) => {
           }
         })
         .catch((err: any) => {
-          console.error('❌ Error fetching document:', err);
+          // console.error('❌ Error fetching document:', err);
           setLoadingDocId(null);
           setLoading(false);
   
@@ -920,7 +920,7 @@ const DocumentDetailList = ({ route }: any) => {
           Alert.alert('Error', errorMessage + sapIdHint);
         });
     } catch (error) {
-      console.error('❌ Unexpected handleToggle error:', error);
+      // console.error('❌ Unexpected handleToggle error:', error);
       Alert.alert('Error', 'Something went wrong while opening the document.');
     }
   };
