@@ -78,8 +78,7 @@ export const executeSapApiWithRetry = async <T>(
           console.log(`🔄 ${apiName} Network Error - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
           await new Promise(resolve => setTimeout(resolve, retryDelay));
           continue;
-        }
-
+        }  
         // Handle HTTP error responses (4xx, 5xx) - retry these as well
         if (error.response && error.response.status >= 400) {
           console.log(`🔄 ${apiName} HTTP Error ${error.response.status} - Retrying in ${retryDelay}ms... (Error: ${error.message})`);
