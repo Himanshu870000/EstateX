@@ -290,11 +290,11 @@ const CompletedDetails: React.FC = () => {
               </BaseText>
             </View>
 
-            {visit_details?.visit_info?.comments ? (
+            {visit_details?.visit_info?.visitCompletedComment ? (
               <View style={[styles.centeredInnerCard, {marginTop: 20}]}>
                 <BaseTextBold
                   style={{...styles.value, ...styles.centeredValue}}>
-                  {visit_details?.visit_info?.comments}
+                  {visit_details?.visit_info?.visitCompletedComment}
                 </BaseTextBold>
                 <BaseText style={{...styles.label, ...styles.centeredLabel}}>
                   Feedback

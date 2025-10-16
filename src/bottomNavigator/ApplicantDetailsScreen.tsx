@@ -19,6 +19,31 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
   const {data} = route.params;
   // console.log('data---->', data);
 
+ // utils/masking.js (or inline)
+const maskLast4 = (val) => {
+  if (!val && val !== 0) return '-';
+  const s = String(val).replace(/\s/g, ''); // remove spaces
+  if (s.length <= 4) return s;
+  const masked = '*'.repeat(s.length - 4) + s.slice(-4);
+  return masked;
+};
+
+// Aadhaar-specific with spacing
+const maskAadhaarLast4 = (val) => {
+  if (!val) return '-';
+  const s = String(val).replace(/\s/g, '');
+  if (s.length <= 4) return s;
+  const last4 = s.slice(-4);
+  const maskedGroups = '*'.repeat(s.length - 4);
+  // format as groups of 4 for readability
+  const formatted = maskedGroups + last4;
+  return formatted.replace(/(.{4})/g, '$1 ').trim(); 
+};
+
+// PAN-specific
+const maskPanLast4 = (val) => maskLast4(val);
+
+
   // Function to format date from YYYYMMDD to DD/MM/YYYY
   const formatDate = (dateString: string): string => {
     if (!dateString || dateString.length !== 8) return dateString;
@@ -66,14 +91,17 @@ const ApplicantDetailsScreen = ({route}: {route: any}) => {
           label="Email ID:"
           value={data?.sapEmail || data?.email || '-'}
         />
-        <InfoRow
-          label="Aadhaar Number:"
-          value={data?.sapAdhaar || data?.adhaar || '-'}
-        />
-        <InfoRow label="Pan Number:" value={data?.sapPan || data?.pan || '-'} />
-        {data?.sapPassport && (
-          <InfoRow label="Passport:" value={data.sapPassport} />
-        )}
+       <InfoRow
+        label="Aadhaar Number:"
+        value={maskAadhaarLast4(data?.sapAdhaar || data?.adhaar)}
+      />
+      <InfoRow
+        label="Pan Number:"
+        value={maskPanLast4(data?.sapPan || data?.pan)}
+      />
+      {data?.sapPassport && (
+        <InfoRow label="Passport:" value={data.sapPassport} />
+      )}
       </View>
     </View>
   );

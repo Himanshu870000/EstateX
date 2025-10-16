@@ -341,7 +341,7 @@ const UnitDetailScreen = () => {
               }`,
             ],
                         
-            [`GST on AOS Value: (${accountStatement?.d?.GSTOnAOS ?? '-'})`, `₹${accountStatement?.d?.GSTValue ?? '-'}`],
+            [`GST on AOS Value: (${accountStatement?.d?.GSTOnAOS ?? '-'})`, `₹${Number(accountStatement.d.GSTValue).toLocaleString('en-IN') ?? '-'}`],
             [
               'Total Sale Value with GST (A):',
               `₹${
@@ -442,8 +442,8 @@ const UnitDetailScreen = () => {
             [
               'Due payable as per invoiced amount (D):',
               `₹${
-                accountStatement?.d?.InterestPayable
-                  ? Number(accountStatement.d.InterestPayable).toLocaleString('en-IN')
+                accountStatement?.d?.DuePayable
+                  ? Number(accountStatement.d.DuePayable).toLocaleString('en-IN')
                   : '-'
               }`,
             ],
