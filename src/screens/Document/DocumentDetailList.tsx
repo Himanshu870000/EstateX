@@ -221,6 +221,7 @@ const DocumentDetailList = ({ route }: any) => {
   const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [modalVisibleWebview, setModalVisibleWebView] = useState(false)
   const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(
     null,
   );
@@ -725,207 +726,296 @@ const DocumentDetailList = ({ route }: any) => {
   }, []);
 
   const handleToggle = async (index: number, item: any) => {
-    try {
-      // 🧩 1️⃣ If active tab is not "My Documents" → treat as Property Documents
-      if (activeTab !== 'My Documents') {
-        if (item?.view_url) {
-          // console.log('🌐 Opening Property Document (via view_url):', item.view_url);
-  
-          // Directly set the SharePoint/Drive link to open in WebView
-          setSelectedDocumentUrl(item.view_url);
-          setModalVisible(true);
-        } else {
-          Alert.alert('Error', 'No document link available for this property document.');
-        }
-        return;
+
+    if (activeTab !== 'My Documents') {
+      if (item?.view_url) {
+        // console.log('🌐 Opening Property Document (via view_url):', item.view_url);
+
+        // Directly set the SharePoint/Drive link to open in WebView
+        setSelectedDocumentUrl(item.view_url);
+        setModalVisibleWebView(true);
+      } else {
+        Alert.alert('Error', 'No document link available for this property document.');
       }
-  
-      // 🧾 2️⃣ Continue for "My Documents" (SAP docs)
-      const DocumentNumber = item?.SalesDocument;
-      const DocumentType = item?.DocumentType;
-      const pdfId = `pdf_${DocumentNumber}_${DocumentType}`;
-  
-      // 🚀 Step 1: Check local cache first
-      if (isCacheReady) {
-        try {
-          // console.log('📄 Checking file cache for document:', {
-          //   documentNumber: DocumentNumber,
-          //   documentType: DocumentType,
-          //   fileName: item.FileName,
-          // });
-  
-          const cachedData = await getCachedPDF(DocumentNumber, DocumentType);
-          if (cachedData) {
-            // console.log('🚀 PDF Cache: HIT! Loading from local storage');
-  
-            // Optional JSI performance optimization
-            if (isJSIAvailable && jsiPerformanceMode === 'jsi') {
-              try {
-                createPDFInstance(pdfId, {
-                  documentNumber: DocumentNumber,
-                  documentType: DocumentType,
-                  fileName: item.FileName,
-                  source: 'cache',
-                });
-                await preloadPages(pdfId, 1, 3);
-                const metrics = await getPageMetrics(pdfId, 1);
-                // console.log('🚀 JSI metrics (cache):', metrics);
-                await updatePerformanceMetrics(pdfId);
-              } catch (jsiError) {
-                // console.warn('⚠️ JSI preloading failed (cache):', jsiError);
-              }
-            }
-  
-            setSelectedDocumentUrl(cachedData);
-            setModalVisible(true);
-            return;
-          } else {
-            // console.log('📄 PDF Cache: MISS');
-          }
-        } catch (cacheError) {
-          console.warn('⚠️ Cache check error:', cacheError);
-        }
-      }
-  
-      // 🚀 Step 2: If Content field already contains PDF base64 data
-      if (item?.Content && typeof item.Content === 'string' && item.Content.length > 100) {
-        // console.log('📄 Using inline Content field (base64):', {
+      return;
+    }
+    
+    const DocumentNumber = item.SalesDocument;
+    const DocumentType = item.DocumentType;
+    const pdfId = `pdf_${DocumentNumber}_${DocumentType}`;
+
+    // 🚀 Step 1: Check local file cache first (FASTEST - ~50-100ms)
+    if (isCacheReady) {
+      try {
+        // console.log('📄 Checking file cache for document:', {
         //   documentNumber: DocumentNumber,
         //   documentType: DocumentType,
-        //   contentSize: item.Content.length,
-        // });
-  
-        // Cache it for next time
-        if (isCacheReady) {
-          try {
-            await cachePDF(DocumentNumber, DocumentType, item.FileName, item.Content);
-            console.log('📄 Cached Content field for later use');
-          } catch (cacheError) {
-            console.warn('⚠️ Failed to cache Content field:', cacheError);
-          }
-        }
-  
-        // JSI preloading
-        if (isJSIAvailable && jsiPerformanceMode === 'jsi') {
-          try {
-            createPDFInstance(pdfId, {
-              documentNumber: DocumentNumber,
-              documentType: DocumentType,
-              fileName: item.FileName,
-              source: 'content_field',
-            });
-            await preloadPages(pdfId, 1, 3);
-            const metrics = await getPageMetrics(pdfId, 1);
-            // console.log('🚀 JSI metrics (content field):', metrics);
-            await updatePerformanceMetrics(pdfId);
-          } catch (jsiError) {
-            console.warn('⚠️ JSI preloading failed (content field):', jsiError);
-          }
-        }
-  
-        setSelectedDocumentUrl(item.Content);
-        setModalVisible(true);
-        return;
-      }
-  
-      // 🚀 Step 3: Fetch document via API (SAP)
-      setLoadingDocId(DocumentType);
-      setLoading(true);
-      // console.log('📄 Fetching document via API:', {
-      //   documentNumber: DocumentNumber,
-      //   documentType: DocumentType,
-      // });
-  
-      dispatch(
-        getSapDocument({
-          documentNumber: DocumentNumber,
-          documentType: DocumentType,
-          salesOffice: documentsData.item.SalesOffice,
-        }),
-      )
-        .unwrap()
-        .then(async (res: any) => {
-          // console.log('📄 Document fetched:', {
-          //   documentNumber: res.documentNumber,
-          //   documentType: res.documentType,
-          //   fileName: res.fileName,
-          //   base64Length: res.pdfBase64?.length,
-          //   isFallback: res.isFallback,
-          // });
-  
-          // Cache for future
-          if (isCacheReady && res.pdfBase64 && !res.isFallback) {
+        //   fileName: item.FileName,
+        //   });
+
+        const cachedData = await getCachedPDF(DocumentNumber, DocumentType);
+        if (cachedData) {
+          // console.log(
+          //   '🚀 PDF Cache: Cache HIT! Loading from local storage (~50-100ms)',
+          //   );
+
+          // 🚀 If JSI is available, create PDF instance and preload pages for better performance
+          if (isJSIAvailable && jsiPerformanceMode === 'jsi') {
             try {
-              await cachePDF(DocumentNumber, DocumentType, res.fileName, res.pdfBase64);
-              // console.log('📄 Cached API-fetched PDF');
-            } catch (cacheError) {
-              console.warn('⚠️ Failed to cache API PDF:', cacheError);
-            }
-          }
-  
-          // JSI Optimization
-          if (isJSIAvailable && jsiPerformanceMode === 'jsi' && res.pdfBase64) {
-            try {
+              // console.log(
+              //   '🚀 JSI: Creating PDF instance and preloading pages for cached document',
+              //   );
+
+              // Create PDF instance for tracking
               createPDFInstance(pdfId, {
                 documentNumber: DocumentNumber,
                 documentType: DocumentType,
-                fileName: res.fileName,
-                source: 'api',
+                fileName: item.FileName,
+                source: 'cache',
               });
+
+              // Preload first few pages for faster rendering
               await preloadPages(pdfId, 1, 3);
+
+              // Get page metrics for optimization
               const metrics = await getPageMetrics(pdfId, 1);
-              // console.log('🚀 JSI metrics (API):', metrics);
-              const size = res.pdfBase64.length;
-              const quality = size > 1000000 ? 2 : 3;
-              await setRenderQuality(pdfId, quality);
+              // console.log(
+              //   '🚀 JSI: Page metrics retrieved for cached document:',
+              //   metrics,
+              //   );
+
+              // Update performance metrics
               await updatePerformanceMetrics(pdfId);
             } catch (jsiError) {
-              console.warn('⚠️ JSI optimization failed (API):', jsiError);
+              console.warn(
+                '🚀 JSI: Preloading failed for cached document:',
+                jsiError,
+              );
             }
           }
-  
-          setSelectedDocumentUrl(res.pdfBase64);
+
+          setSelectedDocumentUrl(cachedData);
           setModalVisible(true);
-          setLoadingDocId(null);
-          setLoading(false);
-  
-          // Fallback warning
-          if (res.isFallback) {
-            Alert.alert(
-              'Document Notice',
-              'The original document is unavailable. A placeholder has been generated. Contact support if you need the actual document.',
-              [{ text: 'OK' }],
+          return;
+        } else {
+          // console.log(
+          //   '📄 PDF Cache: Cache MISS for document:',
+          //   DocumentNumber,
+          //   DocumentType,
+          //   );
+        }
+      } catch (cacheError) {
+        console.warn('⚠️ PDF Cache: Error checking cache:', cacheError);
+      }
+    }
+
+    // 🚀 Step 2: Check if document already has Content field with base64 data (MEDIUM - ~200ms)
+    if (
+      item.Content &&
+      typeof item.Content === 'string' &&
+      item.Content.length > 100
+    ) {
+      // console.log('📄 Using cached Content field for document:', {
+      //   documentNumber: DocumentNumber,
+      //   documentType: DocumentType,
+      //   contentSize: item.Content.length,
+      //   fileName: item.FileName,
+      //   performanceMode: jsiPerformanceMode,
+      //   });
+
+      // 🚀 Cache this data for future use
+      if (isCacheReady) {
+        try {
+          await cachePDF(
+            DocumentNumber,
+            DocumentType,
+            item.FileName,
+            item.Content,
+          );
+          // console.log('📄 PDF Cache: Cached Content field data for future use');
+        } catch (cacheError) {
+          console.warn(
+            '⚠️ PDF Cache: Failed to cache Content field data:',
+            cacheError,
+          );
+        }
+      }
+
+      // 🚀 If JSI is available, create PDF instance and preload pages for better performance
+      if (isJSIAvailable && jsiPerformanceMode === 'jsi') {
+        try {
+          // console.log(
+          //   '🚀 JSI: Creating PDF instance and preloading pages for enhanced performance',
+          //   );
+
+          // Create PDF instance for tracking
+          createPDFInstance(pdfId, {
+            documentNumber: DocumentNumber,
+            documentType: DocumentType,
+            fileName: item.FileName,
+            source: 'content_field',
+          });
+
+          // Preload first few pages for faster rendering
+          await preloadPages(pdfId, 1, 3);
+
+          // Get page metrics for optimization
+          const metrics = await getPageMetrics(pdfId, 1);
+          // console.log('🚀 JSI: Page metrics retrieved:', metrics);
+
+          // Update performance metrics
+          await updatePerformanceMetrics(pdfId);
+        } catch (jsiError) {
+          console.warn(
+            '🚀 JSI: Preloading failed, continuing with standard flow:',
+            jsiError,
+          );
+        }
+      }
+
+      setSelectedDocumentUrl(item.Content);
+      setModalVisible(true);
+      return;
+    }
+
+    // If no Content field, fetch document via API (OPTIMIZED)
+    setLoadingDocId(DocumentType); // mark which doc is loading
+    setLoading(true);
+    // console.log('📄 Fetching document via API (OPTIMIZED):', {
+    //   documentNumber: DocumentNumber,
+    //   documentType: DocumentType,
+    //   performanceMode: jsiPerformanceMode,
+    //   });
+
+    // Dispatch directly - retry and caching handled by sapApiClient
+    dispatch(
+      getSapDocument({
+        documentNumber: DocumentNumber,
+        documentType: DocumentType,
+        salesOffice: documentsData.item.SalesOffice,
+      }),
+    )
+      .unwrap()
+      .then(async (res: any) => {
+
+        // console.log('📄 Document fetch successful:', {
+        //   documentNumber: res.documentNumber,
+        //   documentType: res.documentType,
+        //   fileName: res.fileName,
+        //   base64Length: res.pdfBase64?.length,
+        //   isFallback: res.isFallback,
+        //   performanceMode: jsiPerformanceMode,
+        //   });
+
+        // 🚀 Cache the fetched PDF data for future use (SLOWEST - ~19 seconds, but cached for next time)
+        if (isCacheReady && res.pdfBase64 && !res.isFallback) {
+          try {
+            await cachePDF(
+              DocumentNumber,
+              DocumentType,
+              res.fileName,
+              res.pdfBase64,
+            );
+            // console.log(
+            //   '📄 PDF Cache: Successfully cached API-fetched PDF for future use',
+            //   );
+          } catch (cacheError) {
+            console.warn(
+              '⚠️ PDF Cache: Failed to cache API-fetched PDF:',
+              cacheError,
             );
           }
-        })
-        .catch((err: any) => {
-          // console.error('❌ Error fetching document:', err);
-          setLoadingDocId(null);
-          setLoading(false);
-  
-          let errorMessage = 'Unable to load document. Please try again later.';
-          if (err.message) {
-            if (err.message.includes('500')) {
-              errorMessage = 'Server error. Please try again shortly.';
-            } else if (err.message.includes('404')) {
-              errorMessage = 'Document not found.';
-            } else if (err.message.includes('401')) {
-              errorMessage = 'Authentication error. Please log in again.';
-            } else if (err.message.includes('timeout')) {
-              errorMessage = 'Request timed out. Check your connection.';
-            }
+        }
+
+        // 🚀 If JSI is available, optimize the document for high performance
+        if (isJSIAvailable && jsiPerformanceMode === 'jsi' && res.pdfBase64) {
+          try {
+            // console.log(
+            //   '🚀 JSI: Optimizing document for high-performance rendering',
+            //   );
+
+            // Create PDF instance for tracking
+            createPDFInstance(pdfId, {
+              documentNumber: DocumentNumber,
+              documentType: DocumentType,
+              fileName: res.fileName,
+              base64Length: res.pdfBase64.length,
+              source: 'api',
+            });
+
+            // Preload first few pages for faster subsequent access
+            await preloadPages(pdfId, 1, 3);
+
+            // Get page metrics for optimization
+            const metrics = await getPageMetrics(pdfId, 1);
+            // console.log(
+            //   '🚀 JSI: Page metrics retrieved for optimization:',
+            //   metrics,
+            //   );
+
+            // Set optimal render quality based on document size
+            const documentSize = res.pdfBase64.length;
+            const renderQuality = documentSize > 1000000 ? 2 : 3; // Lower quality for large docs
+            await setRenderQuality(pdfId, renderQuality);
+
+            // Update performance metrics
+            await updatePerformanceMetrics(pdfId);
+
+            // console.log('🚀 JSI: Document optimization completed successfully');
+          } catch (jsiError) {
+            console.warn(
+              '🚀 JSI: Document optimization failed, continuing with standard flow:',
+              jsiError,
+            );
           }
-  
-          const sapIdHint = DocumentNumber ? `\nDocument ID: ${DocumentNumber}` : '';
-          Alert.alert('Error', errorMessage + sapIdHint);
-        });
-    } catch (error) {
-      // console.error('❌ Unexpected handleToggle error:', error);
-      Alert.alert('Error', 'Something went wrong while opening the document.');
-    }
+        }
+
+        setSelectedDocumentUrl(res.pdfBase64);
+        setModalVisible(true);
+        setLoadingDocId(null);
+        setLoading(false);
+
+        // Show warning if this is a fallback PDF
+        if (res.isFallback) {
+          Alert.alert(
+            'Document Notice',
+            'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
+            [{ text: 'OK' }],
+          );
+        }
+      })
+      .catch((err: any) => {
+        console.error('❌ Error fetching document:', err);
+        setLoadingDocId(null);
+        setLoading(false);
+
+        // Show user-friendly error message
+        let errorMessage = 'Unable to load document. Please try again later.';
+
+        if (err.message) {
+          if (err.message.includes('500')) {
+            errorMessage =
+              'Document service is temporarily unavailable. Please try again in a few minutes.';
+          } else if (err.message.includes('404')) {
+            errorMessage =
+              'Document not found. Please contact support if this issue persists.';
+          } else if (err.message.includes('401')) {
+            errorMessage =
+              'Authentication error. Please log out and log back in.';
+          } else if (err.message.includes('timeout')) {
+            errorMessage =
+              'Request timed out. Please check your internet connection and try again.';
+          } else if (err.message.includes('content-type')) {
+            errorMessage =
+              'Document format error. The server returned an unexpected response.';
+          }
+        }
+
+        // Add SapId context to error message
+        const sapIdHint = DocumentNumber ? `\nDocument ID: ${DocumentNumber}` : '';
+        Alert.alert('Error', errorMessage + sapIdHint);
+      });
   };
-  
-  
 
   // TDS Upload Functions
   const validateInvoiceNumber = (number: string) => {
@@ -1652,7 +1742,7 @@ const DocumentDetailList = ({ route }: any) => {
             documents.map((item, index) => (
               <View key={item.id ?? index} style={styles.row}>
                 <BaseText style={styles.itemBaseText} numberOfLines={2}>
-                  {item?.FileName || item?.name}
+                {item?.FileName || item?.name}
                 </BaseText>
                 <TouchableOpacity
                   onPress={() => handleToggle(index, item)}
@@ -1962,11 +2052,11 @@ const DocumentDetailList = ({ route }: any) => {
           )}
         </>
       )}
-      {modalVisible && (
+       {modalVisibleWebview && (
   <Modal
-    visible={modalVisible}
+    visible={modalVisibleWebview}
     animationType="slide"
-    onRequestClose={() => setModalVisible(false)}>
+    onRequestClose={() => setModalVisibleWebView(false)}>
     {selectedDocumentUrl?.startsWith('http') ? (
       // 🌐 Property Document (Drive/SharePoint)
       <WebView
@@ -1983,8 +2073,7 @@ const DocumentDetailList = ({ route }: any) => {
       />
     )}
   </Modal>
-)}
-
+       )}
     </SafeAreaView>
   );
 };
