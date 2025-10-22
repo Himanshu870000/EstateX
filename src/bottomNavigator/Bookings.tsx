@@ -72,15 +72,75 @@ const Bookings = () => {
     fetchBookings({details: true, booking_id: item.booking_id});
   };
 
-  const renderItem: ListRenderItem<any> = ({item, index}) => (
-    <BookingCard
-      id={item.id}
-      title={item.banner_Heading}
-      subtitle={item.title}
-      image={{uri:item.image_url}}
-      onPress={() => onPressBooking(item)}
-    />
-  );
+  const renderItem: ListRenderItem<any> = ({item, index}) => {
+    // Debug: Log the item to see available fields
+    console.log('🔍 Booking item data:', item);
+    console.log('🔍 Available keys:', Object.keys(item));
+    
+    // Try multiple possible locations for unit number and block
+    const unitNumber = 
+      item.unit_number || 
+      item.unitNumber || 
+      item.booking_details?.unit_number ||
+      item.booking_data?.booking_details?.unit_number ||
+      'N/A';
+      
+    const block = 
+      item.tower_block_villa || 
+      item.block || 
+      item.tower || 
+      item.Tower ||
+      item.booking_details?.tower_block_villa ||
+      item.booking_data?.booking_details?.tower_block_villa ||
+      '';
+    
+    // Try multiple possible locations for apartment type
+    const apartmentType = 
+      item.unit_type || 
+      item.unitType || 
+      item.flat_or_villa ||
+      item.type ||
+      item.apartment_type ||
+      item.booking_details?.unit_type ||
+      item.booking_details?.flat_or_villa ||
+      item.booking_data?.booking_details?.unit_type ||
+      item.booking_data?.booking_details?.flat_or_villa ||
+      '';
+    
+    console.log('🔍 Unit number:', unitNumber);
+    console.log('🔍 Block:', block);
+    console.log('🔍 Apartment type:', apartmentType);
+    console.log('🔍 item.title:', item.title);
+    
+    // Build subtitle with apartment type, unit number, and block
+    let subtitleParts = [];
+    
+    if (apartmentType && apartmentType !== 'N/A' && apartmentType !== '') {
+      subtitleParts.push(apartmentType);
+    }
+    
+    if (unitNumber && unitNumber !== 'N/A') {
+      subtitleParts.push(`Unit No: ${unitNumber}`);
+    }
+    
+    if (block && block !== 'N/A' && block !== '') {
+      subtitleParts.push(`Block: ${block}`);
+    }
+    
+    let subtitle = subtitleParts.length > 0 
+      ? subtitleParts.join(' | ') 
+      : item.title || '';
+
+    return (
+      <BookingCard
+        id={item.id}
+        title={item.banner_Heading}
+        subtitle={subtitle}
+        image={{uri:item.image_url}}
+        onPress={() => onPressBooking(item)}
+      />
+    );
+  };
 
   const renderShimmer = () => (
     <View>

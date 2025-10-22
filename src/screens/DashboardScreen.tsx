@@ -404,7 +404,7 @@ const DashboardScreen = () => {
       screen: 'InvoiceList',
     },
     {
-      label: 'Unit Details',
+      label: 'Statement of Accounts',
       component:
         colors?.currentTheme == 'dark' ? Imagepath.Unit_D : Imagepath.UNIT_SVG,
       screen: 'UnitDetailList',

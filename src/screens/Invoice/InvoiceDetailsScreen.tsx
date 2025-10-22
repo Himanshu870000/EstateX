@@ -173,7 +173,7 @@ interface RouteParams {
 
 const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => {
   const navigation = useNavigation();
-  const [selectedMonth, setSelectedMonth] = useState('This Month');
+  const [selectedMonth, setSelectedMonth] = useState('All');
   const [selectedDoc, setSelectedDoc] = useState<string | null>('');
   const [showViewer, setShowViewer] = useState(false);
   const [selectedStatusFilter, setSelectedStatusFilter] =
@@ -284,18 +284,15 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
   useFocusEffect(
     React.useCallback(() => {
       if (userInfo?.customerData?.matchedUser?.Email) {
-        // Validate SapId early and inform user
-        const sapId = item?.UpdatedInvoice?.[0]?.SapId || item?.details?.SapId;
-        if (!sapId || typeof sapId !== 'string' || sapId.trim().length < 6) {
-          Alert.alert(
-            'Missing Booking ID',
-            'Your account does not have a valid Booking/SAP ID linked. Some invoice data may be unavailable. Please contact support.',
-            [{ text: 'OK' }]
-          );
-        }
+        // Determine the filter to send to API
+        // If "All" is selected, use "THIS_YEAR" as default API filter (you can adjust this)
+        const apiFilter = selectedMonth === 'All' 
+          ? 'THIS_YEAR' 
+          : selectedMonth.toUpperCase().replace(/\s+/g, '_');
+        
         const params = {
           userEmail: userInfo.customerData.matchedUser.Email,
-          filter: selectedMonth.toUpperCase().replace(/\s+/g, '_')
+          filter: apiFilter
         };
         // console.log('📋 InvoiceDetailsScreen: Fetching invoices (OPTIMIZED):', params);
         
@@ -306,10 +303,9 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
           })
           .catch((error: any) => {
             console.error('❌ InvoiceDetailsScreen: Invoices fetch failed:', error);
-            const sapIdHint = sapId ? `\nSapId: ${sapId}` : '';
             Alert.alert(
               'SAP Error',
-              `Unable to fetch invoice data from SAP.${sapIdHint}\nPlease try again later or contact support.`,
+              `Unable to fetch invoice data from SAP.\nPlease try again later or contact support.`,
               [{ text: 'OK' }]
             );
           });
@@ -433,10 +429,76 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     return () => clearTimeout(fallbackTimer);
   }, [jsiInitializationComplete]);
 
-  const filterOptions = ['This Month', 'This Year', 'Last Month', 'Last Year'];
+  const filterOptions = ['All', 'This Month', 'This Year', 'Last Month', 'Last Year'];
 
 
-  // Filter invoices based on selected status and remove duplicates
+  // Helper function to parse invoice date
+  const parseInvoiceDate = (dateStr: string): Date | null => {
+    if (!dateStr) return null;
+    
+    try {
+      // Handle different date formats
+      // Format: DD-MM-YYYY or DD/MM/YYYY or YYYY-MM-DD
+      const parts = dateStr.split(/[-/]/);
+      
+      if (parts.length === 3) {
+        // Check if format is DD-MM-YYYY or DD/MM/YYYY
+        if (parts[0].length <= 2) {
+          const day = parseInt(parts[0], 10);
+          const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
+          const year = parseInt(parts[2], 10);
+          return new Date(year, month, day);
+        } 
+        // Format is YYYY-MM-DD
+        else {
+          return new Date(dateStr);
+        }
+      }
+      
+      // Fallback: try to parse directly
+      const date = new Date(dateStr);
+      return isNaN(date.getTime()) ? null : date;
+    } catch (error) {
+      console.error('Error parsing invoice date:', dateStr, error);
+      return null;
+    }
+  };
+
+  // Helper function to check if date is in range
+  const isInvoiceDateInRange = (invoiceDate: string, filterType: string): boolean => {
+    // If "All" is selected, show all invoices
+    if (filterType === 'All') {
+      return true;
+    }
+    
+    const date = parseInvoiceDate(invoiceDate);
+    if (!date) return true; // Include invoices with invalid dates
+    
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    
+    switch (filterType.toUpperCase().replace(/\s+/g, '_')) {
+      case 'THIS_MONTH':
+        return date.getFullYear() === currentYear && date.getMonth() === currentMonth;
+      
+      case 'THIS_YEAR':
+        return date.getFullYear() === currentYear;
+      
+      case 'LAST_MONTH':
+        const lastMonth = new Date(currentYear, currentMonth - 1);
+        return date.getFullYear() === lastMonth.getFullYear() && 
+               date.getMonth() === lastMonth.getMonth();
+      
+      case 'LAST_YEAR':
+        return date.getFullYear() === currentYear - 1;
+      
+      default:
+        return true;
+    }
+  };
+
+  // Filter invoices based on selected status, date range, and remove duplicates
   const filteredInvoices = useMemo(() => {
     // console.log('Item details:', item?.details);
     // console.log('Item invoices:', item?.details?.invoices);
@@ -456,10 +518,15 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     });
     
     // Convert map back to array
-    const uniqueInvoices = Array.from(uniqueInvoicesMap.values());
+    let uniqueInvoices = Array.from(uniqueInvoicesMap.values());
     
     // console.log('Original invoices count:', item.details.invoices.length);
     // console.log('Unique invoices count:', uniqueInvoices.length);
+
+    // Filter by date range based on selected month filter
+    uniqueInvoices = uniqueInvoices.filter((invoice: any) => {
+      return isInvoiceDateInRange(invoice.invoice_date, selectedMonth);
+    });
 
     // Then filter by status
     if (selectedStatusFilter === 'All') {
@@ -470,7 +537,7 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
       const status = invoice.status?.[0] || '';
       return status.toLowerCase() === selectedStatusFilter.toLowerCase();
     });
-  }, [item?.details?.invoices, selectedStatusFilter]);
+  }, [item?.details?.invoices, selectedStatusFilter, selectedMonth]);
 
   const { colors } = useContext(ThemeContext);
   const styles = style(colors);

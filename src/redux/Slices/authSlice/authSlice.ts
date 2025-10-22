@@ -790,7 +790,7 @@ export const AuthSlice = createSlice({
         state.unitListError = action.payload as string || 'Failed to load unit list';
       });
 
-    // Get Unit Details
+    // Get Statement of Accounts
     builder
       .addCase(getUnitDetails.pending, (state) => {
         state.unitDetailsLoading = true;
@@ -802,7 +802,7 @@ export const AuthSlice = createSlice({
       })
       .addCase(getUnitDetails.rejected, (state, action) => {
         state.unitDetailsLoading = false;
-        state.unitDetailsError = action.payload as string || 'Failed to load unit details';
+        state.unitDetailsError = action.payload as string || 'Failed to load statement of accounts';
       });
     // getLetsTalk
     builder

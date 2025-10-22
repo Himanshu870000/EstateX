@@ -288,15 +288,6 @@ const ScheduleForm: React.FC = () => {
                   date={date}
                   mode="date"
                   onConfirm={selectedDate => {
-                    // console.log(
-                    //   '🔍 ScheduleForm - Date selected:',
-                    //   selectedDate,
-                    //   );
-                    // console.log(
-                    //   '🔍 ScheduleForm - Date ISO string:',
-                    //   selectedDate.toISOString(),
-                    //   );
-
                     setShowDatePicker(false);
                     setDate(selectedDate);
                   }}
@@ -319,16 +310,9 @@ const ScheduleForm: React.FC = () => {
 
                     const startHour = 9.5;
                     const endHour = 17;
-
                     const selectedHour =
                       selectedDateTime.getHours() +
                       selectedDateTime.getMinutes() / 60;
-
-                    // console.log(
-                    //   'Selected Hour:',
-                    //   selectedHour,
-                    //   selectedDateTime,
-                    //   ); // helpful debug log
 
                     if (selectedHour < startHour || selectedHour > endHour) {
                       Alert.alert(
@@ -354,16 +338,8 @@ const ScheduleForm: React.FC = () => {
 
                     setShowTimePicker(false);
                     setDate(selectedDateTime);
-
-                    // console.log(
-                    //   '🔍 ScheduleForm - Selected Time:',
-                    //   selectedDateTime,
-                    //   );
                   }}
-                  onCancel={() => {
-                    // console.log('🔍 ScheduleForm - Time picker cancelled');
-                    setShowTimePicker(false);
-                  }}
+                  onCancel={() => setShowTimePicker(false)}
                 />
 
                 <GlassmorphismEffect

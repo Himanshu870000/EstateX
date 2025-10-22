@@ -36,7 +36,6 @@ import {
   getSAPPaymentDetails,
   executeSapApiWithRetry,
 } from '../redux/Slices/authSlice/thunk';
-import FilterDropdown from '../ReusableComponents/FilterDropdown';
 import EmptyList from '../ReusableComponents/EmptyList';
 import {RFValue} from 'react-native-responsive-fontsize';
 import DocumentViewerWeb from '../ReusableComponents/DocumentViewerWeb';
@@ -142,7 +141,6 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   const [activeTab, setActiveTab] = useState('Booking Details');
   const [showViewer, setShowViewer] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [selectedMonth, setSelectedMonth] = useState('All');
   const [documentUri, setDocumentUri] = useState('');
   const [loadingDocs, setLoadingDocs] = useState(true); // for docs list fetch
   const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
@@ -1236,7 +1234,6 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     // console.log('🔍 filteredPayments useMemo triggered');
     // console.log('🔍 sapPaymentDetails?.details?.payments:', sapPaymentDetails?.details?.payments);
     // console.log('🔍 paymentData:', paymentData);
-    // console.log('🔍 selectedMonth:', selectedMonth);
     // console.log('🔍 searchText:', searchText);
     
     // Use SAP payment details if available, otherwise fall back to existing payment data
@@ -1265,20 +1262,6 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     // console.log('🔍 Original payments count:', paymentDataToUse?.length);
     // console.log('🔍 Unique payments count:', filtered.length);
 
-    if (selectedMonth !== 'All') {
-      filtered = filtered.filter(
-        item => {
-          // Handle both SAP data structure and existing data structure
-          const status = sapPaymentDetails?.details?.payments ? 
-            item.status?.[0]?.toLowerCase() : 
-            item.payment_status?.toLowerCase();
-          // console.log('🔍 filtering by month - item status:', status, 'selectedMonth:', selectedMonth.toLowerCase());
-          return status === selectedMonth.toLowerCase();
-        }
-      );
-      // console.log('🔍 after month filter length:', filtered.length);
-    }
-
     if (searchText.trim() !== '') {
       const lowerSearch = searchText.toLowerCase();
       filtered = filtered.filter(
@@ -1304,7 +1287,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
 
     // console.log('🔍 final filtered result:', filtered);
     return filtered;
-  }, [sapPaymentDetails?.details?.payments, paymentData, selectedMonth, searchText]);
+  }, [sapPaymentDetails?.details?.payments, paymentData, searchText]);
 
   const renderTab = (label: any, index: number) => {
     const isActive = activeTab === label;
@@ -1460,11 +1443,6 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
   );
   };
 
-  const handleMonthChange = (month: string) => {
-    setSelectedMonth(month);
-    // console.log('Month filter changed to:', month);
-  };
-
   // Use enhanced applicants data instead of original
   // console.log('Enhanced applicants:', enhancedApplicants);
 
@@ -1529,14 +1507,17 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
     if (isNaN(num)) return amountStr;
     // console.log(amountStr);
 
-    if (num >= 10000000) {
-      return `${(num / 10000000).toFixed(2)} Cr`;
-    } else if (num >= 100000) {
-      return `${(num / 100000).toFixed(2)} L`;
-    } else if (num >= 1000) {
-      return `${(num / 1000).toFixed(2)} K`;
+    // Round the number first
+    const roundedNum = Math.round(num);
+
+    if (roundedNum >= 10000000) {
+      return `${Math.round(roundedNum / 10000000)} Cr`;
+    } else if (roundedNum >= 100000) {
+      return `${Math.round(roundedNum / 100000)} L`;
+    } else if (roundedNum >= 1000) {
+      return `${Math.round(roundedNum / 1000)} K`;
     } else {
-      return num.toString();
+      return roundedNum.toString();
     }
   };
 
@@ -1656,7 +1637,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                     </BaseTextBold>
                     <BaseText style={styles.value}>
                       {sapStatementData?.agreementOfSaleValue
-                        ? `₹${parseFloat(sapStatementData.agreementOfSaleValue).toLocaleString('en-IN')}`
+                        ? `₹${Math.round(parseFloat(sapStatementData.agreementOfSaleValue)).toLocaleString('en-IN')}`
                         : booking_details?.property_value_gst_excluded || '-'}
                     </BaseText>
                   </View>
@@ -1675,11 +1656,11 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                   </View>
                   <View style={styles.column}>
                     <BaseTextBold style={styles.label}>
-                      Other Charges (GST Ex.):
+                      Other Charges:
                     </BaseTextBold>
                     <BaseText style={styles.value}>
                       {sapStatementData?.additionalChargesTotal
-                        ? `₹${parseFloat(sapStatementData.additionalChargesTotal).toLocaleString('en-IN')}`
+                        ? `₹${Math.round(parseFloat(sapStatementData.additionalChargesTotal)).toLocaleString('en-IN')}`
                         : booking_details?.other_charges_gst_excluded || '-'}
                     </BaseText>
                   </View>
@@ -1698,7 +1679,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                     <BaseTextBold style={styles.label}>Maintenance:</BaseTextBold>
                     <BaseText style={styles.value}>
                       {sapStatementData?.advanceMaintenance
-                        ? `₹${parseFloat(sapStatementData.advanceMaintenance).toLocaleString('en-IN')}`
+                        ? `₹${Math.round(parseFloat(sapStatementData.advanceMaintenance)).toLocaleString('en-IN')}`
                         : booking_details?.maintenance || '-'}
                     </BaseText>
                   </View>
@@ -1717,7 +1698,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                     <BaseTextBold style={styles.label}>Corpus Fund:</BaseTextBold>
                     <BaseText style={styles.value}>
                       {sapStatementData?.corpusFund
-                        ? `₹${parseFloat(sapStatementData.corpusFund).toLocaleString('en-IN')}`
+                        ? `₹${Math.round(parseFloat(sapStatementData.corpusFund)).toLocaleString('en-IN')}`
                         : booking_details?.corpus_fund || '-'}
                     </BaseText>
                   </View>
@@ -1728,7 +1709,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                     <BaseTextBold style={styles.label}>Square Feet:</BaseTextBold>
                     <BaseText style={styles.value}>
                       {sapStatementData?.area
-                        ? `${parseFloat(sapStatementData.area).toLocaleString('en-IN')} sq ft`
+                        ? `${Math.round(parseFloat(sapStatementData.area)).toLocaleString('en-IN')} sq ft`
                         : booking_details?.square_feet || '-'}
                     </BaseText>
                   </View>
@@ -1738,7 +1719,7 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                     </BaseTextBold>
                     <BaseText style={styles.value}>
                       {sapStatementData?.legalCharges
-                        ? `₹${parseFloat(sapStatementData.legalCharges).toLocaleString('en-IN')}`
+                        ? `₹${Math.round(parseFloat(sapStatementData.legalCharges)).toLocaleString('en-IN')}`
                         : booking_details?.legal_documnetation_charges || '-'}
                     </BaseText>
                   </View>
@@ -1837,31 +1818,20 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
                   </View>
                 </View>
 
-                {/* Filters */}
-                <View style={styles.filterRow}>
-                  <FilterDropdown
-                    style={styles.dropdown}
-                    dropdownWrapperStyle={styles.dropdownWrapper}
-                    options={['All', 'Paid', 'Partial Paid', 'Unpaid']}
-                    selected={selectedMonth}
-                    onSelect={val => setSelectedMonth(val)}
-                    isIconRight={true}
+                {/* Search */}
+                <View style={styles.searchBox}>
+                  {colors.currentTheme == 'dark' ? (
+                    <Imagepath.Search_D />
+                  ) : (
+                    <Imagepath.SEARCH_SVG />
+                  )}
+                  <TextInput
+                    placeholder="Search"
+                    placeholderTextColor={GlobalStyles.colors.Dark_Grey}
+                    style={styles.searchInput}
+                    value={searchText}
+                    onChangeText={Text => setSearchText(Text)}
                   />
-
-                  <View style={styles.searchBox}>
-                    {colors.currentTheme == 'dark' ? (
-                      <Imagepath.Search_D />
-                    ) : (
-                      <Imagepath.SEARCH_SVG />
-                    )}
-                    <TextInput
-                      placeholder="Search"
-                      placeholderTextColor={GlobalStyles.colors.Dark_Grey}
-                      style={styles.searchInput}
-                      value={searchText}
-                      onChangeText={Text => setSearchText(Text)}
-                    />
-                  </View>
                 </View>
 
                 {/* Coming Soon */}
@@ -2203,9 +2173,10 @@ const style = (colors: any) =>
       paddingVertical: 7,
       borderRadius: 30,
       paddingHorizontal: 16,
-      flex: 1,
+      width: '100%',
       height: 44,
       justifyContent: 'flex-start',
+      marginBottom: 16,
     },
     searchInput: {
       marginLeft: 8,

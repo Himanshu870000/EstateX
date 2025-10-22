@@ -145,7 +145,7 @@ const UnitDetailList = () => {
   return (
     <View style={styles.container}>
       <BackButton onPress={() => navigation.goBack()} />
-      <BaseTextBold style={styles.heading}>Unit Details</BaseTextBold>
+      <BaseTextBold style={styles.heading}>Statement of Accounts</BaseTextBold>
 
       <FlatList
         data={unitList || []}
@@ -157,7 +157,7 @@ const UnitDetailList = () => {
         }
         ListEmptyComponent={
           <EmptyList
-            title="No Unit Details Available"
+            title="No Statement of Accounts Available"
             description="Once your unit is fully booked and confirmed, all related details about your units will appear here."
             SvgIcon={Imagepath.EmptyUnitDetail}
           />

@@ -995,40 +995,12 @@ const Reschedule: React.FC = () => {
               modal
               minimumDate={new Date()}
               open={showDatePicker}
-              date={values.date} // Use Formik values.date for consistency
+              date={values.date}
               mode="date"
               onConfirm={selectedDate => {
-                // console.log('🔍 Reschedule - Date Picker Debug Info:');
-                // console.log('🔍 Reschedule - Date selected:', selectedDate);
-                // console.log(
-                //   '🔍 Reschedule - Date ISO string:',
-                //   selectedDate.toISOString(),
-                //   );
-                // console.log(
-                //   '🔍 Reschedule - Date string:',
-                //   selectedDate.toDateString(),
-                //   );
-                // console.log(
-                //   '🔍 Reschedule - Current date:',
-                //   new Date().toDateString(),
-                //   );
-                // console.log(
-                //   '🔍 Reschedule - Previous Formik date:',
-                //   values.date,
-                //   );
-
                 setShowDatePicker(false);
                 setDate(selectedDate);
-                setFieldValue('date', selectedDate); // Update Formik values
-
-                // console.log(
-                //   '🔍 Reschedule - Updated local date:',
-                //   selectedDate,
-                //   );
-                // console.log(
-                //   '🔍 Reschedule - Updated Formik date:',
-                //   values.date,
-                //   );
+                setFieldValue('date', selectedDate);
               }}
               onCancel={() => setShowDatePicker(false)}
             />
@@ -1047,15 +1019,11 @@ const Reschedule: React.FC = () => {
                 selectedDateTime.setMilliseconds(0);
 
                 const now = new Date();
-
                 const startHour = 9.5;
                 const endHour = 17;
-
                 const selectedHour =
                   selectedDateTime.getHours() +
                   selectedDateTime.getMinutes() / 60;
-
-                // console.log('Selected Hour:', selectedHour, selectedDateTime);
 
                 if (selectedHour < startHour || selectedHour > endHour) {
                   Alert.alert(
@@ -1080,15 +1048,8 @@ const Reschedule: React.FC = () => {
                 setShowTimePicker(false);
                 setDate(selectedDateTime);
                 setFieldValue('date', selectedDateTime);
-                // console.log(
-                //   '🔍 Reschedule - Final updated date:',
-                //   selectedDateTime,
-                //   );
               }}
-              onCancel={() => {
-                // console.log('🔍 Reschedule - Time picker cancelled');
-                setShowTimePicker(false);
-              }}
+              onCancel={() => setShowTimePicker(false)}
             />
           </View>
         )}

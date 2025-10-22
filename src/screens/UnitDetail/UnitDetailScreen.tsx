@@ -193,11 +193,11 @@ const UnitDetailScreen = () => {
     );
   }
 
-  // Handle unit details error
+  // Handle statement of accounts error
   if (unitDetailsError) {
     return (
       <View style={styles.loaderContainer}>
-        <Text style={styles.errorText}>Failed to load unit details</Text>
+        <Text style={styles.errorText}>Failed to load statement of accounts</Text>
         <TouchableOpacity 
           style={styles.retryButton}
           onPress={() => {
@@ -219,7 +219,7 @@ const UnitDetailScreen = () => {
   if (!unitDetails) {
     return (
       <View style={styles.loaderContainer}>
-        <Text style={styles.errorText}>No unit details found</Text>
+        <Text style={styles.errorText}>No statement of accounts found</Text>
         <TouchableOpacity 
           style={styles.retryButton}
           onPress={() => navigation.goBack()}
@@ -236,7 +236,7 @@ const UnitDetailScreen = () => {
         <BackButton onPress={() => navigation.goBack()} />
 
         <BaseTextBold style={styles.heading}>
-          {project?.project_name ?? 'Unit Details'}
+          {project?.project_name ?? 'Statement of Accounts'}
         </BaseTextBold>
         <BaseText style={styles.subHeading}>
           Booking ID: {project?.booking_id ?? 'N/A'}
@@ -308,47 +308,78 @@ const UnitDetailScreen = () => {
             ['Co-applicant:', accountStatement?.d?.CoApplicant1 ?? '-'],
             [
               'Date of Statement:',
-              accountStatement?.d?.DateOfStatement
-                ? new Date(
-                    `${accountStatement.d.DateOfStatement.substring(0, 4)}-${accountStatement.d.DateOfStatement.substring(4, 6)}-${accountStatement.d.DateOfStatement.substring(6, 8)}`
+              (() => {
+                const dateStr = accountStatement?.d?.DateOfStatement;
+                if (!dateStr) return '-';
+                try {
+                  return new Date(
+                    `${dateStr.substring(0, 4)}-${dateStr.substring(4, 6)}-${dateStr.substring(6, 8)}`
                   ).toLocaleDateString('en-US', {
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric',
-                  })
-                : '-',
+                  });
+                } catch (e) {
+                  return '-';
+                }
+              })(),
             ],            
             ['Unit Number:', accountStatement?.d?.UnitNumber ?? '-'],
             ['Area in Sq. Ft:', accountStatement?.d?.Area ?? '-'],
             [
               'Agreement of Sale Date:',
-              accountStatement?.d?.AgreementOfSaleDate
-                ? new Date(
-                    `${accountStatement.d.AgreementOfSaleDate.substring(0, 4)}-${accountStatement.d.AgreementOfSaleDate.substring(4, 6)}-${accountStatement.d.AgreementOfSaleDate.substring(6, 8)}`
+              (() => {
+                const dateStr = accountStatement?.d?.AgreementOfSaleDate;
+                if (!dateStr) return '-';
+                try {
+                  return new Date(
+                    `${dateStr.substring(0, 4)}-${dateStr.substring(4, 6)}-${dateStr.substring(6, 8)}`
                   ).toLocaleDateString('en-US', {
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric',
-                  })
-                : '-'
+                  });
+                } catch (e) {
+                  return '-';
+                }
+              })(),
             ],
             [
               'Agreement of Sale Value:',
-              `₹${
-                accountStatement?.d?.AgreementOfSaleValue
-                  ? Number(accountStatement.d.AgreementOfSaleValue).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.AgreementOfSaleValue;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
                         
-            [`GST on AOS Value: (${accountStatement?.d?.GSTOnAOS ?? '-'})`, `₹${Number(accountStatement.d.GSTValue).toLocaleString('en-IN') ?? '-'}`],
+            [
+              `GST on AOS Value: (${accountStatement?.d?.GSTOnAOS ?? '-'})`, 
+              (() => {
+                const value = accountStatement?.d?.GSTValue;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
+            ],
             [
               'Total Sale Value with GST (A):',
-              `₹${
-                accountStatement?.d?.TotalSaleValue
-                  ? Number(accountStatement.d.TotalSaleValue).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.TotalSaleValue;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
           ])}
         </Accordion>
@@ -356,67 +387,99 @@ const UnitDetailScreen = () => {
           {renderDetailRows([
             [
               'Corpus fund:',
-              `₹${
-                accountStatement?.d?.CorpusFund
-                  ? Number(accountStatement.d.CorpusFund).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.CorpusFund;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Advance Maintenance + GST:',
-              `₹${
-                accountStatement?.d?.AdvanceMaintenance
-                  ? Number(accountStatement.d.AdvanceMaintenance).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.AdvanceMaintenance;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Legal Charges + GST:',
-              `₹${
-                accountStatement?.d?.LegalCharges
-                  ? Number(accountStatement.d.LegalCharges).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.LegalCharges;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Modification Charges + GST:',
-              `₹${
-                accountStatement?.d?.ModificationCharges
-                  ? Number(accountStatement.d.ModificationCharges).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.ModificationCharges;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Interest Payable + GST:',
-              `₹${
-                accountStatement?.d?.InterestPayable
-                  ? Number(accountStatement.d.InterestPayable).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.InterestPayable;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Transfer Fee + GST:',
-              `₹${
-                accountStatement?.d?.TransferFee
-                  ? Number(accountStatement.d.TransferFee).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.TransferFee;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Additional Charges Total (B):',
-              `₹${
-                accountStatement?.d?.AdditionalChargesTotal
-                  ? Number(accountStatement.d.AdditionalChargesTotal).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.AdditionalChargesTotal;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Total Cost (Net Value)\nIncluding Additional Charges (A):',
-              `₹${
-                accountStatement?.d?.TotalCost
-                  ? Number(accountStatement.d.TotalCost).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.TotalCost;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
           ])}
         </Accordion>
@@ -425,43 +488,63 @@ const UnitDetailScreen = () => {
           {renderDetailRows([
             [
               'Transaction Amount (Annexure I):',
-              `₹${
-                accountStatement?.d?.InvoiceAmount
-                  ? Number(accountStatement.d.InvoiceAmount).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.InvoiceAmount;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Received Amount (Annexure II):',
-              `₹${
-                accountStatement?.d?.ReceivedAmmount
-                  ? Number(accountStatement.d.ReceivedAmmount).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.ReceivedAmmount;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Due payable as per invoiced amount (D):',
-              `₹${
-                accountStatement?.d?.DuePayable
-                  ? Number(accountStatement.d.DuePayable).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.DuePayable;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Interest Paid:',
-              `₹${
-                accountStatement?.d?.InterestAmount
-                  ? Number(accountStatement.d.InterestAmount).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.InterestAmount;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
             [
               'Total Due Payable (F):',
-              `₹${
-                accountStatement?.d?.TotalDue
-                  ? Number(accountStatement.d.TotalDue).toLocaleString('en-IN')
-                  : '-'
-              }`,
+              (() => {
+                const value = accountStatement?.d?.TotalDue;
+                if (!value) return '₹-';
+                try {
+                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+                } catch (e) {
+                  return '₹-';
+                }
+              })(),
             ],
           ])}
         </Accordion>

@@ -513,7 +513,7 @@ export const getStatementAccount = createAsyncThunk<
       console.log('✅ getStatementAccount: SAP statement data received:', statementData ? 'Data available' : 'No data');
       
       if (statementData) {
-        // Return the raw SAP data in the expected format for UnitDetailScreen
+        // Return the raw SAP data in the expected format for Statement of Accounts Screen
         return {
           d: statementData
         };
@@ -2316,7 +2316,7 @@ export const getDocuments = createAsyncThunk<
 });
 
 
-// Unit Details Types 
+// Statement of Accounts Types 
 
 export interface UnitDetailsRequestParams {
   userEmail: string;
