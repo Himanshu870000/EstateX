@@ -1084,14 +1084,15 @@ const DocumentDetailList = ({ route }: any) => {
       return false;
     }
     
-    // Check file size (10MB limit for TDS uploads)
-    const maxSizeInBytes = 10 * 1024 * 1024; // 10MB
+    // ✅ Check file size (4MB limit - server base64 string limit is 6M chars)
+    // Base64 encoding increases size by ~33%, so 4MB file = ~5.3M chars (safe limit)
+    const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
     if (file.size > maxSizeInBytes) {
       const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      setFileError(`File size (${fileSizeMB}MB) exceeds the 10MB limit`);
+      setFileError(`File size (${fileSizeMB}MB) exceeds the 4MB limit`);
       Alert.alert(
         'File Too Large',
-        `The selected file (${fileSizeMB}MB) exceeds the 10MB limit for TDS uploads. Please select a smaller file.`,
+        `The selected file (${fileSizeMB}MB) exceeds the 4MB limit for TDS uploads. Please select a smaller file or compress it.`,
         [{ text: 'OK' }]
       );
       return false;
@@ -1117,8 +1118,8 @@ const DocumentDetailList = ({ route }: any) => {
   const isFileValid = (file: any) => {
     if (!file) return false;
     
-    // Check file size (10MB limit for TDS uploads)
-    const maxSizeInBytes = 10 * 1024 * 1024; // 10MB
+    // ✅ Check file size (4MB limit - server base64 string limit is 6M chars)
+    const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
     if (file.size > maxSizeInBytes) return false;
     
     // Check file type
@@ -1237,51 +1238,11 @@ const DocumentDetailList = ({ route }: any) => {
 
       // For Android, check permissions based on API level
       if (Platform.OS === 'android' && Platform.Version >= 33) {
-        // Android 13+ (API 33+) - Use granular media permissions
-        const mediaPermissions = [
-          PERMISSIONS.ANDROID.READ_MEDIA_IMAGES,
-          PERMISSIONS.ANDROID.READ_MEDIA_VIDEO,
-          PERMISSIONS.ANDROID.READ_MEDIA_AUDIO,
-        ];
-
-        for (const permission of mediaPermissions) {
-          const permissionStatus = await check(permission);
-
-          switch (permissionStatus) {
-            case RESULTS.GRANTED:
-              continue; // Permission already granted
-            case RESULTS.DENIED:
-              const requestResult = await request(permission);
-              if (requestResult !== RESULTS.GRANTED) {
-                Alert.alert(
-                  'Permission Required',
-                  'File access permission is required to select documents. Please grant the permission when prompted.',
-                  [{ text: 'OK' }],
-                );
-                return false;
-              }
-              break;
-            case RESULTS.BLOCKED:
-            case RESULTS.UNAVAILABLE:
-              Alert.alert(
-                'Permission Required',
-                'File access permission is required to select documents. Please enable it in your device settings.',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  {
-                    text: 'Open Settings',
-                    onPress: () => {
-                      // You can use Linking.openSettings() here if needed
-                      // console.log('User should open settings');
-                    },
-                  },
-                ],
-              );
-              return false;
-            default:
-              return false;
-          }
-        }
+        // ✅ Android 13+ (API 33+) - Using Storage Access Framework (SAF)
+        // @react-native-documents/picker uses SAF which doesn't require runtime permissions
+        // This complies with Google Play's Photo and Video Permissions policy
+        // No permissions needed - the system document picker handles access
+        return true;
       } else if (Platform.OS === 'android') {
         // Older Android versions - Use storage permission
         const permission = PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
@@ -1522,7 +1483,7 @@ const DocumentDetailList = ({ route }: any) => {
             // File validation failed, show error
             Alert.alert(
               'Invalid File',
-              fileError || 'Please select a valid file (PDF, JPEG, or PNG under 10MB)',
+              fileError || 'Please select a valid file (PDF, JPEG, or PNG under 4MB)',
             );
           }
         } catch (fileError: any) {
@@ -1576,7 +1537,7 @@ const DocumentDetailList = ({ route }: any) => {
     }
     
     if (!isFileValid(selectedTDSFile)) {
-      Alert.alert('Error', fileError || 'Please select a valid file (PDF, JPEG, or PNG under 10MB).');
+      Alert.alert('Error', fileError || 'Please select a valid file (PDF, JPEG, or PNG under 4MB).');
       return;
     }
 
@@ -1610,6 +1571,19 @@ const DocumentDetailList = ({ route }: any) => {
       } else {
         // Fallback: read file as base64
         fileData = await RNFetchBlob.fs.readFile(selectedTDSFile.uri, 'base64');
+      }
+
+      // ✅ Validate base64 string length (server has 6M character limit)
+      const SAFE_BASE64_LIMIT = 5500000; // Safe limit with buffer
+      if (fileData.length > SAFE_BASE64_LIMIT) {
+        const fileSizeMB = ((fileData.length * 3) / 4 / (1024 * 1024)).toFixed(1);
+        const maxSizeMB = ((SAFE_BASE64_LIMIT * 3) / 4 / (1024 * 1024)).toFixed(1);
+        Alert.alert(
+          'Error',
+          `File is too large (${fileSizeMB}MB). Maximum allowed size is ${maxSizeMB}MB. Please compress the file or select a smaller one.`,
+        );
+        setUploadingTDS(false);
+        return;
       }
 
       // Get user email from Redux state
@@ -2258,7 +2232,7 @@ const DocumentDetailList = ({ route }: any) => {
                     Upload TDS Document
                   </BaseTextBold>
                   <BaseText style={styles.uploadFilesDescription}>
-                    JPEG, PNG, and PDF formats up to 10MB
+                    JPEG, PNG, and PDF formats up to 4MB
                   </BaseText>
                   {fileError ? (
                     <BaseText style={styles.fileErrorText}>

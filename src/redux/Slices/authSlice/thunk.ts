@@ -2914,10 +2914,23 @@ export const uploadTDSDocument = createAsyncThunk<
       return rejectWithValue('Invalid base64 file format');
     }
 
-    // Check file size (base64 is ~33% larger than original)
+    // ✅ Check base64 string length (server limit: 6,000,000 characters)
+    // Base64 is ~33% larger than original file
+    const BASE64_SERVER_LIMIT = 6000000; // Server's string length limit
+    const SAFE_BASE64_LIMIT = 5500000; // Safe limit with buffer
+    
+    if (payload.fileBody.length > SAFE_BASE64_LIMIT) {
+      const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
+      const maxFileSize = (SAFE_BASE64_LIMIT * 3) / 4; // ~4.1MB
+      return rejectWithValue(
+        `File size too large (${(estimatedOriginalSize / (1024 * 1024)).toFixed(1)}MB). Maximum size is ${(maxFileSize / (1024 * 1024)).toFixed(1)}MB.`
+      );
+    }
+    
+    // Additional check on estimated original size
     const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
-    if (estimatedOriginalSize > 10 * 1024 * 1024) { // 10MB limit
-      return rejectWithValue('File size too large. Maximum size is 10MB.');
+    if (estimatedOriginalSize > 4.5 * 1024 * 1024) { // 4.5MB hard limit
+      return rejectWithValue('File size too large. Maximum size is 4MB.');
     }
 
     // console.log('uploadTDSDocument payload:', {
