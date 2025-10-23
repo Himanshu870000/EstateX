@@ -484,10 +484,10 @@ const UnitDetailScreen = () => {
           ])}
         </Accordion>
 
-        <Accordion title="Transaction Details">
+        <Accordion title="Invoice Details">
           {renderDetailRows([
             [
-              'Transaction Amount (Annexure I):',
+              'Invoice Amount (Annexure I):',
               (() => {
                 const value = accountStatement?.d?.InvoiceAmount;
                 if (!value) return '₹-';

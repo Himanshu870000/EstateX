@@ -898,13 +898,13 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
         <BaseText style={styles.line}>
           Receipt No: <BaseText style={styles.value}>{receiptNo}</BaseText>
         </BaseText>
-        <BaseText style={styles.line}>
+        {/* <BaseText style={styles.line}>
           Unpaid Amount:{' '}
           <BaseText style={styles.value}>₹{formatIndianNumber(unpaidAmount)}</BaseText>
-        </BaseText>
-        <BaseText style={styles.line}>
+        </BaseText> */}
+        {/* <BaseText style={styles.line}>
           Days Overdue: <BaseText style={styles.value}>{daysOverdue}</BaseText>
-        </BaseText>
+        </BaseText> */}
         {/* <BaseText style={styles.line}>
           TDS Submission:{' '}
           <BaseText style={styles.value}>{tdsSubmission || '-'}</BaseText>

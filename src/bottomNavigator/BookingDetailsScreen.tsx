@@ -1364,9 +1364,9 @@ const BookingDetailsScreen = ({route}: {route: {params: {booking_id: string, ite
         <BaseText style={styles.alignment}>
           Due Date:  {dueDate || ''}
         </BaseText>
-        <BaseText style={styles.alignment}>
+        {/* <BaseText style={styles.alignment}>
           Unpaid Amount:  {unpaidAmount || '₹0'}
-        </BaseText>
+        </BaseText> */}
 
         <View style={styles.paymentActions}>
           <View
