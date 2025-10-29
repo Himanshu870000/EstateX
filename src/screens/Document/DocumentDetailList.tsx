@@ -18,21 +18,21 @@ import {
   PermissionsAndroid,
 } from 'react-native';
 import Imagepath from '../../Utils/imagepath';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/type';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/type';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import BackButton from '../../ReusableComponents/BackButton';
 import GlobalStyles from '../../assets/GlobalStyles/ColorCode';
 import BaseText from '../../components/Common/BaseText';
 import BaseTextBold from '../../components/Common/BaseTextBold';
-import { RFValue } from 'react-native-responsive-fontsize';
-import { WebView } from 'react-native-webview';
-import { wp } from '../../Utils/Responsive';
+import {RFValue} from 'react-native-responsive-fontsize';
+import {WebView} from 'react-native-webview';
+import {wp} from '../../Utils/Responsive';
 import DocumentViewerWeb from '../../ReusableComponents/DocumentViewerWeb';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { useSelector } from 'react-redux';
-import {
-   useAppDispatch } from '../../screens/SplashScreen';
+import {ThemeContext} from '../../theme/ThemeProvider';
+import {useSelector} from 'react-redux';
+import notifee, {AndroidImportance} from '@notifee/react-native';
+import {useAppDispatch} from '../../screens/SplashScreen';
 import {
   getSapDocument,
   getSapDocumentList,
@@ -43,8 +43,8 @@ import RNFetchBlob from 'react-native-blob-util';
 import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { pick, keepLocalCopy } from '@react-native-documents/picker';
-import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import {pick, keepLocalCopy} from '@react-native-documents/picker';
+import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
 let PDFJSI: any = null;
@@ -104,7 +104,6 @@ try {
   //   );
 }
 
-
 // 🚀 Release Build Safety: Create fallback JSI functions
 if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
   // console.log(
@@ -132,11 +131,11 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     },
     renderPageDirect: async () => {
       // console.log('🛡️ JSI Fallback: renderPageDirect called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     getPageMetrics: async () => {
       // console.log('🛡️ JSI Fallback: getPageMetrics called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     preloadPagesDirect: async () => {
       // console.log('🛡️ JSI Fallback: preloadPagesDirect called');
@@ -144,7 +143,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     },
     getCacheMetrics: async () => {
       // console.log('🛡️ JSI Fallback: getCacheMetrics called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     clearCacheDirect: async () => {
       // console.log('🛡️ JSI Fallback: clearCacheDirect called');
@@ -160,7 +159,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     },
     getPerformanceMetrics: async () => {
       // console.log('🛡️ JSI Fallback: getPerformanceMetrics called');
-      return { success: false, error: 'JSI not available in release build' };
+      return {success: false, error: 'JSI not available in release build'};
     },
     setRenderQuality: async () => {
       // console.log('🛡️ JSI Fallback: setRenderQuality called');
@@ -197,11 +196,11 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
       clearCache: () => Promise.resolve(false),
       optimizeMemory: () => Promise.resolve(false),
       setRenderQuality: () => Promise.resolve(false),
-      updatePerformanceMetrics: () => { },
+      updatePerformanceMetrics: () => {},
       getPerformanceHistory: () => [],
-      clearPerformanceHistory: () => { },
+      clearPerformanceHistory: () => {},
       createPDFInstance: () => Promise.resolve('fallback'),
-      removePDFInstance: () => { },
+      removePDFInstance: () => {},
       getPDFInstances: () => [],
     };
   };
@@ -218,11 +217,11 @@ import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 
 const TABS = ['My Documents', 'Project Documents', 'TDS'];
 
-const DocumentDetailList = ({ route }: any) => {
+const DocumentDetailList = ({route}: any) => {
   const [activeTab, setActiveTab] = useState('My Documents');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [modalVisibleWebview, setModalVisibleWebView] = useState(false)
+  const [modalVisibleWebview, setModalVisibleWebView] = useState(false);
   const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(
     null,
   );
@@ -262,13 +261,21 @@ const DocumentDetailList = ({ route }: any) => {
   const [checkingPermissions, setCheckingPermissions] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [tdsModalVisible, setTdsModalVisible] = useState(false);
-  
+
   // Download states for Project Documents
-  const [downloadLoading, setDownloadLoading] = useState<{[key: string]: boolean}>({});
-  const [hasStoragePermission, setHasStoragePermission] = useState<boolean>(false);
-  const [permissionCheckedStorage, setPermissionCheckedStorage] = useState<boolean>(false);
-  const [downloadSuccessModalVisible, setDownloadSuccessModalVisible] = useState(false);
-  const [downloadModalData, setDownloadModalData] = useState<{fileName: string; location: string} | null>(null);
+  const [downloadLoading, setDownloadLoading] = useState<{
+    [key: string]: boolean;
+  }>({});
+  const [hasStoragePermission, setHasStoragePermission] =
+    useState<boolean>(false);
+  const [permissionCheckedStorage, setPermissionCheckedStorage] =
+    useState<boolean>(false);
+  const [downloadSuccessModalVisible, setDownloadSuccessModalVisible] =
+    useState(false);
+  const [downloadModalData, setDownloadModalData] = useState<{
+    fileName: string;
+    location: string;
+  } | null>(null);
 
   // TextInput ref for proper focus management
   const invoiceNumberRef = useRef<TextInput>(null);
@@ -276,32 +283,32 @@ const DocumentDetailList = ({ route }: any) => {
   // 🚀 JSI Hook Integration with Fallback
   const jsiHookResult = usePDFJSI
     ? usePDFJSI({
-      autoInitialize: true,
-      enablePerformanceTracking: true,
-      enableCaching: true,
-      maxCacheSize: 200,
-    })
+        autoInitialize: true,
+        enablePerformanceTracking: true,
+        enableCaching: true,
+        maxCacheSize: 200,
+      })
     : {
-      isJSIAvailable: false,
-      isInitialized: false,
-      renderPage: () =>
-        Promise.resolve({ success: false, error: 'JSI not available' }),
-      getPageMetrics: () =>
-        Promise.resolve({ success: false, error: 'JSI not available' }),
-      preloadPages: () => Promise.resolve(false),
-      searchText: () => Promise.resolve([]),
-      getCacheMetrics: () =>
-        Promise.resolve({ success: false, error: 'JSI not available' }),
-      clearCache: () => Promise.resolve(false),
-      optimizeMemory: () => Promise.resolve(false),
-      setRenderQuality: () => Promise.resolve(false),
-      updatePerformanceMetrics: () => { },
-      getPerformanceHistory: () => [],
-      clearPerformanceHistory: () => { },
-      createPDFInstance: () => Promise.resolve('fallback'),
-      removePDFInstance: () => { },
-      getPDFInstances: () => [],
-    };
+        isJSIAvailable: false,
+        isInitialized: false,
+        renderPage: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        getPageMetrics: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        preloadPages: () => Promise.resolve(false),
+        searchText: () => Promise.resolve([]),
+        getCacheMetrics: () =>
+          Promise.resolve({success: false, error: 'JSI not available'}),
+        clearCache: () => Promise.resolve(false),
+        optimizeMemory: () => Promise.resolve(false),
+        setRenderQuality: () => Promise.resolve(false),
+        updatePerformanceMetrics: () => {},
+        getPerformanceHistory: () => [],
+        clearPerformanceHistory: () => {},
+        createPDFInstance: () => Promise.resolve('fallback'),
+        removePDFInstance: () => {},
+        getPDFInstances: () => [],
+      };
 
   const {
     isJSIAvailable,
@@ -322,7 +329,7 @@ const DocumentDetailList = ({ route }: any) => {
     getPDFInstances,
   } = jsiHookResult;
 
-  const { colors } = useContext(ThemeContext);
+  const {colors} = useContext(ThemeContext);
   const styles = style(colors);
 
   const navigation =
@@ -382,12 +389,18 @@ const DocumentDetailList = ({ route }: any) => {
 
   // ✅ Normalize SAP docs
   const sapDocs = Array.isArray(
-    SapDocumentList?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList,
+    SapDocumentList?.bookingDocumentListSet?.BookingDocumentListSet
+      ?.BookingDocumentList,
   )
-    ? SapDocumentList.bookingDocumentListSet.BookingDocumentListSet.BookingDocumentList
-    : SapDocumentList?.bookingDocumentListSet?.BookingDocumentListSet?.BookingDocumentList
-      ? [SapDocumentList.bookingDocumentListSet.BookingDocumentListSet.BookingDocumentList]
-      : [];
+    ? SapDocumentList.bookingDocumentListSet.BookingDocumentListSet
+        .BookingDocumentList
+    : SapDocumentList?.bookingDocumentListSet?.BookingDocumentListSet
+        ?.BookingDocumentList
+    ? [
+        SapDocumentList.bookingDocumentListSet.BookingDocumentListSet
+          .BookingDocumentList,
+      ]
+    : [];
 
   // const documents = activeTab === 'My Documents' ? sapDocs : propertyDocuments;
   // Use documents from documentsData as fallback if SapDocumentList is not available
@@ -588,7 +601,7 @@ const DocumentDetailList = ({ route }: any) => {
         Alert.alert(
           'Missing Booking ID',
           'Your account does not have a valid Booking/SAP ID linked. Some document data may be unavailable. Please contact support.',
-          [{ text: 'OK' }]
+          [{text: 'OK'}],
         );
       }
 
@@ -620,7 +633,7 @@ const DocumentDetailList = ({ route }: any) => {
           Alert.alert(
             'SAP Error',
             `Unable to fetch document list from SAP.${sapIdHint}\nPlease try again later or contact support.`,
-            [{ text: 'OK' }]
+            [{text: 'OK'}],
           );
         });
     } else {
@@ -631,7 +644,7 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert(
         'Missing Booking ID',
         'Your account does not have a valid Booking/SAP ID linked. Document data may be unavailable. Please contact support.',
-        [{ text: 'OK' }]
+        [{text: 'OK'}],
       );
     }
   }, [documentsData?.item?.SapId, dispatch]);
@@ -643,7 +656,7 @@ const DocumentDetailList = ({ route }: any) => {
         await ensureStoragePermission();
       }
     };
-    
+
     checkPermissionsOnMount();
   }, [permissionCheckedStorage]);
 
@@ -744,7 +757,6 @@ const DocumentDetailList = ({ route }: any) => {
   }, []);
 
   const handleToggle = async (index: number, item: any) => {
-
     if (activeTab !== 'My Documents') {
       if (item?.view_url) {
         // console.log('🌐 Opening Property Document (via view_url):', item.view_url);
@@ -753,11 +765,14 @@ const DocumentDetailList = ({ route }: any) => {
         setSelectedDocumentUrl(item.view_url);
         setModalVisibleWebView(true);
       } else {
-        Alert.alert('Error', 'No document link available for this property document.');
+        Alert.alert(
+          'Error',
+          'No document link available for this property document.',
+        );
       }
       return;
     }
-    
+
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
     const pdfId = `pdf_${DocumentNumber}_${DocumentType}`;
@@ -915,7 +930,6 @@ const DocumentDetailList = ({ route }: any) => {
     )
       .unwrap()
       .then(async (res: any) => {
-
         // console.log('📄 Document fetch successful:', {
         //   documentNumber: res.documentNumber,
         //   documentType: res.documentType,
@@ -998,7 +1012,7 @@ const DocumentDetailList = ({ route }: any) => {
           Alert.alert(
             'Document Notice',
             'The original document is currently unavailable. A placeholder document has been generated. Please contact support if you need the actual document.',
-            [{ text: 'OK' }],
+            [{text: 'OK'}],
           );
         }
       })
@@ -1030,7 +1044,9 @@ const DocumentDetailList = ({ route }: any) => {
         }
 
         // Add SapId context to error message
-        const sapIdHint = DocumentNumber ? `\nDocument ID: ${DocumentNumber}` : '';
+        const sapIdHint = DocumentNumber
+          ? `\nDocument ID: ${DocumentNumber}`
+          : '';
         Alert.alert('Error', errorMessage + sapIdHint);
       });
   };
@@ -1038,42 +1054,47 @@ const DocumentDetailList = ({ route }: any) => {
   // TDS Upload Functions
   const validateInvoiceNumber = (number: string) => {
     const trimmedNumber = number.trim();
-    
+
     if (trimmedNumber === '') {
       setInvoiceNumberError('');
       return false;
     }
-    
+
     // Check if invoice number contains only alphanumeric characters and common separators
     const invoiceRegex = /^[A-Za-z0-9\-_\s]+$/;
     if (!invoiceRegex.test(trimmedNumber)) {
-      setInvoiceNumberError('Invoice number can only contain letters, numbers, hyphens, underscores, and spaces');
+      setInvoiceNumberError(
+        'Invoice number can only contain letters, numbers, hyphens, underscores, and spaces',
+      );
       return false;
     }
-    
+
     // Check minimum length (at least 3 characters)
     if (trimmedNumber.length < 3) {
-      setInvoiceNumberError('Invoice number must be at least 3 characters long');
+      setInvoiceNumberError(
+        'Invoice number must be at least 3 characters long',
+      );
       return false;
     }
-    
+
     // Check maximum length
     if (trimmedNumber.length > 50) {
       setInvoiceNumberError('Invoice number cannot exceed 50 characters');
       return false;
     }
-    
+
     setInvoiceNumberError('');
     return true;
   };
 
   const isInvoiceNumberValid = (number: string) => {
     const trimmedNumber = number.trim();
-    const isValid = trimmedNumber !== '' && 
-                   /^[A-Za-z0-9\-_\s]+$/.test(trimmedNumber) &&
-                   trimmedNumber.length >= 3 && 
-                   trimmedNumber.length <= 50;
-    
+    const isValid =
+      trimmedNumber !== '' &&
+      /^[A-Za-z0-9\-_\s]+$/.test(trimmedNumber) &&
+      trimmedNumber.length >= 3 &&
+      trimmedNumber.length <= 50;
+
     // console.log('🔍 Invoice validation:', { number: trimmedNumber, isValid });
     return isValid;
   };
@@ -1083,7 +1104,7 @@ const DocumentDetailList = ({ route }: any) => {
       setFileError('');
       return false;
     }
-    
+
     // ✅ Check file size (4MB limit - server base64 string limit is 6M chars)
     // Base64 encoding increases size by ~33%, so 4MB file = ~5.3M chars (safe limit)
     const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
@@ -1093,43 +1114,55 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert(
         'File Too Large',
         `The selected file (${fileSizeMB}MB) exceeds the 4MB limit for TDS uploads. Please select a smaller file or compress it.`,
-        [{ text: 'OK' }]
+        [{text: 'OK'}],
       );
       return false;
     }
-    
+
     // Check file type
-    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    const allowedTypes = [
+      'application/pdf',
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+    ];
     const fileExtension = file.name?.split('.').pop()?.toLowerCase();
     const allowedExtensions = ['pdf', 'jpeg', 'jpg', 'png'];
-    
-    const isValidType = allowedTypes.includes(file.type) || 
-                       (fileExtension && allowedExtensions.includes(fileExtension));
-    
+
+    const isValidType =
+      allowedTypes.includes(file.type) ||
+      (fileExtension && allowedExtensions.includes(fileExtension));
+
     if (!isValidType) {
       setFileError('Only PDF, JPEG, and PNG files are allowed');
       return false;
     }
-    
+
     setFileError('');
     return true;
   };
 
   const isFileValid = (file: any) => {
     if (!file) return false;
-    
+
     // ✅ Check file size (4MB limit - server base64 string limit is 6M chars)
     const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
     if (file.size > maxSizeInBytes) return false;
-    
+
     // Check file type
-    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    const allowedTypes = [
+      'application/pdf',
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+    ];
     const fileExtension = file.name?.split('.').pop()?.toLowerCase();
     const allowedExtensions = ['pdf', 'jpeg', 'jpg', 'png'];
-    
-    const isValidType = allowedTypes.includes(file.type) || 
-                       (fileExtension && allowedExtensions.includes(fileExtension));
-    
+
+    const isValidType =
+      allowedTypes.includes(file.type) ||
+      (fileExtension && allowedExtensions.includes(fileExtension));
+
     return isValidType;
   };
 
@@ -1186,7 +1219,7 @@ const DocumentDetailList = ({ route }: any) => {
           'Open Settings Manually',
           'Please go to:\n\nSettings > Privacy & Security > Photos\n\nThen find "Ramky" and enable photo access.',
           [
-            { text: 'OK' },
+            {text: 'OK'},
             {
               text: 'Try Again',
               onPress: () => {
@@ -1204,7 +1237,7 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert(
         'Settings',
         'Unable to open settings automatically. Please go to Settings > Privacy & Security > Photos to enable permission for this app.',
-        [{ text: 'OK' }],
+        [{text: 'OK'}],
       );
     }
   };
@@ -1257,7 +1290,7 @@ const DocumentDetailList = ({ route }: any) => {
               Alert.alert(
                 'Permission Required',
                 'File access permission is required to select documents. Please grant the permission when prompted.',
-                [{ text: 'OK' }],
+                [{text: 'OK'}],
               );
               return false;
             }
@@ -1268,7 +1301,7 @@ const DocumentDetailList = ({ route }: any) => {
               'Permission Required',
               'File access permission is required to select documents. Please enable it in your device settings.',
               [
-                { text: 'Cancel', style: 'cancel' },
+                {text: 'Cancel', style: 'cancel'},
                 {
                   text: 'Open Settings',
                   onPress: () => {
@@ -1319,7 +1352,7 @@ const DocumentDetailList = ({ route }: any) => {
         Alert.alert(
           'Permission Required',
           'File access permission is required to select documents. You can try again or enable the permission in your device settings.',
-          [{ text: 'OK', style: 'default' }],
+          [{text: 'OK', style: 'default'}],
         );
         return; // Don't proceed if permission is not granted
       }
@@ -1334,13 +1367,17 @@ const DocumentDetailList = ({ route }: any) => {
       let pickerConfig;
 
       if (Platform.OS === 'ios') {
-        // iOS-specific configuration with multiple fallback options
         pickerConfig = {
-          type: ['public.item'], // Use UTI type for iOS
+          type: [
+            'com.adobe.pdf', // PDF
+            'public.text', // Plain text files
+            'public.image', // Images
+            'public.data', // Generic data
+            'public.content', // Generic content
+          ],
           allowMultiSelection: false,
           mode: 'open' as const,
           presentationStyle: 'pageSheet' as const,
-          // Additional iOS-specific options
           allowsMultipleSelection: false,
           shouldShowFileExtensions: true,
         };
@@ -1470,20 +1507,23 @@ const DocumentDetailList = ({ route }: any) => {
 
           // Validate the selected file
           const isValidFile = validateFile(fileObject);
-          
+
           if (isValidFile) {
             setSelectedTDSFile(fileObject);
             setPermissionDenied(false);
 
             Alert.alert(
               'Success',
-              `File selected: ${file.name || 'Document.pdf'}\nSize: ${((file.size || 0) / 1024).toFixed(2)} KB`,
+              `File selected: ${file.name || 'Document.pdf'}\nSize: ${(
+                (file.size || 0) / 1024
+              ).toFixed(2)} KB`,
             );
           } else {
             // File validation failed, show error
             Alert.alert(
               'Invalid File',
-              fileError || 'Please select a valid file (PDF, JPEG, or PNG under 4MB)',
+              fileError ||
+                'Please select a valid file (PDF, JPEG, or PNG under 4MB)',
             );
           }
         } catch (fileError: any) {
@@ -1535,9 +1575,13 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert('Error', 'Please select a file first.');
       return;
     }
-    
+
     if (!isFileValid(selectedTDSFile)) {
-      Alert.alert('Error', fileError || 'Please select a valid file (PDF, JPEG, or PNG under 4MB).');
+      Alert.alert(
+        'Error',
+        fileError ||
+          'Please select a valid file (PDF, JPEG, or PNG under 4MB).',
+      );
       return;
     }
 
@@ -1546,9 +1590,12 @@ const DocumentDetailList = ({ route }: any) => {
       Alert.alert('Error', 'Please enter an invoice number.');
       return;
     }
-    
+
     if (!isInvoiceNumberValid(invoiceNumber)) {
-      Alert.alert('Error', invoiceNumberError || 'Please enter a valid invoice number.');
+      Alert.alert(
+        'Error',
+        invoiceNumberError || 'Please enter a valid invoice number.',
+      );
       return;
     }
 
@@ -1576,8 +1623,12 @@ const DocumentDetailList = ({ route }: any) => {
       // ✅ Validate base64 string length (server has 6M character limit)
       const SAFE_BASE64_LIMIT = 5500000; // Safe limit with buffer
       if (fileData.length > SAFE_BASE64_LIMIT) {
-        const fileSizeMB = ((fileData.length * 3) / 4 / (1024 * 1024)).toFixed(1);
-        const maxSizeMB = ((SAFE_BASE64_LIMIT * 3) / 4 / (1024 * 1024)).toFixed(1);
+        const fileSizeMB = ((fileData.length * 3) / 4 / (1024 * 1024)).toFixed(
+          1,
+        );
+        const maxSizeMB = ((SAFE_BASE64_LIMIT * 3) / 4 / (1024 * 1024)).toFixed(
+          1,
+        );
         Alert.alert(
           'Error',
           `File is too large (${fileSizeMB}MB). Maximum allowed size is ${maxSizeMB}MB. Please compress the file or select a smaller one.`,
@@ -1676,7 +1727,7 @@ const DocumentDetailList = ({ route }: any) => {
             return false;
           }
         }
-        
+
         const permission = PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE;
         const status = await check(permission);
         // console.log('🔍 Android storage permission check:', status);
@@ -1706,10 +1757,10 @@ const DocumentDetailList = ({ route }: any) => {
           // console.log('✅ Android 11+ detected, no permission request needed');
           return true;
         }
-        
+
         const permission = PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE;
         const granted = await request(permission);
-        
+
         const isGranted = granted === RESULTS.GRANTED;
         // console.log('🔍 Android storage permission request result:', isGranted);
         return isGranted;
@@ -1728,7 +1779,7 @@ const DocumentDetailList = ({ route }: any) => {
                 Linking.openSettings();
               },
             },
-          ]
+          ],
         );
         return false;
       }
@@ -1746,11 +1797,11 @@ const DocumentDetailList = ({ route }: any) => {
         setPermissionCheckedStorage(true);
         return true;
       }
-      
+
       const granted = await requestStoragePermission();
       setHasStoragePermission(granted);
       setPermissionCheckedStorage(true);
-      
+
       if (!granted) {
         Alert.alert(
           'Permission Required',
@@ -1764,10 +1815,10 @@ const DocumentDetailList = ({ route }: any) => {
               text: 'Try Again',
               onPress: () => ensureStoragePermission(),
             },
-          ]
+          ],
         );
       }
-      
+
       return granted;
     } catch (error) {
       console.error('❌ Error ensuring storage permission:', error);
@@ -1782,7 +1833,7 @@ const DocumentDetailList = ({ route }: any) => {
     const DocumentNumber = item.SalesDocument;
     const DocumentType = item.DocumentType;
     const documentId = `${DocumentNumber}_${DocumentType}`;
-    
+
     try {
       console.log('📥 Starting download for My Document:', {
         documentId,
@@ -1790,32 +1841,34 @@ const DocumentDetailList = ({ route }: any) => {
         DocumentType,
         FileName: item.FileName,
       });
-      
-      setDownloadLoading(prev => ({ ...prev, [documentId]: true }));
-      
-      // Ensure we have storage permission
+
+      setDownloadLoading(prev => ({...prev, [documentId]: true}));
+
+      // ✅ Ensure we have permission (for Android)
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
         console.log('❌ Storage permission not granted');
-        setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
+        setDownloadLoading(prev => ({...prev, [documentId]: false}));
         return;
       }
-      
-      // Validate document identifiers
+
+      // ✅ Validate data
       if (!DocumentNumber || !DocumentType) {
         Alert.alert('Error', 'Document information is incomplete.');
-        setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
+        setDownloadLoading(prev => ({...prev, [documentId]: false}));
         return;
       }
-      
-      // Check if document already has Content field with base64 data
+
+      // ✅ Check if content is cached or needs to be fetched
       let base64Content: string;
-      
-      if (item.Content && typeof item.Content === 'string' && item.Content.length > 100) {
+      if (
+        item.Content &&
+        typeof item.Content === 'string' &&
+        item.Content.length > 100
+      ) {
         console.log('📄 Using cached Content field for download');
         base64Content = item.Content;
       } else {
-        // Fetch document from SAP API
         console.log('📄 Fetching document from SAP API for download');
         const response = await dispatch(
           getSapDocument({
@@ -1824,59 +1877,107 @@ const DocumentDetailList = ({ route }: any) => {
             salesOffice: documentsData.item.SalesOffice,
           }),
         ).unwrap();
-        
+
         base64Content = response.pdfBase64;
-        
+
         if (response.isFallback) {
           Alert.alert(
             'Document Notice',
             'The original document is currently unavailable. A placeholder document has been generated.',
-            [{ text: 'OK' }],
+            [{text: 'OK'}],
           );
         }
       }
-      
-      // Validate base64 content
+
+      // ✅ Validate base64
       if (!base64Content || base64Content.length === 0) {
         throw new Error('PDF document is empty or not available');
       }
-      
-      // Create filename with timestamp
+
+      // ✅ Generate file name
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const fileName = `${item.FileName.replace(/\.[^/.]+$/, '')}_${timestamp}.pdf`;
-      
-      // Determine download path based on platform
+      const fileName = `${item.FileName.replace(
+        /\.[^/.]+$/,
+        '',
+      )}_${timestamp}.pdf`;
+
+      // ✅ Set file path (Android vs iOS)
       let downloadPath: string;
       if (Platform.OS === 'android') {
         downloadPath = `/storage/emulated/0/Download/${fileName}`;
       } else {
         downloadPath = `${RNFetchBlob.fs.dirs.DocumentDir}/${fileName}`;
       }
-      
+
       console.log('📁 Saving document to:', downloadPath);
-      
-      // Write the file using base64 encoding (same as InvoiceDetailsScreen)
+
+      // ✅ Write the file
       await RNFetchBlob.fs.writeFile(downloadPath, base64Content, 'base64');
       console.log('✅ Document downloaded successfully');
-      
-      setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
-      
-      // Show glassmorphism success modal
+
+      setDownloadLoading(prev => ({...prev, [documentId]: false}));
+
+      // ✅ Show success modal
       setDownloadModalData({
         fileName: fileName,
-        location: Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'
+        location:
+          Platform.OS === 'android'
+            ? 'System Downloads folder'
+            : 'Documents folder',
       });
+
+      console.log('📢 Preparing to fire Notifee notification...');
+
+      // ✅ Create Notification Channel (Android)
+      await notifee.createChannel({
+        id: 'download-channel',
+        name: 'Download Notifications',
+        importance: AndroidImportance.HIGH,
+      });
+
+      // ✅ Fire the local notification (cross-platform)
+      await notifee.displayNotification({
+        id: String(Math.floor(Math.random() * 100000)),
+        title: 'Download Complete 📄',
+        body: `${fileName} downloaded successfully`,
+        data: {filePath: downloadPath, fileName},
+
+        android: {
+          channelId: 'download-channel',
+          smallIcon: 'ic_launcher', // must exist in res/mipmap-*
+          pressAction: {
+            id: 'open-file', // handle tap in App.tsx
+          },
+          importance: AndroidImportance.HIGH,
+          sound: 'default',
+          autoCancel: true,
+        },
+
+        ios: {
+          sound: 'default',
+        },
+      });
+
+      console.log('✅ Notification fired successfully via Notifee');
+
       setDownloadSuccessModalVisible(true);
-      
+
+      // ✅ Optional (auto-open file on iOS)
+      if (Platform.OS === 'ios') {
+        try {
+          await FileViewer.open(downloadPath);
+        } catch (err) {
+          console.log('❌ Error opening file automatically on iOS:', err);
+        }
+      }
     } catch (error: any) {
       console.error('❌ Error downloading My Document:', error);
-      setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
-      
-      // Show user-friendly error message
+      setDownloadLoading(prev => ({...prev, [documentId]: false}));
+
       Alert.alert(
         'Download Failed',
         error.message || 'Failed to download document. Please try again.',
-        [{ text: 'OK' }]
+        [{text: 'OK'}],
       );
     }
   };
@@ -1884,138 +1985,160 @@ const DocumentDetailList = ({ route }: any) => {
   // Download handler for Project Documents
   const handleDownloadProjectDocument = async (item: any, index: number) => {
     const documentId = `${index}_${item?.name}`;
+
     try {
       console.log('📥 Starting download for project document:', {
         documentId,
         name: item?.name,
         view_url: item?.view_url,
-        download_url: item?.download_url,
       });
-      
-      setDownloadLoading(prev => ({ ...prev, [documentId]: true }));
-      
+
+      setDownloadLoading(prev => ({...prev, [documentId]: true}));
+
       const hasPermission = await ensureStoragePermission();
       if (!hasPermission) {
         console.log('❌ Storage permission not granted');
-        setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
-        return;
-      }
-      
-      // Check if the document has a download URL
-      if (!item?.view_url && !item?.download_url) {
-        Alert.alert('Error', 'No download link available for this document.');
-        setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
+        setDownloadLoading(prev => ({...prev, [documentId]: false}));
         return;
       }
 
+      // ✅ Fallback to view_url if download_url is not provided
       let downloadUrl = item?.download_url || item?.view_url;
-      
-      // Transform SharePoint/OneDrive view URLs to download URLs
-      if (downloadUrl.includes('sharepoint.com') || downloadUrl.includes('1drv.ms')) {
-        console.log('📎 SharePoint/OneDrive URL detected, transforming to download URL');
-        // For SharePoint: Replace 'view.aspx' with 'download.aspx'
-        if (downloadUrl.includes('view.aspx')) {
+      if (!downloadUrl) {
+        Alert.alert('Error', 'No download link available for this document.');
+        setDownloadLoading(prev => ({...prev, [documentId]: false}));
+        return;
+      }
+
+      // ✅ Handle SharePoint / OneDrive URL transformation
+      if (
+        downloadUrl.includes('sharepoint.com') ||
+        downloadUrl.includes('1drv.ms') ||
+        downloadUrl.includes('onedrive.live.com')
+      ) {
+        console.log(
+          '📎 Detected Microsoft URL, transforming to direct download link',
+        );
+
+        // Replace "guestaccess.aspx" or "view.aspx" with "download.aspx"
+        if (downloadUrl.includes('guestaccess.aspx')) {
+          downloadUrl = downloadUrl.replace(
+            'guestaccess.aspx',
+            'download.aspx',
+          );
+        } else if (downloadUrl.includes('view.aspx')) {
           downloadUrl = downloadUrl.replace('view.aspx', 'download.aspx');
-          console.log('📎 Transformed SharePoint URL:', downloadUrl);
         }
-        // For OneDrive: Add download=1 parameter
-        else if (downloadUrl.includes('1drv.ms') || downloadUrl.includes('onedrive.live.com')) {
+
+        // Add ?download=1 if not present
+        if (!downloadUrl.includes('download=1')) {
           const separator = downloadUrl.includes('?') ? '&' : '?';
           downloadUrl = `${downloadUrl}${separator}download=1`;
-          console.log('📎 Transformed OneDrive URL:', downloadUrl);
         }
+
+        console.log('📎 Final Download URL:', downloadUrl);
       }
-      
+
       const fileName = item?.name || `Document_${Date.now()}.pdf`;
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const sanitizedFileName = `${fileName.replace(/\.[^/.]+$/, '')}_${timestamp}.pdf`;
-      
+      const sanitizedFileName = `${fileName.replace(
+        /\.[^/.]+$/,
+        '',
+      )}_${timestamp}.pdf`;
+
       let downloadPath: string;
       if (Platform.OS === 'android') {
         downloadPath = `/storage/emulated/0/Download/${sanitizedFileName}`;
       } else {
         downloadPath = `${RNFetchBlob.fs.dirs.DocumentDir}/${sanitizedFileName}`;
       }
-      
+
       console.log('📁 Download details:', {
         downloadPath,
         downloadUrl,
         fileName: sanitizedFileName,
       });
-      
-      // Download the file with proper configuration
-      const response = await RNFetchBlob.config({
-        fileCache: false,
-      }).fetch('GET', downloadUrl, {
-        // Add headers for better compatibility with cloud storage
-        'Accept': 'application/pdf,application/octet-stream,*/*',
-      });
-      
-      console.log('📊 Response details:', {
-        status: response.info().status,
-        headers: response.info().headers,
-        contentType: response.info().headers['Content-Type'] || response.info().headers['content-type'],
-      });
-      
-      // Check if response is actually a PDF
-      const contentType = response.info().headers['Content-Type'] || response.info().headers['content-type'] || '';
-      if (!contentType.includes('pdf') && !contentType.includes('octet-stream')) {
-        console.warn('⚠️ Response is not a PDF:', contentType);
-        // Try to get the actual content to debug
-        const textContent = await response.text();
-        console.log('📄 Response content (first 500 chars):', textContent.substring(0, 500));
-        
-        throw new Error(`Invalid file type received: ${contentType}. The URL might not be a direct download link.`);
+
+      // ✅ Start file download
+      const response = await RNFetchBlob.config({fileCache: false}).fetch(
+        'GET',
+        downloadUrl,
+        {Accept: 'application/pdf,application/octet-stream,*/*'},
+      );
+
+      const contentType =
+        response.info().headers['Content-Type'] ||
+        response.info().headers['content-type'] ||
+        '';
+
+      if (
+        !contentType.includes('pdf') &&
+        !contentType.includes('octet-stream')
+      ) {
+        const text = await response.text();
+        console.warn('⚠️ Non-PDF response received', contentType);
+        console.log('📄 Response snippet:', text.substring(0, 200));
+        throw new Error(`Invalid file type: ${contentType}`);
       }
-      
-      // Get the base64 content
+
       const base64Content = await response.base64();
-      
-      console.log('📊 Base64 content length:', base64Content.length);
-      
-      // Validate base64 content
-      if (!base64Content || base64Content.length === 0) {
-        throw new Error('PDF document is empty or not available');
+      if (!base64Content?.startsWith('JVBERi')) {
+        throw new Error('Downloaded content is not a valid PDF file.');
       }
-      
-      // Validate that it looks like a valid PDF (starts with JVBERi which is %PDF- in base64)
-      if (!base64Content.startsWith('JVBERi')) {
-        console.warn('⚠️ Content does not appear to be a valid PDF (missing PDF header)');
-        console.log('📄 First 100 chars of base64:', base64Content.substring(0, 100));
-        throw new Error('Downloaded file is not a valid PDF. The URL might be a preview link instead of a download link.');
-      }
-      
-      // Write the file using base64 encoding (same as InvoiceDetailsScreen)
+
       await RNFetchBlob.fs.writeFile(downloadPath, base64Content, 'base64');
-      
       console.log('✅ PDF downloaded successfully to:', downloadPath);
-      
-      setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
-      
-      // Show glassmorphism success modal
+
+      setDownloadLoading(prev => ({...prev, [documentId]: false}));
+
+      // ✅ Show local notification using Notifee
+      await notifee.createChannel({
+        id: 'download-channel',
+        name: 'Downloads',
+        importance: AndroidImportance.HIGH,
+      });
+
+      await notifee.displayNotification({
+        title: '📄 Download Complete',
+        body: `${fileName} downloaded successfully`,
+        android: {
+          channelId: 'download-channel',
+          smallIcon: 'ic_launcher', // must exist in res/mipmap-*
+          pressAction: {
+            id: 'open-file', // handle tap in App.tsx
+          },
+          importance: AndroidImportance.HIGH,
+          sound: 'default',
+          autoCancel: true,
+        },
+
+        ios: {
+          sound: 'default',
+        },
+        data: {filePath: downloadPath, fileName},
+      });
+
+      // ✅ Show in-app success modal (if applicable)
       setDownloadModalData({
         fileName: sanitizedFileName,
-        location: Platform.OS === 'android' ? 'System Downloads folder' : 'Documents folder'
+        location:
+          Platform.OS === 'android'
+            ? 'System Downloads folder'
+            : 'Documents folder',
       });
       setDownloadSuccessModalVisible(true);
-      
     } catch (error: any) {
       console.error('❌ Error downloading project document:', error);
-      setDownloadLoading(prev => ({ ...prev, [documentId]: false }));
-      
-      // Show user-friendly error message with more details
-      let errorMessage = error.message || 'Failed to download PDF document. Please try again.';
-      
-      // Add helpful hints based on error type
-      if (error.message?.includes('Invalid file type') || error.message?.includes('not a valid PDF')) {
-        errorMessage += '\n\nThe document link appears to be a preview/view link. Please contact support to ensure download links are properly configured.';
+      setDownloadLoading(prev => ({...prev, [documentId]: false}));
+
+      let errorMessage =
+        error.message || 'Failed to download PDF document. Please try again.';
+      if (error.message?.includes('Invalid file type')) {
+        errorMessage +=
+          '\n\nThe document link might be a preview/view link. Please contact support.';
       }
-      
-      Alert.alert(
-        'Download Failed', 
-        errorMessage,
-        [{ text: 'OK' }]
-      );
+
+      Alert.alert('Download Failed', errorMessage, [{text: 'OK'}]);
     }
   };
 
@@ -2041,7 +2164,7 @@ const DocumentDetailList = ({ route }: any) => {
     <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        style={{ width: wp('100') }}>
+        style={{width: wp('100')}}>
         <BackButton onPress={() => navigation.goBack()} />
 
         <BaseTextBold style={styles.headerTitle}>
@@ -2098,10 +2221,10 @@ const DocumentDetailList = ({ route }: any) => {
           ) : Array.isArray(documents) && documents.length > 0 ? (
             documents.map((item, index) => {
               const isMyDocuments = activeTab === 'My Documents';
-              const documentId = isMyDocuments 
-                ? `${item.SalesDocument}_${item.DocumentType}` 
+              const documentId = isMyDocuments
+                ? `${item.SalesDocument}_${item.DocumentType}`
                 : `${index}_${item?.name}`;
-              
+
               return (
                 <View key={item.id ?? index} style={styles.row}>
                   <BaseText style={styles.itemBaseText} numberOfLines={2}>
@@ -2113,15 +2236,23 @@ const DocumentDetailList = ({ route }: any) => {
                       onPress={() => handleToggle(index, item)}
                       style={[
                         styles.iconButton,
-                        loadingDocId === item.DocumentType && styles.iconButtonLoading,
+                        loadingDocId === item.DocumentType &&
+                          styles.iconButtonLoading,
                       ]}
                       disabled={loadingDocId === item.DocumentType}>
                       {loadingDocId === item.DocumentType ? (
-                        <ActivityIndicator size="small" color={colors.Primary_Blue} />
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.Primary_Blue}
+                        />
                       ) : colors.currentTheme === 'light' ? (
-                        <Imagepath.EYE_P width={28} height={28} />
+                        <View style={styles.eyeIcon}>
+                          <Imagepath.EyeFullIcon width={28} height={28} />
+                        </View>
                       ) : (
-                        <Imagepath.Eye_D width={28} height={28} />
+                        <View style={styles.eyeIcon}>
+                          <Imagepath.EyeFullIcon width={28} height={28} />
+                        </View>
                       )}
                     </TouchableOpacity>
 
@@ -2131,14 +2262,59 @@ const DocumentDetailList = ({ route }: any) => {
                         onPress={() => handleDownloadMyDocument(item, index)}
                         style={[
                           styles.downloadIconButton,
-                          (!hasStoragePermission && permissionCheckedStorage) && styles.iconButtonDisabled,
+                          !hasStoragePermission &&
+                            permissionCheckedStorage &&
+                            styles.iconButtonDisabled,
                         ]}
-                        disabled={downloadLoading[documentId] || (!hasStoragePermission && permissionCheckedStorage)}>
+                        disabled={
+                          downloadLoading[documentId] ||
+                          (!hasStoragePermission && permissionCheckedStorage)
+                        }>
                         {downloadLoading[documentId] ? (
-                          <ActivityIndicator size="small" color={GlobalStyles.colors.White} />
-                        ) : !hasStoragePermission && permissionCheckedStorage ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={GlobalStyles.colors.White}
+                          />
+                        ) : !hasStoragePermission &&
+                          permissionCheckedStorage ? (
                           <View style={styles.permissionIconDownload}>
-                            <BaseText style={styles.permissionTextDownload}>!</BaseText>
+                            <BaseText style={styles.permissionTextDownload}>
+                              !
+                            </BaseText>
+                          </View>
+                        ) : colors.currentTheme === 'light' ? (
+                          <Imagepath.DownloadIconWhite width={20} height={20} />
+                        ) : (
+                          <Imagepath.DownloadIconWhite width={20} height={20} />
+                        )}
+                      </TouchableOpacity>
+                    )}
+                    {activeTab === 'Project Documents' && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleDownloadProjectDocument(item, index)
+                        }
+                        style={[
+                          styles.downloadIconButton,
+                          !hasStoragePermission &&
+                            permissionCheckedStorage &&
+                            styles.iconButtonDisabled,
+                        ]}
+                        disabled={
+                          downloadLoading[documentId] ||
+                          (!hasStoragePermission && permissionCheckedStorage)
+                        }>
+                        {downloadLoading[documentId] ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={GlobalStyles.colors.White}
+                          />
+                        ) : !hasStoragePermission &&
+                          permissionCheckedStorage ? (
+                          <View style={styles.permissionIconDownload}>
+                            <BaseText style={styles.permissionTextDownload}>
+                              !
+                            </BaseText>
                           </View>
                         ) : colors.currentTheme === 'light' ? (
                           <Imagepath.DownloadIconWhite width={20} height={20} />
@@ -2204,7 +2380,11 @@ const DocumentDetailList = ({ route }: any) => {
                     value={invoiceNumber}
                     onChangeText={handleInvoiceNumberChange}
                     editable={!uploadingTDS}
-                    placeholderTextColor={colors?.currentTheme === 'dark' ? '#999' : GlobalStyles.colors.Black}
+                    placeholderTextColor={
+                      colors?.currentTheme === 'dark'
+                        ? '#999'
+                        : GlobalStyles.colors.Black
+                    }
                     keyboardType="default"
                     maxLength={20}
                     returnKeyType="done"
@@ -2255,8 +2435,8 @@ const DocumentDetailList = ({ route }: any) => {
                           <BaseText style={styles.fileSize}>
                             {selectedTDSFile.size
                               ? `${(selectedTDSFile.size / 1024 / 1024).toFixed(
-                                1,
-                              )}MB`
+                                  1,
+                                )}MB`
                               : '0.0MB'}
                           </BaseText>
                         </View>
@@ -2276,7 +2456,7 @@ const DocumentDetailList = ({ route }: any) => {
                       style={[
                         styles.filePickerButton,
                         permissionDenied && styles.filePickerButtonError,
-                        { justifyContent: 'center' },
+                        {justifyContent: 'center'},
                       ]}
                       onPress={() => {
                         if (invoiceNumberRef.current) {
@@ -2305,8 +2485,8 @@ const DocumentDetailList = ({ route }: any) => {
                               ? 'Requesting Permission...'
                               : 'Checking Permissions...'
                             : permissionDenied
-                              ? 'Permission Required - Tap to Retry'
-                              : 'Select File'}
+                            ? 'Permission Required - Tap to Retry'
+                            : 'Select File'}
                         </BaseText>
                         {checkingPermissions && (
                           <ActivityIndicator
@@ -2325,16 +2505,16 @@ const DocumentDetailList = ({ route }: any) => {
                   style={[
                     styles.uploadButton,
                     (() => {
-                      const hasFile = !!selectedTDSFile && isFileValid(selectedTDSFile);
+                      const hasFile =
+                        !!selectedTDSFile && isFileValid(selectedTDSFile);
                       const validInvoice = isInvoiceNumberValid(invoiceNumber);
                       const isUploading = uploadingTDS || tdsUploadLoading;
                       const isEnabled = hasFile && validInvoice && !isUploading;
-                      
+
                       if (isEnabled) {
                         // Enabled state: consistent blue color
                         return {
                           backgroundColor: GlobalStyles.colors.Dark_Blue,
-
                         };
                       } else {
                         // Disabled state: consistent gray with reduced opacity
@@ -2357,7 +2537,8 @@ const DocumentDetailList = ({ route }: any) => {
                     );
                   }}
                   disabled={(() => {
-                    const hasFile = !!selectedTDSFile && isFileValid(selectedTDSFile);
+                    const hasFile =
+                      !!selectedTDSFile && isFileValid(selectedTDSFile);
                     const validInvoice = isInvoiceNumberValid(invoiceNumber);
                     const isUploading = uploadingTDS || tdsUploadLoading;
                     const isDisabled = !hasFile || !validInvoice || isUploading;
@@ -2394,12 +2575,11 @@ const DocumentDetailList = ({ route }: any) => {
         onPressBackDrop={() => setSuccessModalVisible(false)}>
         {/* Document with checkmark icon */}
         {/* <View style={styles.successIconContainer}> */}
-          <FastImage
-            source={require('../../assets/uploadFile.gif')}
-            style={styles.successDocumentIcon}
-          />
-        
-        
+        <FastImage
+          source={require('../../assets/uploadFile.gif')}
+          style={styles.successDocumentIcon}
+        />
+
         <Text style={styles.successModalTitle}>TDS Uploaded Successfully!</Text>
         <Text style={styles.successModalText}>
           Your TDS document has been uploaded and recorded in the system
@@ -2441,8 +2621,8 @@ const DocumentDetailList = ({ route }: any) => {
       {modalVisible && (
         <>
           {jsiInitializationComplete &&
-            isJSIAvailable &&
-            jsiPerformanceMode === 'jsi' ? (
+          isJSIAvailable &&
+          jsiPerformanceMode === 'jsi' ? (
             <EnhancedPdfModal
               visible={modalVisible}
               onClose={() => setModalVisible(false)}
@@ -2464,28 +2644,30 @@ const DocumentDetailList = ({ route }: any) => {
           )}
         </>
       )}
-       {modalVisibleWebview && (
-  <Modal
-    visible={modalVisibleWebview}
-    animationType="slide"
-    onRequestClose={() => setModalVisibleWebView(false)}>
-    {selectedDocumentUrl?.startsWith('http') ? (
-      // 🌐 Property Document (Drive/SharePoint)
-      <WebView
-        source={{ uri: selectedDocumentUrl }}
-        startInLoadingState
-        style={{ flex: 1 }}
-      />
-    ) : (
-      // 📄 SAP Document (Base64 PDF)
-      <WebView
-        source={{ uri: `data:application/pdf;base64,${selectedDocumentUrl}` }}
-        startInLoadingState
-        style={{ flex: 1 }}
-      />
-    )}
-  </Modal>
-       )}
+      {modalVisibleWebview && (
+        <Modal
+          visible={modalVisibleWebview}
+          animationType="slide"
+          onRequestClose={() => setModalVisibleWebView(false)}>
+          {selectedDocumentUrl?.startsWith('http') ? (
+            // 🌐 Property Document (Drive/SharePoint)
+            <WebView
+              source={{uri: selectedDocumentUrl}}
+              startInLoadingState
+              style={{flex: 1}}
+            />
+          ) : (
+            // 📄 SAP Document (Base64 PDF)
+            <WebView
+              source={{
+                uri: `data:application/pdf;base64,${selectedDocumentUrl}`,
+              }}
+              startInLoadingState
+              style={{flex: 1}}
+            />
+          )}
+        </Modal>
+      )}
     </SafeAreaView>
   );
 };
@@ -2559,6 +2741,15 @@ const style = (colors: any) =>
       color: colors.text1,
       flex: 1,
       marginRight: 12,
+    },
+    eyeIcon: {
+      padding: 10,
+      borderRadius: 25,
+      height: 40,
+      width: 40,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.Sky_Blue,
     },
     iconContainer: {
       flexDirection: 'row',
@@ -2671,21 +2862,29 @@ const style = (colors: any) =>
     },
     inputLabel: {
       fontSize: RFValue(14),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       marginBottom: 8,
       fontWeight: Platform.OS === 'ios' ? 'bold' : 'normal',
     },
     textInput: {
       borderWidth: 1,
-      borderColor: colors?.currentTheme === 'dark' ? '#626262' : GlobalStyles.colors.Primary_Grey,
+      borderColor:
+        colors?.currentTheme === 'dark'
+          ? '#626262'
+          : GlobalStyles.colors.Primary_Grey,
       borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 12,
       fontSize: RFValue(14),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
-      backgroundColor: colors?.currentTheme === 'dark' 
-        ? '#262626' 
-        : GlobalStyles.colors.White,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
     },
     textInputError: {
       borderColor: '#dc3545',
@@ -2708,11 +2907,17 @@ const style = (colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.Light_Gray,
+      backgroundColor:
+        colors?.currentTheme === 'dark'
+          ? '#262626'
+          : GlobalStyles.colors.Light_Gray,
       padding: 16,
       borderRadius: 8,
       borderWidth: 1,
-      borderColor: colors?.currentTheme === 'dark' ? '#FFFFFF' : GlobalStyles.colors.Primary_Grey,
+      borderColor:
+        colors?.currentTheme === 'dark'
+          ? '#FFFFFF'
+          : GlobalStyles.colors.Primary_Grey,
       borderStyle: 'dashed',
       marginBottom: 16,
     },
@@ -2884,7 +3089,8 @@ const style = (colors: any) =>
       paddingVertical: 60,
     },
     modalContainer: {
-      backgroundColor: colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.White,
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.White,
       borderRadius: 16,
       width: '100%',
       flex: 1,
@@ -2906,12 +3112,17 @@ const style = (colors: any) =>
       paddingHorizontal: 20,
       paddingVertical: 20,
       borderBottomWidth: 1,
-      borderBottomColor: colors?.currentTheme === 'dark' ? '#2C2C2E' : '#E0E0E0',
-      backgroundColor: colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.White,
+      borderBottomColor:
+        colors?.currentTheme === 'dark' ? '#2C2C2E' : '#E0E0E0',
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.White,
     },
     modalTitle: {
       fontSize: RFValue(20),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       fontWeight: '700',
       textAlign: 'center',
       flex: 1,
@@ -2926,7 +3137,10 @@ const style = (colors: any) =>
     },
     closeButtonText: {
       fontSize: RFValue(18),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       fontWeight: '600',
     },
     modalScrollContent: {
@@ -2939,20 +3153,25 @@ const style = (colors: any) =>
     },
     uploadFilesTitle: {
       fontSize: RFValue(16),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       marginBottom: 8,
       fontWeight: '600',
     },
     uploadFilesDescription: {
       fontSize: RFValue(14),
-      color: colors?.currentTheme === 'dark' ? '#CCCCCC' : GlobalStyles.colors.Gray,
+      color:
+        colors?.currentTheme === 'dark' ? '#CCCCCC' : GlobalStyles.colors.Gray,
       marginBottom: 16,
     },
     fileCard: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#262626' : GlobalStyles.colors.White,
       padding: 16,
       borderRadius: 12,
       borderWidth: 1,
@@ -2983,14 +3202,18 @@ const style = (colors: any) =>
     },
     fileName: {
       fontSize: RFValue(14),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       fontWeight: '600',
       marginBottom: 4,
       lineHeight: 18,
     },
     fileSize: {
       fontSize: RFValue(12),
-      color: colors?.currentTheme === 'dark' ? '#CCCCCC' : GlobalStyles.colors.Gray,
+      color:
+        colors?.currentTheme === 'dark' ? '#CCCCCC' : GlobalStyles.colors.Gray,
       fontWeight: '400',
     },
     deleteFileButton: {
@@ -2999,7 +3222,10 @@ const style = (colors: any) =>
       borderRadius: 8,
       backgroundColor: colors?.currentTheme === 'dark' ? '#FFFFFF' : 'white',
       borderWidth: 1,
-      borderColor: colors?.currentTheme === 'dark' ? '#626262' : GlobalStyles.colors.Primary_Grey,
+      borderColor:
+        colors?.currentTheme === 'dark'
+          ? '#626262'
+          : GlobalStyles.colors.Primary_Grey,
       alignItems: 'center',
       justifyContent: 'center',
       marginLeft: 8,
@@ -3015,15 +3241,20 @@ const style = (colors: any) =>
     },
     filePickerTitle: {
       fontSize: RFValue(16),
-      color: colors?.currentTheme === 'dark' ? GlobalStyles.colors.White : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark'
+          ? GlobalStyles.colors.White
+          : GlobalStyles.colors.Black,
       marginTop: 12,
       marginBottom: 8,
     },
     filePickerSubtitle: {
       fontSize: RFValue(14),
-      color: colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.Black,
+      color:
+        colors?.currentTheme === 'dark' ? '#1C1C1E' : GlobalStyles.colors.Black,
       textAlign: 'center',
-      backgroundColor: colors?.currentTheme === 'dark' ? '#FFFFFF' : 'transparent',
+      backgroundColor:
+        colors?.currentTheme === 'dark' ? '#FFFFFF' : 'transparent',
       paddingHorizontal: 12,
       paddingVertical: 8,
       borderRadius: 20,
