@@ -1,4 +1,9 @@
-import axios, {AxiosRequestConfig, AxiosResponse, AxiosError, InternalAxiosRequestConfig} from 'axios';
+import axios, {
+  AxiosRequestConfig,
+  AxiosResponse,
+  AxiosError,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   CLIENT_SECRET,
@@ -11,7 +16,7 @@ import {
   SAP_COOKIE,
 } from '../constants/server_constants';
 import {SFDC_AUTH_TOKEN} from '../constants/async_constants';
-import { sapApiClient } from './sapApiClient';
+import {sapApiClient} from './sapApiClient';
 
 let tokenRetrievalAttempts = 0;
 const maxTokenRetrievalAttempts = 3;
@@ -20,7 +25,7 @@ const maxTokenRetrievalAttempts = 3;
 export const testNetworkConnectivity = async (): Promise<boolean> => {
   try {
     console.log('Testing network connectivity...');
-    const response = await axios.get('https://www.google.com', { timeout: 5000 });
+    const response = await axios.get('https://www.google.com', {timeout: 5000});
     console.log('Network connectivity test successful');
     return true;
   } catch (error) {
@@ -28,18 +33,17 @@ export const testNetworkConnectivity = async (): Promise<boolean> => {
     return false;
   }
 };
-
 export const refreshAccessToken = async (): Promise<void> => {
   try {
     console.log('Attempting to refresh access token...');
-    
+
     // Test network connectivity first
     const isNetworkAvailable = await testNetworkConnectivity();
     if (!isNetworkAvailable) {
       console.log('Network not available, skipping token refresh');
       return;
     }
-    
+
     const response = await axios.post(
       SFDC_TOKEN_ENDPOINT,
       {
@@ -65,19 +69,30 @@ export const refreshAccessToken = async (): Promise<void> => {
     }
   } catch (error: any) {
     console.error('Error refreshing access token:', error.message);
-    
+
     // Check if it's a network error
-    if (error.code === 'NETWORK_ERROR' || error.message.includes('Network Error')) {
+    if (
+      error.code === 'NETWORK_ERROR' ||
+      error.message.includes('Network Error')
+    ) {
       console.log('Network error detected, will retry...');
       tokenRetrievalAttempts++;
-      
+
       if (tokenRetrievalAttempts < maxTokenRetrievalAttempts) {
-        console.log(`Retrying token refresh (attempt ${tokenRetrievalAttempts + 1}/${maxTokenRetrievalAttempts})...`);
+        console.log(
+          `Retrying token refresh (attempt ${
+            tokenRetrievalAttempts + 1
+          }/${maxTokenRetrievalAttempts})...`,
+        );
         // Wait longer between retries for network errors
-        await new Promise(resolve => setTimeout(resolve, 2000 * tokenRetrievalAttempts));
+        await new Promise(resolve =>
+          setTimeout(resolve, 2000 * tokenRetrievalAttempts),
+        );
         return refreshAccessToken();
       } else {
-        console.error('Maximum token retrieval attempts reached due to network errors');
+        console.error(
+          'Maximum token retrieval attempts reached due to network errors',
+        );
         // Don't throw error, just log it
         return;
       }
@@ -91,11 +106,13 @@ export const refreshAccessToken = async (): Promise<void> => {
 
 export const api = axios.create({
   baseURL: SFDC_ENDPOINT,
-  timeout: 30000, 
+  timeout: 30000,
 });
 
 api.interceptors.request.use(
-  async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
+  async (
+    config: InternalAxiosRequestConfig,
+  ): Promise<InternalAxiosRequestConfig> => {
     try {
       const accessToken = await AsyncStorage.getItem(SFDC_AUTH_TOKEN);
       console.log('accessToken====>>>>>', accessToken);
@@ -106,7 +123,7 @@ api.interceptors.request.use(
     } catch (error) {
       console.error('Error getting access token from storage:', error);
     }
-    console.log("configgg---->", config)
+    console.log('configgg---->', config);
     return config;
   },
   (error: AxiosError) => {
@@ -132,7 +149,10 @@ api.interceptors.response.use(
           return api(error.config as AxiosRequestConfig);
         }
       } catch (refreshError) {
-        console.error('Error refreshing access token in interceptor:', refreshError);
+        console.error(
+          'Error refreshing access token in interceptor:',
+          refreshError,
+        );
         // Continue with the original error
       }
     }
@@ -224,10 +244,12 @@ sapApi.interceptors.request.use(
 );
 
 // Get Statement of Account
-export const getStatementOfAccount = async (documentNumber: string): Promise<StatementOfAccountResponse> => {
+export const getStatementOfAccount = async (
+  documentNumber: string,
+): Promise<StatementOfAccountResponse> => {
   try {
     const response = await sapApi.get<StatementOfAccountResponse>(
-      `/StatementOfAccount?%24DocumentNumber=%27${documentNumber}%27&%24format=json`
+      `/StatementOfAccount?%24DocumentNumber=%27${documentNumber}%27&%24format=json`,
     );
     console.log('Statement of Account response:', response.data);
     return response.data;
@@ -238,7 +260,10 @@ export const getStatementOfAccount = async (documentNumber: string): Promise<Sta
 };
 
 // Get Customer Details
-export const getCustomerDetails = async (customerId: string, salesOffice?: string | null): Promise<CustomerDetailsResponse> => {
+export const getCustomerDetails = async (
+  customerId: string,
+  salesOffice?: string | null,
+): Promise<CustomerDetailsResponse> => {
   try {
     // Use the new dynamic SAP client with salesOffice parameter
     const data = await sapApiClient.getCustomerDetails(customerId, salesOffice);
