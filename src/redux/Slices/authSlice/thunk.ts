@@ -347,6 +347,7 @@ export interface SAPStatementOfAccount {
   ModificationCharges: string;
   InterestPayable: string;
   TransferFee: string;
+  OtherCharges: string;
   AdditionalChargesTotal: string;
   TotalCost: string;
   InvoiceAmount: string;
@@ -369,6 +370,7 @@ export interface SAPPaymentDetail {
   Amount: string;
   ReceiptNo: string;
   DueDate: string;
+  PaymentDate: string;
 }
 
 export interface SAPPaymentDetailsResponse {
@@ -541,12 +543,36 @@ const calculateStatus = (unpaidAmount: string, amount: string, daysOverdue: numb
   const unpaid = parseFloat(unpaidAmount);
   const total = parseFloat(amount);
 
-  // If overdue, status should be "Overdue" regardless of payment status
-  if (daysOverdue > 0) return 'Overdue';
+  console.log('🔍 calculateStatus:', {
+    unpaidAmount,
+    amount,
+    unpaid,
+    total,
+    daysOverdue
+  });
 
-  if (unpaid === 0) return 'Paid';
-  if (unpaid === total) return 'Unpaid';
-  if (unpaid > 0 && unpaid < total) return 'Partially Paid';
+  // If overdue, status should be "Overdue" regardless of payment status
+  if (daysOverdue > 0) {
+    console.log('✅ Status: Overdue (days overdue > 0)');
+    return 'Overdue';
+  }
+
+  if (unpaid === 0) {
+    console.log('✅ Status: Paid (unpaid = 0)');
+    return 'Paid';
+  }
+  
+  if (unpaid === total) {
+    console.log('✅ Status: Unpaid (unpaid = total)');
+    return 'Unpaid';
+  }
+  
+  if (unpaid > 0 && unpaid < total) {
+    console.log('✅ Status: Partially Paid (unpaid > 0 && unpaid < total)');
+    return 'Partially Paid';
+  }
+  
+  console.log('⚠️ Status: Unknown (fallback)');
   return 'Unknown';
 };
 
@@ -590,13 +616,13 @@ const calculateDaysOverdue = (dueDate: string, unpaidAmount: string): number => 
 
 // Map SAP invoice to target structure
 const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
-  // console.log('🔧 Mapping SAP invoice:', sapInvoice);
+  console.log('🔧 Mapping SAP invoice:', sapInvoice);
 
   const daysOverdue = calculateDaysOverdue(sapInvoice.DueDate, sapInvoice.UnPaidAmount);
-  // console.log('📅 Days overdue calculated:', daysOverdue);
+  console.log('📅 Days overdue calculated:', daysOverdue);
 
   const status = calculateStatus(sapInvoice.UnPaidAmount, sapInvoice.Amount, daysOverdue);
-  // console.log('🏷️ Status calculated:', status);
+  console.log('🏷️ Status calculated:', status);
 
   const result = {
     unpaid_amount: `₹${sapInvoice.UnPaidAmount}`,
@@ -616,7 +642,7 @@ const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
     }
   };
 
-  // console.log('✅ Mapped result:', result);
+  console.log('✅ Mapped result:', result);
   return result;
 };
 
@@ -1816,12 +1842,13 @@ export const getInvoices = createAsyncThunk<
           // console.log('SAP details length:', sapDetails?.length);
 
           if (sapDetails && sapDetails.length > 0) {
+            console.log('📊 SAP details received for SapId:', updatedInvoice.SapId, 'count:', sapDetails.length);
             const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
-            // console.log('Mapped SAP invoices:', mappedSapInvoices);
+            console.log('📊 Mapped SAP invoices:', mappedSapInvoices);
             sapInvoices.push(...mappedSapInvoices);
           } else {
-            // console.log('No SAP data available for SapId:', updatedInvoice.SapId);
-            // console.log('SAP details was falsy or empty array');
+            console.log('⚠️ No SAP data available for SapId:', updatedInvoice.SapId);
+            console.log('⚠️ SAP details was falsy or empty array');
           }
         } catch (sapError) {
           console.error('Error fetching SAP details for SapId:', updatedInvoice.SapId, sapError);
@@ -1861,12 +1888,21 @@ export const getInvoices = createAsyncThunk<
         UpdatedInvoice: [updatedInvoice]
       };
 
-      // console.log('Merged invoice created:', mergedInvoice);
+      console.log('📊 Merged invoice created:', mergedInvoice);
       mergedInvoices.push(mergedInvoice);
     }
 
     const result = { invoices: mergedInvoices };
-    // console.log('Final result:', result);
+    console.log('📊 Final result:', result);
+    console.log('📊 Total invoices processed:', mergedInvoices.length);
+    
+    // Log summary of all invoice statuses
+    mergedInvoices.forEach((invoice, index) => {
+      const invoiceCount = invoice.details?.invoices?.length || 0;
+      const statuses = invoice.details?.invoices?.map((inv: any) => inv.status?.[0] || 'Unknown') || [];
+      console.log(`📊 Invoice ${index}: ${invoiceCount} invoices, statuses: [${statuses.join(', ')}]`);
+    });
+    
     return result;
   } catch (error: any) {
     console.error('Error in getInvoices:', error);
@@ -2025,6 +2061,7 @@ export const getSAPStatementOfAccount = createAsyncThunk<
         modificationCharges: statementData.ModificationCharges,
         interestPayable: statementData.InterestPayable,
         transferFee: statementData.TransferFee,
+        otherCharges: statementData.OtherCharges,
         additionalChargesTotal: statementData.AdditionalChargesTotal,
         invoiceAmount: statementData.InvoiceAmount,
         duePayable: statementData.DuePayable,
@@ -2075,6 +2112,7 @@ export const getSAPStatementOfAccount = createAsyncThunk<
         modificationCharges: "0.00",
         interestPayable: "0.00",
         transferFee: "0.00",
+        otherCharges: "0.00",
         additionalChargesTotal: "0.00",
         invoiceAmount: "0.00",
         duePayable: "0.00",
@@ -2133,6 +2171,7 @@ export const getSAPPaymentDetails = createAsyncThunk<
           amount: `₹${parseFloat(payment.Amount).toLocaleString('en-IN')}`,
           unpaid_amount: `₹${parseFloat(payment.UnPaidAmount).toLocaleString('en-IN')}`,
           due_date: formatDate(payment.DueDate),
+          payment_date: formatDate(payment.PaymentDate),
           days_overdue: daysOverdue,
           status: [status],
           sales_document: payment.SalesDocument,
@@ -2175,6 +2214,7 @@ export const getSAPPaymentDetails = createAsyncThunk<
               amount: "₹0.00",
               unpaid_amount: "₹0.00",
               due_date: "N/A",
+              payment_date: "N/A",
               days_overdue: 0,
               status: ["Unknown"],
               sales_document: params.documentNumber,

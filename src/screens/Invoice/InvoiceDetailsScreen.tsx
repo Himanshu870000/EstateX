@@ -500,8 +500,11 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
 
   // Filter invoices based on selected status, date range, and remove duplicates
   const filteredInvoices = useMemo(() => {
-    // console.log('Item details:', item?.details);
-    // console.log('Item invoices:', item?.details?.invoices);
+    console.log('🔍 InvoiceDetailsScreen: Filtering invoices...');
+    console.log('📊 Item details:', item?.details);
+    console.log('📋 Item invoices:', item?.details?.invoices);
+    console.log('🏷️ Selected status filter:', selectedStatusFilter);
+    
     if (!item?.details?.invoices) return [];
 
     // First, deduplicate invoices based on invoice_no (primary unique identifier)
@@ -520,23 +523,55 @@ const InvoiceDetailsScreen = ({ route }: { route: { params: RouteParams } }) => 
     // Convert map back to array
     let uniqueInvoices = Array.from(uniqueInvoicesMap.values());
     
-    // console.log('Original invoices count:', item.details.invoices.length);
-    // console.log('Unique invoices count:', uniqueInvoices.length);
+    console.log('📊 Original invoices count:', item.details.invoices.length);
+    console.log('📊 Unique invoices count:', uniqueInvoices.length);
+    
+    // Log all invoice statuses for debugging
+    uniqueInvoices.forEach((invoice: any, index: number) => {
+      console.log(`📋 Invoice ${index}:`, {
+        invoice_no: invoice.invoice_no,
+        status: invoice.status,
+        unpaid_amount: invoice.unpaid_amount,
+        amount: invoice.amount,
+        days_overdue: invoice.days_overdue
+      });
+    });
 
     // Filter by date range based on selected month filter
     uniqueInvoices = uniqueInvoices.filter((invoice: any) => {
       return isInvoiceDateInRange(invoice.invoice_date, selectedMonth);
     });
 
-    // Then filter by status
+    // Then filter by status with improved logic
     if (selectedStatusFilter === 'All') {
+      console.log('✅ Returning all invoices (no status filter)');
       return uniqueInvoices;
     }
 
-    return uniqueInvoices.filter((invoice: any) => {
+    const filteredByStatus = uniqueInvoices.filter((invoice: any) => {
       const status = invoice.status?.[0] || '';
-      return status.toLowerCase() === selectedStatusFilter.toLowerCase();
+      const statusLower = status.toLowerCase();
+      const filterLower = selectedStatusFilter.toLowerCase();
+      
+      console.log(`🔍 Checking invoice ${invoice.invoice_no}: status="${status}" vs filter="${selectedStatusFilter}"`);
+      
+      // Handle different status mappings
+      let matches = false;
+      
+      if (filterLower === 'paid') {
+        matches = statusLower === 'paid';
+      } else if (filterLower === 'unpaid') {
+        matches = statusLower === 'unpaid' || statusLower === 'partially paid';
+      } else if (filterLower === 'overdue') {
+        matches = statusLower === 'overdue';
+      }
+      
+      console.log(`✅ Invoice ${invoice.invoice_no} matches filter: ${matches}`);
+      return matches;
     });
+    
+    console.log(`📊 Filtered invoices count: ${filteredByStatus.length}`);
+    return filteredByStatus;
   }, [item?.details?.invoices, selectedStatusFilter, selectedMonth]);
 
   const { colors } = useContext(ThemeContext);
