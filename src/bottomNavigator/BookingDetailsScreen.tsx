@@ -1520,6 +1520,8 @@ const BookingDetailsScreen = ({
     const status = isSapData ? item?.status?.[0] : item?.payment_status;
     const amount = isSapData ? item?.amount : item?.amount;
     const dueDate = isSapData ? item?.due_date : item?.due_date;
+    const paymentDate = isSapData ? item?.payment_date : null;
+    const daysOverdue = isSapData ? item?.days_overdue : 0;
     const unpaidAmount = isSapData ? item?.unpaid_amount : item?.unpaid_amount;
 
     // console.log('🔍 extracted data:', {
@@ -1528,6 +1530,8 @@ const BookingDetailsScreen = ({
     //   status,
     //   amount,
     //   dueDate,
+    //   paymentDate,
+    //   daysOverdue,
     //   unpaidAmount
     //   });
 
@@ -1557,8 +1561,27 @@ const BookingDetailsScreen = ({
           <BaseText style={styles.statusBaseText}>{status || ''}</BaseText>
         </View>
 
-        <BaseText style={styles.alignment}>Amount: {amount || '₹0'}</BaseText>
-        <BaseText style={styles.alignment}>Due Date: {dueDate || ''}</BaseText>
+        <BaseText style={styles.alignment}>
+          Amount:  {amount || '₹0'}
+        </BaseText>
+        <BaseText style={styles.alignment}>
+          Due Date:  {dueDate || ''}
+        </BaseText>
+        
+        {/* Delayed Days - Only show for SAP data */}
+        {isSapData && (
+          <BaseText style={styles.alignment}>
+            Delayed Days:  {daysOverdue || 0}
+          </BaseText>
+        )}
+        
+        {/* Payment Date - Only show for SAP data and when available */}
+        {isSapData && paymentDate && paymentDate !== 'N/A' && (
+          <BaseText style={styles.alignment}>
+            Payment Date:  {paymentDate}
+          </BaseText>
+        )}
+        
         {/* <BaseText style={styles.alignment}>
           Unpaid Amount:  {unpaidAmount || '₹0'}
         </BaseText> */}

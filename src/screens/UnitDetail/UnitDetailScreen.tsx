@@ -421,34 +421,46 @@ const UnitDetailScreen = () => {
                 }
               })(),
             ],
-            [
-              'Modification Charges + GST:',
+            // [
+            //   'Modification Charges + GST:',
+            //   (() => {
+            //     const value = accountStatement?.d?.ModificationCharges;
+            //     if (!value) return '₹-';
+            //     try {
+            //       return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+            //     } catch (e) {
+            //       return '₹-';
+            //     }
+            //   })(),
+            // ],
+            // [
+            //   'Interest Payable + GST:',
+            //   (() => {
+            //     const value = accountStatement?.d?.InterestPayable;
+            //     if (!value) return '₹-';
+            //     try {
+            //       return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+            //     } catch (e) {
+            //       return '₹-';
+            //     }
+            //   })(),
+            // ],
+            // [
+            //   'Transfer Fee + GST:',
+            //   (() => {
+            //     const value = accountStatement?.d?.TransferFee;
+            //     if (!value) return '₹-';
+            //     try {
+            //       return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
+            //     } catch (e) {
+            //       return '₹-';
+            //     }
+            //   })(),
+            // ],
+                        [
+              'Other charges:',
               (() => {
-                const value = accountStatement?.d?.ModificationCharges;
-                if (!value) return '₹-';
-                try {
-                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
-                } catch (e) {
-                  return '₹-';
-                }
-              })(),
-            ],
-            [
-              'Interest Payable + GST:',
-              (() => {
-                const value = accountStatement?.d?.InterestPayable;
-                if (!value) return '₹-';
-                try {
-                  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
-                } catch (e) {
-                  return '₹-';
-                }
-              })(),
-            ],
-            [
-              'Transfer Fee + GST:',
-              (() => {
-                const value = accountStatement?.d?.TransferFee;
+                const value = accountStatement?.d?.OtherCharges;
                 if (!value) return '₹-';
                 try {
                   return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;

@@ -3,7 +3,7 @@
 // ============================================================================
 // Toggle this flag to switch between SANDBOX and PRODUCTION
 // Set to false for SANDBOX, true for PRODUCTION
-export const IS_PRODUCTION = true;
+export const IS_PRODUCTION = false;
 
 // ============================================================================
 // ENVIRONMENT DEBUG LOGGING

@@ -195,6 +195,7 @@ export interface StatementOfAccountResponse {
     ModificationCharges: string;
     InterestPayable: string;
     TransferFee: string;
+    OtherCharges: string;
     AdditionalChargesTotal: string;
     TotalCost: string;
     InvoiceAmount: string;
