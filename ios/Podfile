@@ -6,18 +6,19 @@ require Pod::Executable.execute_command('node', ['-p',
   )', __dir__]).strip
 
 platform :ios, min_ios_version_supported
+
+# ✅ Disable new architecture globally
+ENV['RCT_NEW_ARCH_ENABLED'] = '0'
+
 use_modular_headers!
 prepare_react_native_project!
-
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  # use_frameworks! :linkage => linkage.to_sym
 end
 
 target 'Ramky' do
-  
   config = use_native_modules!
   use_frameworks! :linkage => :static
 
@@ -25,34 +26,26 @@ target 'Ramky' do
 
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/.."
+    :app_path => "#{Pod::Config.instance.installation_root}/..",
+    # ✅ Disable Fabric for extra safety
+    :fabric_enabled => false,
+    :hermes_enabled => true
   )
 
   post_install do |installer|
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
     )
-    
-    # Fix for Folly compilation error
+
+    # 🧠 Compatibility & build stability fixes
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
-        # Fix for Folly compilation error with newer Xcode versions
         config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
         config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'FOLLY_NO_CONFIG=1'
         config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'FOLLY_MOBILE=1'
         config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'FOLLY_USE_LIBCPP=1'
-        
-        # Fix for RNDatePickerManager compatibility issue
-        if target.name == 'react-native-date-picker'
-          config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'RCT_NEW_ARCH_ENABLED=0'
-        end
-        
-        # Additional fixes for common compilation issues
         config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++20'
         config.build_settings['CLANG_CXX_LIBRARY'] = 'libc++'
       end
