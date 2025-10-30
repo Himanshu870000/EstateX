@@ -264,7 +264,7 @@ const ProjectUpdates = ({route}: any) => {
         <BaseTextBold style={styles.title}>
           {projectUpdates?.project?.name || params?.name}
         </BaseTextBold>
-        {(projectUpdates?.project?.unit_details || params?.unit_details) && (
+        {/* {(projectUpdates?.project?.unit_details || params?.unit_details) && (
           <BaseText style={styles.subTitle}>{`Unit Number: ${
             projectUpdates?.project?.unit_details?.Unit ||
             params?.unit_details?.Unit ||
@@ -274,7 +274,7 @@ const ProjectUpdates = ({route}: any) => {
             params?.unit_details?.Towers ||
             ' - '
           }`}</BaseText>
-        )}
+        )} */}
 
         {loading ? (
           <View
@@ -337,7 +337,10 @@ const ProjectUpdates = ({route}: any) => {
                               style={styles.imageWrapper}>
                               <SmartImage
                                 source={
-                                  img?.thumbnail_url || img?.image_url || img?.banner_image_url || ''
+                                  img?.thumbnail_url ||
+                                  img?.image_url ||
+                                  img?.banner_image_url ||
+                                  ''
                                 }
                                 style={styles.thumbnail}
                                 showLoader={true}
@@ -379,87 +382,102 @@ const ProjectUpdates = ({route}: any) => {
                   </View>
 
                   <BaseTextBold style={{...styles.sectionTitle, marginTop: 16}}>
-                  Videos
-                </BaseTextBold>
+                    Videos
+                  </BaseTextBold>
 
-                <View style={styles.imageRow}>
-                  {month?.media?.videos && month?.media?.videos.length > 0 ? (
-                    month.media.videos.slice(0, 2).map((video: any, videoIndex: number) => {
-                      const remainingCount = month.media.videos.length - 2;
+                  <View style={styles.imageRow}>
+                    {month?.media?.videos && month?.media?.videos.length > 0 ? (
+                      month.media.videos
+                        .slice(0, 2)
+                        .map((video: any, videoIndex: number) => {
+                          const remainingCount = month.media.videos.length - 2;
 
-                      // console.log(`🎬 Video [${videoIndex}] object:`, video);
-                      // console.log(`🔹 video.video_thumbnail:`, video?.video_thumbnail);
+                          // console.log(`🎬 Video [${videoIndex}] object:`, video);
+                          // console.log(`🔹 video.video_thumbnail:`, video?.video_thumbnail);
 
-                      return (
-                        <TouchableOpacity
-                          key={videoIndex}
-                          onPress={() => {
-                            // console.log('▶️ handleVideoPress called with:', {
-                            //   totalVideos: month.media.videos.length,
-                            //   pressedIndex: videoIndex,
-                            //   });
-                            handleVideoPress(month.media.videos, videoIndex);
-                          }}
-                          style={styles.imageWrapper}>
+                          return (
+                            <TouchableOpacity
+                              key={videoIndex}
+                              onPress={() => {
+                                // console.log('▶️ handleVideoPress called with:', {
+                                //   totalVideos: month.media.videos.length,
+                                //   pressedIndex: videoIndex,
+                                //   });
+                                handleVideoPress(
+                                  month.media.videos,
+                                  videoIndex,
+                                );
+                              }}
+                              style={styles.imageWrapper}>
+                              {/* Always render SmartImage if thumbnail exists */}
+                              {video?.video_thumbnail ? (
+                                <View style={{position: 'relative'}}>
+                                  <SmartImage
+                                    source={video.video_thumbnail}
+                                    style={styles.thumbnail}
+                                    showLoader={true}
+                                    useDataUrl={false}
+                                    onLoad={() => {
+                                      // console.log(
+                                      //   '✅ SmartImage loaded successfully:',
+                                      //   video.video_thumbnail,
+                                      //   )
+                                    }}
+                                    onError={error =>
+                                      console.error(
+                                        '❌ SmartImage failed to load:',
+                                        video.video_thumbnail,
+                                        error,
+                                      )
+                                    }
+                                  />
 
-                          {/* Always render SmartImage if thumbnail exists */}
-                          {video?.video_thumbnail ? (
-                            <View style={{position: 'relative'}}>
-                              <SmartImage
-                                source={video.video_thumbnail}
-                                style={styles.thumbnail}
-                                showLoader={true}
-                                useDataUrl={false}
-                                onLoad={() =>{
-                                  // console.log(
-                                  //   '✅ SmartImage loaded successfully:',
-                                  //   video.video_thumbnail,
-                                  //   )
-                                }}
-                                onError={error =>
-                                  console.error(
-                                    '❌ SmartImage failed to load:',
-                                    video.video_thumbnail,
-                                    error,
-                                  )
-                                }
-                              />
+                                  {/* ▶️ Play Icon Overlay */}
+                                  <View style={styles.playIconOverlay}>
+                                    <Imagepath.PLAY_ICON
+                                      width={40}
+                                      height={40}
+                                    />
+                                  </View>
+                                </View>
+                              ) : (
+                                <View style={styles.videoPlaceholder}>
+                                  <Imagepath.VIDEO_ICON
+                                    width={40}
+                                    height={40}
+                                  />
+                                  <BaseText style={styles.videoPlaceholderText}>
+                                    Video
+                                  </BaseText>
+                                </View>
+                              )}
 
-                              {/* ▶️ Play Icon Overlay */}
-                              <View style={styles.playIconOverlay}>
-                                <Imagepath.PLAY_ICON width={40} height={40} />
-                              </View>
-                            </View>
-                          ) : (
-                            <View style={styles.videoPlaceholder}>
-                              <Imagepath.VIDEO_ICON width={40} height={40} />
-                              <BaseText style={styles.videoPlaceholderText}>Video</BaseText>
-                            </View>
-                          )}
-
-                          {/* Overlay for remaining videos */}
-                          {videoIndex === 1 && remainingCount > 0 && (
-                            <View style={styles.overlay}>
-                              <BaseTextBold style={styles.overlayText}>
-                                {`${remainingCount}+`}
-                              </BaseTextBold>
-                              <Imagepath.VIDEO_ICON />
-                            </View>
-                          )}
-                        </TouchableOpacity>
-                      );
-                    })
-                  ) : (
-                    <>
-                      {console.log('🚫 No videos available for this month:', month?.media)}
-                      <EmptyList
-                        title="No Videos Available"
-                        description="No videos available for this month."
-                        SvgIcon={Imagepath.ProjectUpdate}
-                      />
-                    </>
-                  )}
-                </View>
+                              {/* Overlay for remaining videos */}
+                              {videoIndex === 1 && remainingCount > 0 && (
+                                <View style={styles.overlay}>
+                                  <BaseTextBold style={styles.overlayText}>
+                                    {`${remainingCount}+`}
+                                  </BaseTextBold>
+                                  <Imagepath.VIDEO_ICON />
+                                </View>
+                              )}
+                            </TouchableOpacity>
+                          );
+                        })
+                    ) : (
+                      <>
+                        {console.log(
+                          '🚫 No videos available for this month:',
+                          month?.media,
+                        )}
+                        <EmptyList
+                          title="No Videos Available"
+                          description="No videos available for this month."
+                          SvgIcon={Imagepath.ProjectUpdate}
+                        />
+                      </>
+                    )}
+                  </View>
                 </View>
               )}
             </View>
@@ -508,7 +526,7 @@ const ProjectUpdates = ({route}: any) => {
                     onError={error =>
                       console.error('Video playback error:', error)
                     }
-                    onLoad={() =>{
+                    onLoad={() => {
                       // console.log('Video loaded successfully:', videoUrl)
                     }}
                   />
@@ -650,13 +668,13 @@ const style = (colors: any) =>
       position: 'absolute',
       top: '50%',
       left: '50%',
-      transform: [{ translateX: -20 }, { translateY: -20 }], // centers the icon
+      transform: [{translateX: -20}, {translateY: -20}], // centers the icon
       justifyContent: 'center',
       alignItems: 'center',
       zIndex: 2,
       opacity: 0.9, // slight transparency
     },
-    
+
     video: {
       width: '100%',
       height: 300,
