@@ -83,11 +83,39 @@ const ScheduleForm: React.FC = () => {
     selectedProject: Yup.string()
       .notOneOf(['Select -'], 'Project is required')
       .required('Project is required'),
+
     selectedVisitType: Yup.string()
       .notOneOf(['Select -'], 'Visit type is required')
       .required('Visit type is required'),
+
     visitDetails: Yup.string().required('Visit details are required'),
+
+    date: Yup.date()
+      .required('Visit date & time is required')
+      .test(
+        'valid-time',
+        'Please select a time between 9:30 AM and 5:00 PM.',
+        function (value) {
+          if (!value) return false;
+
+          const selectedHour = value.getHours() + value.getMinutes() / 60;
+          const startHour = 9.5; // 9:30 AM
+          const endHour = 17; // 5:00 PM
+
+          return selectedHour >= startHour && selectedHour <= endHour;
+        },
+      ),
   });
+
+  console.log(
+    'Formatted Visit_date is coming like this',
+    moment(date).format('YYYY-MM-DD'),
+  );
+
+  console.log(
+    'Formatted visit_time --->',
+    moment(date).format('HH:mm:ss.SSS[Z]'),
+  );
 
   return (
     <KeyboardAvoidingView
@@ -112,6 +140,7 @@ const ScheduleForm: React.FC = () => {
                   : 'Select -',
               selectedVisitType: 'Select -',
               visitDetails: '',
+              date: date,
             }}
             validationSchema={validationSchema}
             onSubmit={(values, {setSubmitting}) => {
@@ -237,6 +266,9 @@ const ScheduleForm: React.FC = () => {
                     )}
                   </View>
                 </TouchableOpacity>
+                {touched.date && errors.date && (
+                  <BaseText style={styles.errorText}>{errors.date}</BaseText>
+                )}
 
                 <BaseText style={styles.label}>Visit Type</BaseText>
                 <Dropdown
@@ -504,6 +536,13 @@ const style = (colors: any) =>
       fontWeight: 'bold',
       lineHeight: RFValue(28),
     },
+    errorText: {
+      color: GlobalStyles.colors.Primary_Red,
+      fontSize: 12,
+      marginTop: 4,
+      marginLeft: 5,
+    },
+
     modalDescription: {
       fontSize: RFValue(13),
       color: GlobalStyles.colors.White,

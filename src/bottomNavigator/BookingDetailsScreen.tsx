@@ -1374,6 +1374,28 @@ const BookingDetailsScreen = ({
             ? 'System Downloads folder'
             : 'Documents folder',
       });
+
+      await notifee.displayNotification({
+        id: String(Math.floor(Math.random() * 100000)),
+        title: 'Download Complete 📄',
+        body: `${fileName} downloaded successfully`,
+        data: {filePath: downloadPath, fileName},
+
+        android: {
+          channelId: 'download-channel',
+          smallIcon: 'ic_launcher', // must exist in res/mipmap-*
+          pressAction: {
+            id: 'open-file', // handle tap in App.tsx
+          },
+          importance: AndroidImportance.HIGH,
+          sound: 'default',
+          autoCancel: true,
+        },
+
+        ios: {
+          sound: 'default',
+        },
+      });
       setDownloadSuccessModalVisible(true);
     } catch (error: any) {
       console.error('❌ Error downloading payment PDF:', error);
@@ -1561,27 +1583,23 @@ const BookingDetailsScreen = ({
           <BaseText style={styles.statusBaseText}>{status || ''}</BaseText>
         </View>
 
-        <BaseText style={styles.alignment}>
-          Amount:  {amount || '₹0'}
-        </BaseText>
-        <BaseText style={styles.alignment}>
-          Due Date:  {dueDate || ''}
-        </BaseText>
-        
+        <BaseText style={styles.alignment}>Amount: {amount || '₹0'}</BaseText>
+        <BaseText style={styles.alignment}>Due Date: {dueDate || ''}</BaseText>
+
         {/* Delayed Days - Only show for SAP data */}
         {isSapData && (
           <BaseText style={styles.alignment}>
-            Delayed Days:  {daysOverdue || 0}
+            Delayed Days: {daysOverdue || 0}
           </BaseText>
         )}
-        
+
         {/* Payment Date - Only show for SAP data and when available */}
         {isSapData && paymentDate && paymentDate !== 'N/A' && (
           <BaseText style={styles.alignment}>
-            Payment Date:  {paymentDate}
+            Payment Date: {paymentDate}
           </BaseText>
         )}
-        
+
         {/* <BaseText style={styles.alignment}>
           Unpaid Amount:  {unpaidAmount || '₹0'}
         </BaseText> */}

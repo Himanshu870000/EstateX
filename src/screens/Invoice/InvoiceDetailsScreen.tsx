@@ -40,6 +40,7 @@ import VerificationSuccessModal from '../../components/VerificationSuccessModal'
 import GlassmorphismEffect from '../../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import InvoiceDetailsShimmer from '../../components/Shimmer/InvoiceDetailsShimmer';
+import notifee, {AndroidImportance} from '@notifee/react-native';
 
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
@@ -554,7 +555,7 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
     console.log('📊 Item details:', item?.details);
     console.log('📋 Item invoices:', item?.details?.invoices);
     console.log('🏷️ Selected status filter:', selectedStatusFilter);
-    
+
     if (!item?.details?.invoices) return [];
 
     // First, deduplicate invoices based on invoice_no (primary unique identifier)
@@ -595,12 +596,14 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
       const status = invoice.status?.[0] || '';
       const statusLower = status.toLowerCase();
       const filterLower = selectedStatusFilter.toLowerCase();
-      
-      console.log(`🔍 Checking invoice ${invoice.invoice_no}: status="${status}" vs filter="${selectedStatusFilter}"`);
-      
+
+      console.log(
+        `🔍 Checking invoice ${invoice.invoice_no}: status="${status}" vs filter="${selectedStatusFilter}"`,
+      );
+
       // Handle different status mappings
       let matches = false;
-      
+
       if (filterLower === 'paid') {
         matches = statusLower === 'paid';
       } else if (filterLower === 'unpaid') {
@@ -608,11 +611,13 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
       } else if (filterLower === 'overdue') {
         matches = statusLower === 'overdue';
       }
-      
-      console.log(`✅ Invoice ${invoice.invoice_no} matches filter: ${matches}`);
+
+      console.log(
+        `✅ Invoice ${invoice.invoice_no} matches filter: ${matches}`,
+      );
       return matches;
     });
-    
+
     console.log(`📊 Filtered invoices count: ${filteredByStatus.length}`);
     return filteredByStatus;
   }, [item?.details?.invoices, selectedStatusFilter, selectedMonth]);
@@ -945,6 +950,27 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
           Platform.OS === 'android'
             ? 'System Downloads folder'
             : 'Documents folder',
+      });
+      await notifee.displayNotification({
+        id: String(Math.floor(Math.random() * 100000)),
+        title: 'Download Complete 📄',
+        body: `${fileName} downloaded successfully`,
+        data: {filePath: downloadPath, fileName},
+
+        android: {
+          channelId: 'download-channel',
+          smallIcon: 'ic_launcher', // must exist in res/mipmap-*
+          pressAction: {
+            id: 'open-file', // handle tap in App.tsx
+          },
+          importance: AndroidImportance.HIGH,
+          sound: 'default',
+          autoCancel: true,
+        },
+
+        ios: {
+          sound: 'default',
+        },
       });
       setDownloadSuccessModalVisible(true);
     } catch (error: any) {
