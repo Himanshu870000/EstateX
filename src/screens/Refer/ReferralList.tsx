@@ -312,7 +312,7 @@ const style = (colors: any) =>
       paddingVertical: Platform.OS === 'ios' ? 8 : 0,
     },
     booked: {
-      backgroundColor: GlobalStyles.colors.Primary_Red,
+      backgroundColor: GlobalStyles.colors.Primary_Green,
     },
     notBooked: {
       backgroundColor: GlobalStyles.colors.Primary_Orange,

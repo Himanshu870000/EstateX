@@ -165,19 +165,39 @@ const ScheduleForm: React.FC = () => {
                 visitor_Email: userInfo?.customerData?.matchedUser?.Email,
               };
 
-              // console.log('🔍 ScheduleForm - Form data being sent:', formData);
-              // console.log('🔍 ScheduleForm - Visit date:', formData.visit_date);
-              // console.log('🔍 ScheduleForm - Visit time:', formData.visit_time);
+              dispatch(scheduleVisit(formData))
+                .then(response => {
+                  console.log('📤 Schedule Visit API Response:', response);
 
-              dispatch(scheduleVisit(formData)).then(() => {
-                const param = {
-                  visitId: '',
-                  userEmail: currentUser?.customerData?.matchedUser?.Email,
-                };
-                dispatch(getVisits(param));
-                setSubmitting(false);
-                setShowSuccess(true);
-              });
+                  const param = {
+                    visitId: '',
+                    userEmail: currentUser?.customerData?.matchedUser?.Email,
+                  };
+
+                  if (
+                    response?.payload ===
+                    'You have already scheduled a visit for this project today.'
+                  ) {
+                    Alert.alert(
+                      'Visit cannot be scheduled',
+                      'You have already scheduled a visit for this project with same date.',
+                    );
+                    setSubmitting(false);
+                    return; // 🛑 Stop here — don't call getVisits or show success
+                  }
+
+                  // ✅ Continue only if the visit was successfully scheduled
+                  console.log('📩 Fetching updated visits with params:', param);
+
+                  dispatch(getVisits(param));
+                  setSubmitting(false);
+                  console.log('✅ Form Data Submitted:', formData);
+                  setShowSuccess(true);
+                })
+                .catch(error => {
+                  console.error('❌ Schedule Visit API Error:', error);
+                  setSubmitting(false);
+                });
             }}>
             {({
               handleChange,

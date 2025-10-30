@@ -1663,6 +1663,7 @@ export const scheduleVisit = createAsyncThunk<
     return rejectWithValue(error);
   }
 });
+
 export const reScheduleVisit = createAsyncThunk<
   Visits, // Returned value
   RescheduleVisitParams,

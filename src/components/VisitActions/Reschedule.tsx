@@ -304,6 +304,21 @@ const Reschedule: React.FC = () => {
     date: Yup.date().required('Date is required'),
     reason: Yup.string().trim().required('Reason is required'),
     visitDetails: Yup.string().trim().required('Visit details are required'),
+    dateTime: Yup.date()
+      .required('Visit date & time is required')
+      .test(
+        'valid-time',
+        'Please select a time between 9:30 AM and 5:00 PM.',
+        function (value) {
+          if (!value) return false;
+
+          const selectedHour = value.getHours() + value.getMinutes() / 60;
+          const startHour = 9.5; // 9:30 AM
+          const endHour = 17; // 5:00 PM
+
+          return selectedHour >= startHour && selectedHour <= endHour;
+        },
+      ),
   });
 
   return (
@@ -316,6 +331,7 @@ const Reschedule: React.FC = () => {
           date: new Date(),
           reason: '',
           visitDetails: '',
+          dateTime: date,
         }}
         validationSchema={validationSchema}
         onSubmit={async (values, {setSubmitting, resetForm}) => {
@@ -404,18 +420,29 @@ const Reschedule: React.FC = () => {
             const rescheduleResponse = await dispatch(
               reScheduleVisit(formData),
             );
-            // console.log(
-            //   '🔍 Reschedule - Reschedule API response:',
-            //   rescheduleResponse,
-            //   );
+            console.log(
+              '🔍 Reschedule - Reschedule API response:',
+              rescheduleResponse,
+            );
             // console.log(
             //   '🔍 Reschedule - Response type:',
             //   rescheduleResponse?.type,
             //   );
-            // console.log(
-            //   '🔍 Reschedule - Response payload:',
-            //   rescheduleResponse?.payload,
-            //   );
+            console.log(
+              '🔍 Reschedule - Response payload:',
+              rescheduleResponse?.payload,
+            );
+
+            if (
+              rescheduleResponse?.payload ===
+              'You already have a visit scheduled for this project on this date.'
+            ) {
+              Alert.alert(
+                'Visit cannot be scheduled',
+                'You have already scheduled a visit for this project with same date.',
+              );
+              return;
+            }
 
             // Check if reschedule was successful (handle both possible response types)
             const isRescheduleSuccessful =
@@ -774,6 +801,9 @@ const Reschedule: React.FC = () => {
                   )}
                 </View>
               </TouchableOpacity>
+              {touched.date && errors.date && (
+                <BaseText style={styles.errorText}>{errors.date}</BaseText>
+              )}
 
               <BaseText style={styles.subHeading}>
                 Reason for Reschedule
@@ -1135,6 +1165,12 @@ const style = (colors: any) =>
       right: 12,
       top: 12,
       zIndex: 1,
+    },
+    errorText: {
+      color: GlobalStyles.colors.Primary_Red,
+      fontSize: 12,
+      marginTop: 4,
+      marginLeft: 5,
     },
     fixedButtonContainer: {
       position: 'absolute',
