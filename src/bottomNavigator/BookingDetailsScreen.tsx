@@ -1755,24 +1755,29 @@ const BookingDetailsScreen = ({
   const formatIndianAmount = (amountStr: string): string => {
     if (!amountStr) return '0';
 
-    // Remove commas and parse to float
-    const num = parseFloat(amountStr.replace(/,/g, ''));
-
+    // Normalize: strip commas/spaces and parse
+    const num = parseFloat(String(amountStr).replace(/[,\s]/g, ''));
     if (isNaN(num)) return amountStr;
-    // console.log(amountStr);
 
-    // Round the number first
-    const roundedNum = Math.round(num);
+    // Helper to trim trailing zeros from fixed decimals
+    const trimZeros = (val: string) => val.replace(/\.00$/, '').replace(/(\.\d*?)0+$/, '$1');
 
-    if (roundedNum >= 10000000) {
-      return `${Math.round(roundedNum / 10000000)} Cr`;
-    } else if (roundedNum >= 100000) {
-      return `${Math.round(roundedNum / 100000)} L`;
-    } else if (roundedNum >= 1000) {
-      return `${Math.round(roundedNum / 1000)} K`;
-    } else {
-      return roundedNum.toString();
+    // Use compact Indian-style units with two decimals
+    if (num >= 1e7) {
+      // Crores
+      return `${trimZeros((num / 1e7).toFixed(2))} Cr`;
     }
+    if (num >= 1e5) {
+      // Lakhs
+      return `${trimZeros((num / 1e5).toFixed(2))} L`;
+    }
+    if (num >= 1e3) {
+      // Thousands (optional)
+      return `${trimZeros((num / 1e3).toFixed(2))} K`;
+    }
+
+    // For smaller values, show standard Indian formatting with up to 2 decimals
+    return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
   };
 
   console.log('documenenen--->', SapDocumentList);
@@ -1929,7 +1934,7 @@ const BookingDetailsScreen = ({
       );
     }
   };
-
+console.log('sapStatementData.invoiceAmount',sapStatementData.invoiceAmount)
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -2072,10 +2077,10 @@ const BookingDetailsScreen = ({
                         Other Charges:
                       </BaseTextBold>
                       <BaseText style={styles.value}>
-                        {sapStatementData?.additionalChargesTotal
+                        {sapStatementData?.otherCharges
                           ? `₹${Math.round(
                               parseFloat(
-                                sapStatementData.additionalChargesTotal,
+                                sapStatementData.otherCharges,
                               ),
                             ).toLocaleString('en-IN')}`
                           : booking_details?.other_charges_gst_excluded || '-'}
@@ -2275,8 +2280,8 @@ const BookingDetailsScreen = ({
                       ]}>
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
-                        {sapStatementData?.totalCost
-                          ? formatIndianAmount(sapStatementData.totalCost)
+                        {sapStatementData?.invoiceAmount
+                          ? formatIndianAmount(sapStatementData.invoiceAmount)
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.total || '0'}
                       </BaseTextBold>

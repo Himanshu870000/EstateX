@@ -561,7 +561,10 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
     // First, deduplicate invoices based on invoice_no (primary unique identifier)
     const uniqueInvoicesMap = new Map();
 
-    item.details.invoices.forEach((invoice: any) => {
+    // Track counts to log duplicates and their frequency
+    const invoiceCountMap: {[key: string]: number} = {};
+
+    item.details.invoices.forEach((invoice: any, idx: number) => {
       // Use invoice_no as the unique key (or fallback to other identifiers)
       const uniqueKey =
         invoice.invoice_no ||
@@ -569,11 +572,29 @@ const InvoiceDetailsScreen = ({route}: {route: {params: RouteParams}}) => {
         invoice.invoice_id ||
         invoice.InvoiceID;
 
-      // Only add if we haven't seen this invoice_no before
+      if (uniqueKey) {
+        invoiceCountMap[uniqueKey] = (invoiceCountMap[uniqueKey] || 0) + 1;
+      }
+
+      // Only add if we haven't seen this invoice_no before; otherwise log duplicate occurrence
       if (uniqueKey && !uniqueInvoicesMap.has(uniqueKey)) {
         uniqueInvoicesMap.set(uniqueKey, invoice);
+      } else if (uniqueKey) {
+        console.log(
+          `🔁 Duplicate invoice detected (skipped) → key: ${uniqueKey}, sourceIndex: ${idx}`
+        );
       }
     });
+
+    // After counting, log a compact summary of duplicates with their counts
+    const duplicateSummary = Object.entries(invoiceCountMap)
+      .filter(([, count]) => (count as number) > 1)
+      .map(([key, count]) => `${key}: ${count}`);
+    if (duplicateSummary.length > 0) {
+      console.log(
+        `📑 Invoice duplicate summary (by invoice number): ${duplicateSummary.join(', ')}`
+      );
+    }
 
     // Convert map back to array
     let uniqueInvoices = Array.from(uniqueInvoicesMap.values());

@@ -40,6 +40,7 @@ import {
 } from '../../redux/Slices/authSlice/thunk';
 import DropDown from '../../ReusableComponents/DropDown';
 import RNFetchBlob from 'react-native-blob-util';
+import FileViewer from 'react-native-file-viewer';
 import DocumentViewerPdf from '../../ReusableComponents/DocumentViewerPdf';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -1105,19 +1106,22 @@ const DocumentDetailList = ({route}: any) => {
       return false;
     }
 
-    // ✅ Check file size (4MB limit - server base64 string limit is 6M chars)
-    // Base64 encoding increases size by ~33%, so 4MB file = ~5.3M chars (safe limit)
-    const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
-    if (file.size > maxSizeInBytes) {
-      const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      setFileError(`File size (${fileSizeMB}MB) exceeds the 6MB limit`);
-      Alert.alert(
-        'File Too Large',
-        `The selected file (${fileSizeMB}MB) exceeds the 6MB limit for TDS uploads. Please select a smaller file or compress it.`,
-        [{text: 'OK'}],
-      );
-      return false;
-    }
+    // ✅ Check file size (4MB UI limit)
+    // Base64 encoding increases size by ~33%. We still enforce a separate
+    // base64 character limit before upload to keep within backend limits.
+    const maxSizeInBytes = 4.2 * 1024 * 1024; // = 4,403,819 bytes
+    const SAFE_BASE64_LIMIT = Math.floor(4.2 * 1024 * 1024 * 4 / 3); // ≈ 5,871,758
+  // In validateFile and isFileValid functions:
+  if (file.size > maxSizeInBytes) {
+    const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+    setFileError(`File size (${fileSizeMB}MB) exceeds the 4MB limit`);
+    Alert.alert(
+      'File Too Large',
+      `The selected file (${fileSizeMB}MB) exceeds the 4MB limit for TDS uploads. Please select a smaller file or compress it.`,
+      [{text: 'OK'}],
+    );
+    return false;
+  }
 
     // Check file type
     const allowedTypes = [
@@ -1146,7 +1150,7 @@ const DocumentDetailList = ({route}: any) => {
     if (!file) return false;
 
     // ✅ Check file size (4MB limit - server base64 string limit is 6M chars)
-    const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
+    const maxSizeInBytes = 4.05 * 1024 * 1024; // 4MB
     if (file.size > maxSizeInBytes) return false;
 
     // Check file type
@@ -1523,7 +1527,7 @@ const DocumentDetailList = ({route}: any) => {
             Alert.alert(
               'Invalid File',
               fileError ||
-                'Please select a valid file (PDF, JPEG, or PNG under 6MB)',
+                'Please select a valid file (PDF, JPEG, or PNG under 4MB)',
             );
           }
         } catch (fileError: any) {
@@ -1620,8 +1624,21 @@ const DocumentDetailList = ({route}: any) => {
         fileData = await RNFetchBlob.fs.readFile(selectedTDSFile.uri, 'base64');
       }
 
-      // ✅ Validate base64 string length (server has 6M character limit)
-      const SAFE_BASE64_LIMIT = 5500000; // Safe limit with buffer
+      // ✅ Validate base64 string length per backend limit (6,000,000 chars)
+      // Keep a small safety buffer to avoid 500 errors from server
+      const SAFE_BASE64_LIMIT = 5950000; // chars (~4.25MB original)
+
+      // Debug logs for size calculations
+      const estimatedOriginalBytes = Math.round((fileData.length * 3) / 4);
+      const estimatedOriginalMB = (estimatedOriginalBytes / (1024 * 1024)).toFixed(2);
+      const limitOriginalMB = (((SAFE_BASE64_LIMIT * 3) / 4) / (1024 * 1024)).toFixed(2);
+      console.log('📦 TDS Upload (UI) size check', {
+        base64Length: fileData.length,
+        estimatedOriginalBytes,
+        estimatedOriginalMB,
+        SAFE_BASE64_LIMIT,
+        limitOriginalMB,
+      });
       if (fileData.length > SAFE_BASE64_LIMIT) {
         const fileSizeMB = ((fileData.length * 3) / 4 / (1024 * 1024)).toFixed(
           1,
@@ -1630,8 +1647,8 @@ const DocumentDetailList = ({route}: any) => {
           1,
         );
         Alert.alert(
-          'Error',
-          `File is too large (${fileSizeMB}MB). Maximum allowed size is ${maxSizeMB}MB. Please compress the file or select a smaller one.`,
+          'File Too Large',
+          `File is ${fileSizeMB}MB. Server limit allows ~${maxSizeMB}MB (≈ 6,000,000 base64 chars). Please compress below this size or select a smaller file.`,
         );
         setUploadingTDS(false);
         return;
@@ -2412,7 +2429,7 @@ const DocumentDetailList = ({route}: any) => {
                     Upload TDS Document
                   </BaseTextBold>
                   <BaseText style={styles.uploadFilesDescription}>
-                    JPEG, PNG, and PDF formats up to 6MB
+                    JPEG, PNG, and PDF formats up to 4MB
                   </BaseText>
                   {fileError ? (
                     <BaseText style={styles.fileErrorText}>

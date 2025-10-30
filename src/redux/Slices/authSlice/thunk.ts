@@ -1985,13 +1985,13 @@ export const getInvoices = createAsyncThunk<
       // Only try to fetch SAP details if SapId is available
       if (updatedInvoice.SapId && updatedInvoice.SapId.trim() !== '') {
         // Fetch SAP details for this SapId with correct salesOffice
-        // console.log('Fetching SAP details for SapId:', updatedInvoice.SapId, 'with salesOffice:', updatedInvoice.salesOffice);
+        console.log('Fetching SAP details for SapId:', updatedInvoice.SapId, 'with salesOffice:', updatedInvoice.salesOffice);
         try {
           const sapDetails = await fetchSAPInvoiceDetails(
             updatedInvoice.SapId,
             updatedInvoice.salesOffice,
           );
-          // console.log('SAP details received:', sapDetails);
+          console.log('SAP details received:', sapDetails);
           // console.log('SAP details type:', typeof sapDetails);
           // console.log('SAP details is array:', Array.isArray(sapDetails));
           // console.log('SAP details length:', sapDetails?.length);
@@ -3163,26 +3163,37 @@ export const uploadTDSDocument = createAsyncThunk<
       return rejectWithValue('Invalid base64 file format');
     }
 
-    // ✅ Check base64 string length (server limit: 6,000,000 characters)
-    // Base64 is ~33% larger than original file
-    const BASE64_SERVER_LIMIT = 6000000; // Server's string length limit
-    const SAFE_BASE64_LIMIT = 5500000; // Safe limit with buffer
+    // ✅ Check base64 string length per backend
+    // Server rejects > 6,000,000 chars. Keep a safety buffer to prevent 500s.
+    // const SAFE_BASE64_LIMIT = 5950000; // chars (~4.25MB original)
+    const SAFE_BASE64_LIMIT = Math.floor(4.2 * 1024 * 1024 * 4 / 3); // ≈ 5,871,758
+    // Debug logs
+    const calculatedOriginalBytes = Math.round((payload.fileBody.length * 3) / 4);
+    const calculatedOriginalMB = (calculatedOriginalBytes / (1024 * 1024)).toFixed(2);
+    const limitOriginalMB = (((SAFE_BASE64_LIMIT * 3) / 4) / (1024 * 1024)).toFixed(2);
+    console.log('📦 TDS Upload (Thunk) payload size check', {
+      base64Length: payload.fileBody.length,
+      calculatedOriginalBytes,
+      calculatedOriginalMB,
+      SAFE_BASE64_LIMIT,
+      limitOriginalMB,
+      userEmail: payload.userEmail,
+      projectName: payload.projectName,
+      invoiceNumber: payload.invoiceNumber,
+    });
 
     if (payload.fileBody.length > SAFE_BASE64_LIMIT) {
       const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
-      const maxFileSize = (SAFE_BASE64_LIMIT * 3) / 4; // ~4.1MB
+      const maxFileSize = (SAFE_BASE64_LIMIT * 3) / 4;
       return rejectWithValue(
-        `File size too large (${(estimatedOriginalSize / (1024 * 1024)).toFixed(
-          1,
-        )}MB). Maximum size is ${(maxFileSize / (1024 * 1024)).toFixed(1)}MB.`,
+        `String length exceeds maximum: 6000000 (your file ≈ ${(estimatedOriginalSize / (1024 * 1024)).toFixed(2)}MB; max ≈ ${(maxFileSize / (1024 * 1024)).toFixed(2)}MB). Please compress and retry.`,
       );
     }
 
-    // Additional check on estimated original size
+    // Additional safety upper bound (6MB original)
     const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
-    if (estimatedOriginalSize > 4.5 * 1024 * 1024) {
-      // 4.5MB hard limit
-      return rejectWithValue('File size too large. Maximum size is 4MB.');
+    if (estimatedOriginalSize > 6 * 1024 * 1024) {
+      return rejectWithValue('File size too large. Maximum size is 6MB.');
     }
 
     // console.log('uploadTDSDocument payload:', {
