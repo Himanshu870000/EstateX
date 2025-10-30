@@ -1756,28 +1756,28 @@ const BookingDetailsScreen = ({
     if (!amountStr) return '0';
 
     // Normalize: strip commas/spaces and parse
-    const num = parseFloat(String(amountStr).replace(/[,\s]/g, ''));
+    const num = parseFloat(String(amountStr)?.replace(/[,\s]/g, ''));
     if (isNaN(num)) return amountStr;
 
     // Helper to trim trailing zeros from fixed decimals
-    const trimZeros = (val: string) => val.replace(/\.00$/, '').replace(/(\.\d*?)0+$/, '$1');
+    const trimZeros = (val: string) => val?.replace(/\.00$/, '')?.replace(/(\.\d*?)0+$/, '$1');
 
     // Use compact Indian-style units with two decimals
     if (num >= 1e7) {
       // Crores
-      return `${trimZeros((num / 1e7).toFixed(2))} Cr`;
+      return `${trimZeros((num / 1e7)?.toFixed(2))} Cr`;
     }
     if (num >= 1e5) {
       // Lakhs
-      return `${trimZeros((num / 1e5).toFixed(2))} L`;
+      return `${trimZeros((num / 1e5)?.toFixed(2))} L`;
     }
     if (num >= 1e3) {
       // Thousands (optional)
-      return `${trimZeros((num / 1e3).toFixed(2))} K`;
+      return `${trimZeros((num / 1e3)?.toFixed(2))} K`;
     }
 
     // For smaller values, show standard Indian formatting with up to 2 decimals
-    return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    return num?.toLocaleString('en-IN', { maximumFractionDigits: 2 });
   };
 
   console.log('documenenen--->', SapDocumentList);
@@ -1934,7 +1934,7 @@ const BookingDetailsScreen = ({
       );
     }
   };
-console.log('sapStatementData.invoiceAmount',sapStatementData.invoiceAmount)
+console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? '0')
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -2281,7 +2281,7 @@ console.log('sapStatementData.invoiceAmount',sapStatementData.invoiceAmount)
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.invoiceAmount
-                          ? formatIndianAmount(sapStatementData.invoiceAmount)
+                          ? formatIndianAmount(sapStatementData?.invoiceAmount ?? '0')
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.total || '0'}
                       </BaseTextBold>
@@ -2300,7 +2300,7 @@ console.log('sapStatementData.invoiceAmount',sapStatementData.invoiceAmount)
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.totalDue
-                          ? formatIndianAmount(sapStatementData.totalDue)
+                          ? formatIndianAmount(sapStatementData?.totalDue ?? '0')
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.amount_due || '0'}
                       </BaseTextBold>
@@ -2319,7 +2319,7 @@ console.log('sapStatementData.invoiceAmount',sapStatementData.invoiceAmount)
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.receivedAmount
-                          ? formatIndianAmount(sapStatementData.receivedAmount)
+                          ? formatIndianAmount(sapStatementData?.receivedAmount ?? '0')
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.amount_paid || '0'}
                       </BaseTextBold>
@@ -2351,7 +2351,7 @@ console.log('sapStatementData.invoiceAmount',sapStatementData.invoiceAmount)
                   {/* Coming Soon */}
                   <View style={styles.comingSoonBanner}>
                     <BaseTextBold style={styles.comingSoonBaseText}>
-                      Payment gateway “COMING SOON”
+                      Payment gateway "COMING SOON"
                     </BaseTextBold>
                   </View>
 

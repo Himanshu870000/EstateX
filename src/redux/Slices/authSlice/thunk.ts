@@ -687,7 +687,7 @@ const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
   console.log('🏷️ Status calculated:', status);
 
   const result = {
-    unpaid_amount: `₹${sapInvoice.UnPaidAmount}`,
+    unpaid_amount: `₹${sapInvoice?.UnPaidAmount ?? '0'}`,
     title: sapInvoice.Description,
     tds_submission: null,
     status: [status],
@@ -1983,40 +1983,40 @@ export const getInvoices = createAsyncThunk<
       const sapInvoices = [];
 
       // Only try to fetch SAP details if SapId is available
-      if (updatedInvoice.SapId && updatedInvoice.SapId.trim() !== '') {
+      if (updatedInvoice?.SapId && updatedInvoice?.SapId?.trim() !== '') {
         // Fetch SAP details for this SapId with correct salesOffice
-        console.log('Fetching SAP details for SapId:', updatedInvoice.SapId, 'with salesOffice:', updatedInvoice.salesOffice);
+        console.log('Fetching SAP details for SapId:', updatedInvoice?.SapId, 'with salesOffice:', updatedInvoice?.salesOffice);
         try {
           const sapDetails = await fetchSAPInvoiceDetails(
-            updatedInvoice.SapId,
-            updatedInvoice.salesOffice,
+            updatedInvoice?.SapId,
+            updatedInvoice?.salesOffice,
           );
           console.log('SAP details received:', sapDetails);
           // console.log('SAP details type:', typeof sapDetails);
           // console.log('SAP details is array:', Array.isArray(sapDetails));
           // console.log('SAP details length:', sapDetails?.length);
 
-          if (sapDetails && sapDetails.length > 0) {
+          if (sapDetails && sapDetails?.length > 0) {
             console.log(
               '📊 SAP details received for SapId:',
-              updatedInvoice.SapId,
+              updatedInvoice?.SapId,
               'count:',
-              sapDetails.length,
+              sapDetails?.length,
             );
-            const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
+            const mappedSapInvoices = sapDetails?.map(mapSAPInvoiceToTarget);
             console.log('📊 Mapped SAP invoices:', mappedSapInvoices);
             sapInvoices.push(...mappedSapInvoices);
           } else {
             console.log(
               '⚠️ No SAP data available for SapId:',
-              updatedInvoice.SapId,
+              updatedInvoice?.SapId,
             );
             console.log('⚠️ SAP details was falsy or empty array');
           }
         } catch (sapError) {
           console.error(
             'Error fetching SAP details for SapId:',
-            updatedInvoice.SapId,
+            updatedInvoice?.SapId,
             sapError,
           );
         }
@@ -3166,34 +3166,34 @@ export const uploadTDSDocument = createAsyncThunk<
     // ✅ Check base64 string length per backend
     // Server rejects > 6,000,000 chars. Keep a safety buffer to prevent 500s.
     // const SAFE_BASE64_LIMIT = 5950000; // chars (~4.25MB original)
-    const SAFE_BASE64_LIMIT = Math.floor(4.2 * 1024 * 1024 * 4 / 3); // ≈ 5,871,758
+    const SAFE_BASE64_LIMIT = Math?.floor(4.2 * 1024 * 1024 * 4 / 3); // ≈ 5,871,758
     // Debug logs
-    const calculatedOriginalBytes = Math.round((payload.fileBody.length * 3) / 4);
+    const calculatedOriginalBytes = Math?.round((payload?.fileBody?.length * 3) / 4);
     const calculatedOriginalMB = (calculatedOriginalBytes / (1024 * 1024)).toFixed(2);
     const limitOriginalMB = (((SAFE_BASE64_LIMIT * 3) / 4) / (1024 * 1024)).toFixed(2);
     console.log('📦 TDS Upload (Thunk) payload size check', {
-      base64Length: payload.fileBody.length,
+      base64Length: payload?.fileBody?.length,
       calculatedOriginalBytes,
       calculatedOriginalMB,
       SAFE_BASE64_LIMIT,
       limitOriginalMB,
-      userEmail: payload.userEmail,
-      projectName: payload.projectName,
-      invoiceNumber: payload.invoiceNumber,
+      userEmail: payload?.userEmail,
+      projectName: payload?.projectName,
+      invoiceNumber: payload?.invoiceNumber,
     });
 
-    if (payload.fileBody.length > SAFE_BASE64_LIMIT) {
-      const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
+    if (payload?.fileBody?.length > SAFE_BASE64_LIMIT) {
+      const estimatedOriginalSize = (payload?.fileBody?.length * 3) / 4;
       const maxFileSize = (SAFE_BASE64_LIMIT * 3) / 4;
       return rejectWithValue(
-        `String length exceeds maximum: 6000000 (your file ≈ ${(estimatedOriginalSize / (1024 * 1024)).toFixed(2)}MB; max ≈ ${(maxFileSize / (1024 * 1024)).toFixed(2)}MB). Please compress and retry.`,
+        `String length exceeds maximum: 6000000 (your file ≈ ${(estimatedOriginalSize / (1024 * 1024))?.toFixed(2)}MB; max ≈ ${(maxFileSize / (1024 * 1024))?.toFixed(2)}MB). Please compress and retry.`,
       );
     }
 
     // Additional safety upper bound (6MB original)
-    const estimatedOriginalSize = (payload.fileBody.length * 3) / 4;
-    if (estimatedOriginalSize > 6 * 1024 * 1024) {
-      return rejectWithValue('File size too large. Maximum size is 6MB.');
+    const estimatedOriginalSize = (payload?.fileBody?.length * 3) / 4;
+    if (estimatedOriginalSize > 4 * 1024 * 1024) {
+      return rejectWithValue('File size too large. Maximum size is 4MB.');
     }
 
     // console.log('uploadTDSDocument payload:', {
