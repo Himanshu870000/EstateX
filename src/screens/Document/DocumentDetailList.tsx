@@ -1110,10 +1110,10 @@ const DocumentDetailList = ({route}: any) => {
     const maxSizeInBytes = 4 * 1024 * 1024; // 4MB
     if (file.size > maxSizeInBytes) {
       const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      setFileError(`File size (${fileSizeMB}MB) exceeds the 4MB limit`);
+      setFileError(`File size (${fileSizeMB}MB) exceeds the 6MB limit`);
       Alert.alert(
         'File Too Large',
-        `The selected file (${fileSizeMB}MB) exceeds the 4MB limit for TDS uploads. Please select a smaller file or compress it.`,
+        `The selected file (${fileSizeMB}MB) exceeds the 6MB limit for TDS uploads. Please select a smaller file or compress it.`,
         [{text: 'OK'}],
       );
       return false;
@@ -1523,7 +1523,7 @@ const DocumentDetailList = ({route}: any) => {
             Alert.alert(
               'Invalid File',
               fileError ||
-                'Please select a valid file (PDF, JPEG, or PNG under 4MB)',
+                'Please select a valid file (PDF, JPEG, or PNG under 6MB)',
             );
           }
         } catch (fileError: any) {
@@ -1580,7 +1580,7 @@ const DocumentDetailList = ({route}: any) => {
       Alert.alert(
         'Error',
         fileError ||
-          'Please select a valid file (PDF, JPEG, or PNG under 4MB).',
+          'Please select a valid file (PDF, JPEG, or PNG under 6MB).',
       );
       return;
     }
@@ -2412,7 +2412,7 @@ const DocumentDetailList = ({route}: any) => {
                     Upload TDS Document
                   </BaseTextBold>
                   <BaseText style={styles.uploadFilesDescription}>
-                    JPEG, PNG, and PDF formats up to 4MB
+                    JPEG, PNG, and PDF formats up to 6MB
                   </BaseText>
                   {fileError ? (
                     <BaseText style={styles.fileErrorText}>

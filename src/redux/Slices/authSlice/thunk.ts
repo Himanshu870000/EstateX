@@ -600,7 +600,7 @@ const calculateStatus = (
     amount,
     unpaid,
     total,
-    daysOverdue
+    daysOverdue,
   });
 
   // If overdue, status should be "Overdue" regardless of payment status
@@ -613,17 +613,17 @@ const calculateStatus = (
     console.log('✅ Status: Paid (unpaid = 0)');
     return 'Paid';
   }
-  
+
   if (unpaid === total) {
     console.log('✅ Status: Unpaid (unpaid = total)');
     return 'Unpaid';
   }
-  
+
   if (unpaid > 0 && unpaid < total) {
     console.log('✅ Status: Partially Paid (unpaid > 0 && unpaid < total)');
     return 'Partially Paid';
   }
-  
+
   console.log('⚠️ Status: Unknown (fallback)');
   return 'Unknown';
 };
@@ -673,10 +673,17 @@ const calculateDaysOverdue = (
 const mapSAPInvoiceToTarget = (sapInvoice: SAPInvoiceDetail) => {
   console.log('🔧 Mapping SAP invoice:', sapInvoice);
 
-  const daysOverdue = calculateDaysOverdue(sapInvoice.DueDate, sapInvoice.UnPaidAmount);
+  const daysOverdue = calculateDaysOverdue(
+    sapInvoice.DueDate,
+    sapInvoice.UnPaidAmount,
+  );
   console.log('📅 Days overdue calculated:', daysOverdue);
 
-  const status = calculateStatus(sapInvoice.UnPaidAmount, sapInvoice.Amount, daysOverdue);
+  const status = calculateStatus(
+    sapInvoice.UnPaidAmount,
+    sapInvoice.Amount,
+    daysOverdue,
+  );
   console.log('🏷️ Status calculated:', status);
 
   const result = {
@@ -1989,12 +1996,20 @@ export const getInvoices = createAsyncThunk<
           // console.log('SAP details length:', sapDetails?.length);
 
           if (sapDetails && sapDetails.length > 0) {
-            console.log('📊 SAP details received for SapId:', updatedInvoice.SapId, 'count:', sapDetails.length);
+            console.log(
+              '📊 SAP details received for SapId:',
+              updatedInvoice.SapId,
+              'count:',
+              sapDetails.length,
+            );
             const mappedSapInvoices = sapDetails.map(mapSAPInvoiceToTarget);
             console.log('📊 Mapped SAP invoices:', mappedSapInvoices);
             sapInvoices.push(...mappedSapInvoices);
           } else {
-            console.log('⚠️ No SAP data available for SapId:', updatedInvoice.SapId);
+            console.log(
+              '⚠️ No SAP data available for SapId:',
+              updatedInvoice.SapId,
+            );
             console.log('⚠️ SAP details was falsy or empty array');
           }
         } catch (sapError) {
@@ -2046,17 +2061,24 @@ export const getInvoices = createAsyncThunk<
       mergedInvoices.push(mergedInvoice);
     }
 
-    const result = { invoices: mergedInvoices };
+    const result = {invoices: mergedInvoices};
     console.log('📊 Final result:', result);
     console.log('📊 Total invoices processed:', mergedInvoices.length);
-    
+
     // Log summary of all invoice statuses
     mergedInvoices.forEach((invoice, index) => {
       const invoiceCount = invoice.details?.invoices?.length || 0;
-      const statuses = invoice.details?.invoices?.map((inv: any) => inv.status?.[0] || 'Unknown') || [];
-      console.log(`📊 Invoice ${index}: ${invoiceCount} invoices, statuses: [${statuses.join(', ')}]`);
+      const statuses =
+        invoice.details?.invoices?.map(
+          (inv: any) => inv.status?.[0] || 'Unknown',
+        ) || [];
+      console.log(
+        `📊 Invoice ${index}: ${invoiceCount} invoices, statuses: [${statuses.join(
+          ', ',
+        )}]`,
+      );
     });
-    
+
     return result;
   } catch (error: any) {
     console.error('Error in getInvoices:', error);
@@ -2247,36 +2269,36 @@ export const getSAPStatementOfAccount = createAsyncThunk<
         type: 'N/A',
 
         // Additional booking details fields
-        salesOffice: "N/A",
-        salesOfficeDescription: "N/A",
-        customerID: "N/A",
-        coApplicant1ID: "",
-        coApplicant1: "",
-        coApplicant2ID: "",
-        coApplicant2: "",
-        coApplicant3ID: "",
-        coApplicant3: "",
-        coApplicant4ID: "",
-        coApplicant4: "",
-        dateOfStatement: "N/A",
-        unitType: "N/A",
-        numberOfCarParking: "0",
-        agreementOfSaleDate: "N/A",
-        agreementOfSaleValue: "0.00",
-        gstOnAOS: "N/A",
-        gstValue: "0.00",
-        totalSaleValue: "0.00",
-        advanceMaintenance: "0.00",
-        corpusFund: "0.00",
-        legalCharges: "0.00",
-        modificationCharges: "0.00",
-        interestPayable: "0.00",
-        transferFee: "0.00",
-        otherCharges: "0.00",
-        additionalChargesTotal: "0.00",
-        invoiceAmount: "0.00",
-        duePayable: "0.00",
-        interestAmount: "0.00"
+        salesOffice: 'N/A',
+        salesOfficeDescription: 'N/A',
+        customerID: 'N/A',
+        coApplicant1ID: '',
+        coApplicant1: '',
+        coApplicant2ID: '',
+        coApplicant2: '',
+        coApplicant3ID: '',
+        coApplicant3: '',
+        coApplicant4ID: '',
+        coApplicant4: '',
+        dateOfStatement: 'N/A',
+        unitType: 'N/A',
+        numberOfCarParking: '0',
+        agreementOfSaleDate: 'N/A',
+        agreementOfSaleValue: '0.00',
+        gstOnAOS: 'N/A',
+        gstValue: '0.00',
+        totalSaleValue: '0.00',
+        advanceMaintenance: '0.00',
+        corpusFund: '0.00',
+        legalCharges: '0.00',
+        modificationCharges: '0.00',
+        interestPayable: '0.00',
+        transferFee: '0.00',
+        otherCharges: '0.00',
+        additionalChargesTotal: '0.00',
+        invoiceAmount: '0.00',
+        duePayable: '0.00',
+        interestAmount: '0.00',
       };
     }
   } catch (error: any) {
@@ -2307,40 +2329,33 @@ export const getSAPPaymentDetails = createAsyncThunk<
 
     if (paymentDetails && paymentDetails.length > 0) {
       // Transform the payment details to match the expected structure
-      const transformedPaymentDetails = paymentDetails.map((payment: SAPPaymentDetail, index: number) => {
-        // Debug: Log the raw payment data to see what fields are available
-        // console.log(`🔍 Raw payment item ${index}:`, payment);
-        // console.log(`🔍 Payment Description: "${payment.Description}"`);
-        // console.log(`🔍 Payment ReceiptNo: "${payment.ReceiptNo}"`);
-        // console.log(`🔍 Payment Amount: "${payment.Amount}"`);
-        // console.log(`🔍 Available payment fields:`, Object.keys(payment));
-        
-        const daysOverdue = calculateDaysOverdue(payment.DueDate, payment.UnPaidAmount);
-        const status = calculateStatus(payment.UnPaidAmount, payment.Amount, daysOverdue);
+      const transformedPaymentDetails = paymentDetails.map(
+        (payment: SAPPaymentDetail, index: number) => {
+          // Debug: Log the raw payment data to see what fields are available
+          // console.log(`🔍 Raw payment item ${index}:`, payment);
+          // console.log(`🔍 Payment Description: "${payment.Description}"`);
+          // console.log(`🔍 Payment ReceiptNo: "${payment.ReceiptNo}"`);
+          // console.log(`🔍 Payment Amount: "${payment.Amount}"`);
+          // console.log(`🔍 Available payment fields:`, Object.keys(payment));
 
-        // Generate a meaningful title with fallback logic
-        let title = payment.Description;
-        if (!title || title.trim() === '') {
-          // If Description is empty, create a descriptive title based on payment data
-          const amount = parseFloat(payment.Amount);
-          const formattedAmount = `₹${amount.toLocaleString('en-IN')}`;
-          title = `Payment of ${formattedAmount}`;
-          // console.log(`ℹ️  Generated fallback title: "${title}" (Description was empty)`);
-        }
+          const daysOverdue = calculateDaysOverdue(
+            payment.DueDate,
+            payment.UnPaidAmount,
+          );
+          const status = calculateStatus(
+            payment.UnPaidAmount,
+            payment.Amount,
+            daysOverdue,
+          );
 
-        const transformed = {
-          title: title,
-          receipt_no: payment.ReceiptNo,
-          amount: `₹${parseFloat(payment.Amount).toLocaleString('en-IN')}`,
-          unpaid_amount: `₹${parseFloat(payment.UnPaidAmount).toLocaleString('en-IN')}`,
-          due_date: formatDate(payment.DueDate),
-          payment_date: formatDate(payment.PaymentDate),
-          days_overdue: daysOverdue,
-          status: [status],
-          sales_document: payment.SalesDocument,
-          actions: {
-            view_pdf: true,
-            download_pdf: true
+          // Generate a meaningful title with fallback logic
+          let title = payment.Description;
+          if (!title || title.trim() === '') {
+            // If Description is empty, create a descriptive title based on payment data
+            const amount = parseFloat(payment.Amount);
+            const formattedAmount = `₹${amount.toLocaleString('en-IN')}`;
+            title = `Payment of ${formattedAmount}`;
+            // console.log(`ℹ️  Generated fallback title: "${title}" (Description was empty)`);
           }
 
           const transformed = {
@@ -2351,6 +2366,7 @@ export const getSAPPaymentDetails = createAsyncThunk<
               'en-IN',
             )}`,
             due_date: formatDate(payment.DueDate),
+            payment_date: formatDate(payment.PaymentDate),
             days_overdue: daysOverdue,
             status: [status],
             sales_document: payment.SalesDocument,
@@ -2389,12 +2405,12 @@ export const getSAPPaymentDetails = createAsyncThunk<
           payment_gateway_note: 'COMING SOON',
           payments: [
             {
-              title: "No payment details available",
-              receipt_no: "N/A",
-              amount: "₹0.00",
-              unpaid_amount: "₹0.00",
-              due_date: "N/A",
-              payment_date: "N/A",
+              title: 'No payment details available',
+              receipt_no: 'N/A',
+              amount: '₹0.00',
+              unpaid_amount: '₹0.00',
+              due_date: 'N/A',
+              payment_date: 'N/A',
               days_overdue: 0,
               status: ['Unknown'],
               sales_document: params.documentNumber,
