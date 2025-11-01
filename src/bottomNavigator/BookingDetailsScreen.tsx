@@ -49,6 +49,7 @@ import {RootState} from '../redux/store';
 import {useAppDispatch} from '../screens/SplashScreen';
 import {getCustomerDetails, getStatementOfAccount} from '../Api/api';
 import {sapApiClient} from '../Api/sapApiClient';
+import {saveToDisk, loadFromDisk, deleteFromDisk, getAllCacheKeys} from '../Utils/cacheManager';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import notifee, {AndroidImportance} from '@notifee/react-native';
@@ -706,19 +707,54 @@ const BookingDetailsScreen = ({
       console.log(`🗑️ [Cache] Removed oldest statement entry to make room: ${oldestKey}`);
     }
     
-    cache[key] = { data, ts: Date.now() };
+    const entry = { data, ts: Date.now() };
+    cache[key] = entry;
+    
+    // Also save to MMKV disk for persistence across app restarts (with safety check)
+    if (typeof saveToDisk === 'function') {
+      try {
+        saveToDisk(`statement_${key}`, entry);
+      } catch (err) {
+        console.warn(`⚠️ Failed to save statement to disk: ${key}`);
+      }
+    }
+    
     const stats = getBookingCacheStats();
-    console.log(`💾 [${key}] Statement cached | Total entries: ${stats.statements.active}/${stats.statements.total} (expires in 5 min)`);
+    console.log(`💾 [${key}] Statement cached (memory${typeof saveToDisk === 'function' ? ' + disk' : ''}) | Total entries: ${stats.statements.active}/${stats.statements.total} (expires in 5 min)`);
   };
 
   const getCachedStatement = (key: string) => {
-    const entry = statementCacheRef.current[key];
+    // Try in-memory cache first (fastest)
+    let entry: any = statementCacheRef.current[key];
+    
+    // If not in memory, try MMKV disk (with safety check)
+    if (!entry && typeof loadFromDisk === 'function') {
+      try {
+        const diskEntry = loadFromDisk(`statement_${key}`);
+        if (diskEntry) {
+          // Restore to in-memory cache for next access
+          entry = diskEntry;
+          statementCacheRef.current[key] = diskEntry;
+          console.log(`📀 [${key}] Statement loaded from disk, restored to memory`);
+        }
+      } catch (err) {
+        console.warn(`⚠️ Failed to load statement from disk: ${key}`);
+      }
+    }
+    
     if (!entry) return null;
     const age = Date.now() - entry.ts;
     if (age > CACHE_TTL_MS) {
-      // expired - auto cleanup
+      // expired - auto cleanup from both memory and disk
       delete statementCacheRef.current[key];
-      console.log(`⏰ [${key}] Statement cache expired and removed`);
+      if (typeof deleteFromDisk === 'function') {
+        try {
+          deleteFromDisk(`statement_${key}`);
+        } catch (err) {
+          console.warn(`⚠️ Failed to delete statement from disk: ${key}`);
+        }
+      }
+      console.log(`⏰ [${key}] Statement cache expired (${typeof deleteFromDisk === 'function' ? 'disk + ' : ''}memory cleared)`);
       return null;
     }
     const remainingMinutes = ((CACHE_TTL_MS - age) / (60 * 1000)).toFixed(1);
@@ -748,20 +784,56 @@ const BookingDetailsScreen = ({
     const ttl = apiStatus === 'success' ? CACHE_TTL_NORMAL : CACHE_TTL_EXTENDED;
     const ttlMinutes = Math.round(ttl / 60000);
     
-    cache[key] = { data: list, ts: Date.now(), apiStatus, ttl };
+    const entry = { data: list, ts: Date.now(), apiStatus, ttl };
+    cache[key] = entry;
+    
+    // Also save to MMKV disk for persistence across app restarts (with safety check)
+    if (typeof saveToDisk === 'function') {
+      try {
+        saveToDisk(`applicants_${key}`, entry);
+      } catch (err) {
+        console.warn(`⚠️ Failed to save applicants to disk: ${key}`);
+      }
+    }
+    
     const stats = getBookingCacheStats();
-    console.log(`💾 [${key}] Cached ${list.length} applicants (${apiStatus}) | Total entries: ${stats.applicants.active}/${stats.applicants.total} (expires in ${ttlMinutes} min)`);
+    console.log(`💾 [${key}] Cached ${list.length} applicants (${apiStatus}) (memory${typeof saveToDisk === 'function' ? ' + disk' : ''}) | Total entries: ${stats.applicants.active}/${stats.applicants.total} (expires in ${ttlMinutes} min)`);
   };
 
   const getCachedApplicants = (key: string) => {
-    const entry = applicantsCacheRef.current[key];
+    // Try in-memory cache first (fastest)
+    let entry: any = applicantsCacheRef.current[key];
+    
+    // If not in memory, try MMKV disk (with safety check)
+    if (!entry && typeof loadFromDisk === 'function') {
+      try {
+        const diskEntry = loadFromDisk<any[]>(`applicants_${key}`);
+        if (diskEntry) {
+          // Restore to in-memory cache for next access
+          entry = diskEntry as any;
+          applicantsCacheRef.current[key] = diskEntry as any;
+          console.log(`📀 [${key}] Applicants loaded from disk, restored to memory`);
+        }
+      } catch (err) {
+        console.warn(`⚠️ Failed to load applicants from disk: ${key}`);
+      }
+    }
+    
     if (!entry) return null;
+    
     const age = Date.now() - entry.ts;
     const ttl = entry.ttl || CACHE_TTL_MS; // Use custom TTL or default
     if (age > ttl) {
-      // expired - auto cleanup
+      // expired - auto cleanup from both memory and disk
       delete applicantsCacheRef.current[key];
-      console.log(`⏰ [${key}] Applicants cache expired and removed`);
+      if (typeof deleteFromDisk === 'function') {
+        try {
+          deleteFromDisk(`applicants_${key}`);
+        } catch (err) {
+          console.warn(`⚠️ Failed to delete applicants from disk: ${key}`);
+        }
+      }
+      console.log(`⏰ [${key}] Applicants cache expired (${typeof deleteFromDisk === 'function' ? 'disk + ' : ''}memory cleared)`);
       return null;
     }
     const remainingMinutes = ((ttl - age) / (60 * 1000)).toFixed(1);
@@ -772,32 +844,87 @@ const BookingDetailsScreen = ({
 
   // Sweep expired cache entries (lightweight, called periodically and on access)
   const sweepCaches = () => {
-    const now = Date.now();
-    const sRef = statementCacheRef.current;
-    const aRef = applicantsCacheRef.current;
-    let expiredStmt = 0;
-    let expiredApp = 0;
-    
-    Object.keys(sRef).forEach(k => {
-      const entry = sRef[k];
-      if (!entry || typeof entry.ts !== 'number') return;
-      if (now - entry.ts > CACHE_TTL_MS) {
-        delete sRef[k];
-        expiredStmt++;
+    try {
+      const now = Date.now();
+      const sRef = statementCacheRef.current;
+      const aRef = applicantsCacheRef.current;
+      let expiredStmt = 0;
+      let expiredApp = 0;
+      let diskStmt = 0;
+      let diskApp = 0;
+      
+      // Clean in-memory caches
+      Object.keys(sRef).forEach(k => {
+        const entry = sRef[k];
+        if (!entry || typeof entry.ts !== 'number') return;
+        if (now - entry.ts > CACHE_TTL_MS) {
+          delete sRef[k];
+          if (typeof deleteFromDisk === 'function') {
+            try {
+              deleteFromDisk(`statement_${k}`);
+            } catch (err) {}
+          }
+          expiredStmt++;
+        }
+      });
+      Object.keys(aRef).forEach(k => {
+        const entry = aRef[k];
+        if (!entry || typeof entry.ts !== 'number') return;
+        const ttl = entry.ttl || CACHE_TTL_MS;
+        if (now - entry.ts > ttl) {
+          delete aRef[k];
+          if (typeof deleteFromDisk === 'function') {
+            try {
+              deleteFromDisk(`applicants_${k}`);
+            } catch (err) {}
+          }
+          expiredApp++;
+        }
+      });
+      
+      // Also clean MMKV disk for entries not in memory (with safety checks)
+      if (typeof getAllCacheKeys === 'function' && typeof loadFromDisk === 'function' && typeof deleteFromDisk === 'function') {
+        try {
+          const allDiskKeys = getAllCacheKeys();
+          allDiskKeys.forEach(diskKey => {
+            try {
+              if (diskKey.startsWith('statement_')) {
+                const cacheKey = diskKey.replace('statement_', '');
+                if (!sRef[cacheKey]) {
+                  const diskEntry = loadFromDisk(diskKey);
+                  if (diskEntry && now - diskEntry.ts > CACHE_TTL_MS) {
+                    deleteFromDisk(diskKey);
+                    diskStmt++;
+                  }
+                }
+              } else if (diskKey.startsWith('applicants_')) {
+                const cacheKey = diskKey.replace('applicants_', '');
+                if (!aRef[cacheKey]) {
+                  const diskEntry = loadFromDisk(diskKey);
+                  if (diskEntry) {
+                    const ttl = diskEntry.ttl || CACHE_TTL_MS;
+                    if (now - diskEntry.ts > ttl) {
+                      deleteFromDisk(diskKey);
+                      diskApp++;
+                    }
+                  }
+                }
+              }
+            } catch (err) {
+              // Ignore individual disk key errors
+            }
+          });
+        } catch (err) {
+          console.warn('⚠️ Disk cleanup skipped (cache manager not loaded)');
+        }
       }
-    });
-    Object.keys(aRef).forEach(k => {
-      const entry = aRef[k];
-      if (!entry || typeof entry.ts !== 'number') return;
-      if (now - entry.ts > CACHE_TTL_MS) {
-        delete aRef[k];
-        expiredApp++;
+      
+      if (expiredStmt > 0 || expiredApp > 0 || diskStmt > 0 || diskApp > 0) {
+        const stats = getBookingCacheStats();
+        console.log(`🧹 Cache cleanup: Removed ${expiredStmt} statements, ${expiredApp} applicants (memory) + ${diskStmt} statements, ${diskApp} applicants (disk) | Active: ${stats.statements.active} statements, ${stats.applicants.active} applicants`);
       }
-    });
-    
-    if (expiredStmt > 0 || expiredApp > 0) {
-      const stats = getBookingCacheStats();
-      console.log(`🧹 Cache cleanup: Removed ${expiredStmt} statements, ${expiredApp} applicants | Active: ${stats.statements.active} statements, ${stats.applicants.active} applicants`);
+    } catch (error) {
+      console.warn('⚠️ Cache sweep failed:', error);
     }
   };
 
@@ -868,6 +995,57 @@ const BookingDetailsScreen = ({
       delete apiCircuitBreakerRef.current[key];
     }
   };
+
+  // Hydrate in-memory caches from MMKV disk on component mount (app start or after unmount)
+  useEffect(() => {
+    const hydrateFromDisk = () => {
+      try {
+        // Safety check - ensure cacheManager functions exist
+        if (typeof getAllCacheKeys !== 'function') {
+          console.warn('⚠️ Cache manager not loaded, skipping hydration');
+          return;
+        }
+        
+        const allKeys = getAllCacheKeys();
+        let hydratedStatements = 0;
+        let hydratedApplicants = 0;
+        
+        allKeys.forEach(diskKey => {
+          try {
+            if (diskKey.startsWith('statement_')) {
+              const cacheKey = diskKey.replace('statement_', '');
+              if (!statementCacheRef.current[cacheKey]) {
+                const entry = loadFromDisk(diskKey);
+                if (entry) {
+                  statementCacheRef.current[cacheKey] = entry as any;
+                  hydratedStatements++;
+                }
+              }
+            } else if (diskKey.startsWith('applicants_')) {
+              const cacheKey = diskKey.replace('applicants_', '');
+              if (!applicantsCacheRef.current[cacheKey]) {
+                const entry = loadFromDisk(diskKey);
+                if (entry) {
+                  applicantsCacheRef.current[cacheKey] = entry as any;
+                  hydratedApplicants++;
+                }
+              }
+            }
+          } catch (err) {
+            console.warn(`⚠️ Failed to hydrate cache key ${diskKey}:`, err);
+          }
+        });
+        
+        if (hydratedStatements > 0 || hydratedApplicants > 0) {
+          console.log(`🔄 Hydrated ${hydratedStatements} statements, ${hydratedApplicants} applicants from disk to memory`);
+        }
+      } catch (error) {
+        console.warn('⚠️ Cache hydration failed (Metro may need reload):', error);
+      }
+    };
+    
+    hydrateFromDisk();
+  }, []);
 
   // Automatic cache cleanup every 1 minute (lightweight)
   useEffect(() => {
@@ -2363,18 +2541,18 @@ const BookingDetailsScreen = ({
     // Helper to trim trailing zeros from fixed decimals
     const trimZeros = (val: string) => val?.replace(/\.00$/, '')?.replace(/(\.\d*?)0+$/, '$1');
 
-    // Use compact Indian-style units with two decimals
+    // Use compact Indian-style units with two decimals (truncated, not rounded)
     if (num >= 1e7) {
-      // Crores
-      return `${trimZeros((num / 1e7)?.toFixed(2))} Cr`;
+      // Crores - truncate to 2 decimals
+      return `${trimZeros((Math.floor((num / 1e7) * 100) / 100).toFixed(2))} Cr`;
     }
     if (num >= 1e5) {
-      // Lakhs
-      return `${trimZeros((num / 1e5)?.toFixed(2))} L`;
+      // Lakhs - truncate to 2 decimals
+      return `${trimZeros((Math.floor((num / 1e5) * 100) / 100).toFixed(2))} L`;
     }
     if (num >= 1e3) {
-      // Thousands (optional)
-      return `${trimZeros((num / 1e3)?.toFixed(2))} K`;
+      // Thousands - truncate to 2 decimals
+      return `${trimZeros((Math.floor((num / 1e3) * 100) / 100).toFixed(2))} K`;
     }
 
     // For smaller values, show standard Indian formatting with up to 2 decimals
