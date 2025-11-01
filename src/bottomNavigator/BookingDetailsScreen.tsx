@@ -48,6 +48,7 @@ import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import {RootState} from '../redux/store';
 import {useAppDispatch} from '../screens/SplashScreen';
 import {getCustomerDetails, getStatementOfAccount} from '../Api/api';
+import {sapApiClient} from '../Api/sapApiClient';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import notifee, {AndroidImportance} from '@notifee/react-native';
@@ -149,6 +150,22 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
 }
 import {useFocusEffect} from '@react-navigation/native';
 import BookingDetailsShimmer from '../components/Shimmer/BookingDetailsShimmer';
+
+// ⚡ Global caches (outside component) - persist across component unmounts/remounts
+// Structure: Object/Record keyed by booking_id (unique identifier per booking)
+// Each entry: { data: T, ts: timestamp, apiStatus: tracking API call success, ttl: custom TTL }
+type CacheEntry<T> = { 
+  data: T; 
+  ts: number;
+  apiStatus?: 'success' | 'partial' | 'fallback';
+  ttl?: number; // Custom TTL in milliseconds
+};
+type StatementCache = Record<string, CacheEntry<any>>;
+type ApplicantsCache = Record<string, CacheEntry<any[]>>;
+
+const globalStatementCache: StatementCache = {};
+const globalApplicantsCache: ApplicantsCache = {};
+const globalInFlightEnhancements: Record<string, Promise<any>> = {};
 
 const BookingDetailsScreen = ({
   route,
@@ -267,6 +284,7 @@ const BookingDetailsScreen = ({
 
   // State for enhanced applicant data with SAP details
   const [enhancedApplicants, setEnhancedApplicants] = useState<any[]>([]);
+  const [isEnhancingApplicants, setIsEnhancingApplicants] = useState(false);
 
   // Debug logging for payment data
   // console.log('🔍 Current sapPaymentDetails state:', sapPaymentDetails);
@@ -618,36 +636,425 @@ const BookingDetailsScreen = ({
     return `${day}/${month}/${year}`;
   };
 
+  // Sanitize possibly dirty names coming from APIs (e.g. "nullnull", "null")
+  const sanitizeName = (raw: any): string => {
+    const str = (raw ?? '').toString().trim();
+    if (!str) return '';
+    const lower = str.toLowerCase();
+    if (lower === 'null' || lower === 'nullnull' || lower === 'undefined') return '';
+    return str.replace(/\s+/g, ' ');
+  };
+
+  // Use global caches (defined outside component to persist across unmounts)
+  // This ensures cached data survives navigation between different bookings
+  const statementCacheRef = { current: globalStatementCache };
+  const applicantsCacheRef = { current: globalApplicantsCache };
+  const inFlightEnhancementsRef = { current: globalInFlightEnhancements };
+
+  // Cache configuration
+  const CACHE_TTL_NORMAL = 5 * 60 * 1000;  // 5 minutes (for successful API calls)
+  const CACHE_TTL_EXTENDED = 30 * 60 * 1000; // 30 minutes (when API fails - reduces retry storm)
+  const CACHE_TTL_MS = CACHE_TTL_NORMAL; // Default TTL for backward compatibility
+  const MAX_CACHE_SIZE = 50; // Maximum entries per cache (prevents unbounded growth)
+
+  // Generate cache key using booking_id as unique identifier
+  // Falls back to documentNumber::salesOffice if booking_id not available
+  const getCacheKey = (bookingIdParam?: string | null, doc?: string, salesOffice?: string | null): string => {
+    if (bookingIdParam) {
+      return bookingIdParam;
+    }
+    // Fallback to composite key if booking_id not available
+    const normalizedSalesOffice = (salesOffice?.toString() || '').trim();
+    return normalizedSalesOffice && doc ? `${doc}::${normalizedSalesOffice}` : (doc || 'unknown');
+  };
+
+  // Get booking cache statistics (for debugging/monitoring)
+  const getBookingCacheStats = () => {
+    const now = Date.now();
+    const stmtKeys = Object.keys(statementCacheRef.current);
+    const appKeys = Object.keys(applicantsCacheRef.current);
+    const activeStmt = stmtKeys.filter(k => {
+      const entry = statementCacheRef.current[k];
+      return entry && (now - entry.ts <= CACHE_TTL_MS);
+    }).length;
+    const activeApp = appKeys.filter(k => {
+      const entry = applicantsCacheRef.current[k];
+      return entry && (now - entry.ts <= CACHE_TTL_MS);
+    }).length;
+    return {
+      statements: { total: stmtKeys.length, active: activeStmt },
+      applicants: { total: appKeys.length, active: activeApp },
+    };
+  };
+
+  // Helpers for timestamped caching with automatic expiry and size limits
+  const setCachedStatement = (key: string, data: any) => {
+    // Enforce max size - remove oldest entries if limit reached
+    const cache = statementCacheRef.current;
+    const keys = Object.keys(cache);
+    if (keys.length >= MAX_CACHE_SIZE && !cache[key]) {
+      // Find oldest entry
+      let oldestKey = keys[0];
+      let oldestTs = cache[oldestKey]?.ts || Infinity;
+      keys.forEach(k => {
+        if (cache[k]?.ts < oldestTs) {
+          oldestTs = cache[k].ts;
+          oldestKey = k;
+        }
+      });
+      delete cache[oldestKey];
+      console.log(`🗑️ [Cache] Removed oldest statement entry to make room: ${oldestKey}`);
+    }
+    
+    cache[key] = { data, ts: Date.now() };
+    const stats = getBookingCacheStats();
+    console.log(`💾 [${key}] Statement cached | Total entries: ${stats.statements.active}/${stats.statements.total} (expires in 5 min)`);
+  };
+
+  const getCachedStatement = (key: string) => {
+    const entry = statementCacheRef.current[key];
+    if (!entry) return null;
+    const age = Date.now() - entry.ts;
+    if (age > CACHE_TTL_MS) {
+      // expired - auto cleanup
+      delete statementCacheRef.current[key];
+      console.log(`⏰ [${key}] Statement cache expired and removed`);
+      return null;
+    }
+    const remainingMinutes = ((CACHE_TTL_MS - age) / (60 * 1000)).toFixed(1);
+    console.log(`✅ [${key}] Statement cache HIT (${remainingMinutes} min remaining)`);
+    return entry.data;
+  };
+
+  const setCachedApplicants = (key: string, list: any[], apiStatus: 'success' | 'partial' | 'fallback' = 'success') => {
+    // Enforce max size - remove oldest entries if limit reached
+    const cache = applicantsCacheRef.current;
+    const keys = Object.keys(cache);
+    if (keys.length >= MAX_CACHE_SIZE && !cache[key]) {
+      // Find oldest entry
+      let oldestKey = keys[0];
+      let oldestTs = cache[oldestKey]?.ts || Infinity;
+      keys.forEach(k => {
+        if (cache[k]?.ts < oldestTs) {
+          oldestTs = cache[k].ts;
+          oldestKey = k;
+        }
+      });
+      delete cache[oldestKey];
+      console.log(`🗑️ [Cache] Removed oldest applicants entry to make room: ${oldestKey}`);
+    }
+    
+    // Use extended TTL for partial/fallback data (30 min vs 5 min)
+    const ttl = apiStatus === 'success' ? CACHE_TTL_NORMAL : CACHE_TTL_EXTENDED;
+    const ttlMinutes = Math.round(ttl / 60000);
+    
+    cache[key] = { data: list, ts: Date.now(), apiStatus, ttl };
+    const stats = getBookingCacheStats();
+    console.log(`💾 [${key}] Cached ${list.length} applicants (${apiStatus}) | Total entries: ${stats.applicants.active}/${stats.applicants.total} (expires in ${ttlMinutes} min)`);
+  };
+
+  const getCachedApplicants = (key: string) => {
+    const entry = applicantsCacheRef.current[key];
+    if (!entry) return null;
+    const age = Date.now() - entry.ts;
+    const ttl = entry.ttl || CACHE_TTL_MS; // Use custom TTL or default
+    if (age > ttl) {
+      // expired - auto cleanup
+      delete applicantsCacheRef.current[key];
+      console.log(`⏰ [${key}] Applicants cache expired and removed`);
+      return null;
+    }
+    const remainingMinutes = ((ttl - age) / (60 * 1000)).toFixed(1);
+    const status = entry.apiStatus || 'legacy';
+    console.log(`✅ [${key}] Applicants cache HIT - ${entry.data.length} applicants (${status}, ${remainingMinutes} min remaining)`);
+    return entry.data;
+  };
+
+  // Sweep expired cache entries (lightweight, called periodically and on access)
+  const sweepCaches = () => {
+    const now = Date.now();
+    const sRef = statementCacheRef.current;
+    const aRef = applicantsCacheRef.current;
+    let expiredStmt = 0;
+    let expiredApp = 0;
+    
+    Object.keys(sRef).forEach(k => {
+      const entry = sRef[k];
+      if (!entry || typeof entry.ts !== 'number') return;
+      if (now - entry.ts > CACHE_TTL_MS) {
+        delete sRef[k];
+        expiredStmt++;
+      }
+    });
+    Object.keys(aRef).forEach(k => {
+      const entry = aRef[k];
+      if (!entry || typeof entry.ts !== 'number') return;
+      if (now - entry.ts > CACHE_TTL_MS) {
+        delete aRef[k];
+        expiredApp++;
+      }
+    });
+    
+    if (expiredStmt > 0 || expiredApp > 0) {
+      const stats = getBookingCacheStats();
+      console.log(`🧹 Cache cleanup: Removed ${expiredStmt} statements, ${expiredApp} applicants | Active: ${stats.statements.active} statements, ${stats.applicants.active} applicants`);
+    }
+  };
+
+  // Clear bad/incomplete caches (1 applicant with empty name, or fallback status)
+  const clearBadCaches = () => {
+    const aRef = applicantsCacheRef.current;
+    let clearedCount = 0;
+    
+    Object.keys(aRef).forEach(k => {
+      const entry = aRef[k];
+      if (!entry) return;
+      
+      // Identify bad cache: 1 applicant with empty/null name, or fallback status
+      const isBadCache = 
+        (entry.data.length === 1 && 
+        (!entry.data[0]?.sapName || entry.data[0]?.sapName === '')) ||
+        entry.apiStatus === 'fallback';
+      
+      if (isBadCache) {
+        delete aRef[k];
+        clearedCount++;
+        console.log(`🗑️ [${k}] Cleared bad cache (${entry.data.length} applicants, status: ${entry.apiStatus || 'unknown'})`);
+      }
+    });
+    
+    if (clearedCount > 0) {
+      console.log(`🧹 Cleared ${clearedCount} bad cache entries`);
+    }
+  };
+
+  // ⚡ Circuit Breaker Pattern - Track API failures per endpoint/salesOffice
+  const apiCircuitBreakerRef = useRef<Record<string, { failures: number; openUntil: number; lastError?: string }>>({});
+  
+  const isCircuitOpen = (key: string): boolean => {
+    const state = apiCircuitBreakerRef.current[key];
+    if (!state) return false;
+    
+    const isOpen = state.failures >= 3 && Date.now() < state.openUntil;
+    if (isOpen) {
+      const remainingMs = state.openUntil - Date.now();
+      const remainingMin = Math.ceil(remainingMs / 60000);
+      console.log(`🚫 [${key}] Circuit breaker OPEN - Skipping API call (${remainingMin} min remaining, last error: ${state.lastError || 'N/A'})`);
+    }
+    return isOpen;
+  };
+  
+  const recordApiFailure = (key: string, error: string) => {
+    const current = apiCircuitBreakerRef.current[key] || { failures: 0, openUntil: 0 };
+    current.failures++;
+    current.lastError = error;
+    
+    if (current.failures >= 3) {
+      // Open circuit for 10 minutes after 3 consecutive failures
+      current.openUntil = Date.now() + (10 * 60 * 1000);
+      console.warn(`⚠️ [${key}] Circuit breaker OPENED - ${current.failures} consecutive failures, will skip API calls for 10 min`);
+    }
+    
+    apiCircuitBreakerRef.current[key] = current;
+  };
+  
+  const recordApiSuccess = (key: string) => {
+    const current = apiCircuitBreakerRef.current[key];
+    if (current) {
+      // Reset circuit on success
+      if (current.failures > 0) {
+        console.log(`✅ [${key}] Circuit breaker RESET - API call succeeded after ${current.failures} previous failures`);
+      }
+      delete apiCircuitBreakerRef.current[key];
+    }
+  };
+
+  // Automatic cache cleanup every 1 minute (lightweight)
+  useEffect(() => {
+    const cleanupInterval = setInterval(() => {
+      sweepCaches();
+      clearBadCaches();  // Also clear bad caches periodically
+    }, 60 * 1000); // Run cleanup every minute
+
+    return () => clearInterval(cleanupInterval);
+  }, []);
+
+  // Retry mechanism for failed API calls with progressive delay
+  const retryApiCall = async <T,>(
+    apiCall: () => Promise<T>,
+    apiName: string,
+    maxRetries: number = 3,
+    delayMs: number = 1000
+  ): Promise<T | null> => {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        console.log(`🔄 [${apiName}] Attempt ${attempt}/${maxRetries}`);
+        const result = await apiCall();
+        console.log(`✅ [${apiName}] Success on attempt ${attempt}`);
+        return result;
+      } catch (error: any) {
+        console.error(`❌ [${apiName}] Attempt ${attempt}/${maxRetries} failed:`, error.message);
+        
+        if (attempt < maxRetries) {
+          const waitTime = delayMs * attempt; // Progressive delay: 1s, 2s, 3s
+          console.log(`⏳ [${apiName}] Waiting ${waitTime}ms before retry...`);
+          await new Promise(resolve => setTimeout(resolve, waitTime));
+        } else {
+          console.error(`❌ [${apiName}] All ${maxRetries} attempts failed`);
+          return null;
+        }
+      }
+    }
+    return null;
+  };
+
   // Function to enhance applicant data with SAP details
   const enhanceApplicantData = async (applicantDataArray: any[]) => {
+    const enhancementKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+    
+    // Check if enhancement is already in progress for this booking
+    if (enhancementKey in inFlightEnhancementsRef.current) {
+      console.log(`⏳ [${enhancementKey}] Enhancement already in progress - reusing existing call`);
+      return inFlightEnhancementsRef.current[enhancementKey];
+    }
+    
+    console.log(`🔄 [${booking_id || `${documentNumber}::${finalSalesOffice}`}] Starting enhancement - Applicants: ${applicantDataArray.length}`);
+    setIsEnhancingApplicants(true); // Show loading state during retries
+    
+    // cancellation flag to avoid state updates after navigation/instance switch
+    let isCancelled = false;
+    const cancelToken = { cancel: () => { isCancelled = true; } };
+
+    // register cleanup
+    // Note: caller (useEffect) should return this cancel function to ensure cleanup
+
     if (!documentNumber || !applicantDataArray.length) {
-      setEnhancedApplicants(
-        applicantDataArray.map(app => ({
-          ...app,
-          sales_document: documentNumber,
-        })),
-      );
+      const basic = applicantDataArray.map(app => ({
+        ...app,
+        name: sanitizeName(app?.name),
+        sapName: sanitizeName((app as any)?.sapName),
+        sales_document: documentNumber,
+      }));
+      if (!isCancelled) setEnhancedApplicants(basic);
       return;
     }
 
-    try {
+    // Create and register the enhancement promise
+    const enhancementPromise = (async () => {
+      try {
+      sweepCaches();
+      
+      // Check cache FIRST - if valid cached applicants exist, use them and skip all API calls
+      const cacheKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+      const cachedApplicants = booking_id ? getCachedApplicants(cacheKey) : null;
+      if (cachedApplicants && cachedApplicants.length > 0) {
+        console.log(`⚡ [${booking_id || cacheKey}] Using cached applicants - skipping API calls`);
+        if (!isCancelled) {
+          setEnhancedApplicants(cachedApplicants);
+          setIsEnhancingApplicants(false); // Hide loading - using cache
+        }
+        return cancelToken; // Early return - skip all enhancement and API calls
+      }
       // console.log('🔄 Enhancing applicant data with SAP details...');
       // console.log('📊 Original applicant data:', applicantDataArray);
 
-      // Use sapStatementData from Redux if available, otherwise fetch directly
+      // Use sapStatementData from Redux if available, otherwise fetch directly (or cached)
       let statementData;
-      if (
-        sapStatementData &&
-        sapStatementData.salesDocument === documentNumber
-      ) {
-        // console.log('📋 Using cached SAP statement data from Redux');
-        // console.log('📋 Redux sapStatementData structure:', sapStatementData);
+      
+      // Normalize salesOffice values for comparison (trim, convert to string)
+      const normalizeSalesOffice = (val: any): string => {
+        return (val?.toString() || '').trim();
+      };
+      
+      const normalizedFinalSalesOffice = normalizeSalesOffice(finalSalesOffice);
+      const normalizedReduxSalesOffice = sapStatementData ? normalizeSalesOffice((sapStatementData as any)?.salesOffice) : '';
+      const salesDocumentMatches = sapStatementData?.salesDocument === documentNumber;
+      const salesOfficeMatches = normalizedReduxSalesOffice === normalizedFinalSalesOffice;
+      
+      console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Redux statement check:`, {
+        hasRedux: !!sapStatementData,
+        salesDocumentMatches,
+        reduxSalesOffice: normalizedReduxSalesOffice,
+        expectedSalesOffice: normalizedFinalSalesOffice,
+        salesOfficeMatches,
+      });
+
+      // Use cache key based on booking_id
+      const statementCacheKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+      
+      // Priority 1: Redux data (ONLY if BOTH salesDocument AND salesOffice match)
+      if (sapStatementData && salesDocumentMatches && salesOfficeMatches) {
+        console.log(`✅ [${documentNumber}::${finalSalesOffice}] Using Redux statement data (perfect match)`);
         statementData = sapStatementData;
+        // Cache with composite key for future lookups
+        setCachedStatement(statementCacheKey, sapStatementData);
       } else {
-        // console.log('📋 Fetching fresh SAP statement data');
-        const statementResponse = await getStatementOfAccount(documentNumber);
-        statementData = statementResponse.d;
-        // console.log('📋 Fresh API statement data structure:', statementData);
+        // Log why Redux data was rejected
+        if (sapStatementData && salesDocumentMatches && !salesOfficeMatches) {
+          console.log(`⏭️ [${documentNumber}::${finalSalesOffice}] Skipping Redux data - salesOffice mismatch (Redux="${normalizedReduxSalesOffice}" vs Expected="${normalizedFinalSalesOffice}")`);
+        }
+        // Priority 2: Check in-memory cache (using composite key)
+        const cachedStatement = getCachedStatement(statementCacheKey);
+        if (cachedStatement) {
+          const cachedSalesOffice = normalizeSalesOffice((cachedStatement as any)?.salesOffice);
+          const cachedMatchesOffice = cachedSalesOffice === normalizedFinalSalesOffice || !cachedSalesOffice;
+          
+          if (cachedMatchesOffice || cachedStatement.salesDocument === documentNumber) {
+            console.log(`✅ [${documentNumber}::${finalSalesOffice}] Using cached statement - skipping API call`);
+            statementData = cachedStatement;
+            // Background refresh (don't await - non-blocking)
+            sapApiClient.getStatementOfAccount(documentNumber, finalSalesOffice)
+              .then(resp => {
+                console.log(`♻️ [${documentNumber}::${finalSalesOffice}] Background refresh of statement succeeded`);
+                setCachedStatement(statementCacheKey, resp);
+              })
+              .catch(err => {
+                console.warn(`⚠️ [${documentNumber}::${finalSalesOffice}] Background refresh failed:`, err.message);
+              });
+          } else {
+            console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Cached statement salesOffice mismatch, fetching fresh...`);
+            statementData = null;
+          }
+        }
+        
+        // Priority 3: Fetch fresh from API (only if cache miss and circuit not open)
+        if (!statementData) {
+          const circuitKey = `stmt_${finalSalesOffice}`;
+          
+          // Check circuit breaker before making API call
+          if (isCircuitOpen(circuitKey)) {
+            console.log(`⏭️ [${documentNumber}::${finalSalesOffice}] Skipping Statement API call - circuit breaker open`);
+            statementData = null;
+          } else {
+            console.log(`📋 [${documentNumber}::${finalSalesOffice}] Cache miss - fetching fresh SAP statement data...`);
+            const statementResponse = await retryApiCall(
+              () => sapApiClient.getStatementOfAccount(documentNumber, finalSalesOffice),
+              `stmt_${documentNumber}_${finalSalesOffice}`,
+              3,
+              1000
+            );
+
+            if (statementResponse) {
+              statementData = statementResponse;
+              setCachedStatement(statementCacheKey, statementData);
+              console.log(`✅ [${documentNumber}::${finalSalesOffice}] Statement API SUCCESS - will cache results`);
+              recordApiSuccess(circuitKey);
+            } else {
+              statementData = null;
+              console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Statement API FAILED after 3 retries - will NOT cache`);
+              recordApiFailure(circuitKey, 'Statement API failed after retries');
+            }
+          }
+          
+          // Last resort fallback: Use mismatched Redux data if API failed/skipped
+          if (!statementData && sapStatementData && salesDocumentMatches) {
+            console.warn(`🔄 [${documentNumber}::${finalSalesOffice}] FALLBACK: Using mismatched Redux data as last resort (Redux salesOffice="${normalizedReduxSalesOffice}")`);
+            statementData = sapStatementData;
+            // Don't cache - this is emergency fallback only
+          } else if (!statementData) {
+            console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Will use fallback co-applicants from bookingDetails`);
+          }
+        }
       }
 
       // console.log('📋 Final statement data to use:', statementData);
@@ -656,30 +1063,45 @@ const BookingDetailsScreen = ({
 
       // Process main applicant (first in array) - also fetch main applicant details
       if (applicantDataArray[0]) {
-        // console.log('🔄 Processing main applicant...');
-        // console.log('🔄 Original main applicant data:', applicantDataArray[0]);
-        // console.log('🔄 Available statement data fields:', Object.keys(statementData));
-        // console.log('🔄 customerID from statement:', statementData.customerID);
-        // console.log('🔄 customerName from statement:', statementData.customerName);
+        console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Processing main applicant...`);
+        console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Has statementData: ${!!statementData}`);
 
         // Check if we have customerID to fetch details
-        if (statementData.customerID && statementData.customerID !== 'N/A') {
-          // console.log('🔄 Fetching details for main applicant:', statementData.customerID);
+        if (statementData?.customerID && statementData.customerID !== 'N/A') {
+          console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Fetching details for main applicant: ${statementData.customerID}`);
 
           try {
             // Fetch main applicant details using CustomerDetails API
-            const mainCustomerDetails = await getCustomerDetails(
-              statementData.customerID,
-              statementData.salesOffice,
+            const salesOfficeForMain = ((statementData?.salesOffice || finalSalesOffice || '')?.toString().trim()) || '';
+            const mainCustomerDetails = await retryApiCall(
+              () => getCustomerDetails(statementData.customerID, salesOfficeForMain),
+              `cust_main_${statementData.customerID}_${salesOfficeForMain}`,
+              3,
+              1000
             );
-            const mainSapData = mainCustomerDetails.d;
 
-            // console.log('✅ Main applicant details fetched:', mainSapData);
+            if (!mainCustomerDetails) {
+              console.warn(`⚠️ [${documentNumber}::${finalSalesOffice}] Main applicant CustomerDetails failed after 3 retries, using basic data`);
+              // Fallback to basic data
+              const fallbackMainApplicant = {
+                ...applicantDataArray[0],
+                sapName: sanitizeName(applicantDataArray[0]?.name),
+                role: applicantDataArray[0].role || 'Main Applicant',
+                sales_document: documentNumber,
+              };
+              if (fallbackMainApplicant.sapName) {
+                enhanced.push(fallbackMainApplicant);
+              }
+              // Continue to co-applicants processing
+            } else {
+              const mainSapData = mainCustomerDetails.d;
+
+              console.log(`✅ [${documentNumber}::${finalSalesOffice}] Main applicant details fetched successfully`);
 
             const enhancedMainApplicant = {
               ...applicantDataArray[0],
               role: applicantDataArray[0].role || 'Main Applicant',
-              sapName: mainSapData.Name,
+              sapName: sanitizeName(mainSapData?.Name),
               sapDob: mainSapData.DateOfBirth,
               sapMobile: mainSapData.Phone,
               sapEmail: mainSapData.Email,
@@ -690,33 +1112,43 @@ const BookingDetailsScreen = ({
               customerId: statementData.customerID,
             };
 
-            enhanced.push(enhancedMainApplicant);
-            // console.log('✅ Enhanced main applicant:', enhancedMainApplicant);
+              enhanced.push(enhancedMainApplicant);
+              console.log(`✅ [${documentNumber}::${finalSalesOffice}] Enhanced main applicant added`);
+            }
           } catch (error) {
-            console.error('❌ Error fetching main applicant details:', error);
+            console.error(`❌ [${documentNumber}::${finalSalesOffice}] Error in main applicant processing:`, error);
             // Fallback to basic data
             const fallbackMainApplicant = {
               ...applicantDataArray[0],
-              sapName: statementData.customerName || statementData.CustomerName,
+              sapName: sanitizeName(
+                statementData?.customerName || (statementData as any)?.CustomerName || applicantDataArray[0]?.name,
+              ),
               role: applicantDataArray[0].role || 'Main Applicant',
               sales_document: documentNumber,
-              customerId: statementData.customerID,
+              customerId: statementData?.customerID,
             };
-            enhanced.push(fallbackMainApplicant);
-            // console.log('⚠️ Fallback main applicant:', fallbackMainApplicant);
+            if (fallbackMainApplicant.sapName) {
+              enhanced.push(fallbackMainApplicant);
+            }
+            console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Using fallback main applicant`);
           }
         } else {
-          // console.log('⚠️ No customerID available, using basic data');
-          // No customerID available, use basic data
+          console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] No customerID available (or no statementData), using basic data from bookingDetails`);
+          // No customerID available or no statementData, use basic data from bookingDetails
           const basicMainApplicant = {
             ...applicantDataArray[0],
-            sapName: statementData.customerName || statementData.CustomerName,
+            sapName: sanitizeName(
+              statementData?.customerName || 
+              (statementData as any)?.CustomerName || 
+              applicantDataArray[0]?.name || 
+              ''
+            ),
             role: applicantDataArray[0].role || 'Main Applicant',
             sales_document: documentNumber,
-            customerId: statementData.customerID,
+            customerId: statementData?.customerID,
           };
           enhanced.push(basicMainApplicant);
-          // console.log('⚠️ Basic main applicant (no customerID):', basicMainApplicant);
+          console.log(`✅ [${documentNumber}::${finalSalesOffice}] Basic main applicant added (no customerID)`);
         }
       }
 
@@ -727,51 +1159,135 @@ const BookingDetailsScreen = ({
       // console.log('🔍 coApplicant2ID:', statementData.coApplicant2ID);
       // console.log('🔍 coApplicant2:', statementData.coApplicant2);
 
+      // Debug log statement data for Hyderabad instance
+      console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Statement data check:`, {
+        hasStatement: !!statementData,
+        salesDocument: statementData?.salesDocument || (statementData as any)?.SalesDocument,
+        salesOffice: (statementData as any)?.salesOffice || (statementData as any)?.SalesOffice,
+        expectedDocument: documentNumber,
+        expectedSalesOffice: finalSalesOffice,
+        // Check both lowercase (Redux) and uppercase (direct API) field names
+        co1ID_lower: statementData?.coApplicant1ID,
+        co1ID_upper: (statementData as any)?.CoApplicant1ID,
+        co1Name_lower: statementData?.coApplicant1,
+        co1Name_upper: (statementData as any)?.CoApplicant1,
+        co2ID_lower: statementData?.coApplicant2ID,
+        co2ID_upper: (statementData as any)?.CoApplicant2ID,
+        co2Name_lower: statementData?.coApplicant2,
+        co2Name_upper: (statementData as any)?.CoApplicant2,
+      });
+
+      // Check bookingDetails for co-applicants if statementData is missing or has no co-applicant IDs
+      console.log(`🔍 [${documentNumber}::${finalSalesOffice}] BookingDetails applicants:`, {
+        totalApplicants: applicantDataArray.length,
+        applicants: applicantDataArray.map((app, idx) => ({
+          index: idx,
+          role: app.role,
+          name: app.name,
+          sanitizedName: sanitizeName(app.name),
+        })),
+      });
+
+      // Extract co-applicant IDs - handle both lowercase (Redux) and uppercase (direct API) field names
+      const getCoApplicantField = (fieldNameLower: string, fieldNameUpper: string) => {
+        return (statementData as any)?.[fieldNameLower] || (statementData as any)?.[fieldNameUpper] || '';
+      };
+
       const coApplicantIds = [
         {
-          id: statementData?.coApplicant1ID,
-          name: statementData?.coApplicant1,
+          id: getCoApplicantField('coApplicant1ID', 'CoApplicant1ID').toString().trim(),
+          name: getCoApplicantField('coApplicant1', 'CoApplicant1').toString().trim(),
           role: 'Co-Applicant 1',
         },
         {
-          id: statementData?.coApplicant2ID,
-          name: statementData?.coApplicant2,
+          id: getCoApplicantField('coApplicant2ID', 'CoApplicant2ID').toString().trim(),
+          name: getCoApplicantField('coApplicant2', 'CoApplicant2').toString().trim(),
           role: 'Co-Applicant 2',
         },
         {
-          id: statementData?.coApplicant3ID,
-          name: statementData?.coApplicant3,
+          id: getCoApplicantField('coApplicant3ID', 'CoApplicant3ID').toString().trim(),
+          name: getCoApplicantField('coApplicant3', 'CoApplicant3').toString().trim(),
           role: 'Co-Applicant 3',
         },
         {
-          id: statementData?.coApplicant4ID,
-          name: statementData?.coApplicant4,
+          id: getCoApplicantField('coApplicant4ID', 'CoApplicant4ID').toString().trim(),
+          name: getCoApplicantField('coApplicant4', 'CoApplicant4').toString().trim(),
           role: 'Co-Applicant 4',
         },
         {
-          id: statementData?.coApplicant5ID,
-          name: statementData?.coApplicant5,
+          id: getCoApplicantField('coApplicant5ID', 'CoApplicant5ID').toString().trim(),
+          name: getCoApplicantField('coApplicant5', 'CoApplicant5').toString().trim(),
           role: 'Co-Applicant 5',
         },
         {
-          id: statementData?.coApplicant6ID,
-          name: statementData?.coApplicant6,
+          id: getCoApplicantField('coApplicant6ID', 'CoApplicant6ID').toString().trim(),
+          name: getCoApplicantField('coApplicant6', 'CoApplicant6').toString().trim(),
           role: 'Co-Applicant 6',
         },
       ];
 
-      // console.log('🔍 Co-applicant IDs found:', coApplicantIds);
-      // console.log('🔍 Co-applicants with valid IDs:', coApplicantIds.filter(ca => ca.id && ca.id.trim() !== ''));
+      const validIds = coApplicantIds.filter(ca => ca.id && ca.id !== '');
+      console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Valid co-applicant IDs from statement: ${validIds.length}`, validIds.map(ca => ({ id: ca.id, name: ca.name })));
+
+      // Fallback: If no co-applicant IDs from statement and we have applicants in bookingDetails (index > 0), use those
+      if (validIds.length === 0 && applicantDataArray.length > 1) {
+        console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] No co-applicant IDs from statement, checking bookingDetails applicants (${applicantDataArray.length - 1} found)`);
+        const fallbackCoApplicants = applicantDataArray.slice(1).map((app, idx) => {
+          const sanitizedName = sanitizeName(app?.name);
+          if (sanitizedName && sanitizedName !== '-') {
+            return {
+              id: app?.adhaar || app?.pan || '', // Use aadhar/pan as ID if available
+              name: sanitizedName,
+              role: app?.role || `Co-Applicant ${idx + 1}`,
+              fromBookingDetails: true,
+            };
+          }
+          return null;
+        }).filter((ca): ca is NonNullable<typeof ca> => ca !== null);
+
+        if (fallbackCoApplicants.length > 0) {
+          console.log(`✅ [${documentNumber}::${finalSalesOffice}] Using ${fallbackCoApplicants.length} co-applicants from bookingDetails fallback`);
+          // Add these to coApplicantIds array for processing
+          coApplicantIds.push(...fallbackCoApplicants);
+        } else {
+          console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] No valid co-applicants found in bookingDetails fallback either`);
+        }
+      }
 
       for (const coApplicant of coApplicantIds) {
-        if (coApplicant.id && coApplicant.id.trim() !== '') {
-          // console.log(`🔄 Fetching details for co-applicant: ${coApplicant.id} (${coApplicant.name})`);
+        // If this is a fallback co-applicant (no ID), just add it directly
+        if ((coApplicant as any).fromBookingDetails && !coApplicant.id) {
+          console.log(`📝 [${documentNumber}::${finalSalesOffice}] Adding fallback co-applicant without SAP fetch: ${coApplicant.name}`);
+          const fallbackCoApplicant = {
+            role: coApplicant.role,
+            sapName: sanitizeName(coApplicant.name),
+            sales_document: documentNumber,
+          };
+          if (fallbackCoApplicant.sapName) {
+            enhanced.push(fallbackCoApplicant);
+            console.log(`✅ [${documentNumber}::${finalSalesOffice}] Added fallback co-applicant: ${coApplicant.role} - ${fallbackCoApplicant.sapName}`);
+          }
+          continue;
+        }
+
+        if (coApplicant.id && coApplicant.id !== '') {
+          console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Fetching co-applicant: ${coApplicant.id} (${coApplicant.name || 'no name'})`);
 
           try {
-            const customerDetails = await getCustomerDetails(
-              coApplicant.id,
-              statementData.salesOffice,
+            const salesOfficeForFetch = ((statementData?.salesOffice || finalSalesOffice || '')?.toString().trim()) || '';
+            console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Using salesOffice for co-applicant fetch: "${salesOfficeForFetch}"`);
+            const customerDetails = await retryApiCall(
+              () => getCustomerDetails(coApplicant.id, salesOfficeForFetch),
+              `cust_${coApplicant.id}_${salesOfficeForFetch}`,
+              3,
+              1000
             );
+
+            if (!customerDetails) {
+              console.error(`❌ [${documentNumber}::${finalSalesOffice}] CustomerDetails failed after 3 retries for co-applicant ${coApplicant.id}, skipping`);
+              continue;
+            }
+
             const sapData = customerDetails.d;
 
             // console.log(`✅ Co-applicant details fetched for ${coApplicant.id}:`, sapData);
@@ -788,7 +1304,7 @@ const BookingDetailsScreen = ({
             const enhancedCoApplicant = {
               ...originalApplicant,
               role: coApplicant.role,
-              sapName: sapData.Name,
+              sapName: sanitizeName(sapData?.Name),
               sapDob: sapData.DateOfBirth,
               sapMobile: sapData.Phone,
               sapEmail: sapData.Email,
@@ -798,8 +1314,12 @@ const BookingDetailsScreen = ({
               sales_document: documentNumber,
               coApplicantId: coApplicant.id,
             };
-
-            enhanced.push(enhancedCoApplicant);
+            if (enhancedCoApplicant.sapName) {
+              enhanced.push(enhancedCoApplicant);
+              console.log(`✅ [${documentNumber}::${finalSalesOffice}] Added co-applicant: ${coApplicant.role} - ${enhancedCoApplicant.sapName}`);
+            } else {
+              console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Skipping co-applicant with empty name after sanitize: ${coApplicant.id}`);
+            }
             // console.log(`✅ Enhanced co-applicant ${coApplicant.role}:`, enhancedCoApplicant);
           } catch (error) {
             console.error(
@@ -815,60 +1335,141 @@ const BookingDetailsScreen = ({
             const fallbackCoApplicant = {
               ...originalApplicant,
               role: coApplicant.role,
-              sapName: coApplicant.name,
+              sapName: sanitizeName(coApplicant.name),
               sales_document: documentNumber,
               coApplicantId: coApplicant.id,
             };
-
-            enhanced.push(fallbackCoApplicant);
+            if (fallbackCoApplicant.sapName) {
+              enhanced.push(fallbackCoApplicant);
+            } else {
+              console.log('⚠️ Skipping co-applicant fallback with empty name:', coApplicant.id);
+            }
             // console.log(`⚠️ Fallback co-applicant ${coApplicant.role}:`, fallbackCoApplicant);
           }
         }
       }
 
-      // console.log('🎉 Final enhanced applicants:', enhanced);
-      setEnhancedApplicants(enhanced);
-    } catch (error) {
-      console.error('❌ Error enhancing applicant data:', error);
-      setEnhancedApplicants(
-        applicantDataArray.map(app => ({
+      // Deduplicate by role+name and log duplicates
+      const dedupeMap = new Map<string, any>();
+      const dupCount: Record<string, number> = {};
+      for (const ap of enhanced) {
+        const key = `${ap.role || ''}::${ap.sapName || ap.name || ''}`;
+        if (dedupeMap.has(key)) {
+          dupCount[key] = (dupCount[key] || 1) + 1;
+        } else {
+          dedupeMap.set(key, ap);
+          dupCount[key] = 1;
+        }
+      }
+      const deduped = Array.from(dedupeMap.values());
+      const dupSummary = Object.entries(dupCount)
+        .filter(([_, c]) => c > 1)
+        .map(([k, c]) => `${k}: ${c}`);
+      if (dupSummary.length) console.log(`👥 [${documentNumber}::${finalSalesOffice}] Applicant duplicates merged =>`, dupSummary.join(', '));
+
+      console.log(`✅ [${documentNumber}::${finalSalesOffice}] Enhancement complete - Total applicants: ${deduped.length} (Main: 1, Co-applicants: ${deduped.length - 1})`);
+      // console.log('🎉 Final enhanced applicants:', deduped);
+      if (!isCancelled) setEnhancedApplicants(deduped);
+      
+      // Smart caching: Only cache if Statement API succeeded (has valid statementData)
+      // This prevents failed API calls from caching incomplete/bad data
+      if (booking_id && statementData) {
+        const cacheKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+        const existingCache = applicantsCacheRef.current[cacheKey];
+        const existingCount = existingCache?.data?.length || 0;
+        const newCount = deduped.length;
+        
+        if (newCount >= existingCount) {
+          setCachedApplicants(cacheKey, deduped, 'success');
+          if (newCount > existingCount && existingCount > 0) {
+            console.log(`📈 [${cacheKey}] Cache updated with better data: ${existingCount} → ${newCount} applicants`);
+          }
+        } else {
+          console.log(`🛡️ [${cacheKey}] Preserving better cache: Existing ${existingCount} applicants > New ${newCount} applicants (skipping cache overwrite)`);
+        }
+      } else if (booking_id && !statementData) {
+        const cacheKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+        console.log(`⚠️ [${cacheKey}] NOT caching - Statement API failed, will retry on next visit (${deduped.length} applicants available as fallback)`);
+      }
+      } catch (error) {
+        console.error(`❌ [${documentNumber}::${finalSalesOffice}] Error enhancing applicant data:`, error);
+        // Try to recover from cache on error
+        const cacheKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+        const cachedApplicants = booking_id ? getCachedApplicants(cacheKey) : null;
+        if (cachedApplicants && cachedApplicants.length > 0) {
+          console.log(`♻️ [${documentNumber}::${finalSalesOffice}] Recovered ${cachedApplicants.length} applicants from cache after error`);
+          if (!isCancelled) setEnhancedApplicants(cachedApplicants);
+          return cancelToken;
+        }
+        const fallback = applicantDataArray.map(app => ({
           ...app,
+          name: sanitizeName(app?.name),
+          sapName: sanitizeName((app as any)?.sapName),
           sales_document: documentNumber,
-        })),
-      );
-    }
+        }));
+        if (!isCancelled) setEnhancedApplicants(fallback);
+      } finally {
+        // Clean up in-flight tracker
+        delete inFlightEnhancementsRef.current[enhancementKey];
+        setIsEnhancingApplicants(false); // Hide loading state
+      }
+      return cancelToken;
+    })();
+    
+    // Register the promise to prevent duplicate calls
+    inFlightEnhancementsRef.current[enhancementKey] = enhancementPromise;
+    
+    return enhancementPromise;
   };
 
   // Effect to enhance applicant data when booking details are available
   useEffect(() => {
-    // console.log('🔄 useEffect triggered for applicant data enhancement');
-    // console.log('🔄 bookingDetails?.booking_data?.applicants:', bookingDetails?.booking_data?.applicants);
-    // console.log('🔄 documentNumber:', documentNumber);
-    // console.log('🔄 sapStatementData:', sapStatementData);
-
     const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
-    // console.log('🔄 applicantDataArray:', applicantDataArray);
-    // console.log('🔄 applicantDataArray.length:', applicantDataArray.length);
 
     if (documentNumber && applicantDataArray.length > 0) {
-      // console.log('🚀 Triggering applicant data enhancement...');
-      enhanceApplicantData(applicantDataArray);
+      clearBadCaches();  // Clear bad caches first
+      sweepCaches();
+      
+      // Check cache FIRST using booking_id as unique key
+      const cacheKey = getCacheKey(booking_id, documentNumber, finalSalesOffice);
+      const cached = getCachedApplicants(cacheKey);
+      
+      if (cached && cached.length > 0) {
+        // Valid cache exists - use it and skip enhancement/API calls
+        const stats = getBookingCacheStats();
+        console.log(`⚡ [${booking_id || cacheKey}] Using cached applicants - skipping enhancement | Cache: ${stats.applicants.active} active entries`);
+        setEnhancedApplicants(cached);
+        setIsEnhancingApplicants(false); // Hide loading - using cache
+        return; // Early return - don't trigger enhancement
+      }
+      
+      // No valid cache - trigger enhancement (which will check cache internally too)
+      const stats = getBookingCacheStats();
+      console.log(`🔄 [${booking_id || cacheKey}] Cache MISS - triggering enhancement | Cache: ${stats.applicants.active} active entries`);
+      let token: any;
+      enhanceApplicantData(applicantDataArray).then(t => (token = t));
+      return () => {
+        if (token && typeof token.cancel === 'function') token.cancel();
+      };
     } else if (applicantDataArray.length > 0) {
       // console.log('⚠️ No documentNumber but have applicants, using basic data');
       // If no documentNumber but we have applicants, just add the document number
-      setEnhancedApplicants(
-        applicantDataArray.map(app => ({
-          ...app,
-          sales_document: documentNumber,
-        })),
-      );
+      const basic = applicantDataArray.map(app => ({
+        ...app,
+        name: sanitizeName(app?.name),
+        sapName: sanitizeName((app as any)?.sapName),
+        sales_document: documentNumber,
+      }));
+      setEnhancedApplicants(basic);
     } else {
       // console.log('⏳ Waiting for booking details or document number...');
       setEnhancedApplicants([]);
     }
   }, [
+    booking_id, // Primary cache key - triggers re-evaluation when switching bookings
     bookingDetails?.booking_data?.applicants,
     documentNumber,
+    finalSalesOffice,
     sapStatementData,
   ]);
 
@@ -1991,19 +2592,28 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
               </View>
             )}
 
-            {enhancedApplicants.map((applicant: any, index: number) => (
-              <ApplicantCard
-                key={index}
-                data={applicant}
-                label={applicant?.role}
-                name={applicant?.sapName || applicant?.name || '-'}
-                icon={
-                  index % 2 === 0
-                    ? Imagepath.BLUE_PERSON_SVG
-                    : Imagepath.ORANGE_PERSON_SVG
-                }
-              />
-            ))}
+            {isEnhancingApplicants ? (
+              <View style={{padding: 16}}>
+                <BaseText style={{color: colors.text, marginBottom: 8}}>
+                  Loading applicant details...
+                </BaseText>
+                <ActivityIndicator size="small" color={colors.primary} />
+              </View>
+            ) : (
+              enhancedApplicants.map((applicant: any, index: number) => (
+                <ApplicantCard
+                  key={index}
+                  data={applicant}
+                  label={applicant?.role}
+                  name={applicant?.sapName || applicant?.name || '-'}
+                  icon={
+                    index % 2 === 0
+                      ? Imagepath.BLUE_PERSON_SVG
+                      : Imagepath.ORANGE_PERSON_SVG
+                  }
+                />
+              ))
+            )}
             <View style={styles.infoCard}>
               <View style={styles.tabsContainer}>
                 {['Booking Details', 'Documents', 'Payment Plan'].map(
