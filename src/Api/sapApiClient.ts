@@ -483,11 +483,15 @@ class SAPAPIClient {
         const axiosInstance = this.createAxiosInstance(salesOffice);
         const response = await axiosInstance.get(url);
         
-        // console.log(`✅ SAP Customer Details Response [${instance}]:`, {
-        //   status: response.status,
-        //   customerId,
-        //   dataKeys: Object.keys(response.data || {})
-        // });
+        console.log(`✅ SAP Customer Details Response [${instance}]:`, {
+          status: response.status,
+          customerId,
+          dataKeys: Object.keys(response.data || {}),
+          dKeys: response.data?.d ? Object.keys(response.data.d) : [],
+          hasData: !!response.data,
+          hasD: !!response.data?.d,
+        });
+        console.log(`🔍 SAP Customer Details Full Response Data:`, response.data);
         
         return response.data;
       },

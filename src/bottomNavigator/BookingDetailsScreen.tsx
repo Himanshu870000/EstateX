@@ -928,7 +928,7 @@ const BookingDetailsScreen = ({
     }
   };
 
-  // Clear bad/incomplete caches (1 applicant with empty name, or fallback status)
+  // Clear bad/incomplete caches (1 applicant with empty name, fallback status, or incomplete main applicant)
   const clearBadCaches = () => {
     const aRef = applicantsCacheRef.current;
     let clearedCount = 0;
@@ -937,21 +937,69 @@ const BookingDetailsScreen = ({
       const entry = aRef[k];
       if (!entry) return;
       
-      // Identify bad cache: 1 applicant with empty/null name, or fallback status
+      // Identify bad cache:
+      // 1. Single applicant with empty name
+      // 2. Fallback status
+      // 3. Main applicant (index 0) missing SAP details (sapDob, sapMobile, sapEmail all undefined)
+      const mainApplicant = entry.data[0];
+      const mainApplicantIncomplete = mainApplicant && 
+        !mainApplicant.sapDob && 
+        !mainApplicant.sapMobile && 
+        !mainApplicant.sapEmail &&
+        !mainApplicant.sapAdhaar &&
+        !mainApplicant.sapPan;
+      
       const isBadCache = 
         (entry.data.length === 1 && 
         (!entry.data[0]?.sapName || entry.data[0]?.sapName === '')) ||
-        entry.apiStatus === 'fallback';
+        entry.apiStatus === 'fallback' ||
+        mainApplicantIncomplete; // ← New validation
       
       if (isBadCache) {
         delete aRef[k];
+        // Also delete from disk
+        if (typeof deleteFromDisk === 'function') {
+          try {
+            deleteFromDisk(`applicants_${k}`);
+          } catch (err) {}
+        }
         clearedCount++;
-        console.log(`🗑️ [${k}] Cleared bad cache (${entry.data.length} applicants, status: ${entry.apiStatus || 'unknown'})`);
+        const reason = mainApplicantIncomplete ? 'incomplete main applicant SAP data' : 
+                      entry.apiStatus === 'fallback' ? 'fallback status' : 'empty name';
+        console.log(`🗑️ [${k}] Cleared bad cache (${entry.data.length} applicants, reason: ${reason})`);
       }
     });
     
     if (clearedCount > 0) {
-      console.log(`🧹 Cleared ${clearedCount} bad cache entries`);
+      console.log(`🧹 Cleared ${clearedCount} bad cache entries (memory + disk)`);
+    }
+  };
+
+  // Clear all applicant cache (for testing/debugging)
+  const clearAllApplicantCache = () => {
+    try {
+      // Clear memory cache
+      const aRef = applicantsCacheRef.current;
+      const memoryCount = Object.keys(aRef).length;
+      Object.keys(aRef).forEach(k => delete aRef[k]);
+      
+      // Clear MMKV disk cache
+      let diskCount = 0;
+      if (typeof getAllCacheKeys === 'function' && typeof deleteFromDisk === 'function') {
+        const allKeys = getAllCacheKeys();
+        allKeys.forEach(key => {
+          if (key.startsWith('applicants_')) {
+            try {
+              deleteFromDisk(key);
+              diskCount++;
+            } catch (err) {}
+          }
+        });
+      }
+      
+      console.log(`🗑️ Cleared ALL applicant cache: ${memoryCount} memory entries, ${diskCount} disk entries`);
+    } catch (error) {
+      console.warn('⚠️ Failed to clear all applicant cache:', error);
     }
   };
 
@@ -1243,17 +1291,26 @@ const BookingDetailsScreen = ({
       if (applicantDataArray[0]) {
         console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Processing main applicant...`);
         console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Has statementData: ${!!statementData}`);
+        console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Statement customerID check:`, {
+          hasStatementData: !!statementData,
+          customerID_lower: statementData?.customerID,
+          customerID_upper: (statementData as any)?.CustomerID,
+          customerName_lower: statementData?.customerName,
+          customerName_upper: (statementData as any)?.CustomerName,
+          statementDataKeys: statementData ? Object.keys(statementData) : [],
+        });
 
-        // Check if we have customerID to fetch details
-        if (statementData?.customerID && statementData.customerID !== 'N/A') {
-          console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Fetching details for main applicant: ${statementData.customerID}`);
+        // Check if we have customerID to fetch details (handle both lowercase and uppercase)
+        const mainCustomerId = statementData?.customerID || (statementData as any)?.CustomerID;
+        if (mainCustomerId && mainCustomerId !== 'N/A') {
+          console.log(`🔄 [${documentNumber}::${finalSalesOffice}] Fetching details for main applicant: ${mainCustomerId}`);
 
           try {
             // Fetch main applicant details using CustomerDetails API
             const salesOfficeForMain = ((statementData?.salesOffice || finalSalesOffice || '')?.toString().trim()) || '';
             const mainCustomerDetails = await retryApiCall(
-              () => getCustomerDetails(statementData.customerID, salesOfficeForMain),
-              `cust_main_${statementData.customerID}_${salesOfficeForMain}`,
+              () => getCustomerDetails(mainCustomerId, salesOfficeForMain),
+              `cust_main_${mainCustomerId}_${salesOfficeForMain}`,
               3,
               1000
             );
@@ -1275,6 +1332,16 @@ const BookingDetailsScreen = ({
               const mainSapData = mainCustomerDetails.d;
 
               console.log(`✅ [${documentNumber}::${finalSalesOffice}] Main applicant details fetched successfully`);
+              console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Main SAP Data:`, {
+                Name: mainSapData?.Name,
+                DateOfBirth: mainSapData?.DateOfBirth,
+                Phone: mainSapData?.Phone,
+                Email: mainSapData?.Email,
+                Aadhar: mainSapData?.Aadhar,
+                Pan: mainSapData?.Pan,
+                Passport: mainSapData?.Passport,
+                allKeys: Object.keys(mainSapData || {}),
+              });
 
             const enhancedMainApplicant = {
               ...applicantDataArray[0],
@@ -1287,8 +1354,19 @@ const BookingDetailsScreen = ({
               sapPan: mainSapData.Pan,
               sapPassport: mainSapData.Passport,
               sales_document: documentNumber,
-              customerId: statementData.customerID,
+              customerId: mainCustomerId,
             };
+
+              console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Enhanced main applicant object:`, {
+                role: enhancedMainApplicant.role,
+                sapName: enhancedMainApplicant.sapName,
+                sapDob: enhancedMainApplicant.sapDob,
+                sapMobile: enhancedMainApplicant.sapMobile,
+                sapEmail: enhancedMainApplicant.sapEmail,
+                sapAdhaar: enhancedMainApplicant.sapAdhaar,
+                sapPan: enhancedMainApplicant.sapPan,
+                customerId: enhancedMainApplicant.customerId,
+              });
 
               enhanced.push(enhancedMainApplicant);
               console.log(`✅ [${documentNumber}::${finalSalesOffice}] Enhanced main applicant added`);
@@ -1303,16 +1381,17 @@ const BookingDetailsScreen = ({
               ),
               role: applicantDataArray[0].role || 'Main Applicant',
               sales_document: documentNumber,
-              customerId: statementData?.customerID,
+              customerId: mainCustomerId,
             };
             if (fallbackMainApplicant.sapName) {
               enhanced.push(fallbackMainApplicant);
             }
-            console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Using fallback main applicant`);
+            console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] Using fallback main applicant (error during fetch)`);
           }
         } else {
           console.log(`⚠️ [${documentNumber}::${finalSalesOffice}] No customerID available (or no statementData), using basic data from bookingDetails`);
           // No customerID available or no statementData, use basic data from bookingDetails
+          const mainCustomerIdFallback = statementData?.customerID || (statementData as any)?.CustomerID;
           const basicMainApplicant = {
             ...applicantDataArray[0],
             sapName: sanitizeName(
@@ -1323,10 +1402,10 @@ const BookingDetailsScreen = ({
             ),
             role: applicantDataArray[0].role || 'Main Applicant',
             sales_document: documentNumber,
-            customerId: statementData?.customerID,
+            customerId: mainCustomerIdFallback,
           };
           enhanced.push(basicMainApplicant);
-          console.log(`✅ [${documentNumber}::${finalSalesOffice}] Basic main applicant added (no customerID)`);
+          console.log(`✅ [${documentNumber}::${finalSalesOffice}] Basic main applicant added (no customerID path)`);
         }
       }
 
@@ -1546,7 +1625,20 @@ const BookingDetailsScreen = ({
       if (dupSummary.length) console.log(`👥 [${documentNumber}::${finalSalesOffice}] Applicant duplicates merged =>`, dupSummary.join(', '));
 
       console.log(`✅ [${documentNumber}::${finalSalesOffice}] Enhancement complete - Total applicants: ${deduped.length} (Main: 1, Co-applicants: ${deduped.length - 1})`);
-      // console.log('🎉 Final enhanced applicants:', deduped);
+      console.log(`🔍 [${documentNumber}::${finalSalesOffice}] Final enhanced applicants before setState:`, 
+        deduped.map((app, idx) => ({
+          index: idx,
+          role: app.role,
+          sapName: app.sapName,
+          sapDob: app.sapDob,
+          sapMobile: app.sapMobile,
+          sapEmail: app.sapEmail,
+          sapAdhaar: app.sapAdhaar,
+          sapPan: app.sapPan,
+          customerId: app.customerId,
+          coApplicantId: app.coApplicantId,
+        }))
+      );
       if (!isCancelled) setEnhancedApplicants(deduped);
       
       // Smart caching: Only cache if Statement API succeeded (has valid statementData)
@@ -1605,7 +1697,7 @@ const BookingDetailsScreen = ({
     const applicantDataArray = bookingDetails?.booking_data?.applicants || [];
 
     if (documentNumber && applicantDataArray.length > 0) {
-      clearBadCaches();  // Clear bad caches first
+      clearBadCaches();  // Clear bad caches first (includes incomplete main applicant)
       sweepCaches();
       
       // Check cache FIRST using booking_id as unique key
@@ -1613,12 +1705,35 @@ const BookingDetailsScreen = ({
       const cached = getCachedApplicants(cacheKey);
       
       if (cached && cached.length > 0) {
-        // Valid cache exists - use it and skip enhancement/API calls
-        const stats = getBookingCacheStats();
-        console.log(`⚡ [${booking_id || cacheKey}] Using cached applicants - skipping enhancement | Cache: ${stats.applicants.active} active entries`);
-        setEnhancedApplicants(cached);
-        setIsEnhancingApplicants(false); // Hide loading - using cache
-        return; // Early return - don't trigger enhancement
+        // Additional validation: Main applicant MUST have SAP details
+        const mainApplicant = cached[0];
+        const hasValidMainApplicantSapData = 
+          mainApplicant && (
+            mainApplicant.sapDob || 
+            mainApplicant.sapMobile || 
+            mainApplicant.sapEmail ||
+            mainApplicant.sapAdhaar ||
+            mainApplicant.sapPan
+          );
+        
+        if (!hasValidMainApplicantSapData) {
+          console.warn(`⚠️ [${cacheKey}] Cache has incomplete main applicant SAP data - invalidating and fetching fresh`);
+          // Delete bad cache from memory and disk
+          delete applicantsCacheRef.current[cacheKey];
+          if (typeof deleteFromDisk === 'function') {
+            try {
+              deleteFromDisk(`applicants_${cacheKey}`);
+            } catch (err) {}
+          }
+          // Fall through to fresh enhancement
+        } else {
+          // Valid cache exists - use it and skip enhancement/API calls
+          const stats = getBookingCacheStats();
+          console.log(`⚡ [${booking_id || cacheKey}] Using cached applicants - skipping enhancement | Cache: ${stats.applicants.active} active entries`);
+          setEnhancedApplicants(cached);
+          setIsEnhancingApplicants(false); // Hide loading - using cache
+          return; // Early return - don't trigger enhancement
+        }
       }
       
       // No valid cache - trigger enhancement (which will check cache internally too)
@@ -2208,9 +2323,24 @@ const BookingDetailsScreen = ({
           <BaseText style={styles.cardName}>{name}</BaseText>
           <TouchableOpacity
             style={styles.detailsRow}
-            onPress={() =>
-              navigation.navigate('ApplicantDetailsScreen', {data: data})
-            }>
+            onPress={() => {
+              console.log(`🔍 Navigating to ApplicantDetailsScreen with data:`, {
+                role: data?.role,
+                sapName: data?.sapName,
+                name: data?.name,
+                sapDob: data?.sapDob,
+                dob: data?.dob,
+                sapMobile: data?.sapMobile,
+                mobile: data?.mobile,
+                sapEmail: data?.sapEmail,
+                email: data?.email,
+                sapAdhaar: data?.sapAdhaar,
+                adhaar: data?.adhaar,
+                sapPan: data?.sapPan,
+                pan: data?.pan,
+              });
+              navigation.navigate('ApplicantDetailsScreen', {data: data});
+            }}>
             <BaseTextBold style={styles.detailsLink}>View details</BaseTextBold>
             {colors.currentTheme == 'dark' ? (
               <Imagepath.RightArrWBg />
