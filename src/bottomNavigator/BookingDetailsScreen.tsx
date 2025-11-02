@@ -50,6 +50,7 @@ import {useAppDispatch} from '../screens/SplashScreen';
 import {getCustomerDetails, getStatementOfAccount} from '../Api/api';
 import {sapApiClient} from '../Api/sapApiClient';
 import {saveToDisk, loadFromDisk, deleteFromDisk, getAllCacheKeys} from '../Utils/cacheManager';
+import {toast} from '../Utils/Helper';
 import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import notifee, {AndroidImportance} from '@notifee/react-native';
@@ -2689,6 +2690,64 @@ const BookingDetailsScreen = ({
     return num?.toLocaleString('en-IN', { maximumFractionDigits: 2 });
   };
 
+  /**
+   * Format number with Indian comma placement
+   * Rules:
+   * - Numbers < 100,000: International format (commas every 3 digits)
+   * - Numbers >= 100,000: After 3 digits from right, then every 2 digits
+   * 
+   * Examples:
+   * 1,000 → 1,000
+   * 10,000 → 10,000
+   * 100,000 → 1,00,000
+   * 1,000,000 → 10,00,000
+   * 10,000,000 → 1,00,00,000
+   */
+  const formatIndianAmount_Commas = (amountStr: string): string => {
+    if (!amountStr) return '0';
+
+    // Normalize: strip commas/spaces and parse
+    const num = parseFloat(String(amountStr)?.replace(/[,\s]/g, ''));
+    if (isNaN(num)) return amountStr;
+
+    // Convert to integer string (remove decimals for comma formatting)
+    const integerPart = Math.floor(num).toString();
+    
+    // For numbers < 100,000, use international format (same as Indian for these ranges)
+    if (num < 1e5) {
+      return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    // For numbers >= 100,000, use Indian format:
+    // First comma after 3 digits from right, then every 2 digits
+    const len = integerPart.length;
+    let result = '';
+    
+    // Process from RIGHT to LEFT
+    for (let i = len - 1; i >= 0; i--) {
+      const positionFromRight = len - i - 1;
+      
+      // Add the digit
+      result = integerPart[i] + result;
+      
+      // Add comma logic (but not before the leftmost digit):
+      // - Comma at position 3 from right (after first 3 digits)
+      // - Then comma every 2 positions after that (positions 5, 7, 9, 11...)
+      const isLastDigit = i === 0;
+      if (!isLastDigit) {
+        if (positionFromRight === 2) {
+          // After 3rd digit from right
+          result = ',' + result;
+        } else if (positionFromRight > 2 && (positionFromRight - 2) % 2 === 0) {
+          // Every 2 digits after the first comma
+          result = ',' + result;
+        }
+      }
+    }
+    
+    return result;
+  };
+
   console.log('documenenen--->', SapDocumentList);
 
   const handleDownloadMyDocument = async (item: any, index: number) => {
@@ -3191,11 +3250,17 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                 <View style={styles.detailsContainer}>
                   {/* Top 3 summary boxes */}
                   <View style={styles.summaryRow}>
-                    <View
+                    <TouchableOpacity
                       style={[
                         styles.summaryBox,
                         {backgroundColor: GlobalStyles.colors.BlueCard},
-                      ]}>
+                      ]}
+                      onPress={() => {
+                        const fullAmount = sapStatementData?.invoiceAmount || '0';
+                        const formattedFull = formatIndianAmount_Commas(fullAmount);
+                        toast(`Total Amount = ₹${formattedFull}`);
+                      }}
+                      activeOpacity={0.7}>
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.invoiceAmount
@@ -3209,12 +3274,18 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseText style={styles.summaryLabel}>
                         Total Amount
                       </BaseText>
-                    </View>
-                    <View
+                    </TouchableOpacity>
+                    <TouchableOpacity
                       style={[
                         styles.summaryBox,
                         {backgroundColor: GlobalStyles.colors.OrangeCard},
-                      ]}>
+                      ]}
+                      onPress={() => {
+                        const fullAmount = sapStatementData?.totalDue || '0';
+                        const formattedFull = formatIndianAmount_Commas(fullAmount);
+                        toast(`Amount Due = ₹${formattedFull}`);
+                      }}
+                      activeOpacity={0.7}>
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.totalDue
@@ -3228,12 +3299,18 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseText style={styles.summaryLabel}>
                         Amount Due
                       </BaseText>
-                    </View>
-                    <View
+                    </TouchableOpacity>
+                    <TouchableOpacity
                       style={[
                         styles.summaryBox,
                         {backgroundColor: GlobalStyles.colors.Primary_Green},
-                      ]}>
+                      ]}
+                      onPress={() => {
+                        const fullAmount = sapStatementData?.receivedAmount || '0';
+                        const formattedFull = formatIndianAmount_Commas(fullAmount);
+                        toast(`Amount Paid = ₹${formattedFull}`);
+                      }}
+                      activeOpacity={0.7}>
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.receivedAmount
@@ -3247,7 +3324,7 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseText style={styles.summaryLabel}>
                         Amount Paid
                       </BaseText>
-                    </View>
+                    </TouchableOpacity>
                   </View>
 
                   {/* Search */}
