@@ -1869,7 +1869,6 @@ const BookingDetailsScreen = ({
 
       setDownloadLoading(prev => ({...prev, [documentId]: false}));
 
-      // ✅ Show success modal
       setDownloadModalData({
         fileName: fileName,
         location:
