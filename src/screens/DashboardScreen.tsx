@@ -53,7 +53,7 @@ import DeviceInfo from 'react-native-device-info';
 import ForceUpdateModal from '../components/ForceUpdateModal';
 import UpdateAvailable from '../components/UpdateAvailable';
 import MaintenanceModal from '../components/MaintenanceCard';
-import { fetchAppUrls } from '../redux/Slices/appUrlSlice/thunk';
+import {fetchAppUrls} from '../redux/Slices/appUrlSlice/thunk';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
@@ -89,13 +89,13 @@ const DashboardScreen = () => {
     setIsUnderMaintenance(false);
   };
 
-  const isFocused = useIsFocused()
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     if (isFocused) {
       dispatch(fetchAppUrls());
     }
-  }, [isFocused, dispatch]);  
+  }, [isFocused, dispatch]);
 
   useEffect(() => {
     if (projects?.length > 0 && !currentProjectId) {
@@ -184,7 +184,6 @@ const DashboardScreen = () => {
     }
   };
 
-  // Function to handle refresh
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchDashboardData();
