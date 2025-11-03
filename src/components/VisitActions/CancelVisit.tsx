@@ -40,7 +40,7 @@ const CancelVisit: React.FC = ({route}: any) => {
 
   // Get current visit details from Redux store (same as Reschedule)
   const currentVisit = visits?.current_visit;
-  
+
   // Get the actual visit data from upcoming visits array
   const upcomingVisits = visits?.visits?.visits?.upcoming || [];
   const currentVisitData = upcomingVisits.find(
@@ -50,21 +50,21 @@ const CancelVisit: React.FC = ({route}: any) => {
 
   // Create dynamic property details from visit data with fallbacks (same logic as Reschedule)
   const propertyDetails = [
-    currentVisit?.visit_details?.property_name || 
-    currentVisitData?.property_name ||
-    visitParam?.property_name || 
-    'Property Name Not Available',
+    currentVisit?.visit_details?.property_name ||
+      currentVisitData?.property_name ||
+      visitParam?.property_name ||
+      'Property Name Not Available',
     currentVisitData?.address ||
-    currentVisit?.visit_details?.address ||
-    visitParam?.address || 
-    (currentVisit?.visit_details?.location?.latitude &&
-    currentVisit?.visit_details?.location?.longitude
-      ? `${currentVisit.visit_details.location.latitude}, ${currentVisit.visit_details.location.longitude}`
-      : 'Address Not Available'),
+      currentVisit?.visit_details?.address ||
+      visitParam?.address ||
+      (currentVisit?.visit_details?.location?.latitude &&
+      currentVisit?.visit_details?.location?.longitude
+        ? `${currentVisit.visit_details.location.latitude}, ${currentVisit.visit_details.location.longitude}`
+        : 'Address Not Available'),
     currentVisit?.visit_details?.unit_details?.type ||
-    currentVisitData?.unit_details?.type ||
-    visitParam?.type || 
-    'Unit Type Not Available',
+      currentVisitData?.unit_details?.type ||
+      visitParam?.type ||
+      'Unit Type Not Available',
   ];
 
   // Debug logging to help troubleshoot data issues
@@ -94,7 +94,11 @@ const CancelVisit: React.FC = ({route}: any) => {
     return (
       <View style={styles.container}>
         <BackButton onPress={() => navigation.goBack()} />
-        <View style={[styles.scrollContent, {justifyContent: 'center', alignItems: 'center'}]}>
+        <View
+          style={[
+            styles.scrollContent,
+            {justifyContent: 'center', alignItems: 'center'},
+          ]}>
           <BaseText>Loading visit details...</BaseText>
         </View>
       </View>
@@ -103,9 +107,10 @@ const CancelVisit: React.FC = ({route}: any) => {
 
   const handleCancel = (): void => {
     const param: any = {
-      visitId: currentVisit?.visit_details?.visit_info?.visit_id || 
-               currentVisitData?.visit_id ||
-               visitParam?.visit_id,
+      visitId:
+        currentVisit?.visit_details?.visit_info?.visit_id ||
+        currentVisitData?.visit_id ||
+        visitParam?.visit_id,
       reason_Cancellation: cancellationText,
     };
     dispatch(cancelVisit(param)).then((res: any) => {
@@ -238,8 +243,8 @@ const CancelVisit: React.FC = ({route}: any) => {
             Your upcoming visit has been{'\n'} cancelled successfully!
           </BaseTextBold>
           <BaseText style={styles.modalParagraph}>
-            Your site visit to {propertyDetails[0]} has been cancelled.
-            We apologize if any inconvenience caused.
+            Your site visit to {propertyDetails[0]} has been cancelled. We
+            apologize if any inconvenience caused.
           </BaseText>
           <TouchableOpacity
             style={styles.continueButton}
@@ -305,6 +310,7 @@ const style = (colors: any) =>
       color: colors.text2,
       marginBottom: 6,
       fontWeight: '400',
+      maxWidth: '70%',
     },
     detailBaseTextBold: {
       fontSize: RFValue(12),
@@ -321,7 +327,7 @@ const style = (colors: any) =>
       width: 16,
       height: 16,
       marginRight: 8,
-      marginTop: 2,
+      marginTop: '2%',
     },
     input: {
       borderRadius: 10,

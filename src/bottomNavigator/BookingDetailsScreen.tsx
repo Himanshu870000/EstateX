@@ -52,6 +52,8 @@ import GlassmorphismEffect from '../ReusableComponents/GlassmorphismEffect';
 import FastImage from 'react-native-fast-image';
 import notifee, {AndroidImportance} from '@notifee/react-native';
 import RNFetchBlob from 'react-native-blob-util';
+import {useFocusEffect} from '@react-navigation/native';
+import BookingDetailsShimmer from '../components/Shimmer/BookingDetailsShimmer';
 
 // 🚀 Enhanced PDF JSI Integration with Release Build Safety
 // Test module resolution with detailed logging and fallback handling
@@ -144,11 +146,7 @@ if (isReleaseBuild && (!PDFJSI || !usePDFJSI)) {
     removePDFInstance: () => {},
     getPDFInstances: () => [],
   });
-
-  // console.log('🛡️ BookingDetailsScreen: JSI fallback functions created');
 }
-import {useFocusEffect} from '@react-navigation/native';
-import BookingDetailsShimmer from '../components/Shimmer/BookingDetailsShimmer';
 
 const BookingDetailsScreen = ({
   route,
@@ -1760,7 +1758,8 @@ const BookingDetailsScreen = ({
     if (isNaN(num)) return amountStr;
 
     // Helper to trim trailing zeros from fixed decimals
-    const trimZeros = (val: string) => val?.replace(/\.00$/, '')?.replace(/(\.\d*?)0+$/, '$1');
+    const trimZeros = (val: string) =>
+      val.replace(/\.00$/, '').replace(/(\.\d*?)0+$/, '$1');
 
     // Use compact Indian-style units with two decimals
     if (num >= 1e7) {
@@ -1777,7 +1776,7 @@ const BookingDetailsScreen = ({
     }
 
     // For smaller values, show standard Indian formatting with up to 2 decimals
-    return num?.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    return num.toLocaleString('en-IN', {maximumFractionDigits: 2});
   };
 
   console.log('documenenen--->', SapDocumentList);
@@ -1934,7 +1933,10 @@ const BookingDetailsScreen = ({
       );
     }
   };
-console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? '0')
+  console.log(
+    'sapStatementData.invoiceAmount',
+    sapStatementData?.invoiceAmount ?? '0',
+  );
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -2079,9 +2081,7 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseText style={styles.value}>
                         {sapStatementData?.otherCharges
                           ? `₹${Math.round(
-                              parseFloat(
-                                sapStatementData.otherCharges,
-                              ),
+                              parseFloat(sapStatementData.otherCharges),
                             ).toLocaleString('en-IN')}`
                           : booking_details?.other_charges_gst_excluded || '-'}
                       </BaseText>
@@ -2281,7 +2281,9 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.invoiceAmount
-                          ? formatIndianAmount(sapStatementData?.invoiceAmount ?? '0')
+                          ? formatIndianAmount(
+                              sapStatementData?.invoiceAmount ?? '0',
+                            )
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.total || '0'}
                       </BaseTextBold>
@@ -2300,7 +2302,9 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.totalDue
-                          ? formatIndianAmount(sapStatementData?.totalDue ?? '0')
+                          ? formatIndianAmount(
+                              sapStatementData?.totalDue ?? '0',
+                            )
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.amount_due || '0'}
                       </BaseTextBold>
@@ -2319,7 +2323,9 @@ console.log('sapStatementData.invoiceAmount',sapStatementData?.invoiceAmount ?? 
                       <BaseTextBold style={styles.summaryAmount}>
                         ₹
                         {sapStatementData?.receivedAmount
-                          ? formatIndianAmount(sapStatementData?.receivedAmount ?? '0')
+                          ? formatIndianAmount(
+                              sapStatementData?.receivedAmount ?? '0',
+                            )
                           : bookingDetails?.booking_data?.payment_plan
                               ?.payment_summary?.amount_paid || '0'}
                       </BaseTextBold>
