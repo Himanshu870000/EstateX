@@ -58,7 +58,6 @@ const ReferralList = () => {
 
   const [selectedFilter, setSelectedFilter] = useState('This Month');
 
-  // Filter options
   const filterOptions = ['Today', 'This Week', 'This Month', 'This Year'];
 
   const [refreshing, setRefreshing] = useState(false);
